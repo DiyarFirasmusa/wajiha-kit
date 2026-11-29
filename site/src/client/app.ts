@@ -21,7 +21,6 @@ import { initHub } from './hub.ts'
 import { initSelect } from './select.ts'
 import { initRoad } from './road.ts'
 import { initAim } from './aim.ts'
-import { initGrow } from './grow.ts'
 import { warmPages } from './warm.ts'
 
 let page = new AbortController()
@@ -55,7 +54,6 @@ document.addEventListener('astro:page-load', () => {
     ['select', () => initSelect(signal)],
     ['road', () => initRoad(signal)],
     ['aim', () => initAim(signal)],
-    ['grow', () => initGrow(signal)],
   ]
   for (const [name, start] of starters) {
     try {
