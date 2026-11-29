@@ -4,8 +4,9 @@ import { all } from './dom.ts'
  * "How it works" in two rows of three, joined by ONE line that is never cut (owner's drawing): it starts at a dot
  * before your first step, runs through your three steps, turns round the end of the last one's words, runs back under
  * them, goes down the lane between Claude's first two windows, under the first window into its number, and on through
- * Claude's steps to an arrowhead. The colour turns from yours (orange) to Claude's (teal) on the way down, and an
- * arrow walks the whole line (the CSS in home9/path-rich.css). Measured from where the numbers, words and windows
+ * Claude's steps to an arrowhead. The colour turns from yours (orange) to Claude's (teal) on the way down. The line
+ * draws itself as the page scrolls (owner: not all at once), and each arrowhead and number lights as the line reaches
+ * it; once it is whole, an arrow walks it (the CSS in home9/path-rich.css). Measured from where the numbers, words and windows
  * really are, and drawn again on resize; on narrow screens (one column) there is no road. Drawn into li.path-wave.
  */
 const NS = 'http://www.w3.org/2000/svg'
@@ -23,8 +24,17 @@ export function initRoad(signal: AbortSignal): void {
   const stops = all<HTMLElement>('.path-stop', path)
   if (dots.length !== 6 || stops.length !== 6) return
 
+  // What the scroll moves, filled by draw(): the coloured line, and where along it (0..1) each arrowhead and number sits.
+  let ink: SVGPathElement | null = null
+  let marks: { el: Element; at: number }[] = []
+  let numbers: { el: HTMLElement; at: number }[] = []
+  let span = { from: 0, to: 1 }
+
   const draw = (): void => {
     holder.replaceChildren()
+    ink = null
+    marks = []
+    numbers = []
     if (!matchMedia('(min-width: 961px)').matches) return
     const box = path.getBoundingClientRect()
     const at = dots.map((dot) => {
@@ -79,6 +89,7 @@ export function initRoad(signal: AbortSignal): void {
       line.setAttribute('class', `${name} is-one`)
       line.setAttribute('pathLength', '1')
       svg.append(line)
+      if (name === 'road-ink') ink = line
     }
     // Where it starts: a filled dot before your first step.
     const dot = document.createElementNS(NS, 'circle')
@@ -101,6 +112,7 @@ export function initRoad(signal: AbortSignal): void {
       mark.setAttribute('class', head.you ? 'road-head is-you' : 'road-head')
       mark.setAttribute('transform', `translate(${head.x} ${head.y}) rotate(${head.turn})`)
       svg.append(mark)
+      marks.push({ el: mark, at: 0 })
     }
     // An arrow that walks the whole line, from the first step to the last.
     const walker = document.createElementNS(NS, 'path')
@@ -109,7 +121,43 @@ export function initRoad(signal: AbortSignal): void {
     walker.style.setProperty('offset-path', `path('${d}')`)
     svg.append(walker)
     holder.append(svg)
+
+    // Where along the line each arrowhead and number sits, so each shows up as the line reaches it.
+    const total = ink!.getTotalLength()
+    const samples = Array.from({ length: 241 }, (_, i) => ink!.getPointAtLength((total * i) / 240))
+    const near = (x: number, y: number): number => {
+      let best = 0
+      samples.forEach((pt, i) => {
+        if (Math.hypot(pt.x - x, pt.y - y) < Math.hypot(samples[best]!.x - x, samples[best]!.y - y)) best = i
+      })
+      return best / 240
+    }
+    marks = marks.map(({ el }, i) => ({ el, at: near(heads[i]!.x, heads[i]!.y) }))
+    numbers = dots.map((el, i) => ({ el, at: near(at[i]!.x, at[i]!.y) }))
+    // The line is drawn while the part scrolls up: from when your first number is low on the screen to when Claude's
+    // last number is a little above the middle.
+    const top = box.top + scrollY
+    span = { from: top + a.y - innerHeight * 0.85, to: top + f.y - innerHeight * 0.55 }
+    follow()
   }
+
+  const follow = (): void => {
+    if (!ink) return
+    const done = Math.min(1, Math.max(0, (scrollY - span.from) / Math.max(1, span.to - span.from)))
+    ink.style.strokeDashoffset = String(1 - done)
+    for (const { el, at } of marks) el.classList.toggle('is-reached', done >= at)
+    for (const { el, at } of numbers) el.classList.toggle('is-reached', done >= at - 0.004)
+    path.classList.toggle('is-drawn', done >= 1)
+  }
+  let tick = 0
+  addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(tick)
+      tick = requestAnimationFrame(follow)
+    },
+    { passive: true, signal },
+  )
 
   let frame = 0
   const soon = (): void => {

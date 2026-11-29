@@ -806,7 +806,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .path.is-alive .road-walker {
+    .path.is-alive.is-drawn .road-walker {
       animation: road-walk 8s cubic-bezier(0.45, 0, 0.55, 1) 2.8s infinite;
     }
 
@@ -843,5 +843,41 @@
         scale: 1.6;
       }
     }
+  }
+}
+
+/* THE LINE FOLLOWS THE SCROLL (2026-11-29, owner: it drew all at once before I saw it): road.ts sets how much of the
+   line is drawn from where the part is on screen, and marks each arrowhead and number the line has reached. */
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  .path .road-ink.is-one,
+  .path.has-started .road-ink.is-one {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+
+  .path .road-head,
+  .path.has-started .road-head {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .path .road-head.is-reached {
+    opacity: 1;
+  }
+
+  .path .path-dot {
+    transition:
+      scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+      opacity 0.3s,
+      box-shadow 0.4s;
+  }
+
+  .path .path-dot:not(.is-reached) {
+    opacity: 0.45;
+    scale: 0.85;
+  }
+
+  .path .path-dot.is-reached {
+    box-shadow: 0 0 0 6px rgb(241 237 231 / 0.06);
   }
 }
