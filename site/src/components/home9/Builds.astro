@@ -1,7 +1,6 @@
 ---
 import '../../styles/home9/floats.css'
 import SectionMark from './SectionMark.astro'
-import { floats as fl } from '../../content/home9/floats.ts'
 import { home } from '../../content/home9/home.ts'
 import { showcase } from '../../content/home9/showcase.ts'
 import type { Locale } from '../../content/types.ts'
@@ -58,19 +57,6 @@ const icons: Record<string, string[]> = {
             </ul>
           </div>
           <div class="show-picture" aria-hidden="true">
-            <div class="float-card is-a is-phone">
-              <p class="fc-head"><i>▯</i>{fl.phone.head[locale]}</p>
-              <span class="fc-phone"><i></i><i></i><i></i><b></b></span>
-              <ul>{fl.phone.rows.map((row) => <li><span>{row[locale]}</span><b>✓</b></li>)}</ul>
-            </div>
-            <div class="float-card is-b is-search">
-              <p class="fc-head"><i>⌕</i>{fl.search.head[locale]}</p>
-              <span class="fc-result">
-                <small dir="ltr">{fl.search.url}</small>
-                <b>{fl.search.title[locale]}</b>
-                <span>{fl.search.text[locale]}</span>
-              </span>
-            </div>
             <Console locale={locale} ask={say[locale]} changes={buildChanges[id]}>
               <div class="browser">
                 <div class="browser-bar">
