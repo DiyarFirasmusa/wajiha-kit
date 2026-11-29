@@ -5,7 +5,7 @@ import { t } from '../guide/text.ts'
 export type ChatEvent =
   | { kind: 'user'; text: Bilingual | string; command?: boolean }
   | { kind: 'claude'; text: Bilingual }
-  | { kind: 'tool'; text: Bilingual; mark?: 'ok' | 'bad'; detail?: Bilingual | string }
+  | { kind: 'tool'; text: Bilingual; mark?: 'ok' | 'bad'; detail?: Bilingual | string; run?: string; out?: string }
   | { kind: 'ask'; question: Bilingual; options: Bilingual[]; picked: number }
   | { kind: 'ready'; title: Bilingual; text: Bilingual }
   /** A card Claude draws inside the chat, like the visuals of the Claude app: the plan, then the build as it runs. */
@@ -62,8 +62,8 @@ export const chatWords = {
 /** The opening screen: from installing the kit to a working project, as it really goes. */
 export const firstRun: ChatEvent[] = [
   { kind: 'user', text: t('Please install the Wajiha Kit plugin for this project. First check that jq, Node and git are installed. Then start setting it up.', 'من فضلك ثبّت إضافة Wajiha Kit لهذا المشروع. تحقق أولا أن ⁦jq⁩ و⁦Node⁩ و⁦git⁩ مثبّتة، ثم ابدأ بتجهيزه.') },
-  { kind: 'tool', text: t('Added the kit’s source', 'أضفت مصدر الإضافة'), mark: 'ok' },
-  { kind: 'tool', text: t('Installed Wajiha Kit', 'ثبّتُّ واجهة'), mark: 'ok' },
+  { kind: 'tool', text: t('Added the kit’s source', 'أضفت مصدر الإضافة'), mark: 'ok', run: 'claude plugin marketplace add DiyarFirasmusa/wajiha-kit', out: '✓ Added marketplace wajiha-kit' },
+  { kind: 'tool', text: t('Installed Wajiha Kit', 'ثبّتُّ واجهة'), mark: 'ok', run: 'claude plugin install wajiha-kit@wajiha-kit --scope project', out: '✓ Installed wajiha-kit · 0 errors' },
     { kind: 'claude', text: t('Let’s set up your project. A few quick questions, nothing technical.', 'لنجهز مشروعك. بضعة أسئلة سريعة، ولا شيء تقني.') },
   {
     kind: 'ask',

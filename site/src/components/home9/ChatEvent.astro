@@ -35,6 +35,12 @@ const say = (text: string | { en: string; ar: string } | undefined) => (typeof t
       <p>
         {say(event.text)}
         {event.detail && <small>{say(event.detail)}</small>}
+        {event.run && (
+          <code class="ce-run" dir="ltr">
+            <span>$ {event.run}</span>
+            {event.out && <span class="ce-out">{event.out}</span>}
+          </code>
+        )}
       </p>
       <i class="ce-chevron" aria-hidden="true">›</i>
     </div>

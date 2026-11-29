@@ -261,7 +261,7 @@
   font-size: 0.75rem;
 }
 
-.wj-changes span {
+.wj-changes > span {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -295,7 +295,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .wj-changes span {
+  .wj-changes > span {
     animation: wj-chip 0.45s both;
     animation-delay: calc(var(--i, 0) * 0.12s + 0.2s);
   }
@@ -359,4 +359,57 @@
 
 .chat.is-working .wj-clock + .wj-state {
   margin-inline-start: 0;
+}
+
+/* Pointing at a touched file opens a small diff of it above the chip: the summary stays the collapsed form. */
+.wj-changes {
+  position: relative;
+  z-index: 6;
+}
+
+.wj-changes .has-peek {
+  position: relative;
+  cursor: default;
+}
+
+.wj-peek {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 22rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid rgb(241 237 231 / 0.16);
+  border-radius: 0.625rem;
+  background: #10100f;
+  box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.9);
+  color: var(--faint, #a39e96);
+  font: 500 0.6875rem / 1.6 var(--code, monospace);
+  text-align: left;
+  white-space: pre;
+  opacity: 0;
+  translate: 0 -0.25rem;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.25s;
+}
+
+.wj-peek .is-add {
+  color: #5fd0d0;
+}
+
+.wj-peek .is-del {
+  color: #e08a78;
+}
+
+.wj-changes .has-peek:hover .wj-peek {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.wj-changes .has-peek:hover {
+  border-color: rgb(241 237 231 / 0.32);
 }

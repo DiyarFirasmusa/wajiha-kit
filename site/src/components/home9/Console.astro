@@ -33,8 +33,18 @@ const tone = { '+': 'is-add', '~': 'is-edit', '✓': 'is-ok', '✕': 'is-bad' } 
       changes && (
         <p class="wj-changes">
           <small>{w.changes[locale]}</small>
-          {changes.map(({ mark, text, add, del }, i) => (
-            <span class={tone[mark]} style={`--i:${i}`} dir="ltr"><b>{mark}</b>{text}{add !== undefined && <em class="wj-add">+{add}</em>}{del !== undefined && <em class="wj-del">−{del}</em>}</span>
+          {changes.map(({ mark, text, add, del, peek }, i) => (
+            <span class:list={[tone[mark], { 'has-peek': peek }]} style={`--i:${i}`} dir="ltr">
+              <b>{mark}</b>
+              {text}
+              {add !== undefined && <em class="wj-add">+{add}</em>}
+              {del !== undefined && <em class="wj-del">−{del}</em>}
+              {peek && (
+                <code class="wj-peek">
+                  {peek.map((line) => <span class:list={{ 'is-add': line.startsWith('+'), 'is-del': line.startsWith('-') }}>{line}</span>)}
+                </code>
+              )}
+            </span>
           ))}
         </p>
       )
