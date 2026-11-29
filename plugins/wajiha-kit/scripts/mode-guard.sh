@@ -95,6 +95,8 @@ resolve() { # <path of the command> [base]: sets ABS and REL; fails when the pat
   REL=""
   [ -n "$path" ] && [ "${#path}" -le "$MAX_PATH" ] || return 1
   case "$path" in *"$ENCODED_NEWLINE"* | *"$NEWLINE"*) return 1 ;; esac
+  # Windows: Claude Code sends C:\proj\src\a.ts and a command may name C:/proj; ROOT is /c/proj.
+  case "$path" in [A-Za-z]:[\\/]* | [A-Za-z]:) path="$(hook_unix_path "$path")" ;; esac
   # shellcheck disable=SC2016,SC2088 # the literal text of the command
   case "$path" in
     '$CLAUDE_PROJECT_DIR'*) path="$ROOT${path#'$CLAUDE_PROJECT_DIR'}" ;;

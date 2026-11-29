@@ -396,11 +396,14 @@ hook_context() {
 }
 
 # The project-relative form of an absolute path, or empty when it lies outside the project.
+# On Windows Claude Code sends C:\proj\src\a.ts while HOOK_ROOT is /c/proj: compare both in the same spelling.
 hook_rel_path() {
-  case "$1" in
-    "$HOOK_ROOT"/*) printf '%s' "${1#"$HOOK_ROOT"/}" ;;
+  local path
+  path="$(hook_unix_path "$1")"
+  case "$path" in
+    "$HOOK_ROOT"/*) printf '%s' "${path#"$HOOK_ROOT"/}" ;;
     /*) printf '' ;;
-    *) printf '%s' "${1#./}" ;;
+    *) printf '%s' "${path#./}" ;;
   esac
 }
 
