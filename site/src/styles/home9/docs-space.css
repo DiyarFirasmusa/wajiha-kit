@@ -2172,19 +2172,10 @@ body:has(main.doc)::after {
 }
 
 /* ---------- THE GROUND, MATCHED TO THE CONSOLES (2026-11-29, owner: a background that fits the design) ----------
-   Instead of plain squares: a fine grid of dots, like a canvas the windows are laid on, with a faint line every fourth
-   dot; and behind it two soft lights in the kit's own colours - orange high on one side, turquoise low on the other -
-   that drift very slowly. Both layers stay put while the page moves over them. */
-body::after {
-  background:
-    radial-gradient(circle at 1px 1px, rgb(241 237 231 / 0.16) 1px, transparent 1.6px) 0 0 / 1.5rem 1.5rem,
-    linear-gradient(rgb(241 237 231 / 0.04) 1px, transparent 1px) 0 0 / 6rem 6rem,
-    linear-gradient(90deg, rgb(241 237 231 / 0.04) 1px, transparent 1px) 0 0 / 6rem 6rem;
-  mask-image: radial-gradient(ellipse 120% 90% at 50% 40%, #000 45%, rgb(0 0 0 / 0.35) 100%);
-}
-
+   The grid of lines stays (owner: the lines were nicer than dots); behind it, two soft lights in the kit's own colours
+   - orange high on one side, turquoise low on the other - drift very slowly. Both stay put while the page moves. */
 /* The two lights sit on their own layer (html::before): body::before is the layer that lights the grid around the
-   pointer (plain.css, pointer.ts), and now it lights the dots. */
+   pointer (plain.css, pointer.ts). */
 html::before {
   content: '';
   position: fixed;
@@ -2210,13 +2201,6 @@ html[dir='rtl']::before {
   @keyframes ground-drift {
     to {
       translate: -4% 3%;
-    }
-  }
-
-  @media (hover: hover) {
-    html body::before,
-    html[dir='rtl'] body::before {
-      background: radial-gradient(circle at 1px 1px, rgb(232 100 58 / 0.9) 1.2px, transparent 1.8px) 0 0 / 1.5rem 1.5rem;
     }
   }
 }
