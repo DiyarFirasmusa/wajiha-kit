@@ -1,5 +1,6 @@
 ---
 import Console from './Console.astro'
+import { compareChanges } from '../../content/home9/console.ts'
 import '../../styles/home9/compare-pic.css'
 import SectionMark from './SectionMark.astro'
 import { floats as fl } from '../../content/home9/floats.ts'
@@ -33,7 +34,7 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
         <span><b>{compare.without[locale]}</b><small>{w.aloneSub[locale]}</small></span>
         <em class="vs-verdict">✕</em>
       </figcaption>
-      <Console locale={locale} ask={w.ask[locale]}>
+      <Console locale={locale} ask={w.ask[locale]} changes={compareChanges.bad} failed>
         <div class="browser vs-window" aria-hidden="true">
           <div class="browser-bar"><span class="chat-lights"><i></i><i></i><i></i></span><span class="browser-url" dir="ltr">localhost:3000/orders</span></div>
           <div class="dash is-broken" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
@@ -95,7 +96,7 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
         <span><b>{compare.with[locale]}</b><small>{w.withSub[locale]}</small></span>
         <em class="vs-verdict">✓</em>
       </figcaption>
-      <Console locale={locale} ask={w.ask[locale]}>
+      <Console locale={locale} ask={w.ask[locale]} changes={compareChanges.good}>
         <div class="browser vs-window" aria-hidden="true">
           <div class="browser-bar"><span class="chat-lights"><i></i><i></i><i></i></span><span class="browser-url" dir="ltr">localhost:3000/orders</span></div>
           <div class="dash" dir={locale === 'ar' ? 'rtl' : 'ltr'}>

@@ -83,6 +83,9 @@ function playChat(signal: AbortSignal): void {
     let opening = true
     while (!signal.aborted) {
       for (const event of events) event.classList.remove('is-in', 'is-picked')
+      // Wajiha's header follows the work: working with a line that fills, then ready at the end.
+      chat.classList.add('is-working')
+      chat.style.setProperty('--wj-p', '0')
       body.scrollTop = 0
       if (opening) events[0]?.classList.add('is-in')
       await pace(600)
@@ -108,6 +111,8 @@ function playChat(signal: AbortSignal): void {
           await think(650)
         }
         event.classList.add('is-in')
+        chat.style.setProperty('--wj-p', String((events.indexOf(event) + 1) / events.length))
+        if (kind === 'ready') chat.classList.remove('is-working')
         follow(body)
         if (kind === 'ask') {
           // The question waits a moment, then your answer is picked.

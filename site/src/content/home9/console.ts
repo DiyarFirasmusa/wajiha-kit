@@ -6,8 +6,26 @@ export const wajihaConsole = {
   project: 'my-shop',
   branch: 'main',
   ready: t('Ready', 'جاهز'),
+  working: t('Working…', 'يعمل…'),
+  failed: t('Failed', 'فشل'),
   changes: t('Changes', 'التغييرات'),
   write: t('Write what you want to build…', 'اكتب ما تريد أن تبنيه…'),
   checks: t('Checked on every change', 'يُفحص مع كل تغيير'),
   send: t('Send', 'أرسل'),
+}
+
+/** One change Wajiha made, shown in the console's changes strip: + added, ~ changed, ✓ passed, ✕ failed. */
+export type Change = { mark: '+' | '~' | '✓' | '✕'; text: string }
+
+/** What each console in "What you can build" changed, by kind of project. */
+export const buildChanges: Record<string, Change[]> = {
+  website: [{ mark: '+', text: 'features/shop/' }, { mark: '+', text: 'ProductCard.tsx' }, { mark: '~', text: 'messages/ar.json' }, { mark: '✓', text: '38/38' }],
+  dashboard: [{ mark: '+', text: 'features/orders/' }, { mark: '+', text: 'OrdersTable.tsx' }, { mark: '~', text: 'routes.ts' }, { mark: '✓', text: '41/41' }],
+  fullstack: [{ mark: '+', text: 'features/blog/' }, { mark: '+', text: 'admin/posts/' }, { mark: '~', text: 'schema.ts' }, { mark: '✓', text: '52/52' }],
+}
+
+/** The comparison: the same request, without and with the kit. */
+export const compareChanges: { bad: Change[]; good: Change[] } = {
+  bad: [{ mark: '~', text: 'page.tsx' }, { mark: '✕', text: '3 errors' }, { mark: '✕', text: '0 tests' }],
+  good: [{ mark: '+', text: 'features/orders/' }, { mark: '✓', text: '0 errors' }, { mark: '✓', text: '38/38' }],
 }

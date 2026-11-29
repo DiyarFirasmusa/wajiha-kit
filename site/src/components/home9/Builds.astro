@@ -7,6 +7,7 @@ import { showcase } from '../../content/home9/showcase.ts'
 import type { Locale } from '../../content/types.ts'
 import Showpiece from './Showpiece.astro'
 import Console from './Console.astro'
+import { buildChanges } from '../../content/home9/console.ts'
 
 interface Props {
   locale: Locale
@@ -67,7 +68,7 @@ const icons: Record<string, string[]> = {
                 <span>{fl.search.text[locale]}</span>
               </span>
             </div>
-            <Console locale={locale} ask={say[locale]}>
+            <Console locale={locale} ask={say[locale]} changes={buildChanges[id]}>
               <div class="browser">
                 <div class="browser-bar">
                   <span class="chat-lights"><i></i><i></i><i></i></span>

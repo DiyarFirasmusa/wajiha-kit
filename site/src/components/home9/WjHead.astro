@@ -7,9 +7,11 @@ import type { Locale } from '../../content/types.ts'
 
 interface Props {
   locale: Locale
+  /** A console whose work broke says so in its header. */
+  failed?: boolean
 }
 
-const { locale } = Astro.props
+const { locale, failed = false } = Astro.props
 ---
 
 <div class="chat-bar wj-head" aria-hidden="true">
@@ -18,5 +20,6 @@ const { locale } = Astro.props
     <b>{w.name[locale]}</b>
   </span>
   <span class="wj-project" dir="ltr">{w.project} <i>/</i> {w.branch}</span>
-  <span class="wj-state"><i></i>{w.ready[locale]}</span>
+  <span class:list={['wj-state', { 'is-failed': failed }]}><i></i><span class="wj-ready">{failed ? w.failed[locale] : w.ready[locale]}</span><span class="wj-busy">{w.working[locale]}</span></span>
+  <span class="wj-line"></span>
 </div>
