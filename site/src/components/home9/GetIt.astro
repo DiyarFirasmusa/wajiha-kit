@@ -5,7 +5,6 @@ import { chatWords } from '../../content/home9/chat.ts'
 import { installWords as w } from '../../content/home9/showcase.ts'
 import { installFlow, installMessage, needs } from '../../content/home9/start.ts'
 import type { Locale } from '../../content/types.ts'
-import { REPO_URL } from '../../lib/plugin.ts'
 
 interface Props {
   locale: Locale
@@ -42,12 +41,6 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
           ))
         }
       </ol>
-      <p class="start-trust">
-        {w.source[locale]} <a href={REPO_URL} dir="ltr">GitHub</a>
-      </p>
-      <p class="start-trust">
-        {w.madeBy[locale]} <a href="https://github.com/DiyarFirasmusa">Diyar Firas</a>
-      </p>
     </div>
 
     <div class="start-stage">
@@ -74,7 +67,6 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
           </span>
           <span class="sw-branch" dir="ltr">⑂ {w.branch}</span>
         </p>
-        <p class="start-skip">{w.hint[locale]}</p>
         <div class="start-message">
           <div class="start-text" dir="auto">
             {lines.map(({ text, command }) => (command ? <code class="msg-command" dir="ltr">{text}</code> : <span class="msg-line">{text}</span>))}
@@ -90,6 +82,7 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
         </button>
         <span class="sr-only" role="status" data-announce></span>
         <div class="sw-next" aria-hidden="true">
+          <p class="sw-think"><i>✻</i> {w.thinking[locale]}</p>
           <p class="sw-ask">
             <span><i>✻</i> {w.asks[locale]}</span>
             <code dir="ltr">claude plugin install wajiha-kit</code>
@@ -99,6 +92,10 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
         </div>
       </div>
     </figure>
+    <details class="start-unknown">
+      <summary>{w.unknownTitle[locale]}</summary>
+      <p>{w.unknownText[locale]}</p>
+    </details>
     </div>
   </div>
 </section>

@@ -61,3 +61,32 @@
     box-shadow: none;
   }
 }
+
+/* THE OPENING CONSOLE (2026-11-28, owner's screenshot): nothing may sit on the conversation.
+   1. What scrolls away fades under the top row instead of being cut into an empty bar. */
+main.home .chat.live .chat-body {
+  -webkit-mask-image: linear-gradient(transparent, #000 2.5rem);
+  mask-image: linear-gradient(transparent, #000 2.5rem);
+}
+
+/* 2. The two cards hang outside the window, only touching its edge, and only where the page is wide enough
+      for that; on narrower screens they step aside rather than cover the words. */
+@media (min-width: 1180px) {
+  main.home .hero-proof.hero-proof {
+    display: none;
+  }
+}
+
+@media (min-width: 1520px) {
+  main.home .hero-proof.hero-proof {
+    display: grid;
+  }
+
+  main.home .hero-proof.is-checks {
+    inset-inline-start: calc(-14.5rem + 1rem);
+  }
+
+  main.home .hero-proof.is-tree {
+    inset-inline-end: calc(-14.5rem + 1rem);
+  }
+}

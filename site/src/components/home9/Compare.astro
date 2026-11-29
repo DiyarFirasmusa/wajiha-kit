@@ -1,6 +1,7 @@
 ---
 import '../../styles/home9/compare-pic.css'
 import SectionMark from './SectionMark.astro'
+import { floats as fl } from '../../content/home9/floats.ts'
 import { compare } from '../../content/home9/showcase.ts'
 import type { Locale } from '../../content/types.ts'
 
@@ -22,6 +23,10 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
 
   <div class="column vs" data-alive data-aim="vs">
     <figure class="vs-side is-bad" data-vs>
+      <div class="float-card is-alone" aria-hidden="true">
+        <p class="fc-head"><i>✕</i>{fl.alone.head[locale]}</p>
+        <ul>{fl.alone.rows.map((row) => <li><span>{row[locale]}</span><b class="is-none">{fl.alone.none[locale]}</b></li>)}</ul>
+      </div>
       <figcaption class="vs-label">
         <i class="ba-spark" aria-hidden="true">✻</i>
         <span><b>{compare.without[locale]}</b><small>{w.aloneSub[locale]}</small></span>
@@ -78,6 +83,10 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
     </figure>
 
     <figure class="vs-side is-good" data-vs>
+      <div class="float-card is-kit" aria-hidden="true">
+        <p class="fc-head"><i>✓</i>{fl.kit.head[locale]}</p>
+        <ul>{fl.kit.rows.map(({ name, value }) => <li><span>{name[locale]}</span><b dir="ltr">{value}</b></li>)}</ul>
+      </div>
       <figcaption class="vs-label">
         <svg class="ba-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>
         <span><b>{compare.with[locale]}</b><small>{w.withSub[locale]}</small></span>

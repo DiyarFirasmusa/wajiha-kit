@@ -21,4 +21,26 @@ export const floats = {
     url: 'github.com/DiyarFirasmusa/wajiha-kit',
     text: t('Open code, MIT licence', 'كود مفتوح، رخصة MIT'),
   },
+  alone: {
+    head: t('What Claude alone checked', 'ما فحصه Claude وحده'),
+    rows: [t('Types', 'الأنواع'), t('Tests', 'الاختبارات'), t('Reviewer', 'المراجِع')],
+    none: t('not run', 'لم يُشغَّل'),
+  },
+  kit: {
+    head: t('What Wajiha Kit checked', 'ما فحصته واجهة'),
+    rows: [
+      { name: t('Types', 'الأنواع'), value: '0 errors' },
+      { name: t('Tests', 'الاختبارات'), value: '38/38' },
+      { name: t('Reviewer', 'المراجِع'), value: '✓' },
+    ],
+  },
+  next: {
+    head: t('Adding a feature later?', 'تضيف ميزة لاحقا؟'),
+    path: 'features/returns/',
+    rows: [t('Same place', 'نفس المكان'), t('Same checks', 'نفس الفحوص')],
+  },
+  yours: {
+    head: t('You say yes twice', 'توافق مرتين فقط'),
+    rows: [t('The plan', 'الخطة'), t('Saving', 'الحفظ')],
+  },
 }

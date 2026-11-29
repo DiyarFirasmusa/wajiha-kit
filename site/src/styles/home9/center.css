@@ -7,7 +7,7 @@ main.home .section-head,
 main.home .fd-head {
   display: grid;
   justify-items: center;
-  max-inline-size: 52rem;
+  max-inline-size: 56rem;
   margin-inline: auto;
   text-align: center;
 }
@@ -48,7 +48,7 @@ main.home :is(.hero-actions, .hero-audience) {
 }
 
 main.home .hero-side {
-  inline-size: min(100% - 2 * var(--edge), 52rem);
+  inline-size: min(100% - 2 * var(--edge), 60rem);
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -65,7 +65,7 @@ main.home .show-tabs {
 main.home .show-panel {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  max-inline-size: 60rem;
+  max-inline-size: 72rem;
   margin-inline: auto;
 }
 
@@ -124,7 +124,7 @@ main.home .start-line > li:not(.start-line-track) {
 }
 
 main.home .start-window {
-  inline-size: min(100%, 46rem);
+  inline-size: min(100%, 56rem);
 }
 
 main.home .start-trust {
@@ -290,9 +290,9 @@ body:has(main.home) .top {
 @media (min-width: 961px) {
   body:has(main.home) .top,
   body:has(main.home) .top.is-scrolled {
-    inset-inline: max(1rem, calc((100% - 72rem) / 2));
+    inset-inline: max(1rem, calc((100% - 84rem) / 2));
     inset-block-start: 0.75rem;
-    max-inline-size: 72rem;
+    max-inline-size: 84rem;
     padding-inline: 1rem;
     border: 1px solid transparent;
     border-radius: 1rem;
@@ -316,7 +316,7 @@ main.home {
   --part-top: clamp(5.5rem, 9vw, 7.5rem);
   --part-bottom: clamp(2.5rem, 5vw, 4rem);
   --head-gap: clamp(2rem, 4vw, 3rem);
-  --wide: 76rem;
+  --wide: 84rem;
 }
 
 main.home > section:not(#intro) {
@@ -361,7 +361,7 @@ main.home .hero-copy h1 {
 }
 
 main.home .hero-lead {
-  max-inline-size: 40rem;
+  max-inline-size: 44rem;
 }
 
 main.home .hero-side {
@@ -391,13 +391,13 @@ main.home .hero-side {
 
   .hero-proof.is-checks {
     inset-block-start: 3.5rem;
-    inset-inline-start: -11.5rem;
+    inset-inline-start: -9rem;
     border-color: rgb(25 171 171 / 0.45);
   }
 
   .hero-proof.is-tree {
     inset-block-end: 4rem;
-    inset-inline-end: -11.5rem;
+    inset-inline-end: -9rem;
     border-color: rgb(217 119 87 / 0.45);
   }
 
@@ -507,4 +507,334 @@ main.home .show-panel {
 main.home .show-panel .show-picture {
   inline-size: 100%;
   margin-block-start: 1.5rem;
+}
+
+/* START, SHORTER (2026-11-28): two short step cards in one row with an arrow between them, the message window, and the
+   advice about unknown commands folded under it. */
+main.home .start-line {
+  position: relative;
+  max-inline-size: 56rem;
+  margin-inline: auto;
+  gap: 2.5rem;
+}
+
+main.home .start-line > li:not(.start-line-track) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.85rem;
+  align-items: start;
+  padding: 1rem 1.1rem;
+}
+
+main.home .start-line .start-line-dot {
+  grid-row: 1 / 4;
+  margin: 0;
+}
+
+main.home .start-line h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.0625rem;
+}
+
+main.home .start-line p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+main.home .start-line p + p {
+  margin-block-start: 0.35rem;
+}
+
+main.home .start-line > li:not(.start-line-track) + li::before {
+  content: '←';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: -1.85rem;
+  translate: 0 -50%;
+  color: var(--accent);
+  font-size: 1.25rem;
+}
+
+[dir='ltr'] main.home .start-line > li:not(.start-line-track) + li::before {
+  content: '→';
+}
+
+main.home .start-line > li:not(.start-line-track) {
+  position: relative;
+}
+
+.start-unknown {
+  inline-size: min(100%, 56rem);
+  margin-inline: auto;
+  border: 1px solid rgb(241 237 231 / 0.1);
+  border-radius: 0.75rem;
+  background: #0d0e10;
+  text-align: start;
+}
+
+.start-unknown summary {
+  padding: 0.75rem 1rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.start-unknown p {
+  margin: 0;
+  padding: 0 1rem 1rem;
+  color: var(--faint);
+  line-height: 1.7;
+}
+
+@media (max-width: 860px) {
+  main.home .start-line > li:not(.start-line-track) + li::before {
+    content: '↓';
+    inset-block-start: -1.9rem;
+    inset-inline-start: 50%;
+    translate: 50% 0;
+  }
+}
+
+/* SHORTER PARTS, WIDER USE (2026-11-28, owner: "use the width so the page is shorter, people need to see it"): less
+   room between parts, the build window and the comparison drawn a little smaller, and the start part laid out side by
+   side - the two steps beside the message window - under its centred title. */
+main.home {
+  --part-top: clamp(4rem, 6.5vw, 5.25rem);
+  --part-bottom: clamp(1.75rem, 3vw, 2.75rem);
+  --head-gap: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+main.home > section:not(#intro)::before {
+  block-size: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+main.home > section:not(#intro)::after {
+  inset-block-start: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+main.home .hero {
+  padding-block-start: calc(var(--bar, 76px) + clamp(1.5rem, 4vw, 2.75rem));
+  row-gap: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+main.home .show-panel .show-picture {
+  max-inline-size: 60rem;
+  margin-inline: auto;
+}
+
+.vs .dash {
+  block-size: 23em;
+}
+
+@media (min-width: 961px) {
+  main.home .start-split {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 56rem);
+    justify-content: center;
+    column-gap: 2.5rem;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  main.home .start-split > .start-side {
+    display: contents;
+  }
+
+  main.home .start-split > .start-side > :not(.start-line) {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  main.home .start-split > .start-side > .start-line {
+    grid-column: 1;
+    grid-row: 4 / span 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+    align-self: center;
+  }
+
+  main.home .start-split > .start-stage {
+    grid-column: 2;
+    grid-row: 4;
+    inline-size: 100%;
+  }
+
+  main.home .start-split > .start-unknown {
+    grid-column: 2;
+    grid-row: 5;
+    margin-block-start: 1rem;
+  }
+
+  main.home .start-line > li:not(.start-line-track) + li::before {
+    content: '↓';
+    inset-block-start: -1.85rem;
+    inset-inline-start: 50%;
+    translate: 50% 0;
+  }
+
+  main.home .start-stage .float-card.is-a {
+    inset-inline-start: auto;
+    inset-inline-end: -3.5rem;
+    inset-block: auto 4rem;
+  }
+
+  main.home .start-stage .float-card.is-b {
+    inset-inline-end: -3.5rem;
+    inset-block: -2.5rem auto;
+  }
+}
+
+/* ORANGE ONLY ON BUTTONS (2026-11-28, owner's request): the windows, picked answers, plan roots, ready cards, the
+   message box and the floating cards lose their orange edges and washes; what you can press keeps the orange. */
+main.home .chat {
+  border-color: rgb(241 237 231 / 0.16);
+}
+
+main.home :is(.ce-ask li.is-pick, .chat.is-playing .ce-ask.is-picked li.is-pick, .jp-ask li.is-pick, .pp-options .is-pick) {
+  border-color: rgb(241 237 231 / 0.32);
+  background: rgb(241 237 231 / 0.08);
+}
+
+main.home :is(.cv-node.is-root, .pp-node.is-root) {
+  border-color: rgb(25 171 171 / 0.55);
+  background: rgb(25 171 171 / 0.1);
+}
+
+main.home :is(.ce-ready, .ce-ready.is-rich) {
+  border-color: rgb(241 237 231 / 0.14);
+}
+
+main.home .start-window::before {
+  content: none;
+}
+
+main.home .start-message {
+  border-color: rgb(241 237 231 / 0.16);
+  box-shadow: none;
+}
+
+main.home .sw-ask {
+  border-color: rgb(241 237 231 / 0.16);
+  background: #1a1a18;
+}
+
+main.home :is(.float-card, .hero-proof) {
+  border-color: rgb(241 237 231 / 0.16);
+}
+
+main.home .fd-mark {
+  border-color: rgb(241 237 231 / 0.16);
+  box-shadow: none;
+}
+
+/* In the start window, Claude thinks before it asks to run the install: "Thinking…" shows first, then the ask, then
+   the yes and the done line (one loop of eight seconds, while the part is on screen). */
+.sw-think {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+
+.sw-think i {
+  color: #d97757;
+  font-style: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .start-split.is-alive .sw-think {
+    animation: sw-think 8s ease infinite;
+  }
+
+  .start-split.is-alive .sw-think i {
+    display: inline-block;
+    animation: sw-spin 1.2s linear infinite;
+  }
+
+  @keyframes sw-think {
+    0%,
+    2% {
+      opacity: 0;
+    }
+
+    5%,
+    15% {
+      opacity: 1;
+    }
+
+    18%,
+    100% {
+      opacity: 0;
+      block-size: 0;
+      margin-block-end: -0.5rem;
+    }
+  }
+
+  @keyframes sw-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .start-split.is-alive .sw-ask {
+    animation-name: sw-ask-late;
+  }
+
+  @keyframes sw-ask-late {
+    0%,
+    18% {
+      opacity: 0;
+      transform: translateY(0.4rem);
+    }
+
+    25%,
+    92% {
+      opacity: 1;
+      transform: none;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+/* The two steps as one short road: big numbers joined by a line, no boxes. */
+@media (min-width: 961px) {
+  main.home .start-line > li:not(.start-line-track) {
+    padding: 0 0 0 0;
+    border: 0;
+    background: none;
+  }
+
+  main.home .start-line .start-line-dot {
+    display: grid;
+    place-items: center;
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+  }
+
+  main.home .start-line > li:not(.start-line-track) + li::before {
+    content: '';
+    inset-block-start: -2.25rem;
+    inset-inline-start: 1.2rem;
+    translate: 50% 0;
+    inline-size: 2px;
+    block-size: 2rem;
+    border-radius: 1px;
+    background: linear-gradient(180deg, rgb(241 237 231 / 0.1), rgb(241 237 231 / 0.35));
+  }
+
+  [dir='ltr'] main.home .start-line > li:not(.start-line-track) + li::before {
+    content: '';
+    translate: -50% 0;
+  }
+
+  main.home .start-line h3 {
+    font-size: 1.125rem;
+  }
 }

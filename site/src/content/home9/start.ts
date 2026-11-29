@@ -34,11 +34,11 @@ export const installMessage = t(
 export const installFlow: { title: ReturnType<typeof t>; text: ReturnType<typeof t>; copy?: ReturnType<typeof t> | string }[] = [
   {
     title: t('Open a folder in the Claude app', 'افتح مجلدا في تطبيق Claude'),
-    text: t('Make a new empty folder on your computer, for example “my-shop”. Open the Claude app, choose Code, and pick the folder with the folder button.', 'أنشئ مجلدا جديدا فارغا على حاسوبك، مثل «متجري». افتح تطبيق ⁦Claude⁩، واختر ⁦Code⁩، واختر المجلد من زر المجلد.'),
+    text: t('An empty folder, like “my-shop”, picked in the Code tab.', 'مجلد فارغ مثل «متجري»، تختاره من تبويب ⁦Code⁩.'),
   },
   {
     title: t('Send Claude this message', 'أرسل هذه الرسالة إلى Claude'),
-    text: t('Copy it, paste it into the message box and send it. Claude Code asks permission before each command: allow the ones in this message and the jq, Node or git installs Claude proposes. If a command you do not recognise appears, press Deny and ask Claude why. When it asks what you are doing, choose “New project”.', 'انسخها، والصقها في خانة الرسائل وأرسلها. يسألك ⁦Claude Code⁩ إذنك قبل كل أمر: اسمح بالأوامر التي في هذه الرسالة وبأوامر تثبيت ⁦jq⁩ أو ⁦Node⁩ أو ⁦git⁩ التي يقترحها ⁦Claude⁩. وإن ظهر أمر لا تعرفه فاضغط «رفض» واسأل ⁦Claude⁩ لماذا يحتاجه. وعندما يسألك ماذا تفعل، اختر «مشروع جديد».'),
+    text: t('Copy, paste, send. Allow what Claude asks to run, then pick “New project”.', 'انسخها والصقها وأرسلها. اسمح بما يطلب ⁦Claude⁩ تشغيله، ثم اختر «مشروع جديد».'),
     copy: installMessage,
   },
 ]

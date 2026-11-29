@@ -5,6 +5,7 @@
 // pointing at or tapping a card holds it. The facts come from the verified starters (content/home9/foundation.ts).
 import '../../styles/home9/foundation.css'
 import SectionMark from './SectionMark.astro'
+import { floats as fl } from '../../content/home9/floats.ts'
 import { foundation as f } from '../../content/home9/foundation.ts'
 import type { Locale } from '../../content/types.ts'
 
@@ -80,6 +81,11 @@ const tree = ['src/features/orders/', 'src/features/customers/', 'src/shared/ui 
     }
 
     <div class="fd-core" aria-hidden="true">
+      <div class="float-card is-next">
+        <p class="fc-head"><i>+</i>{fl.next.head[locale]}</p>
+        <code dir="ltr">{fl.next.path}</code>
+        <ul>{fl.next.rows.map((row) => <li><span>{row[locale]}</span><b>✓</b></li>)}</ul>
+      </div>
       <svg class="fd-mark" viewBox="0 0 64 64">
         {blocks.map((b, i) => <rect class={`b${i + 1}`} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />)}
       </svg>

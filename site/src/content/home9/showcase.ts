@@ -116,6 +116,7 @@ export const installWords = {
   /** The Claude app around the message: its two tabs, and what happens after you send. */
   tabs: [t('Chat', 'Chat'), t('Code', 'Code')],
   branch: 'main',
+  thinking: t('Thinking…', 'يفكر…'),
   asks: t('Claude wants to run', 'يريد Claude تشغيل'),
   allow: t('Allow', 'اسمح'),
   deny: t('Deny', 'ارفض'),
@@ -129,6 +130,8 @@ export const installWords = {
     t('Claude installs the small helper programs for you, after you say yes.', 'يثبّت ⁦Claude⁩ البرامج المساعدة الصغيرة لك بعد موافقتك.'),
   ],
   helpers: t('Claude checks that jq, Node and git are on your computer and helps you install them if they are not. Claude’s plans and prices are set by Anthropic, not by this kit.', 'يتأكد ⁦Claude⁩ أن ⁦jq⁩ و⁦Node⁩ و⁦git⁩ على حاسوبك ويساعدك في تثبيتها إن لم تكن. وخطط ⁦Claude⁩ وأسعارها تحددها ⁦Anthropic⁩ لا الإضافة.'),
+  unknownTitle: t('A command you do not know?', 'ظهر أمر لا تعرفه؟'),
+  unknownText: t('Claude Code asks before every command. Allow the ones in this message and the jq, Node or git installs it proposes. For anything else you do not recognise, press Deny and ask Claude why it needs it.', 'يسألك ⁦Claude Code⁩ قبل كل أمر. اسمح بأوامر هذه الرسالة وبتثبيت ⁦jq⁩ أو ⁦Node⁩ أو ⁦git⁩ الذي يقترحه. وإن ظهر أمر آخر لا تعرفه فاضغط «رفض» واسأل ⁦Claude⁩ لماذا يحتاجه.'),
   moreTitle: t('Notes before you start', 'ملاحظات قبل أن تبدأ'),
   windows: t('You can use it on Windows. Some of the safety checks were only tried by hand there, so some may not work as expected: keep a copy of any important file.', 'تستطيع استخدامها على ويندوز. وبعض فحوص الأمان جُرّبت يدويا هناك فقط، فقد لا يعمل بعضها كما هو متوقع: احتفظ بنسخة من أي ملف مهم.'),
   reopen: t('If Claude installs jq for you, close the Claude app and open it again, then send: “Continue setting up my project.”', 'وإن ثبّت ⁦Claude⁩ أداة ⁦jq⁩ لك، فأغلق تطبيق ⁦Claude⁩ وافتحه من جديد، ثم أرسل: «تابع تجهيز مشروعي».'),
