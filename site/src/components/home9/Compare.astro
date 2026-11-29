@@ -23,6 +23,12 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
     <p>{w.lead[locale]}</p>
   </div>
 
+  <p class="column vs-key">
+    <span>{w.keyLead[locale]}</span>
+    <b class="is-bad"><i aria-hidden="true">✕</i>{w.keyBad[locale]}</b>
+    <b class="is-good"><i aria-hidden="true">✓</i>{w.keyGood[locale]}</b>
+  </p>
+
   <div class="column vs" data-alive data-aim="vs">
     <figure class="vs-side is-bad" data-vs>
       <div class="float-card is-alone" aria-hidden="true">

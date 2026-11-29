@@ -205,8 +205,11 @@ export const compare = {
     colTotal: t('Total', 'المبلغ'),
     week: t('Orders this week', 'طلبات هذا الأسبوع'),
     owner: t('Layla · manager', 'ليلى · مديرة'),
-    aloneSub: t('no kit', 'بدون الإضافة'),
-    withSub: t('the kit checked it', 'الإضافة فحصته'),
+    aloneSub: t('without the kit', 'بدون واجهة'),
+    keyLead: t('The same request, twice:', 'نفس الطلب، مرتين:'),
+    keyBad: t('Left: Claude alone, without the kit', 'يمين: Claude وحده، بدون واجهة'),
+    keyGood: t('Right: Claude with Wajiha Kit', 'يسار: Claude مع واجهة'),
+    withSub: t('with Wajiha Kit, checked', 'مع واجهة، وفحصته'),
     claudeSays: t('Done! Your dashboard is ready ✓', 'تم! لوحتك جاهزة ✓'),
     checked: t('Checked by Wajiha Kit', 'فحصته واجهة'),
     badNotes: [

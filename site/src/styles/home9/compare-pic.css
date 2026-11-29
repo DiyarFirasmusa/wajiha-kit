@@ -654,3 +654,67 @@
     animation: none;
   }
 }
+
+/* WHICH IS WHICH, AT A GLANCE (2026-11-29, owner: tell the visitor quickly which side is without and which is with):
+   a key above the two sides, and each side's own name in a coloured tag. The broken side's console is Claude's alone,
+   so its header carries Claude's name, not the kit's. */
+.vs-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 0.75rem;
+  margin-block: 0.5rem 1.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.vs-key b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.vs-key b i {
+  font-style: normal;
+}
+
+.vs-key .is-bad {
+  border-color: rgb(229 83 75 / 0.45);
+  background: rgb(229 83 75 / 0.1);
+  color: #f08a83;
+}
+
+.vs-key .is-good {
+  border-color: rgb(25 171 171 / 0.45);
+  background: rgb(25 171 171 / 0.1);
+  color: #5fd0d0;
+}
+
+.vs-side.is-bad .vs-label small,
+.vs-side.is-good .vs-label small {
+  justify-self: start;
+  margin-block-start: 0.2rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.vs-side.is-bad .vs-label small {
+  background: rgb(229 83 75 / 0.14);
+  color: #f08a83;
+}
+
+.vs-side.is-good .vs-label small {
+  background: rgb(25 171 171 / 0.14);
+  color: #5fd0d0;
+}
+
+.wj-brand.is-alone .ba-spark {
+  color: #d97757;
+  font-style: normal;
+}

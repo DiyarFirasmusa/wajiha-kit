@@ -7,7 +7,7 @@ import type { Locale } from '../../content/types.ts'
 
 interface Props {
   locale: Locale
-  /** A console whose work broke says so in its header. */
+  /** A console whose work broke says so in its header, and it is Claude's alone: the kit was not there. */
   failed?: boolean
 }
 
@@ -15,10 +15,16 @@ const { locale, failed = false } = Astro.props
 ---
 
 <div class="chat-bar wj-head" aria-hidden="true">
-  <span class="wj-brand">
-    <svg viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>
-    <b>{w.name[locale]}</b>
-  </span>
+  {
+    failed ? (
+      <span class="wj-brand is-alone"><i class="ba-spark">✻</i><b>Claude</b></span>
+    ) : (
+      <span class="wj-brand">
+        <svg viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>
+        <b>{w.name[locale]}</b>
+      </span>
+    )
+  }
   <span class="wj-project" dir="ltr">{w.project} <i>/</i> {w.branch}</span>
   <span class="wj-clock" dir="ltr"><b data-wj-step></b><i data-wj-time></i></span>
   <span class:list={['wj-state', { 'is-failed': failed }]}><i></i><span class="wj-ready">{failed ? w.failed[locale] : w.ready[locale]}</span><span class="wj-busy">{w.working[locale]}</span></span>
