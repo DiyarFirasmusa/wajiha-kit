@@ -42,8 +42,9 @@ export function initRoad(signal: AbortSignal): void {
       return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 }
     })
     const [a, b, c, dd, e, f] = at as [Point, Point, Point, Point, Point, Point]
-    // From your last step the line turns round the end of its words, runs back under them, goes down the lane between
-    // Claude's second and third windows, under the first window and into its number - one line, never cut, inside the part.
+    // From your last step the line curves round the end of its words, sweeps across to the lane between Claude's second
+    // and third windows, wiggles down it and sweeps under the windows into Claude's first number - one line, never
+    // cut, curves only, inside the part.
     const side = c.x < a.x ? -1 : 1
     const rect = (el: Element | null | undefined): DOMRect => el!.getBoundingClientRect()
     const words = [...stops[2]!.querySelectorAll('.path-label strong, .path-label p')].map((el) => rect(el))
@@ -57,7 +58,9 @@ export function initRoad(signal: AbortSignal): void {
     const lane = (side < 0 ? win5.right + win6.left : win5.left + win6.right) / 2 - box.left
     const mid = (textBottom + win4.top - box.top) / 2
     const under = win4.bottom - box.top + 14
-    const r = 14
+    const side3 = (c.y + textBottom) / 2
+    const laneTop = win4.top - box.top + 26
+    const laneEnd = win4.bottom - box.top - 6
     const begin = { x: a.x - side * 46, y: a.y }
     const end = { x: f.x - side * 46, y: f.y }
 
@@ -69,12 +72,11 @@ export function initRoad(signal: AbortSignal): void {
       `M${begin.x} ${begin.y} L${a.x} ${a.y}`,
       wave(a, b, -18),
       wave(b, c, -18),
-      `L${out - side * r} ${c.y} Q${out} ${c.y} ${out} ${c.y + r}`,
-      `L${out} ${mid - r} Q${out} ${mid} ${out - side * r} ${mid}`,
-      `L${lane + side * r} ${mid} Q${lane} ${mid} ${lane} ${mid + r}`,
-      `L${lane} ${under - r} Q${lane} ${under} ${lane + side * r} ${under}`,
-      `L${dd.x - side * r} ${under} Q${dd.x} ${under} ${dd.x} ${under + r}`,
-      `L${dd.x} ${dd.y}`,
+      // Curves only, no straight runs (owner): round the words, across to the lane, a wiggle down it, under to 4.
+      `C${c.x + side * 30} ${c.y} ${out} ${c.y + 18} ${out} ${side3}`,
+      `C${out} ${mid + 14} ${lane} ${mid - 14} ${lane} ${laneTop}`,
+      `C${lane + 7} ${laneTop + (laneEnd - laneTop) / 3} ${lane - 7} ${laneTop + ((laneEnd - laneTop) * 2) / 3} ${lane} ${laneEnd}`,
+      `C${lane} ${under + 22} ${dd.x} ${under - 18} ${dd.x} ${dd.y}`,
       wave(dd, e, 18),
       wave(e, f, 18),
       `L${end.x} ${end.y}`,
@@ -104,8 +106,7 @@ export function initRoad(signal: AbortSignal): void {
     const pairs: [Point, Point, boolean][] = [[a, b, true], [b, c, true], [dd, e, false], [e, f, false]]
     const heads = [
       ...pairs.map(([p, q, you]) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 + (you ? -13.5 : 13.5), turn: q.x < p.x ? 180 : 0, you })),
-      { x: (out + lane) / 2, y: mid, turn: -side < 0 ? 180 : 0, you: true },
-      { x: lane, y: (mid + under) / 2, turn: 90, you: false },
+      { x: lane, y: (laneTop + laneEnd) / 2, turn: 90, you: false },
       { x: end.x + 2 * -side, y: end.y, turn: -side < 0 ? 180 : 0, you: false },
     ]
     for (const head of heads) {
