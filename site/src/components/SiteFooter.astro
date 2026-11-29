@@ -6,6 +6,7 @@ import { content } from '../content/index.ts'
 import type { Locale } from '../content/types.ts'
 import { pageUrl, routeUrl } from '../lib/links.ts'
 import { REPO_URL, version } from '../lib/plugin.ts'
+import '../styles/chrome-console.css'
 
 interface Props {
   locale: Locale
@@ -22,6 +23,7 @@ const words = {
   legal: t('Legal', 'قانوني'),
   by: t('Made by', 'صنعها'),
   rights: t('The code is released under the MIT licence.', 'الكود منشور برخصة ⁦MIT⁩.'),
+  state: t('Free · MIT', 'مجانية · MIT'),
   independent: t('An independent project, not made or endorsed by Anthropic. Claude is a name of Anthropic.', 'مشروع مستقل، لم تصنعه ⁦Anthropic⁩ ولم تزكّه. و⁦Claude⁩ اسم تملكه ⁦Anthropic⁩.'),
 }
 const siteLinks = t('Site links', 'روابط الموقع')
@@ -45,6 +47,15 @@ const columns = [
 ---
 
 <footer class="foot">
+  <div class="foot-window">
+  <div class="foot-bar" aria-hidden="true">
+    <span class="foot-bar-brand">
+      <svg viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>
+      <bdi>{locale === 'ar' ? 'واجهة' : 'Wajiha Kit'}</bdi>
+    </span>
+    <code dir="ltr">wajiha-kit / main</code>
+    <span class="foot-state"><i></i>{words.state[locale]}</span>
+  </div>
   <div class="foot-top">
     <div class="foot-brand">
       <a class="foot-logo" href={home}>
@@ -75,5 +86,6 @@ const columns = [
     </p>
     <p>{words.independent[locale]}</p>
     <p class="foot-version" dir="ltr">Wajiha Kit v{version}</p>
+  </div>
   </div>
 </footer>

@@ -6,6 +6,7 @@ import type { Locale } from '../content/types.ts'
 import { pageUrl, routeUrl } from '../lib/links.ts'
 import { version } from '../lib/plugin.ts'
 import type { Route } from '../lib/routes.ts'
+import '../styles/chrome-console.css'
 
 interface Props {
   locale: Locale
@@ -19,8 +20,11 @@ const home = route.kind === 'home'
 const start = home ? '' : routeUrl(locale, { kind: 'home' })
 const PARENT = { home: undefined, skill: 'skills', agent: 'agents', rule: 'rules', hook: 'checks' } as const
 const current: PageId | undefined = route.kind === 'page' ? route.id : PARENT[route.kind]
+// Every part of the home page, numbered as each part's own mark numbers it (the fifth, Start, is the button).
 const places = [
   ['builds', t('What you can build', 'ماذا تبني')],
+  ['why', t('Compare', 'قارن')],
+  ['foundation', t('Foundation', 'الأساس')],
   ['example', t('How it works', 'كيف تعمل')],
 ] as const
 // On a guide page the header serves the guide: a search over every page, and the pages people come back to.
@@ -59,7 +63,7 @@ const searchWords = {
   }
   <nav class="top-nav" aria-label={chrome.sections}>
     {home
-      ? places.map(([id, name]) => <a href={`${start}#${id}`}>{name[locale]}</a>)
+      ? places.map(([id, name], i) => <a href={`${start}#${id}`}><small dir="ltr">{i + 1}</small>{name[locale]}</a>)
       : guideLinks.map(([href, name]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{name[locale]}</a>)}
     <a class="nav-docs" href={pageUrl(locale, 'docs')} aria-current={Astro.url.pathname === pageUrl(locale, 'docs') ? 'page' : undefined}>{PAGES.docs.name[locale]}</a>
   </nav>

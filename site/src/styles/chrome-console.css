@@ -1,0 +1,167 @@
+/* THE HEADER AND FOOTER IN THE PAGE'S OWN LOOK (2026-11-29, owner: develop them to match the design).
+   Header: once the page moves it lifts into a floating bar drawn like the consoles' own header - rounded, a thin edge,
+   the dark console ground - with the reading line along its foot; its links name every part of the home page with the
+   part's number, as each part's own mark does. Footer: a console window - the kit's header strip on top (mark, name,
+   wajiha-kit / main, its state), the links inside, and the closing line as its status bar. Loaded from Header.astro
+   and SiteFooter.astro. */
+
+/* ---------- Header ---------- */
+.top-nav a small {
+  margin-inline-end: 0.4rem;
+  color: var(--faint, #77736d);
+  font: 600 0.6875rem / 1 var(--code, ui-monospace, monospace);
+  transition: color 0.3s;
+}
+
+.top-nav a:hover small,
+.top-nav a[aria-current] small {
+  color: #5fd0d0;
+}
+
+body:has(main.home) .top {
+  transition:
+    inset 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    padding 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.45s,
+    border-radius 0.45s,
+    background-color 0.45s,
+    box-shadow 0.45s;
+  border: 1px solid transparent;
+}
+
+@media (width >= 80rem) {
+  body:has(main.home) .top.is-scrolled {
+    inset-block-start: 0.6rem;
+    inset-inline: max(1rem, calc(var(--edge) - 1.25rem));
+    height: calc(var(--bar) - 0.9rem);
+    padding-inline: 1.1rem 0.5rem;
+    border-color: rgb(241 237 231 / 0.1);
+    border-radius: 1rem;
+    background: rgb(20 20 19 / 0.9);
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.95);
+    backdrop-filter: blur(14px);
+  }
+
+  [dir='rtl'] body:has(main.home) .top.is-scrolled {
+    padding-inline: 1.1rem 0.5rem;
+  }
+
+  body:has(main.home) .top.is-scrolled .progress {
+    inset-inline: 1rem;
+    inset-block-end: -1px;
+    border-radius: 2px;
+  }
+
+  body:has(main.home) .top.is-scrolled .top-install {
+    min-height: 2.4rem;
+  }
+}
+
+/* ---------- Footer ---------- */
+.foot-window {
+  overflow: hidden;
+  border: 1px solid rgb(241 237 231 / 0.1);
+  border-radius: 1.1rem;
+  background: rgb(20 20 19 / 0.92);
+  box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.9);
+}
+
+.foot-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 1.1rem;
+  border-block-end: 1px solid rgb(241 237 231 / 0.08);
+  background: #171716;
+}
+
+.foot-bar .foot-bar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #f1ede7;
+  font-weight: 700;
+}
+
+.foot-bar svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+.foot-bar code {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgb(241 237 231 / 0.1);
+  border-radius: 0.5rem;
+  color: #96938d;
+  font: 0.75rem var(--code, ui-monospace, monospace);
+}
+
+.foot-bar .foot-state {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-inline-start: auto;
+  color: #5fd0d0;
+  font-size: 0.8125rem;
+}
+
+.foot-bar .foot-state i {
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 0.1rem;
+  background: #19abab;
+}
+
+.foot-window .foot-top {
+  margin: 0;
+  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem);
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.foot-window .foot-bottom {
+  margin: 0;
+  padding: 0.75rem 1.1rem;
+  border: 0;
+  border-block-start: 1px solid rgb(241 237 231 / 0.08);
+  border-radius: 0;
+  background: #101010;
+}
+
+.foot-window .foot-bottom p {
+  font: 0.75rem var(--code, ui-monospace, monospace);
+}
+
+.foot-columns a {
+  transition:
+    color 0.25s,
+    translate 0.25s;
+}
+
+.foot-columns a:hover {
+  color: #f1ede7;
+  translate: -3px 0;
+}
+
+[dir='rtl'] .foot-columns a:hover {
+  translate: 3px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .foot-bar .foot-state i {
+    animation: foot-blink 2.4s ease-in-out infinite;
+  }
+
+  @keyframes foot-blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* The strip on top already carries the mark and the name. */
+.foot-window .foot-logo {
+  display: none;
+}
