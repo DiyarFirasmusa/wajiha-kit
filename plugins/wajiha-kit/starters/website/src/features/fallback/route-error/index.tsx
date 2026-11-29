@@ -9,7 +9,7 @@ export function DefaultCatchBoundary({ reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <Container className="py-section" role="alert">
-      <h1 className="text-4xl">{t('error.errorTitle')}</h1>
+      <h1 className="text-4xl">{t('error.errorHeading')}</h1>
       <p className="text-muted mt-4 max-w-prose text-lg">{t('error.errorText')}</p>
       <button
         type="button"

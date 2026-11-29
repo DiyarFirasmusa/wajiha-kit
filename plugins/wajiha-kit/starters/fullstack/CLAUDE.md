@@ -119,8 +119,8 @@ every request answers 401. `blocked`: the login answers 401. The mock enforces p
 ## When a second feature needs a piece of another
 
 Features never import each other. When a second feature needs a component, hook or helper that lives in one
-feature, promote it in one change: move the file (and its test) to `src/shared/components/`, `src/shared/hooks/`
-or `src/shared/utils/`; give it plain props (no feature types, no feature locale keys: it takes text as props, or its
+feature, promote it in one change: move the file (and its test) to `src/components/common/` (UI) or `src/shared/` (hooks,
+utils: no UI); give it plain props (no feature types, no feature locale keys: it takes text as props, or its
 keys move to `src/shared/locales/`); update the first feature's import; then use it from the second. Never copy it,
 and never import across features "just this once". Three copies of one small frame is the signal to promote it.
 

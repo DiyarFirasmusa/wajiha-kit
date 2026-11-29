@@ -31,7 +31,7 @@ test.describe('every page renders in the project language and fits the screen', 
     const response = await open(NOT_FOUND_PATH);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('banner')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('error.notFoundTitle'));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('error.notFoundHeading'));
     await page.getByRole('main').getByRole('link').first().click();
     await expect(page).toHaveURL(new RegExp(`/${language}$`));
   });

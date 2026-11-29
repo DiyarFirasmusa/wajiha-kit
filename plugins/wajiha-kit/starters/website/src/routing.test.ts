@@ -2,7 +2,10 @@
 // carry, and what the root head puts in the title and robots meta. This is what makes a 404 for an unmatched
 // URL keep its title and `noindex`, without reading any private router field (see failed-page.ts).
 import { describe, expect, it } from 'vitest';
+import { siteName } from '@/config/site.config';
 import { ARTICLE_META } from '@/content/articles.data';
+import { getFixedT } from '@/shared/lib/i18n/create-i18n';
+import { DEFAULT_LOCALE, localeFromPath } from '@/shared/lib/i18n/languages';
 import { loadRoute as load } from '@/test/load-route';
 
 describe('route tree', () => {
@@ -22,8 +25,9 @@ describe('route tree', () => {
       expect(result.matches.find((match) => match.status === 'notFound')?.routeId, path).toBe(
         '/$locale/$',
       );
+      const locale = localeFromPath(path) ?? DEFAULT_LOCALE;
       expect(result.title, path).toEqual({
-        title: path.startsWith('/ar') ? 'الصفحة غير موجودة' : 'Page not found',
+        title: `${getFixedT(locale)('error.notFoundTitle')} | ${siteName(locale)}`,
       });
       expect(result.robots, path).toEqual({ name: 'robots', content: 'noindex, nofollow' });
     }
