@@ -211,8 +211,8 @@ main.home .start-line .start-line-dot {
 }
 
 /* THE HEADER for the centred page: the name on one side, the places in a pill in the very middle, the language and
-   "Start" on the other side. Once you scroll it becomes one floating bar in the middle column, the same width as the
-   parts under it. Only on the home page; the guide keeps its own header with search. */
+   "Start" on the other side. Once you scroll it becomes one floating bar in the middle column. The places have no box
+   of their own (owner's request). Only on the home page; the guide keeps its own header with search. */
 @media (min-width: 961px) {
 body:has(main.home) .top {
     display: grid;
@@ -238,9 +238,6 @@ body:has(main.home) .top {
     display: flex;
     gap: 0.25rem;
     padding: 0.3rem;
-    border: 1px solid rgb(241 237 231 / 0.12);
-    border-radius: 0.75rem;
-    background: rgb(20 20 19 / 0.7);
   }
   
   body:has(main.home) .top .top-nav a {
@@ -288,18 +285,27 @@ body:has(main.home) .top {
   }
 }
 
-/* Scrolled: one floating bar in the middle. */
+/* The bar always has the same place and size - the middle column, a little below the top - so scrolling never moves
+   it: only its ground and edge fade in once you scroll (colour changes, no layout change, so nothing jumps). */
 @media (min-width: 961px) {
+  body:has(main.home) .top,
   body:has(main.home) .top.is-scrolled {
     inset-inline: max(1rem, calc((100% - 72rem) / 2));
     inset-block-start: 0.75rem;
     max-inline-size: 72rem;
     padding-inline: 1rem;
-    border: 1px solid rgb(241 237 231 / 0.12);
+    border: 1px solid transparent;
     border-radius: 1rem;
-    background: rgb(12 12 11 / 0.82);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background-color: transparent;
+    box-shadow: none;
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease;
+  }
+
+  body:has(main.home) .top.is-scrolled {
+    border-color: rgb(241 237 231 / 0.12);
+    background-color: rgb(12 12 11 / 0.88);
   }
 }
 

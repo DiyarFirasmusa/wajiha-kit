@@ -7,7 +7,8 @@ import { all } from './dom.ts'
  * - flip: the "start" window and the "what you can build" window turn in from their side;
  * - turn: the comparison window turns in from the other side;
  * - step: the six windows of "how it works" come up one after another;
- * - leave: the opening screen's window leans back a little as you scroll away from it.
+ * - leave: a window leans back a little as you scroll away from it (no longer used on the home page: the opening
+ *   chat stays still, owner's request 2026-11-28).
  * For a visitor who asked for less motion nothing is marked, so nothing moves.
  */
 const kinds: [string, string][] = [
@@ -20,7 +21,6 @@ const kinds: [string, string][] = [
   ['main.home #example > .section-head', 'rise'],
   ['main.home #foundation .fd-head', 'rise'],
   ['main.home #example .path-stop', 'step'],
-  ['main.home #intro .hero-side', 'leave'],
   ['main.doc .doc-article > section.block', 'rise'],
   ['main.doc .doc-article > .finder', 'rise'],
   ['main.doc .doc-article > .pager', 'rise'],

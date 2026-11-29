@@ -5,8 +5,8 @@ export const home = {
   // The goal of the kit, said first: the smallest ask, the best result.
   title: t('A tidy, fast frontend you can keep building on.', 'واجهة مرتبة وسريعة، تبني عليها بثقة.'),
   lead: t(
-    'For vibe coders and backend developers. Claude builds your website or dashboard on one fixed, clean structure, checks it with tests and a reviewer, and leaves you code you can read and maintain.',
-    'لمن يبني بالذكاء الاصطناعي ولمطوري الباك إند. يبني ⁦Claude⁩ موقعك أو لوحة تحكمك على هيكل ثابت ونظيف، ويفحصه بالاختبارات ومراجِع، ويترك لك كودا تقرؤه وتصونه.',
+    'For people who build with AI. Claude builds your website or dashboard on one fixed, clean structure, checks it with tests and a reviewer, and leaves you code you can read and maintain.',
+    'لمن يبني بالذكاء الاصطناعي. يبني ⁦Claude⁩ موقعك أو لوحة تحكمك على هيكل ثابت ونظيف، ويفحصه بالاختبارات ومراجِع، ويترك لك كودا تقرؤه وتصونه.',
   ),
   // Ask simply, get it built well, get it checked: one line each.
   points: [
