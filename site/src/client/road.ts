@@ -24,20 +24,25 @@ export function initRoad(signal: AbortSignal): void {
       return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, r: r.width / 2 }
     })
     const [a, b, c, d, e, f] = at as [typeof at[0], typeof at[0], typeof at[0], typeof at[0], typeof at[0], typeof at[0]]
-    // The turn runs down the outside margin of the part (the road's own room beside the windows), on the side the
-    // rows end on, so it never crosses a window or its words.
+    // The road flows: between two numbers in a row it dips in a soft wave, and the turn from the top row to the
+    // bottom one is one wide, rounded curve that stays inside the part (in the narrow room beside the windows).
     const out = c.x < b.x ? -1 : 1
-    const room = parseFloat(getComputedStyle(path).paddingInlineStart) || 72
+    const room = parseFloat(getComputedStyle(path).paddingInlineStart) || 24
     const edge = out < 0 ? room / 2 : box.width - room / 2
-    const bend = 22
+    const wave = (p: typeof a, q: typeof a, up: number): string => {
+      const mid = (p.x + q.x) / 2
+      return `C${(p.x + mid) / 2} ${p.y + up} ${(mid + q.x) / 2} ${q.y + up} ${q.x} ${q.y}`
+    }
+    const reach = Math.abs(c.x - edge)
     const road = [
       `M${a.x} ${a.y}`,
-      `L${c.x} ${c.y}`,
-      `L${edge - out * bend} ${c.y}`,
-      `Q${edge} ${c.y} ${edge} ${c.y + bend}`,
-      `L${edge} ${d.y - bend}`,
-      `Q${edge} ${d.y} ${edge - out * bend} ${d.y}`,
-      `L${f.x} ${f.y}`,
+      wave(a, b, -18),
+      wave(b, c, -18),
+      `C${c.x + out * reach} ${c.y} ${edge} ${c.y + 30} ${edge} ${c.y + 70}`,
+      `L${edge} ${d.y - 70}`,
+      `C${edge} ${d.y - 30} ${d.x + out * reach} ${d.y} ${d.x} ${d.y}`,
+      wave(d, e, 18),
+      wave(e, f, 18),
     ].join(' ')
 
     const svg = document.createElementNS(NS, 'svg')
@@ -54,11 +59,11 @@ export function initRoad(signal: AbortSignal): void {
     }
     // One arrow drawing for every link, set halfway between two numbers and turned toward the next one.
     const links: [typeof a, typeof a][] = [[a, b], [b, c], [d, e], [e, f]]
-    const heads = links.map(([from, to]) => ({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2, turn: to.x < from.x ? 180 : 0, you: from === a || from === b }))
+    const heads = links.map(([from, to]) => ({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 + (from === a || from === b ? -13.5 : 13.5), turn: to.x < from.x ? 180 : 0, you: from === a || from === b }))
     heads.push({ x: edge, y: (c.y + d.y) / 2, turn: 90, you: true })
     for (const head of heads) {
       const mark = document.createElementNS(NS, 'path')
-      mark.setAttribute('d', 'M-7 -8 L5 0 L-7 8')
+      mark.setAttribute('d', 'M-6 -7 Q4 0 -6 7')
       mark.setAttribute('class', head.you ? 'road-head is-you' : 'road-head')
       mark.setAttribute('transform', `translate(${head.x} ${head.y}) rotate(${head.turn})`)
       svg.append(mark)

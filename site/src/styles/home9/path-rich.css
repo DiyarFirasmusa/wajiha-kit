@@ -617,10 +617,10 @@
 
   .home .path {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 3.5rem;
+    column-gap: 3rem;
     row-gap: 3.5rem;
     margin-inline: auto;
-    padding-inline: 4.5rem;
+    padding-inline: 2.25rem;
   }
 
   .path-stop:nth-child(3) { grid-area: 1 / 1; }
@@ -677,7 +677,7 @@
   .road-head {
     fill: none;
     stroke: #19abab;
-    stroke-width: 2.5;
+    stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
