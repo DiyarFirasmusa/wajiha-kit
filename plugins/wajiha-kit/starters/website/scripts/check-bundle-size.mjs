@@ -17,6 +17,8 @@ import { gzipSync } from 'node:zlib';
  * which adds the form libraries). The entry has about 4% headroom: each added language costs 0.3 to 1.3 KB of it
  * (all languages are bundled into the entry, see "Performance" in STRUCTURE.md).
  */
+// These are the demo's pages. When a page is removed or renamed (or the default language is not /ar), change
+// this list and NO_FORM_PAGES in the same commit: a page that is gone answers 404 and fails the check.
 const BUDGETS = {
   '/ar': { total: 169_000, entry: 98_000 },
   '/ar/news': { total: 169_000, entry: 98_000 },
@@ -66,6 +68,11 @@ process.on('exit', stop);
 
 async function fetchHtml(path) {
   const response = await fetch(`http://127.0.0.1:${port}${path}`, { redirect: 'manual' });
+  if (response.status === 404) {
+    throw new Error(
+      `${path} answered 404: the page is gone, so remove it from BUDGETS in scripts/check-bundle-size.mjs`,
+    );
+  }
   if (response.status !== 200) {
     throw new Error(`${path} answered ${response.status}`);
   }
@@ -79,7 +86,9 @@ async function waitForServer() {
       throw new Error(`the built server stopped (exit code ${server.exitCode})`);
     }
     try {
-      return await fetchHtml('/ar');
+      // "/" answers a redirect once the server is up; any answer means it is ready.
+      await fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' });
+      return undefined;
     } catch {
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
@@ -109,9 +118,9 @@ const problems = [];
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 
 try {
-  const first = await waitForServer();
+  await waitForServer();
   for (const [path, budget] of Object.entries(BUDGETS)) {
-    const html = path === '/ar' ? first : await fetchHtml(path);
+    const html = await fetchHtml(path);
     let total = 0;
     let entry = 0;
     for (const url of assetsOf(html)) {

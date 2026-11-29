@@ -76,6 +76,10 @@ search validation, `beforeLoad` guards, the `loader` and (website) `head()`.
   No server data in a client store.
 - Derive during render; reset state with a `key` on the entity id; store the id, not the object. External stores use
   `useSyncExternalStore`. Every effect cleans up.
+- oxlint enforces more than the lines above: `react/set-state-in-effect` refuses a `setState` called straight in an
+  effect body (derive the value during render, or set it from the event or subscription callback), and
+  `react/exhaustive-effect-dependencies` with `react/exhaustive-deps` want every value the effect reads in its list
+  (move a function inside the effect or wrap it in `useEffectEvent`, never silence the rule).
 - With Zustand: always subscribe with a selector (`useSettingsStore((state) => state.language)`). A selector that returns a
   new object or array needs `useShallow`, or the component re-renders forever.
 - `use(promise)`: a stable promise (never created in render), a boundary above, no `try`. An update that suspends runs
