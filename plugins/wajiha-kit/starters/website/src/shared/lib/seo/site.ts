@@ -1,4 +1,12 @@
-import { LANGUAGES, LOCALES, DEFAULT_LOCALE, type Locale } from '@/shared/lib/i18n/languages';
+import { toPublicPath } from '@/shared/lib/i18n/address';
+import {
+  ADDRESS,
+  LANGUAGES,
+  LOCALES,
+  DEFAULT_LOCALE,
+  type AddressStyle,
+  type Locale,
+} from '@/shared/lib/i18n/languages';
 
 export type SeoEnv = { siteUrl: string; allowIndexing: boolean };
 
@@ -24,10 +32,15 @@ export function encodePathSegment(segment: string): string {
     .join('');
 }
 
-/** The URL path of a page in a language: ('ar', '/about') gives '/ar/about'; ('ar', '') gives '/ar'. */
-export function localizedPath(locale: Locale, path: string): string {
+/**
+ * The public URL path of a page in a language: ('ar', '/about') gives '/ar/about'; ('ar', '') gives '/ar'. With
+ * another ADDRESS style the default language may lose its prefix and every path may end with a slash.
+ */
+export function localizedPath(locale: Locale, path: string, style: AddressStyle = ADDRESS): string {
   const normalized = normalizePath(path);
-  return normalized === '/' || normalized === '' ? `/${locale}` : `/${locale}${normalized}`;
+  const internal =
+    normalized === '/' || normalized === '' ? `/${locale}` : `/${locale}${normalized}`;
+  return toPublicPath(internal, style);
 }
 
 export function absoluteUrl(siteUrl: string, path: string): string {

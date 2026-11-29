@@ -7,6 +7,19 @@ export type Direction = 'rtl' | 'ltr';
 
 export const DEFAULT_LOCALE: Locale = 'ar';
 
+export type AddressStyle = {
+  /** false: the default language has no URL prefix (/about); the other languages keep theirs (/en/about). */
+  prefixDefault: boolean;
+  /** true: every page URL ends with a slash (/en/about/). */
+  trailingSlash: boolean;
+};
+
+/**
+ * How page URLs are written (see src/shared/lib/i18n/address.ts). Keep the defaults for a new site. Change them to
+ * keep the addresses of an existing site that moves to this foundation, before it is indexed under new ones.
+ */
+export const ADDRESS: AddressStyle = { prefixDefault: true, trailingSlash: false };
+
 export type LanguageInfo = {
   /** The language's own name: what the switcher shows, whatever the page language is. */
   label: string;

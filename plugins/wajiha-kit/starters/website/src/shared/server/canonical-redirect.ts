@@ -4,7 +4,8 @@
 //   - structure: repeated and trailing slashes, the case of the language and the static pages (canonicalPath)
 //   - a slug (the news/<slug> kind of route, one resolver each in SlugRoutes) is matched ignoring case and
 //     redirected to its stored spelling, which is also what canonicalUrl and the sitemap print
-import { isLocale } from '@/shared/lib/i18n/languages';
+import { toInternalPath, toPublicPath } from '@/shared/lib/i18n/address';
+import { ADDRESS, isLocale, type AddressStyle } from '@/shared/lib/i18n/languages';
 import { encodePathSegment } from '@/shared/lib/seo/site';
 import { canonicalPath, isPageRequest } from './security-headers';
 
@@ -77,11 +78,17 @@ export async function canonicalRedirectIfExists(
   url: URL,
   method: string,
   site: CanonicalSite,
+  style: AddressStyle = ADDRESS,
 ): Promise<string | undefined> {
   const { pathname, search } = url;
   if (!isPageRequest(method, pathname)) {
     return undefined;
   }
-  const target = await existingPath(canonicalPath(pathname, site.staticSegments), site);
-  return target === undefined || target === pathname ? undefined : `${target}${search}`;
+  // Work on the internal form (/<language>/...), then write the target in the site's public form.
+  const internal = toInternalPath(pathname.replace(/\/{2,}/g, '/'), style);
+  const target = await existingPath(canonicalPath(internal, site.staticSegments), site);
+  const publicTarget = target === undefined ? undefined : toPublicPath(target, style);
+  return publicTarget === undefined || publicTarget === pathname
+    ? undefined
+    : `${publicTarget}${search}`;
 }
