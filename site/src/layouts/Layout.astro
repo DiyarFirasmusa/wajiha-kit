@@ -10,6 +10,7 @@ import mono from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal
 // Every page's styles. The home page (components/Home.astro) and the guide (components/DocPage.astro) each add
 // their own part; the order between them is set by the cascade layers declared in site.css, not by load order.
 import '../styles/site.css'
+import '../styles/selection.css'
 import { ClientRouter } from 'astro:transitions'
 import { content } from '../content/index.ts'
 import type { Locale } from '../content/types.ts'

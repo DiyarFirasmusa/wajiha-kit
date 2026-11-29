@@ -76,15 +76,6 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
           <span aria-hidden="true" data-status>{w.copy[locale]}</span>
         </button>
         <span class="sr-only" role="status" data-announce></span>
-        <div class="sw-next" aria-hidden="true">
-          <p class="sw-think"><i>✻</i> {w.thinking[locale]}</p>
-          <p class="sw-ask">
-            <span><i>✻</i> {w.asks[locale]}</span>
-            <code dir="ltr">claude plugin install wajiha-kit</code>
-            <span class="sw-choices"><b>{w.allow[locale]}</b><span>{w.deny[locale]}</span></span>
-          </p>
-          <p class="sw-done"><i>✓</i> {w.installed[locale]}</p>
-        </div>
       </div>
     </figure>
     <details class="start-unknown">
