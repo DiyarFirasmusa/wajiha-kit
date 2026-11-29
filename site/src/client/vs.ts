@@ -1,10 +1,10 @@
 import { all } from './dom.ts'
 
 /**
- * The two windows of "Why not just ask an AI?": each note under a window, its numbered mark and the part it points at
+ * The two windows of "Why not just ask an AI?": each numbered mark and the part it points at
  * light together (data-on on the window's figure; the CSS is in home9/compare-pic.css).
  * - While the windows are on screen they walk through 1, 2, 3 by themselves, the two sides together.
- * - Pointing at, tapping or tabbing to a note, a mark or a part lights that one and stops the walk until you leave.
+ * - Pointing at, tapping or tabbing to a mark or a part lights that one and stops the walk until you leave.
  * With less motion nothing walks by itself, but pointing and tapping still light the parts.
  */
 export function initVs(signal: AbortSignal): void {

@@ -43,9 +43,10 @@ on: the build reads `../plugins` and `../examples`. `vercel.json` holds the rest
 
 ## Words
 
-Every sentence is a pair: `t('English', 'العربية')` in `src/content/**`. Rules for the words: plain language for people who
-do not code, one name per thing (kit, specialist, safety check, reviewer, backend), no prices, and the only person named
-is Diyar Firas with his GitHub link. A Latin word inside Arabic text is wrapped in the isolate marks `⁦ … ⁩`.
+Every sentence is a pair: `t('English', 'العربية')` in `src/content/**`. Rules for the words: plain language for people
+who build with AI and for backend developers, one name per thing (kit, specialist, safety check, reviewer, backend), no
+prices, and the only person named is Diyar Firas with his GitHub link. A Latin word inside Arabic text is wrapped in the
+isolate marks `⁦ … ⁩`. Arabic is Modern Standard Arabic.
 
 ## Pages
 
@@ -57,22 +58,73 @@ components in `src/components/pages/`. A new topic page is an entry in `PAGES`, 
 Each skill, agent, rule and check says why it exists and when it applies (`src/content/guide/purpose.ts`), then shows
 the plugin's own file in full, read at build time (`src/content.config.ts`, `src/lib/reference.ts`).
 
+## The home page
+
+`src/components/Home.astro` puts the parts in order. Each part carries its mark `n/of` (`home9/SectionMark.astro`), and
+the header names the same parts with the same numbers (`places` in `src/components/Header.astro`): when a part is added,
+moved or removed, change the three together.
+
+| n | Part | Component | What it shows |
+| - | ---- | --------- | ------------- |
+| – | `#intro` | `home9/Hero.astro` | the title, and the opening console playing a first run (`client/life.ts`) |
+| 1 | `#builds` | `home9/Builds.astro` | three tabs (site, dashboard, both); the words and four cards with small pictures beside a console, both ending level |
+| 2 | `#why` | `home9/Compare.astro` | the same request twice: Claude alone (its console says Claude) and with the kit, marked from a lane between them |
+| 3 | `#foundation` | `home9/Foundation.astro` | four developer panes (package.json, `src`, the terminal, the headers) that keep working while on screen |
+| 4 | `#example` | `home9/Example.astro` | six steps in two rows of Wajiha consoles, joined by one line that draws with the scroll (`client/road.ts`) |
+| 5 | `#install` | `home9/GetIt.astro` | the two steps to start, the message to copy |
+
+The house look, kept the same in every part:
+
+- **One window.** Every picture is a Wajiha console (`home9/Console.astro`: the `WjHead` strip with the kit's mark,
+  `my-shop / main` and its state, your message, the changes strip, the reply box `WjBox`). The broken side of the
+  comparison is the only console that is Claude's alone.
+- **Two sides.** Words on the reading side, the console on the other, and the two end at the same height.
+- **Orange only on buttons.** Turquoise marks what is done or lit; red only marks what is broken.
+- **No empty room in a box.** A pane fills its card; a card stretches to its row.
+- **Alive only on screen.** Loops start when their part is seen (`data-alive`), and nothing moves for a visitor who
+  asked for less motion.
+- **Floating cards only on a console's edge**, never over the conversation or the words.
+- The ground is the grid of lines with two slow lights in the kit's colours (`home9/docs-space.css`, `html::before`);
+  the pointer lights the grid around it (`body::before`, `client/pointer.ts`).
+- The header lifts into a floating bar once the page moves, and the footer is a console window
+  (`src/styles/chrome-console.css`, imported by `Header.astro` and `SiteFooter.astro`).
+
 ## Scripts and styles
 
 `src/client/app.ts` starts the scripts on every page load (each in its own `try`, with one `AbortSignal` that ends them
-on the next navigation).
+on the next navigation). The ones the home page leans on:
 
-The 16 CSS files in `src/styles/` are imported in this order by `src/layouts/Layout.astro`, and a later file wins:
+| Script | Does |
+| ------ | ---- |
+| `alive.ts` | marks a part `.is-alive` while on screen and `.has-started` once seen |
+| `reveal.ts` | motion tied to the scroll (parts rise, windows turn in) |
+| `hub.ts` | walks the cards of a `[data-hub]` one by one (`data-on`); pointing at one holds it |
+| `vs.ts` | lights the comparison's numbered marks with the parts they point at |
+| `road.ts` | draws the "how it works" line from where the steps really are, and draws it as the page scrolls |
+| `aim.ts` | the demo pointer in a `[data-aim]` part: it moves to what is lit and presses it |
+| `tilt.ts` | a card leans to the mouse (`--rx`, `--ry`) and knows where the mouse is on it (`--mx`, `--my`) |
+| `select.ts` | selected words get a small "Copy" pill |
+| `page-chrome.ts` | the header: its ground, the part being read, the reading line, the menu |
 
-| File | Owns |
-| ---- | ---- |
-| `tokens.css`, `base.css` | colours, type, spacing, resets |
-| `header.css`, `details.css`, `guide.css`, `doc.css`, `stage.css` | the header, small components, the guide's blocks, the document layout |
-| `home.css`, `colour.css`, `rounded.css`, `motion.css`, `identity.css` | the home page, then the orange / turquoise identity, radii and motion passes over it |
-| `chat.css`, `sections.css`, `loops.css` | the chat window, the home sections, the loops that run only on screen (`data-alive`) |
-| `docs-space.css` | the guide's dark frame, footer, accessibility and last overrides |
+Styles come in two parts:
 
-When you change a rule, search the later files for the same selector first.
+- **Every page.** `src/styles/site.css` (imported by `src/layouts/Layout.astro`) puts the shared files into cascade
+  layers (`tokens`, `base`, `header`, … `docs-space`, `theme-light`, then `skin` and `touch`); `selection.css` comes
+  after it.
+- **The home page.** `src/components/Home.astro` imports `src/styles/home9/index.css`, which is not layered, so it wins
+  over the shared layers; each part then imports its own file from its component (`console.css`, `gets.css`,
+  `compare-pic.css`, `foundation.css`, `windows.css`, `path-rich.css` through the index, `floats.css`, `hero-life.css`),
+  and `home9/center.css` is imported last.
+
+Two rules that save an afternoon:
+
+- **Do not add an `@import` to an index file while `npm run dev` runs**: the dev server answers 500 (ENOENT) until it
+  restarts. Import a new stylesheet from its component instead, then check that `curl http://localhost:4321/ar/`
+  answers 200.
+- When you change a rule, search the later files for the same selector first: a later file or an unlayered one wins.
+
+`npm run build` also checks that the Content-Security-Policy in `vercel.json` matches the inline scripts of the build;
+when an inline script changes, `npm run csp` writes the new policy.
 
 ## Share images
 
