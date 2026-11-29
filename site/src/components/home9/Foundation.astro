@@ -1,7 +1,8 @@
 ---
-// "A foundation you can keep building on": the kit's six main strengths, said plainly (owner, 2026-11-29: show what
-// Wajiha Kit gives, the points to promote). Each card: number, a plain promise, two lines, a short highlight, and the
-// proof underneath in the consoles' code look. hub.ts lights the cards one by one; pointing at one holds it.
+// "A foundation you can keep building on" as layers (owner's pick, 2026-11-29: design 2): the kit's six strengths drawn
+// as six slabs stacked like the foundation of a building, each named beside it. hub.ts walks them one by one while the
+// part is on screen: the lit slab slides out and shows its proof on its face, and its name lights. Pointing at a name
+// holds it. On narrow screens the names stand alone as a list.
 import '../../styles/home9/foundation-gains.css'
 import SectionMark from './SectionMark.astro'
 import { foundation as f } from '../../content/home9/foundation.ts'
@@ -15,14 +16,15 @@ interface Props {
 
 const { locale, n, of } = Astro.props
 const ar = locale === 'ar'
-// Each card's proof: [text, mark] per line.
+const signs = ['⚛', '▤', '✓', 'ع', '◐', '⚿']
+// Each slab's proof, printed on its face: [text, mark] per line.
 const proofs: [string, string][][] = [
   [['react · typescript · router', ''], ['query · zod · tailwind', '✓ 9']],
-  [['features/', ''], ['  orders/   pages · api · tests', ''], ['  returns/  ' + (ar ? 'نفس الترتيب' : 'same layout'), '✓']],
-  [['$ npm run check', ''], ['typecheck ✓  lint ✓  i18n ✓', ''], ['test', '✓ 38/38']],
-  [['messages/ ar.json · en.json', '✓'], ['dir="rtl"', '✓'], ['i18n-rtl-reviewer', '✓']],
-  [['ui-designer · frontend-reviewer', ''], ['test-engineer · qa-engineer', ''], ['+ 10 ' + (ar ? 'غيرهم' : 'more'), '14']],
-  [['Content-Security-Policy', '✓'], ['.env', ar ? '✓ لا يُرفع' : '✓ never committed'], ['roles', ar ? 'مدير · موظف ✓' : 'manager · staff ✓']],
+  [['features/orders/   pages · api · tests', ''], ['features/returns/  ' + (ar ? 'نفس الترتيب' : 'same layout'), '✓']],
+  [['typecheck ✓  lint ✓  i18n ✓', ''], ['test', '✓ 38/38']],
+  [['messages/ ar.json · en.json', '✓'], ['dir="rtl"  i18n-rtl-reviewer', '✓']],
+  [['ui-designer · frontend-reviewer · qa', ''], ['+ 11 ' + (ar ? 'غيرهم' : 'more'), '14']],
+  [['Content-Security-Policy  ✓   .env ' + (ar ? 'لا يُرفع' : 'ignored'), ''], ['roles  ' + (ar ? 'مدير · موظف' : 'manager · staff'), '✓']],
 ]
 ---
 
@@ -33,26 +35,39 @@ const proofs: [string, string][][] = [
     <p>{f.lead[locale]}</p>
   </div>
 
-  <div class="column fg" data-hub data-alive data-aim="hub">
-    {
-      f.gains.map(({ name, text, tag }, i) => (
-        <article class="fg-card" data-n={i + 1} tabindex="0" data-tilt>
-          <p class="fg-top">
-            <b class="fg-num" dir="ltr">{i + 1}</b>
-            <span class="fg-tag">{tag[locale]}</span>
-          </p>
-          <h3>{name[locale]}</h3>
-          <p class="fg-text">{text[locale]}</p>
-          <div class="fg-proof" dir="ltr" aria-hidden="true">
-            {proofs[i]!.map(([line, mark], k) => (
-              <p style={`--k:${k}`}>
-                <span>{line}</span>
-                {mark && <b>{mark}</b>}
-              </p>
-            ))}
+  <div class="column fs" data-hub data-alive data-aim="hub">
+    <ol class="fs-names">
+      {
+        f.gains.map(({ name, text, tag }, i) => (
+          <li class="fs-name" data-n={i + 1} tabindex="0">
+            <span class:list={['fs-sign', { 'is-o': i % 2 === 1 }]} aria-hidden="true">{signs[i]}</span>
+            <span class="fs-words">
+              <strong>{name[locale]}</strong>
+              <small>{text[locale]}</small>
+            </span>
+            <em class="fs-tag">{tag[locale]}</em>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="fs-stack" aria-hidden="true">
+      {
+        proofs.map((lines, i) => (
+          <div class="fs-slab" data-p={i + 1} style={`--k:${i}`}>
+            <div class="fs-face" dir="ltr">
+              <b class="fs-num">{i + 1}</b>
+              <div class="fs-lines">
+                {lines.map(([line, mark]) => (
+                  <p>
+                    <span>{line}</span>
+                    {mark && <i>{mark}</i>}
+                  </p>
+                ))}
+              </div>
+            </div>
           </div>
-        </article>
-      ))
-    }
+        ))
+      }
+    </div>
   </div>
 </section>

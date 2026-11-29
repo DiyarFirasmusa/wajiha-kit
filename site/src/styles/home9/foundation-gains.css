@@ -1,207 +1,350 @@
-/* THE KIT'S MAIN STRENGTHS (2026-11-29, owner: show what Wajiha Kit gives, the points to promote). Six cards, three to
-   a row: number and a short highlight, a plain promise, two lines, and the proof at the foot in the consoles' code
-   look. hub.ts sets data-on on .fg: the lit card rises, its highlight fills and its proof lines come in. */
+/* THE FOUNDATION AS LAYERS (owner's pick, 2026-11-29: design 2). The kit's six strengths as six slabs stacked like the
+   foundation of a building, tilted in 3D, with their names in a column beside them. hub.ts sets data-on on .fs: the lit
+   slab slides out, glows and shows its proof on its face; the lit name brightens and its line reaches for the slab. */
 .home > section.fg-section {
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
 }
 
-.fg {
+.fs {
+  --row: 5.6rem;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-block-start: 2rem;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-block-start: 2.5rem;
 }
 
-.fg-card {
+/* ---------- The names ---------- */
+.fs-names {
+  display: grid;
+  grid-auto-rows: var(--row);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-name {
   position: relative;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 0.75rem;
-  padding: 1.35rem;
-  border: 1px solid rgb(241 237 231 / 0.1);
-  border-radius: 1rem;
-  background:
-    radial-gradient(120% 60% at 50% 0%, rgb(25 171 171 / 0.05), transparent 70%),
-    rgb(20 20 19 / 0.94);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.9rem;
   outline: none;
+  cursor: default;
   transition:
-    border-color 0.4s,
-    translate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.2),
-    box-shadow 0.4s,
+    background-color 0.35s,
+    border-color 0.35s,
     opacity 0.35s;
 }
 
-.fg-card:hover {
-  border-color: rgb(241 237 231 / 0.25);
-}
-
-.fg-card:focus-visible {
+.fs-name:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-.fg-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0;
+/* The line from the name towards its slab. */
+.fs-name::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -3.5rem;
+  inset-block-start: 50%;
+  inline-size: 3rem;
+  block-size: 1px;
+  background: rgb(241 237 231 / 0.14);
+  transform-origin: var(--from, left);
+  transition:
+    background-color 0.35s,
+    scale 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.2);
 }
 
-.fg-num {
+[dir='rtl'] .fs-name::after {
+  --from: right;
+}
+
+.fs-sign {
   display: grid;
   place-items: center;
-  inline-size: 1.9rem;
-  block-size: 1.9rem;
-  border-radius: 0.55rem;
-  background: rgb(25 171 171 / 0.12);
+  inline-size: 2.6rem;
+  block-size: 2.6rem;
+  border: 1px solid rgb(25 171 171 / 0.4);
+  border-radius: 0.8rem;
+  background: linear-gradient(145deg, rgb(25 171 171 / 0.24), rgb(25 171 171 / 0.04));
   color: #5fd0d0;
-  font: 700 0.875rem / 1 var(--code, ui-monospace, monospace);
-  transition:
-    background-color 0.4s,
-    color 0.4s;
+  font: 700 1.05rem / 1 var(--latin, system-ui);
 }
 
-.fg-tag {
-  padding: 0.25rem 0.65rem;
+.fs-sign.is-o {
+  border-color: rgb(217 119 87 / 0.45);
+  background: linear-gradient(145deg, rgb(217 119 87 / 0.26), rgb(217 119 87 / 0.04));
+  color: #f2a183;
+}
+
+.fs-words {
+  display: grid;
+  gap: 0.15rem;
+  min-inline-size: 0;
+}
+
+.fs-words strong {
+  color: var(--ivory, #f1ede7);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  transition: color 0.35s;
+}
+
+.fs-words small {
+  overflow: hidden;
+  color: var(--faint, #96938d);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.fs-tag {
+  padding: 0.2rem 0.6rem;
   border: 1px solid rgb(25 171 171 / 0.3);
   border-radius: 999px;
   color: #5fd0d0;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  font-style: normal;
   font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+}
+
+/* ---------- The stack ---------- */
+.fs-stack {
+  position: relative;
+  block-size: calc(var(--row) * 6);
+  perspective: 1100px;
+}
+
+.fs-slab {
+  position: absolute;
+  inset-inline: calc(var(--k) * 0.6rem) 1.5rem;
+  inset-block-start: calc(var(--k) * var(--row) - 1.2rem);
+  block-size: 7.4rem;
+  transform: rotateX(50deg) rotateZ(-12deg);
+  transform-style: preserve-3d;
+  transition:
+    translate 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15),
+    filter 0.4s;
+}
+
+[dir='rtl'] .fs-slab {
+  transform: rotateX(50deg) rotateZ(12deg);
+}
+
+.fs-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.4rem;
+  border: 1px solid rgb(241 237 231 / 0.16);
+  border-radius: 1.1rem;
+  background: linear-gradient(160deg, rgb(241 237 231 / 0.05), rgb(20 20 19 / 0.97) 60%);
+  box-shadow:
+    0 2px 0 rgb(241 237 231 / 0.06),
+    0 34px 50px -24px rgb(0 0 0 / 0.95);
+  transition:
+    border-color 0.4s,
+    background 0.4s,
+    box-shadow 0.4s;
+}
+
+.fs-num {
+  display: grid;
+  place-items: center;
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+  border-radius: 0.6rem;
+  background: rgb(241 237 231 / 0.07);
+  color: var(--faint, #96938d);
+  font: 700 1rem / 1 var(--code, ui-monospace, monospace);
   transition:
     background-color 0.4s,
     color 0.4s;
 }
 
-.fg-card h3 {
-  margin: 0;
-  color: #fff;
-  font-size: clamp(1.15rem, 0.95rem + 0.45vw, 1.35rem);
-  line-height: 1.35;
-}
-
-.fg-text {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.75;
-}
-
-.fg-proof {
+.fs-lines {
   display: grid;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid rgb(241 237 231 / 0.06);
-  border-radius: 0.65rem;
-  background: #0b0b0a;
+  gap: 0.1rem;
+  min-inline-size: 0;
   color: #96938d;
-  font: 0.72rem / 1.8 var(--code, ui-monospace, monospace);
-  text-align: left;
+  font: 0.8rem / 1.7 var(--code, ui-monospace, monospace);
+  opacity: 0;
+  transition: opacity 0.4s;
 }
 
-.fg-proof p {
+.fs-lines p {
   display: flex;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.75rem;
   margin: 0;
   white-space: pre;
 }
 
-.fg-proof p span {
+.fs-lines span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.fg-proof b {
+.fs-lines i {
   color: #5fd0d0;
+  font-style: normal;
   font-weight: 600;
 }
 
-/* The lit card: the walk passes it, or the hand is on it. */
-.fg[data-on] .fg-card {
-  opacity: 0.8;
+/* ---------- The lit layer ---------- */
+.fs[data-on] .fs-name {
+  opacity: 0.62;
 }
 
-.fg[data-on='1'] .fg-card[data-n='1'],
-.fg[data-on='2'] .fg-card[data-n='2'],
-.fg[data-on='3'] .fg-card[data-n='3'],
-.fg[data-on='4'] .fg-card[data-n='4'],
-.fg[data-on='5'] .fg-card[data-n='5'],
-.fg[data-on='6'] .fg-card[data-n='6'] {
-  border-color: rgb(25 171 171 / 0.5);
-  box-shadow: 0 24px 50px -30px rgb(25 171 171 / 0.5);
+.fs[data-on] .fs-slab {
+  filter: brightness(0.8);
+}
+
+.fs[data-on='1'] .fs-name[data-n='1'],
+.fs[data-on='2'] .fs-name[data-n='2'],
+.fs[data-on='3'] .fs-name[data-n='3'],
+.fs[data-on='4'] .fs-name[data-n='4'],
+.fs[data-on='5'] .fs-name[data-n='5'],
+.fs[data-on='6'] .fs-name[data-n='6'] {
+  border-color: rgb(25 171 171 / 0.35);
+  background: rgb(25 171 171 / 0.07);
   opacity: 1;
-  translate: 0 -4px;
 }
 
-.fg[data-on='1'] .fg-card[data-n='1'] :is(.fg-num, .fg-tag),
-.fg[data-on='2'] .fg-card[data-n='2'] :is(.fg-num, .fg-tag),
-.fg[data-on='3'] .fg-card[data-n='3'] :is(.fg-num, .fg-tag),
-.fg[data-on='4'] .fg-card[data-n='4'] :is(.fg-num, .fg-tag),
-.fg[data-on='5'] .fg-card[data-n='5'] :is(.fg-num, .fg-tag),
-.fg[data-on='6'] .fg-card[data-n='6'] :is(.fg-num, .fg-tag) {
+.fs[data-on='1'] .fs-name[data-n='1']::after,
+.fs[data-on='2'] .fs-name[data-n='2']::after,
+.fs[data-on='3'] .fs-name[data-n='3']::after,
+.fs[data-on='4'] .fs-name[data-n='4']::after,
+.fs[data-on='5'] .fs-name[data-n='5']::after,
+.fs[data-on='6'] .fs-name[data-n='6']::after {
+  background: #19abab;
+  scale: 1.6 1;
+}
+
+.fs[data-on='1'] .fs-name[data-n='1'] .fs-tag,
+.fs[data-on='2'] .fs-name[data-n='2'] .fs-tag,
+.fs[data-on='3'] .fs-name[data-n='3'] .fs-tag,
+.fs[data-on='4'] .fs-name[data-n='4'] .fs-tag,
+.fs[data-on='5'] .fs-name[data-n='5'] .fs-tag,
+.fs[data-on='6'] .fs-name[data-n='6'] .fs-tag {
   background: #19abab;
   color: #062a2a;
 }
 
+.fs[data-on='1'] .fs-slab[data-p='1'],
+.fs[data-on='2'] .fs-slab[data-p='2'],
+.fs[data-on='3'] .fs-slab[data-p='3'],
+.fs[data-on='4'] .fs-slab[data-p='4'],
+.fs[data-on='5'] .fs-slab[data-p='5'],
+.fs[data-on='6'] .fs-slab[data-p='6'] {
+  filter: none;
+  translate: var(--out, -2.75rem) 0;
+}
+
+.fs[data-on='1'] .fs-slab[data-p='1'] .fs-face,
+.fs[data-on='2'] .fs-slab[data-p='2'] .fs-face,
+.fs[data-on='3'] .fs-slab[data-p='3'] .fs-face,
+.fs[data-on='4'] .fs-slab[data-p='4'] .fs-face,
+.fs[data-on='5'] .fs-slab[data-p='5'] .fs-face,
+.fs[data-on='6'] .fs-slab[data-p='6'] .fs-face {
+  border-color: #19abab;
+  background: linear-gradient(160deg, rgb(25 171 171 / 0.3), rgb(12 30 30 / 0.97) 65%);
+  box-shadow:
+    0 0 0 1px rgb(25 171 171 / 0.3),
+    0 40px 70px -24px rgb(25 171 171 / 0.55);
+}
+
+.fs[data-on='1'] .fs-slab[data-p='1'] .fs-num,
+.fs[data-on='2'] .fs-slab[data-p='2'] .fs-num,
+.fs[data-on='3'] .fs-slab[data-p='3'] .fs-num,
+.fs[data-on='4'] .fs-slab[data-p='4'] .fs-num,
+.fs[data-on='5'] .fs-slab[data-p='5'] .fs-num,
+.fs[data-on='6'] .fs-slab[data-p='6'] .fs-num {
+  background: #19abab;
+  color: #062a2a;
+}
+
+.fs[data-on='1'] .fs-slab[data-p='1'] .fs-lines,
+.fs[data-on='2'] .fs-slab[data-p='2'] .fs-lines,
+.fs[data-on='3'] .fs-slab[data-p='3'] .fs-lines,
+.fs[data-on='4'] .fs-slab[data-p='4'] .fs-lines,
+.fs[data-on='5'] .fs-slab[data-p='5'] .fs-lines,
+.fs[data-on='6'] .fs-slab[data-p='6'] .fs-lines {
+  opacity: 1;
+}
+
+/* The layers settle into place one after another when the part arrives. */
 @media (prefers-reduced-motion: no-preference) {
-  .fg.is-alive .fg-card {
-    animation: fg-in 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  .fs.is-alive .fs-slab {
+    animation: fs-land 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards;
+    animation-delay: calc((5 - var(--k)) * 0.09s);
   }
 
-  .fg .fg-card:nth-child(2) {
+  @keyframes fs-land {
+    from {
+      opacity: 0;
+      translate: 0 -2.5rem;
+    }
+  }
+
+  .fs.is-alive .fs-name {
+    animation: fs-name-in 0.5s ease backwards;
+  }
+
+  .fs-name:nth-child(2) {
     animation-delay: 0.08s;
   }
 
-  .fg .fg-card:nth-child(3) {
+  .fs-name:nth-child(3) {
     animation-delay: 0.16s;
   }
 
-  .fg .fg-card:nth-child(4) {
+  .fs-name:nth-child(4) {
     animation-delay: 0.24s;
   }
 
-  .fg .fg-card:nth-child(5) {
+  .fs-name:nth-child(5) {
     animation-delay: 0.32s;
   }
 
-  .fg .fg-card:nth-child(6) {
+  .fs-name:nth-child(6) {
     animation-delay: 0.4s;
   }
 
-  @keyframes fg-in {
+  @keyframes fs-name-in {
     from {
       opacity: 0;
-      translate: 0 18px;
-    }
-  }
-
-  .fg[data-on='1'] .fg-card[data-n='1'] .fg-proof p,
-  .fg[data-on='2'] .fg-card[data-n='2'] .fg-proof p,
-  .fg[data-on='3'] .fg-card[data-n='3'] .fg-proof p,
-  .fg[data-on='4'] .fg-card[data-n='4'] .fg-proof p,
-  .fg[data-on='5'] .fg-card[data-n='5'] .fg-proof p,
-  .fg[data-on='6'] .fg-card[data-n='6'] .fg-proof p {
-    animation: fg-line 0.45s ease both;
-    animation-delay: calc(var(--k, 0) * 0.12s + 0.1s);
-  }
-
-  @keyframes fg-line {
-    from {
-      opacity: 0;
-      translate: -6px 0;
+      translate: 0 10px;
     }
   }
 }
 
-@media (max-width: 1000px) {
-  .fg {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 620px) {
-  .fg {
+@media (max-width: 960px) {
+  .fs {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fs-names {
+    grid-auto-rows: auto;
+    gap: 0.5rem;
+  }
+
+  .fs-name::after,
+  .fs-stack {
+    display: none;
   }
 }

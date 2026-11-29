@@ -19,7 +19,7 @@ const finders: Record<string, Find> = {
     const side = root.querySelector<HTMLElement>('.vs-side.is-good[data-on]') ?? root.querySelector<HTMLElement>('.vs-side[data-on]')
     return side?.querySelector(`.dash [data-n="${side.dataset['on']}"] > .vs-pin`)
   },
-  hub: (root) => root.querySelector(`.fg-card[data-n="${root.dataset['on'] ?? '1'}"] .fg-num`),
+  hub: (root) => root.querySelector(`.fs-name[data-n="${root.dataset['on'] ?? '1'}"] .fs-sign`),
   path: (root) => root.querySelector('.path-stop.is-current .path-dot') ?? root.querySelector('.path-dot'),
   copy: (root) => root.querySelector('.start-copy'),
   gets: (root) => {
