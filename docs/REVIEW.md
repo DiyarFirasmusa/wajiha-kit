@@ -37,7 +37,7 @@ Sizes are tracked files and lines at `v1.17.1`. "Look for" is where a review pay
 | `plugins/wajiha-kit/agents/` | 14 / 1.2k | Reviewer, security, i18n/RTL, SEO, accessibility, planner and other agents | Tool lists and when each is used |
 | `plugins/wajiha-kit/evals/` | ~250 small files | Prompt + grader evals for skills and agents (`dev`, `heldout`, `info`) | Whether the triggers still match the 32 skills |
 | `plugins/wajiha-kit/` (root) | 6 | `plugin.json` (version), `README.md`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, `output-styles/` | Version and the README's install steps |
-| `site/` | 284 / 55k | The website (Astro): www.wajihakit.com | Owned by the site session; that what it says matches the plugin (counts are read from the plugin folder) |
+| `site/` | 284 / 55k | The website (Astro): www.wajihakit.com | That what it says matches the plugin (its counts and version are read from the plugin folder) |
 | `examples/` | 148 / 7.5k | 7 projects showing what setup writes for existing projects | That they still match the templates (they predate the 1.17.0 alignment) |
 | `scripts/` | 23 / 3.7k | Repo checks (`validate-repo.sh`), the setup evals (`setup-eval/`), bench and eval helpers | `setup-eval/README.md` for what each check proves |
 | `docs/` | 5 | Development, testing, the template contract, this guide | `DEVELOPMENT.md` roadmap against phase 1 |
