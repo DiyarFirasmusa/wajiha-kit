@@ -1,5 +1,4 @@
 ---
-import Console from './Console.astro'
 // "A foundation you can build on" (design 8, chosen by the owner 2026-11-28): the kit's mark in the middle and its four
 // sides around it, each tied to one block of the mark - the top bar to the tools, the orange block to the structure,
 // the tall turquoise column to the checks, the bottom bar to safety. hub.ts walks 1-2-3-4 while the part is on screen;
@@ -31,10 +30,10 @@ const tree = ['src/features/orders/', 'src/features/customers/', 'src/shared/ui 
     <SectionMark locale={locale} part={2} n={n} of={of} label={f.label[locale]} />
     <h2>{f.title[locale]}</h2>
     <p class="fd-lead">{f.lead[locale]}</p>
+    <p class="fd-check" dir="ltr">npm run check <span>✓</span></p>
   </div>
 
   <div class="column fd-console">
-    <Console locale={locale} ask={locale === 'ar' ? '«على ماذا يقوم مشروعي؟»' : '“What is my project built on?”'}>
     <div class="column fd-hub" data-hub data-alive data-aim="hub">
       {
         f.tabs.map(({ name, text }, i) => (
@@ -95,6 +94,5 @@ const tree = ['src/features/orders/', 'src/features/customers/', 'src/shared/ui 
         <p dir="ltr">npm run check <span>✓</span></p>
       </div>
     </div>
-  </Console>
   </div>
 </section>

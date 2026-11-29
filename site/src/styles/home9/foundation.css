@@ -442,3 +442,42 @@
     font-size: 1rem;
   }
 }
+
+/* DESIGN A AS DRAWN (2026-11-28, the owner picked the picture): no console around the hub - the four cards and the
+   mark stand straight on the page beside the words, the cards show their name and their small picture only, and
+   "npm run check ✓" sits under the words. */
+.fd-check {
+  display: inline-block;
+  margin: 1.25rem 0 0;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.5rem;
+  background: #1a1a18;
+  color: var(--faint);
+  font: 0.8125rem var(--code);
+}
+
+.fd-check span {
+  color: #5fd0d0;
+}
+
+@media (min-width: 1100px) {
+  .foundation .fd-card-text,
+  .foundation .fd-core > p,
+  .foundation .fd-core .float-card {
+    display: none;
+  }
+
+  .foundation .fd-hub {
+    grid-template-columns: minmax(0, 1fr) 11rem minmax(0, 1fr);
+    row-gap: 1rem;
+  }
+
+  .foundation .fd-mark {
+    inline-size: 11rem;
+    block-size: 11rem;
+  }
+
+  .foundation .fd-card {
+    min-block-size: 9.5rem;
+  }
+}
