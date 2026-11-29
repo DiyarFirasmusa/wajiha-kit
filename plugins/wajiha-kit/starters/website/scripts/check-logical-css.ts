@@ -23,6 +23,10 @@ const CSS = [
   /(?<![\w-])(?:left|right)\s*:\s*(?:-?\d|auto|var)/,
   /text-align\s*:\s*(?:left|right)/,
   /(?<![\w-])float\s*:\s*(?:left|right)/,
+  // Movement and paint that do not mirror in RTL: mirror them under [dir='rtl'] and mark both lines.
+  /translateX\(|translate3d\(\s*-?[1-9]/,
+  /transform-origin\s*:[^;]*\b(?:left|right)\b/,
+  /linear-gradient\(\s*(?:to\s+(?:left|right)|90deg|270deg|-90deg)/,
 ];
 
 const ROOT = process.cwd();
@@ -69,4 +73,6 @@ if (problems.length > 0) {
   console.error(`\ncheck:css failed with ${problems.length} problem(s)`);
   process.exit(1);
 }
-console.log('check:css ok: no physical left/right CSS in src');
+console.log(
+  'check:css ok: no physical left/right CSS, translateX, transform-origin or sideways gradient in src',
+);

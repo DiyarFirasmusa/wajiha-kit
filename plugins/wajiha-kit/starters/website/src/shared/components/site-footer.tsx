@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { NAV } from '@/config/nav.config';
+import { MENU } from '@/config/nav.config';
 import { SITE, siteName } from '@/config/site.config';
 import { Container } from '@/shared/components/container';
 import type { Locale } from '@/shared/lib/i18n/languages';
@@ -17,7 +17,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         <nav aria-label={t('footer.pages')}>
           <p className="font-bold">{t('footer.pages')}</p>
           <ul className="mt-2 flex flex-col">
-            {NAV.map((item) => (
+            {MENU.map((item) => (
               <li key={item.id}>
                 <Link
                   to={item.to}

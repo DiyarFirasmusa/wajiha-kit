@@ -24,6 +24,11 @@ type NavInput<To extends PageRoute = PageRoute> = {
   metaDescriptionKey: ParseKeys;
   changefreq: 'daily' | 'weekly' | 'monthly' | 'yearly';
   priority: number;
+  /**
+   * false keeps the page out of the header and the footer (MENU) while it stays a page: head, sitemap and the
+   * route checks still read it from NAV. For a site with more pages than a menu can hold (guides, legal pages).
+   */
+  menu?: boolean;
 };
 
 export type NavItem<To extends PageRoute = PageRoute> = NavInput<To> & {
@@ -115,3 +120,6 @@ export const PAGE_SEGMENTS: ReadonlySet<string> = new Set(
 
 /** The language-free path of every NAV page ('', '/about', ...): the URLs that exist without a slug. */
 export const PAGE_PATHS: ReadonlySet<string> = new Set(NAV.map((item) => item.path));
+
+/** The pages the header and the footer link to: every NAV entry not marked `menu: false`. */
+export const MENU: readonly NavItem[] = NAV.filter((item) => item.menu !== false);

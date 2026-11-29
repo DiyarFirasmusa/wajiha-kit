@@ -50,7 +50,10 @@ export default defineConfig({
     'no-restricted-imports': ['error', { paths: [I18NEXT_DEFAULT, ZOD_DIRECT] }],
     // A scrolling code block or table needs tabIndex={0} so a keyboard can scroll it (axe:
     // scrollable-region-focusable). Allowed on <pre> and on a named <section> (a region), nowhere else.
-    'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: ['pre', 'section'], roles: ['region'] }],
+    'jsx-a11y/no-noninteractive-tabindex': [
+      'error',
+      { tags: ['pre', 'section'], roles: ['region'] },
+    ],
   },
 
   overrides: [

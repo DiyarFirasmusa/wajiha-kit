@@ -23,6 +23,10 @@ const CSS = [
   /(?<![\w-])(?:left|right)\s*:\s*(?:-?\d|auto|var)/,
   /text-align\s*:\s*(?:left|right)/,
   /(?<![\w-])float\s*:\s*(?:left|right)/,
+  // Movement and paint that do not mirror in RTL: mirror them under [dir='rtl'] and mark both lines.
+  /translateX\(|translate3d\(\s*-?[1-9]/,
+  /transform-origin\s*:[^;]*\b(?:left|right)\b/,
+  /linear-gradient\(\s*(?:to\s+(?:left|right)|90deg|270deg|-90deg)/,
 ];
 
 const ROOT = process.cwd();

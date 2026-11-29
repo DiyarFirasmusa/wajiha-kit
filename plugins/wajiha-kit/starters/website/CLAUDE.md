@@ -74,7 +74,8 @@ src/content/           the CMS seam: articles.ts (async API), articles.data.ts +
 src/features/fallback/  not-found and route-error pages
 src/config/            site.config.ts (name, email, phone, share image), nav.config.ts (menu, footer, sitemap) and
                        canonical-site.ts (the pages and slug routes the server may redirect to)
-src/shared/            components/ (header, footer, Picture, ArticleCard), env/, lib/i18n (registry, resources, key
+src/shared/            components/ (header, footer, Picture, ArticleCard), hooks/ (create it for a hook more than one
+                       feature uses: use-<name>.ts, no JSX), env/, lib/i18n (registry, resources, key
                        types), lib/seo (seo, pageHead), lib/zod.ts, server/ (security headers, env check, "/" redirect),
                        style/ (tokens, fonts), utils/ (theme, dates), locales/
 src/start.ts           request middleware: body limit, CSRF, canonical redirect, security + cache headers
@@ -97,6 +98,15 @@ Every file an added page touches, in order (nothing else: the tests read NAV, th
    would ship with no title, description or canonical, so `npm run typecheck` fails (the error names the route) and
    `src/routing-head.test.ts` fails too.
 6. `e2e/fixtures/app.ts`: add the page to `PAGES` (SEO, axe, layout-shift and smoke loops).
+7. Only if the page is a new kind (a form, a heavy widget): give it a line in `BUDGETS` in
+   `scripts/check-bundle-size.mjs`. A page removed or renamed leaves that list in the same commit (it answers 404).
+
+A page that should not be in the header and footer (a site with many guides or legal pages) still gets its `NAV`
+entry, with `menu: false`: head, sitemap and the route checks read `NAV`; the header and footer read `MENU`.
+
+Write a route file in one step (the Write tool, or write the full file elsewhere and move it). While `npm run dev`
+runs, the router plugin fills a file it sees empty with its own scaffold ("Hello ...") and may rewrite route files
+(`EPERM rename .tanstack/tmp` on Windows): stop dev, or write the whole file at once, then `npm run routes`.
 
 A page with a slug (`/$locale/<parent>/$slug`, like an article) is not in NAV: its head is its own `*-head.ts`, its
 sitemap entries come from `src/content/sitemap-entries.ts`, and it needs one line in `src/config/canonical-site.ts`
@@ -116,6 +126,17 @@ One registry, `src/shared/lib/i18n/languages.ts`. Every file an added language t
 4. `npm run check` (add `npm run test:e2e`): green with no edit to a test. A test that fails after a new language
    was hard-coding the old list: fix the test to read `LOCALES`, never delete the assertion. Tests use `zz`, not a
    real code, for "an unsupported language", so no real language collides with them.
+
+## A site with no form
+
+Remove the contact page and everything that only it needs, in one change: the `contact/` feature folder and
+`src/routes/$locale/contact.tsx` (then `npm run routes`); its `NAV` entry and `nav.contact` keys; `CONTACT_WEBHOOK_URL`
+from `src/shared/env/schema.ts`, its test, `src/shared/server/env.server.ts` and `check-env-plugin.ts` (and their tests), `vite.config.ts`
+and `.env.example` (`npm run check:env` proves they agree); `e2e/ui/contact.spec.ts` and the contact lines in the
+other specs and `PAGES`; `/ar/contact` in `scripts/check-bundle-size.mjs` (then the form markers can go too);
+`react-hook-form`, `@hookform/resolvers` and, if nothing else validates, `zod` from `package.json`. `deploy/` is not
+yours to edit: tell the owner that the `/_serverFn/` rate limit in `deploy/nginx/site.conf` is now unused (it is
+harmless). Search the tree for `contact` and `CONTACT_` before you call it done.
 
 ## Add a language string
 

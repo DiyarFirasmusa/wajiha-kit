@@ -45,3 +45,9 @@ paths:
   purpose, in the same commit, with the reason.
 - `npm run check:tooling` fails when a tool is configured but not wired (hooks, CI gates, `.gitignore` for env
   files) and when any doc, comment or message tells people to run an `npm run` script that does not exist.
+- jsdom has no layout: `src/test/setup.ts` stubs `matchMedia`, `ResizeObserver`, `IntersectionObserver`, `scrollTo`
+  and `scrollIntoView` as do-nothing functions. A test that needs one to fire mocks it in the test. Testing Library
+  cannot find `<search>` by role in jsdom: query it as `container.querySelector('search')` or find the search box
+  inside it (`getByRole('searchbox')`).
+- Token contrast is a unit test (`src/shared/style/tokens-contrast.test.ts`): every text colour on every surface it is
+  used on, in light and dark, is at least 4.5:1. axe sees only the colours a page happens to draw.
