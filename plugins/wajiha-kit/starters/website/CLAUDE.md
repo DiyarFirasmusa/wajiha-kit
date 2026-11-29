@@ -110,7 +110,7 @@ runs, the router plugin fills a file it sees empty with its own scaffold ("Hello
 
 A page with a slug (`/$locale/<parent>/$slug`, like an article) is not in NAV: its head is its own `*-head.ts`, its
 sitemap entries come from `src/content/sitemap-entries.ts`, and it needs one line in `src/config/canonical-site.ts`
-(`slugRoutes`) so a link in another case is redirected to the stored spelling; `routing-head.test.ts` fails
+(`slugRoutes`; a slug of two or more segments, `/$locale/rules/$group/$name`, is `{ segments: 2, resolve }`) so a link in another case is redirected to the stored spelling; `routing-head.test.ts` fails
 without it, and its `SAMPLE_PARAMS` needs a sample for a new parameter name.
 Then `npm run check` and `npm run test:e2e`.
 

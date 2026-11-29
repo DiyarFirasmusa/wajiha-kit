@@ -8,16 +8,26 @@ import { isLocale } from '@/shared/lib/i18n/languages';
 import { encodePathSegment } from '@/shared/lib/seo/site';
 import { canonicalPath, isPageRequest } from './security-headers';
 
-/** The stored spelling of a slug (matched ignoring case, given decoded), or undefined when nothing has it. */
+/**
+ * The stored spelling of a slug (matched ignoring case, given decoded), or undefined when nothing has it. A slug
+ * of more than one segment (`/<language>/rules/<group>/<name>`) arrives joined with '/' ('website/performance')
+ * and is returned the same way.
+ */
 export type SlugResolver = (slug: string) => Promise<string | undefined>;
+
+/** One resolver for a one-segment slug, or the number of segments and the resolver for a deeper one. */
+export type SlugRoute = SlugResolver | { segments: number; resolve: SlugResolver };
 
 export type CanonicalSite = {
   /** Static path segments ('about', 'news'): lowercased by the canonical rules. */
   staticSegments: ReadonlySet<string>;
   /** Language-free path of every page without a parameter: '', '/about', ... */
   pagePaths: ReadonlySet<string>;
-  /** Pages with a slug, by their parent segment: `{ news: resolveArticleSlug }` is /<language>/news/<slug>. */
-  slugRoutes: Readonly<Record<string, SlugResolver>>;
+  /**
+   * Pages with a slug, by their parent segment: `{ news: resolveArticleSlug }` is /<language>/news/<slug>;
+   * `{ rules: { segments: 2, resolve } }` is /<language>/rules/<group>/<name>.
+   */
+  slugRoutes: Readonly<Record<string, SlugRoute>>;
 };
 
 function decode(segment: string): string | undefined {
@@ -40,14 +50,22 @@ async function existingPath(path: string, site: CanonicalSite): Promise<string |
   if (rest.length === 0 || site.pagePaths.has(`/${rest.join('/')}`)) {
     return path;
   }
-  const [parent = '', slug, ...extra] = rest;
-  const resolve = Object.hasOwn(site.slugRoutes, parent) ? site.slugRoutes[parent] : undefined;
-  const decoded = slug === undefined ? undefined : decode(slug);
-  if (resolve === undefined || decoded === undefined || extra.length > 0) {
+  const [parent = '', ...slugParts] = rest;
+  const route = Object.hasOwn(site.slugRoutes, parent) ? site.slugRoutes[parent] : undefined;
+  if (route === undefined) {
     return undefined;
   }
-  const stored = await resolve(decoded);
-  return stored === undefined ? undefined : `/${language}/${parent}/${encodePathSegment(stored)}`;
+  const { segments, resolve } =
+    typeof route === 'function' ? { segments: 1, resolve: route } : route;
+  const decoded = slugParts.map(decode);
+  if (slugParts.length !== segments || decoded.some((part) => part === undefined || part === '')) {
+    return undefined;
+  }
+  const stored = await resolve(decoded.join('/'));
+  if (stored === undefined || stored.split('/').length !== segments) {
+    return undefined;
+  }
+  return `/${language}/${parent}/${stored.split('/').map(encodePathSegment).join('/')}`;
 }
 
 /**
