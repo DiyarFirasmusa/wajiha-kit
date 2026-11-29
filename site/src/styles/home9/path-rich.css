@@ -507,3 +507,10 @@
     transform: scaleX(1);
   }
 }
+
+/* The steps sit above the line: each step moves with the scroll (reveal.ts), which makes it its own layer, so without
+   this the line and its light would paint over the numbers. */
+.path-stop {
+  position: relative;
+  z-index: 1;
+}
