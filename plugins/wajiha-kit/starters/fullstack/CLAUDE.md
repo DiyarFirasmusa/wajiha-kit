@@ -81,7 +81,8 @@ src/test/              setup, MSW server, render helpers     e2e/  raw/ (server 
 ## Add a public page
 
 `src/features/site/<page>/` with `index.tsx`, `<page>-head.ts` (copy `about/about-head.ts`) and `locales/{ar,en}.json`;
-register both locale files in `src/features/site/i18n/resources.ts`; add `src/routes/$locale/<page>.tsx`; run
+add `src/routes/$locale/<page>.tsx` with `beforeLoad: ({ params, context }) => loadPageText('<page>', toLocale(params.locale), context.i18n)`
+(the page's text loads with its route, `src/features/site/i18n/page-text.ts`; no registration); run
 `npm run dev` once; for the menu, footer and sitemap add one `navItem` line in `nav.config.ts` and a `nav.<page>`
 key in `src/shared/locales/`; add the page to `PAGES` in `e2e/fixtures/app.ts`. A simple page is flat (copy `about/`);
 a page with a form or a server function splits into `components/`, `hooks/`, `server/`, `validations/` (copy `contact/`);

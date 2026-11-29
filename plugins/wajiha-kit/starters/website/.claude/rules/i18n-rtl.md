@@ -16,8 +16,8 @@ paths:
   exists nowhere is a compile error; data that holds keys is typed `ParseKeys` (`labelKey`, `CONTACT_MESSAGES`).
 - Where text lives: a page in `src/features/website/<page>/locales/{ar,en}.json`; text every page needs (nav, footer,
   common, `error.*`) in `src/shared/locales/`.
-- Registration: none. `src/shared/lib/i18n/resources.ts` loads every `src/**/locales/<language>.json` by one glob and
-  merges key by key. Only the shared bundles (`src/shared/locales`) are in the entry script; a page's own bundle loads with
+- Registration: none. `src/shared/lib/i18n/resources.ts` loads `src/shared/locales/<language>.json` and
+  `page-text.ts` loads `src/features/**/locales/<language>.json`, each by one glob, merged key by key. Only the shared bundles (`src/shared/locales`) are in the entry script; a page's own bundle loads with
   its route (`beforeLoad: ({ params, context }) => loadPageText('website/<page>', params.locale, context.i18n)`,
   `src/shared/lib/i18n/page-text.ts`): the server awaits it before rendering and sends it with the HTML for hydration,
   so server-rendered text is never a raw key. A page uses only its own groups and the shared ones (`resources.test.ts`

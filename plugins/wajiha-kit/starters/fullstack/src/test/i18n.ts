@@ -1,4 +1,5 @@
 import { adminBundles } from '@/features/admin/i18n/admin-resources';
+import { addPageText, loadedPageText } from '@/features/site/i18n/page-text';
 import { resources } from '@/features/site/i18n/resources';
 import { createI18n, mergeBundles } from '@/shared/lib/i18n/create-i18n';
 import type { Locale } from '@/shared/lib/i18n/languages';
@@ -15,6 +16,10 @@ export const testI18n = createI18n(
   },
   'en',
 );
+// Every page's own text too (src/test/page-text.setup.ts loaded it): tests render pages without their routes.
+for (const entry of loadedPageText()) {
+  addPageText(testI18n, entry);
+}
 
 export async function setTestLanguage(locale: Locale): Promise<void> {
   await testI18n.changeLanguage(locale);

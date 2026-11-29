@@ -7,14 +7,18 @@ const CHUNK = 30;
 const chunked = (command) => (files) => {
   const commands = [];
   for (let start = 0; start < files.length; start += CHUNK) {
-    const part = files.slice(start, start + CHUNK).map((file) => JSON.stringify(file));
+    const part = files
+      .slice(start, start + CHUNK)
+      .map((file) => JSON.stringify(file));
     commands.push(`${command} ${part.join(' ')}`);
   }
   return commands;
 };
 
 export default {
-  '*.{js,jsx,ts,tsx,json,css,md}': chunked('oxfmt --no-error-on-unmatched-pattern'),
+  '*.{js,jsx,ts,tsx,json,css,md}': chunked(
+    'oxfmt --no-error-on-unmatched-pattern',
+  ),
   '*.{js,jsx,ts,tsx}': [
     chunked('oxlint --fix --no-error-on-unmatched-pattern'),
     chunked('vitest related --run --passWithNoTests'),
