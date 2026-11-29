@@ -1,6 +1,7 @@
 ---
 import '../../styles/home9/windows.css'
 import SectionMark from './SectionMark.astro'
+import WjHead from './WjHead.astro'
 import { home } from '../../content/home9/home.ts'
 import { journeyWords as w } from '../../content/home9/showcase.ts'
 import type { Locale } from '../../content/types.ts'
@@ -20,25 +21,12 @@ const { locale } = Astro.props
   </div>
   <ol class="column path" data-alive data-aim="path">
     <li class="path-track" role="presentation" aria-hidden="true"><i></i></li>
-    <li class="path-wave" role="presentation" aria-hidden="true">
-      <svg viewBox="0 0 600 60" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="path-wave-ink" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stop-color="#d97757" />
-            <stop offset="0.45" stop-color="#d97757" />
-            <stop offset="0.6" stop-color="#19abab" />
-            <stop offset="1" stop-color="#19abab" />
-          </linearGradient>
-        </defs>
-        <path class="pw-base" d="M50 30 Q100 4 150 30 Q200 56 250 30 Q300 4 350 30 Q400 56 450 30 Q500 4 550 30" pathLength="1" />
-        <path class="pw-ink" d="M50 30 Q100 4 150 30 Q200 56 250 30 Q300 4 350 30 Q400 56 450 30 Q500 4 550 30" pathLength="1" />
-        <path class="pw-light" d="M50 30 Q100 4 150 30 Q200 56 250 30 Q300 4 350 30 Q400 56 450 30 Q500 4 550 30" pathLength="1" />
-      </svg>
-    </li>
+    <li class="path-wave" role="presentation" aria-hidden="true"></li>
     {
       w.stops.map((stop, i) => (
         <li class="path-stop" style={`--n:${i}`}>
           <div class="path-picture pp" aria-hidden="true">
+            <WjHead locale={locale} />
             <div class="pp-body">
               {i === 0 && (
                 <>

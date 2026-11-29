@@ -603,3 +603,178 @@
     display: none;
   }
 }
+
+/* TWO ROWS AND ONE ROAD (2026-11-29, the owner's idea: three on top, three below, joined by arrows of one pattern):
+   the six steps in two rows of three; client/road.ts draws one road through the six numbers - along the top from the
+   reading side, round a soft corner, back along the bottom - with the same arrowhead on every link, orange for your
+   steps and turquoise for Claude's. It draws itself when the part comes on screen and a light keeps running along it. */
+@media (min-width: 961px) {
+  .path-track,
+  .path::before,
+  .path::after {
+    display: none;
+  }
+
+  .home .path {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 3.5rem;
+    row-gap: 3.5rem;
+    margin-inline: auto;
+    padding-inline: 4.5rem;
+  }
+
+  .path-stop:nth-child(3) { grid-area: 1 / 1; }
+  .path-stop:nth-child(4) { grid-area: 1 / 2; }
+  .path-stop:nth-child(5) { grid-area: 1 / 3; }
+  .path-stop:nth-child(6) { grid-area: 2 / 3; }
+  .path-stop:nth-child(7) { grid-area: 2 / 2; }
+  .path-stop:nth-child(8) { grid-area: 2 / 1; }
+
+  .path-wave {
+    position: absolute;
+    inset: 0;
+    block-size: auto;
+    translate: none;
+  }
+
+  .path-wave svg {
+    position: absolute;
+    inset: 0;
+    scale: 1;
+  }
+
+  [dir='rtl'] .path-wave svg {
+    scale: 1;
+  }
+
+  .road-base,
+  .road-ink,
+  .road-light {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .road-base {
+    stroke: rgb(241 237 231 / 0.12);
+    stroke-width: 2;
+  }
+
+  .road-ink {
+    stroke: url(#road-ink);
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .road-light {
+    stroke: #f1ede7;
+    stroke-width: 3;
+    stroke-dasharray: 0.03 1;
+    opacity: 0;
+  }
+
+  .road-head {
+    fill: none;
+    stroke: #19abab;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .road-head.is-you {
+    stroke: #d97757;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .road-ink {
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 2.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+    }
+
+    .path.has-started .road-ink {
+      stroke-dashoffset: 0;
+    }
+
+    .road-head {
+      opacity: 0;
+      transition: opacity 0.4s ease 2.4s;
+    }
+
+    .path.has-started .road-head {
+      opacity: 1;
+    }
+
+    .path.is-alive .road-light {
+      opacity: 0.9;
+      animation: road-run 5s linear 2.8s infinite;
+    }
+
+    @keyframes road-run {
+      from {
+        stroke-dashoffset: 0.03;
+      }
+
+      to {
+        stroke-dashoffset: -1;
+      }
+    }
+  }
+}
+
+/* THE SIX WINDOWS ARE WAJIHA'S CONSOLE, CLEARLY (2026-11-29, owner: like the other parts): each carries the same
+   console header as the rest of the page (the kit's mark and name, my-shop / main, its state), and with three to a row
+   they are drawn bigger so their insides read at a glance. */
+@media (min-width: 961px) {
+  .path-picture.pp {
+    block-size: 17rem;
+  }
+
+  .home .path .path-picture.pp.pp::before,
+  .home .path .path-picture.pp.pp::after {
+    content: none;
+    display: none;
+  }
+
+  .home .path .path-picture.pp {
+    padding-block-start: 0;
+    justify-content: flex-start;
+    align-content: stretch;
+  }
+
+  .home .path .path-picture.pp > .pp-body {
+    flex: 1;
+  }
+
+  /* The steps hold still while the page scrolls, so the road stays on their numbers. */
+  .home .path .path-stop[data-scroll] {
+    transform: none;
+  }
+
+  .path-picture.pp > .wj-head {
+    flex: none;
+    border-radius: 0;
+    border-block-end: 1px solid rgb(241 237 231 / 0.08);
+  }
+
+  .path-picture.pp > .pp-body {
+    zoom: 1.3;
+  }
+
+  /* the road's first number sits under a taller window now */
+  .path-wave {
+    z-index: 0;
+  }
+}
+
+@media (min-width: 961px) {
+  .home .path .path-picture.pp > .wj-head {
+    min-block-size: 0;
+    margin: 0;
+    padding: 0.55rem 0.85rem;
+  }
+
+  .home .path .path-picture.pp > .wj-head :is(.wj-clock, .wj-line) {
+    display: none;
+  }
+}

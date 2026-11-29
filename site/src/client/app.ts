@@ -19,6 +19,7 @@ import { initTopSearch } from './top-search.ts'
 import { initVs } from './vs.ts'
 import { initHub } from './hub.ts'
 import { initSelect } from './select.ts'
+import { initRoad } from './road.ts'
 import { initAim } from './aim.ts'
 import { warmPages } from './warm.ts'
 
@@ -51,6 +52,7 @@ document.addEventListener('astro:page-load', () => {
     ['vs', () => initVs(signal)],
     ['hub', () => initHub(signal)],
     ['select', () => initSelect(signal)],
+    ['road', () => initRoad(signal)],
     ['aim', () => initAim(signal)],
   ]
   for (const [name, start] of starters) {
