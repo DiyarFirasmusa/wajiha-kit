@@ -20,6 +20,7 @@ const { locale, failed = false } = Astro.props
     <b>{w.name[locale]}</b>
   </span>
   <span class="wj-project" dir="ltr">{w.project} <i>/</i> {w.branch}</span>
+  <span class="wj-clock" dir="ltr"><b data-wj-step></b><i data-wj-time></i></span>
   <span class:list={['wj-state', { 'is-failed': failed }]}><i></i><span class="wj-ready">{failed ? w.failed[locale] : w.ready[locale]}</span><span class="wj-busy">{w.working[locale]}</span></span>
   <span class="wj-line"></span>
 </div>

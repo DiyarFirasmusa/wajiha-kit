@@ -298,11 +298,6 @@
   .wj-changes span {
     animation: wj-chip 0.45s both;
     animation-delay: calc(var(--i, 0) * 0.12s + 0.2s);
-    animation-play-state: paused;
-  }
-
-  :is(.show-panel:not([data-hidden]), .vs-side) .wj-changes span {
-    animation-play-state: running;
   }
 }
 
@@ -324,4 +319,44 @@
 
 .chat:has(.wj-state.is-failed) .wj-line {
   background: #d6735f;
+}
+
+/* Lines added and removed on each touched file, as code review shows them. */
+.wj-changes em {
+  font-style: normal;
+  font-size: 0.6875rem;
+}
+
+.wj-add {
+  color: #19abab;
+}
+
+.wj-del {
+  color: #e08a78;
+}
+
+/* Step of steps and time working, beside the state: only while the opening console works. */
+.wj-clock {
+  display: none;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+  color: var(--faint, #77736c);
+  font: 500 0.75rem / 1 var(--code, monospace);
+}
+
+.wj-clock b {
+  color: var(--ivory, #f1ede7);
+  font-weight: 600;
+}
+
+.wj-clock i {
+  font-style: normal;
+}
+
+.chat.is-working .wj-clock {
+  display: inline-flex;
+}
+
+.chat.is-working .wj-clock + .wj-state {
+  margin-inline-start: 0;
 }

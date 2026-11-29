@@ -86,6 +86,17 @@ function playChat(signal: AbortSignal): void {
       // Wajiha's header follows the work: working with a line that fills, then ready at the end.
       chat.classList.add('is-working')
       chat.style.setProperty('--wj-p', '0')
+      // Which step of how many, and how long it has been working: the plan ticks off in the header.
+      const step = chat.querySelector<HTMLElement>('[data-wj-step]')
+      const time = chat.querySelector<HTMLElement>('[data-wj-time]')
+      const started = Date.now()
+      const tick = setInterval(() => {
+        if (!time || !chat.classList.contains('is-working')) return
+        const s = Math.floor((Date.now() - started) / 1000)
+        time.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+      }, 1000)
+      signal.addEventListener('abort', () => clearInterval(tick), { once: true })
+      if (time) time.textContent = '0:00'
       body.scrollTop = 0
       if (opening) events[0]?.classList.add('is-in')
       await pace(600)
@@ -112,6 +123,7 @@ function playChat(signal: AbortSignal): void {
         }
         event.classList.add('is-in')
         chat.style.setProperty('--wj-p', String((events.indexOf(event) + 1) / events.length))
+        if (step) step.textContent = `${events.indexOf(event) + 1}/${events.length}`
         if (kind === 'ready') chat.classList.remove('is-working')
         follow(body)
         if (kind === 'ask') {
@@ -124,6 +136,7 @@ function playChat(signal: AbortSignal): void {
         }
       }
       opening = false
+      clearInterval(tick)
     }
   })()
 }
