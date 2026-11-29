@@ -401,3 +401,28 @@
     }
   }
 }
+
+/* ONE HEIGHT ON BOTH SIDES (2026-11-29, owner: the two sides should not end at different heights): on wide screens the
+   words and their four cards stretch to the console's height - the cards share what is left and their pictures grow
+   to fill them, so no card is left with a gap. */
+@media (min-width: 901px) {
+  .show-panel {
+    align-items: stretch;
+  }
+
+  .show-panel .show-words {
+    align-self: stretch;
+    grid-template-rows: auto auto 1fr;
+    align-content: stretch;
+  }
+
+  .show-panel .show-gets {
+    grid-auto-rows: 1fr;
+  }
+
+  .show-gets.is-rich li > .gm {
+    align-self: stretch;
+    justify-content: center;
+    zoom: 1.45;
+  }
+}
