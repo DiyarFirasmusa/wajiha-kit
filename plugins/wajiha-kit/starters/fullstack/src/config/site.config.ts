@@ -10,6 +10,11 @@ export const SITE = {
   ogImage: { path: '/share/og-default.png', width: 1200, height: 630 },
   /** Browser bar colour: the default preset's light --primary (src/style/tokens/presets/neutral.ts). */
   themeColor: '#18181b',
+  /**
+   * The theme a first-time visitor sees: 'system' follows the device, 'dark' or 'light' forces that side until
+   * the visitor picks the other one with the theme button (the choice is saved). Read by the theme init script.
+   */
+  defaultTheme: 'system' as 'system' | 'light' | 'dark',
 } as const;
 
 export function siteName(locale: Locale): string {

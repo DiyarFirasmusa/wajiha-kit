@@ -36,3 +36,5 @@ paths:
   value), small fixed sizes (`--size-dot`, `--size-marker` mapped to `--spacing-*` or `--size-*` utilities), and
   layout facts (`--header-h`, used by the sticky header and by `scroll-padding-top`). A new text/surface pair is
   added to the contrast test.
+- Dark-first or light-first: set `SITE.defaultTheme` (`'system' | 'dark' | 'light'`) in `src/config/site.config.ts`. The
+  init script applies it before the first paint when the visitor has saved no choice.
