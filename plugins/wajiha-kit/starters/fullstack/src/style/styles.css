@@ -9,6 +9,9 @@
   before first paint by the inline script in __root.tsx).
 */
 @import 'tailwindcss' source('..');
+/* Tailwind's automatic scan of src skipped src/features/site (its utilities such as md:flex-row and pt-10 were missing
+   from the build, so the header nav covered the article's back link); this line names the folder explicitly. */
+@source '../features/site';
 @import 'tw-animate-css';
 @import '@fontsource-variable/cairo/wght.css';
 @import './theme.css';
