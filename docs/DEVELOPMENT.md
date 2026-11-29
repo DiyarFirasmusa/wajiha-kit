@@ -11,9 +11,11 @@ The kit is developed **against real apps, not in the abstract**. Throw-away apps
 4. Prove it: `KIT_TEST_PROJECT=$PWD/playground/website-start bash plugins/wajiha-kit/scripts/test-hooks.sh` (and `dashboard-vite`; the path must be absolute).
    A change to a working mode also needs `bash plugins/wajiha-kit/scripts/mode-test.sh`.
 5. Bump `version` in `plugins/<name>/.claude-plugin/plugin.json` **only** (when set in both places `plugin.json` wins silently and `claude plugin validate` warns; users get an update only when the version changes). Run `bash scripts/validate-repo.sh` and `claude plugin validate . --strict` (root, then each `plugins/<name>`; the root run does not open the plugins' files), commit only `plugins/`, `docs/`, `scripts/`, `.github/`, root files.
-6. A push to `main` publishes the website, which is built from `plugins/` and `examples/`: run `cd site && npm ci && npm run build`
-   first. It fails when a skill, agent, hook event, rule file or `examples/` project has no copy there, or a demo verdict of the
-   guard changes. What the pages say in prose (guards, gate, hints, config, setup) is not checked: tell whoever owns `site/`.
+6. The website lives in [DiyarFirasmusa/wajiha-kit-site](https://github.com/DiyarFirasmusa/wajiha-kit-site) and reads `plugins/` and
+   `examples/` from this repository when it builds. After a change here, check it there: `WAJIHA_KIT_DIR=<this checkout> npm run build`.
+   It fails when a skill, agent, hook event, rule file or `examples/` project has no copy there, or a demo verdict of the guard
+   changes. What the pages say in prose (guards, gate, hints, config, setup) is not checked. A release shows on the site at its
+   next deploy.
 
 ## What is pushed, what is not
 

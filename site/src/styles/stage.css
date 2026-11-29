@@ -1,9 +1,0 @@
-body > main,
-body > .foot {
-  position: relative;
-  z-index: 1;
-}
-
-.column {
-  padding-inline: var(--edge);
-}

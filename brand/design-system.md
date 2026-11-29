@@ -63,7 +63,7 @@ Guide and legal pages are the same law at a lower volume:
 
 ## 5. Light mode
 
-A button in the header switches (dark is the default, the choice is kept in `localStorage` as `wajiha-theme`). Light mode flips the tokens in `site/src/styles/theme-light.css`; drawings of the Claude app stay dark, bars become paper-dark with dark words, orange and turquoise are a step deeper for contrast.
+A button in the header switches (dark is the default, the choice is kept in `localStorage` as `wajiha-theme`). Light mode flips the tokens in `src/styles/theme-light.css`; drawings of the Claude app stay dark, bars become paper-dark with dark words, orange and turquoise are a step deeper for contrast.
 
 ## 6. Copy
 
@@ -71,15 +71,17 @@ Plain words for someone who does not code; each technical word is explained wher
 
 ## 7. Where it lives in the code
 
+In the site repository, [DiyarFirasmusa/wajiha-kit-site](https://github.com/DiyarFirasmusa/wajiha-kit-site).
+
 | What | File |
 |---|---|
-| Tokens (colours, ink) | `site/src/styles/tokens.css` |
-| The board component | `site/src/components/home/Board.astro` |
-| The board styles | `site/src/styles/docs-space.css` (end of file) |
-| Light mode | `site/src/styles/theme-light.css`, `site/src/client/theme.ts` |
-| Page heads | `site/src/components/DocPage.astro` |
-| The documentation law (rows, disclosure, code, section blocks, hub) | `site/src/styles/docs-law.css` (loaded last) |
-| Share images | `site/design/og/og.html` |
+| Tokens (colours, ink) | `src/styles/tokens.css` |
+| The board component | `src/components/home/Board.astro` |
+| The board styles | `src/styles/docs-space.css` (end of file) |
+| Light mode | `src/styles/theme-light.css`, `src/client/theme.ts` |
+| Page heads | `src/components/DocPage.astro` |
+| The documentation law (rows, disclosure, code, section blocks, hub) | `src/styles/docs-law.css` (loaded last) |
+| Share images | `design/og/og.html` |
 | The mark | `brand/logo/` |
 
 ## 8. Review log

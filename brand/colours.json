@@ -1,6 +1,6 @@
 {
   "name": "Wajiha Kit",
-  "note": "The values of the identity. The guide is wajiha-identity.html; the site reads them from site/src/styles/tokens.css and identity.css.",
+  "note": "The values of the identity. The guide is wajiha-identity.html; the site (DiyarFirasmusa/wajiha-kit-site) reads them from src/styles/tokens.css and identity.css.",
   "base": {
     "void": "#050607",
     "raised": "#0d0e10",
