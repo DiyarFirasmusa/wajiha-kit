@@ -1,12 +1,12 @@
 import { all } from './dom.ts'
 
 /**
- * "How it works" in two rows of three: your three steps are joined along the top, then a line leaves each of them,
- * the three meet in a knot in the middle and part again into Claude's three windows, which are joined along the
- * bottom. A light runs the story in order: along the top, down into the knot, out to Claude's steps, along the bottom
- * (the CSS in home9/path-rich.css). Every link carries the same arrowhead. Measured from where the numbers and
- * windows really are, and drawn again on resize; on narrow screens (one column) there is no road. Drawn into
- * li.path-wave.
+ * "How it works" in two rows of three, joined by ONE line (owner: one clear line, so you see where it starts and
+ * ends): it starts at a dot before your first step, runs through your three steps, turns down beside the column under
+ * your last step (inside the part's own width), runs back through Claude's three steps and ends in an arrowhead. The
+ * colour turns from yours (orange) to Claude's (teal) on the way down, and a light runs the whole line (the CSS in
+ * home9/path-rich.css). Measured from where the numbers and windows really are, and drawn again on resize; on narrow
+ * screens (one column) there is no road. Drawn into li.path-wave.
  */
 const NS = 'http://www.w3.org/2000/svg'
 
@@ -31,52 +31,57 @@ export function initRoad(signal: AbortSignal): void {
       const r = dot.getBoundingClientRect()
       return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 }
     })
-    const [a, b, c, d, e, f] = at as [Point, Point, Point, Point, Point, Point]
-    const capBottom = stops.slice(0, 3).map((stop) => stop.getBoundingClientRect().bottom - box.top)
-    const lowTop = stops.slice(3).map((stop) => stop.querySelector('.path-picture')!.getBoundingClientRect().top - box.top)
-    const leave = Math.max(...capBottom) + 6
-    const arrive = Math.min(...lowTop) - 8
-    const knot = { x: (a.x + c.x) / 2, y: (leave + arrive) / 2 }
+    const [a, b, c, dd, e, f] = at as [Point, Point, Point, Point, Point, Point]
+    // The line turns down beside the column under your last step, inside the part's own width, and comes back into
+    // Claude's first step.
+    const side = c.x < a.x ? -1 : 1
+    const pic = stops[3]!.querySelector('.path-picture')!.getBoundingClientRect()
+    const edge = side < 0 ? pic.left - box.left - 16 : pic.right - box.left + 16
+    const bend = 16
+    const begin = { x: a.x - side * 46, y: a.y }
+    const end = { x: f.x - side * 46, y: f.y }
 
     const wave = (p: Point, q: Point, up: number): string => {
       const mid = (p.x + q.x) / 2
       return `C${(p.x + mid) / 2} ${p.y + up} ${(mid + q.x) / 2} ${q.y + up} ${q.x} ${q.y}`
     }
-    const into = (x: number): string => `M${x} ${leave} C${x} ${knot.y - 6} ${knot.x} ${leave + 8} ${knot.x} ${knot.y}`
-    const outOf = (x: number): string => `M${knot.x} ${knot.y} C${knot.x} ${arrive - 8} ${x} ${knot.y + 6} ${x} ${arrive}`
-    const parts: { d: string; phase: string }[] = [
-      { d: `M${a.x} ${a.y} ${wave(a, b, -18)} ${wave(b, c, -18)}`, phase: 'top' },
-      ...[a, b, c].map((p) => ({ d: into(p.x), phase: 'in' })),
-      ...[d, e, f].map((p) => ({ d: outOf(p.x), phase: 'out' })),
-      { d: `M${d.x} ${d.y} ${wave(d, e, 18)} ${wave(e, f, 18)}`, phase: 'bottom' },
-    ]
+    const d = [
+      `M${begin.x} ${begin.y} L${a.x} ${a.y}`,
+      wave(a, b, -18),
+      wave(b, c, -18),
+      `L${edge - side * bend} ${c.y} Q${edge} ${c.y} ${edge} ${c.y + bend}`,
+      `L${edge} ${dd.y - bend} Q${edge} ${dd.y} ${edge - side * bend} ${dd.y}`,
+      `L${dd.x} ${dd.y}`,
+      wave(dd, e, 18),
+      wave(e, f, 18),
+      `L${end.x} ${end.y}`,
+    ].join(' ')
 
     const svg = document.createElementNS(NS, 'svg')
     svg.setAttribute('width', String(box.width))
     svg.setAttribute('height', String(box.height))
     svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`)
-    svg.innerHTML = `<defs><linearGradient id="road-ink" gradientUnits="userSpaceOnUse" x1="0" y1="${leave}" x2="0" y2="${arrive}"><stop offset="0" stop-color="#d97757"/><stop offset="1" stop-color="#19abab"/></linearGradient></defs>`
-    for (const part of parts) {
-      for (const name of ['road-base', 'road-ink', 'road-light']) {
-        const line = document.createElementNS(NS, 'path')
-        line.setAttribute('d', part.d)
-        line.setAttribute('class', `${name} is-${part.phase}`)
-        line.setAttribute('pathLength', '1')
-        svg.append(line)
-      }
+    svg.innerHTML = `<defs><linearGradient id="road-ink" gradientUnits="userSpaceOnUse" x1="0" y1="${c.y}" x2="0" y2="${dd.y}"><stop offset="0" stop-color="#d97757"/><stop offset="1" stop-color="#19abab"/></linearGradient></defs>`
+    for (const name of ['road-base', 'road-ink', 'road-light']) {
+      const line = document.createElementNS(NS, 'path')
+      line.setAttribute('d', d)
+      line.setAttribute('class', `${name} is-one`)
+      line.setAttribute('pathLength', '1')
+      svg.append(line)
     }
-    // The knot where your three steps hand over to Claude.
-    const ring = document.createElementNS(NS, 'circle')
-    ring.setAttribute('cx', String(knot.x))
-    ring.setAttribute('cy', String(knot.y))
-    ring.setAttribute('r', '7')
-    ring.setAttribute('class', 'road-knot')
-    svg.append(ring)
-    // One arrowhead drawing everywhere: halfway along each row link, and where each line reaches Claude's windows.
-    const pairs: [Point, Point, boolean][] = [[a, b, true], [b, c, true], [d, e, false], [e, f, false]]
+    // Where it starts: a filled dot before your first step.
+    const dot = document.createElementNS(NS, 'circle')
+    dot.setAttribute('cx', String(begin.x))
+    dot.setAttribute('cy', String(begin.y))
+    dot.setAttribute('r', '5')
+    dot.setAttribute('class', 'road-start')
+    svg.append(dot)
+    // One arrowhead drawing everywhere: halfway along each link, on the way down, and where the line ends.
+    const pairs: [Point, Point, boolean][] = [[a, b, true], [b, c, true], [dd, e, false], [e, f, false]]
     const heads = [
       ...pairs.map(([p, q, you]) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 + (you ? -13.5 : 13.5), turn: q.x < p.x ? 180 : 0, you })),
-      ...[d, e, f].map((p) => ({ x: p.x, y: arrive - 2, turn: 90, you: false })),
+      { x: edge, y: (c.y + dd.y) / 2, turn: 90, you: false },
+      { x: end.x + 2 * -side, y: end.y, turn: -side < 0 ? 180 : 0, you: false },
     ]
     for (const head of heads) {
       const mark = document.createElementNS(NS, 'path')
