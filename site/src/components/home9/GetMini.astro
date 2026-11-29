@@ -1,0 +1,131 @@
+---
+// A tiny picture for each thing you get in "What you can build" - one per kind and feature, so each card shows its
+// promise instead of only saying it. Decorative: the card's words carry the meaning.
+import type { Locale } from '../../content/types.ts'
+
+interface Props {
+  locale: Locale
+  kind: string
+  n: number
+}
+
+const { locale, kind, n } = Astro.props
+const ar = locale === 'ar'
+const key = `${kind}-${n}`
+---
+
+<span class:list={['gm', `gm-${key}`]} aria-hidden="true">
+  {
+    key === 'website-0' && (
+      <span class="gm-phone">
+        <i class="gm-bar"></i>
+        <i class="gm-hero"></i>
+        <i class="gm-line"></i>
+        <i class="gm-line s"></i>
+        <b class="gm-load"><i></i></b>
+      </span>
+    )
+  }
+  {
+    key === 'website-1' && (
+      <span class="gm-serp">
+        <small dir="ltr">my-shop.com › soap</small>
+        <b>{ar ? 'صابون الريف · صابون طبيعي' : 'Rif Soap · natural soap'}</b>
+        <span>{ar ? 'يُصنع بكميات صغيرة ويصل إلى بابك.' : 'Made in small batches, sent to you.'}</span>
+      </span>
+    )
+  }
+  {
+    key === 'website-2' && (
+      <span class="gm-link">
+        <i class="gm-img"></i>
+        <span>
+          <b>{ar ? 'صابون الريف' : 'Rif Soap'}</b>
+          <small dir="ltr">my-shop.com</small>
+        </span>
+      </span>
+    )
+  }
+  {
+    key === 'website-3' && (
+      <span class="gm-lang">
+        <span class="on">ع</span>
+        <span>EN</span>
+        <i>⇄</i>
+      </span>
+    )
+  }
+  {
+    key === 'dashboard-0' && (
+      <span class="gm-table">
+        <span class="gm-search">⌕</span>
+        <i></i>
+        <i></i>
+        <i class="hit"></i>
+        <i></i>
+      </span>
+    )
+  }
+  {
+    key === 'dashboard-1' && (
+      <span class="gm-form">
+        <span class="gm-input"></span>
+        <small>{ar ? 'هذا الحقل مطلوب' : 'This field is required'}</small>
+      </span>
+    )
+  }
+  {
+    key === 'dashboard-2' && (
+      <span class="gm-roles">
+        <span class="ok">{ar ? 'مدير' : 'Manager'} ✓</span>
+        <span>{ar ? 'موظف' : 'Staff'} ⚿</span>
+      </span>
+    )
+  }
+  {
+    key === 'dashboard-3' && (
+      <span class="gm-bars">
+        <b dir="ltr">128</b>
+        <i style="--h:40%"></i>
+        <i style="--h:65%"></i>
+        <i style="--h:50%"></i>
+        <i style="--h:85%"></i>
+        <i style="--h:100%"></i>
+      </span>
+    )
+  }
+  {
+    key === 'fullstack-0' && (
+      <span class="gm-pair">
+        <i class="a"></i>
+        <span>+</span>
+        <i class="b"></i>
+      </span>
+    )
+  }
+  {
+    key === 'fullstack-1' && (
+      <span class="gm-folder" dir="ltr">
+        <b>my-shop/</b>
+        <span>site/ · admin/</span>
+      </span>
+    )
+  }
+  {
+    key === 'fullstack-2' && (
+      <span class="gm-sync">
+        <span>{ar ? 'لافندر' : 'Lavender'}</span>
+        <i>⇄</i>
+        <span>{ar ? 'لافندر' : 'Lavender'}</span>
+      </span>
+    )
+  }
+  {
+    key === 'fullstack-3' && (
+      <span class="gm-split">
+        <span class="open">◔ {ar ? 'سريع' : 'fast'}</span>
+        <span class="lock">⚿ {ar ? 'خاص' : 'private'}</span>
+      </span>
+    )
+  }
+</span>

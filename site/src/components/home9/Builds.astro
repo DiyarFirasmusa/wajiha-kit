@@ -7,6 +7,8 @@ import { showcase } from '../../content/home9/showcase.ts'
 import type { Locale } from '../../content/types.ts'
 import Showpiece from './Showpiece.astro'
 import Console from './Console.astro'
+import GetMini from './GetMini.astro'
+import '../../styles/home9/gets.css'
 import { buildChanges } from '../../content/home9/console.ts'
 
 interface Props {
@@ -44,12 +46,13 @@ const icons: Record<string, string[]> = {
           <div class="show-words">
             <h3>{title[locale]}</h3>
             <p>{text[locale]}</p>
-            <ul class="show-gets">
+            <ul class="show-gets is-rich" data-hub>
               {features.map(({ name, text: line }, n) => (
-                <li style={`--n:${n}`}>
+                <li style={`--n:${n}`} data-n={n + 1} tabindex="0">
                   <i aria-hidden="true">{icons[id]?.[n] ?? '✓'}</i>
                   <b>{name[locale]}</b>
                   <span>{line[locale]}</span>
+                  <GetMini locale={locale} kind={id} n={n} />
                 </li>
               ))}
             </ul>
