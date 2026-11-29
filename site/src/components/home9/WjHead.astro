@@ -1,0 +1,22 @@
+---
+// Wajiha's own console header (owner, 2026-11-28): the kit's mark and name, the project, and its state.
+// Not Claude's bar: no lights, no model, no Code/Chat.
+import '../../styles/home9/console.css'
+import { wajihaConsole as w } from '../../content/home9/console.ts'
+import type { Locale } from '../../content/types.ts'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+---
+
+<div class="chat-bar wj-head" aria-hidden="true">
+  <span class="wj-brand">
+    <svg viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>
+    <b>{w.name[locale]}</b>
+  </span>
+  <span class="wj-project" dir="ltr">{w.project} <i>/</i> {w.branch}</span>
+  <span class="wj-state"><i></i>{w.ready[locale]}</span>
+</div>

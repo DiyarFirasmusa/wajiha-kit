@@ -1,5 +1,7 @@
 ---
-import { chatWords, visualWords as v } from '../../content/home9/chat.ts'
+import { chatWords } from '../../content/home9/chat.ts'
+import WjHead from './WjHead.astro'
+import WjBox from './WjBox.astro'
 import type { Locale } from '../../content/types.ts'
 
 interface Props {
@@ -13,19 +15,7 @@ const { locale, label, live = false } = Astro.props
 ---
 
 <figure class:list={['chat', { live }]} aria-label={label} data-live={live ? '' : undefined} data-tilt={live ? '' : undefined}>
-  <div class="chat-bar" aria-hidden="true">
-    <span class="chat-lights"><i></i><i></i><i></i></span>
-    <span class="chat-title"><i>✻</i> Claude · <bdi>{chatWords.title[locale]}</bdi></span>
-  </div>
-  {
-    live && (
-      <p class="chat-sub" aria-hidden="true">
-        <span class="cs-tabs">{v.modes.map((mode, i) => <span class:list={{ 'is-on': i === 1 }}>{mode[locale]}</span>)}</span>
-        <span class="cs-folder" dir="ltr">▣ {v.folder}</span>
-        <span class="cs-branch" dir="ltr">⑂ {v.branch}</span>
-      </p>
-    )
-  }
+  <WjHead locale={locale} />
   {
     live && (
       <>
@@ -43,17 +33,5 @@ const { locale, label, live = false } = Astro.props
       <span>{chatWords.working[locale]}</span>
     </p>
   </div>
-  <div class="chat-input" aria-hidden="true" data-box>
-    <p class="chat-field">
-      <span class="chat-placeholder">{chatWords.reply[locale]}</span>
-      <span class="chat-typed" data-input dir="auto"></span>
-      <b class="caret"></b>
-    </p>
-    <p class="chat-tools">
-      <i class="chat-plus">+</i>
-      {live && <span class="cs-perm">◔ {v.permission[locale]}</span>}
-      <span class="chat-model" dir="ltr">{chatWords.model}{live && ' ▾'}</span>
-      <i class="chat-send">↑</i>
-    </p>
-  </div>
+  <WjBox locale={locale} live={live} />
 </figure>

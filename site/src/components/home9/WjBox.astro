@@ -1,0 +1,25 @@
+---
+// Wajiha's own box at the bottom of every console: where you write, what is promised, and the send button.
+import { wajihaConsole as w } from '../../content/home9/console.ts'
+import type { Locale } from '../../content/types.ts'
+
+interface Props {
+  locale: Locale
+  /** The opening console types into its box. */
+  live?: boolean
+}
+
+const { locale, live = false } = Astro.props
+---
+
+<div class="chat-input wj-box" aria-hidden="true" data-box={live ? '' : undefined}>
+  <p class="chat-field">
+    <span class="chat-placeholder">{w.write[locale]}</span>
+    {live && <span class="chat-typed" data-input dir="auto"></span>}
+    <b class="caret"></b>
+  </p>
+  <p class="wj-tools">
+    <span class="wj-check"><i>✓</i>{w.checks[locale]}</span>
+    <span class="wj-send">{w.send[locale]} <i>↵</i></span>
+  </p>
+</div>

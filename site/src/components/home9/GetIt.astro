@@ -1,9 +1,9 @@
 ---
 import SectionMark from './SectionMark.astro'
 import { floats as fl } from '../../content/home9/floats.ts'
-import { chatWords } from '../../content/home9/chat.ts'
 import { installWords as w } from '../../content/home9/showcase.ts'
 import { installFlow, installMessage, needs } from '../../content/home9/start.ts'
+import WjHead from './WjHead.astro'
 import type { Locale } from '../../content/types.ts'
 
 interface Props {
@@ -54,13 +54,9 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
       <span class="fc-note">{fl.source.text[locale]}</span>
     </div>
     <figure class="chat start-window" aria-label={w.title[locale]}>
-      <div class="chat-bar" aria-hidden="true">
-        <span class="chat-lights"><i></i><i></i><i></i></span>
-        <span class="chat-title"><i>✻</i> Claude · <bdi>{chatWords.title[locale]}</bdi></span>
-      </div>
+      <WjHead locale={locale} />
       <div class="start-body">
         <p class="sw-head" aria-hidden="true">
-          <span class="sw-tabs">{w.tabs.map((tab, i) => <span class:list={{ 'is-on': i === 1 }}>{tab[locale]}</span>)}</span>
           <span class="start-folder">
             <span class="start-folder-icon">▣</span>
             <bdi dir="ltr">~/my-shop</bdi>
@@ -73,7 +69,6 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
           </div>
           <p class="chat-tools" aria-hidden="true">
             <i class="chat-plus">+</i>
-            <span class="chat-model" dir="ltr">{chatWords.model}</span>
             <i class="chat-send">↑</i>
           </p>
         </div>

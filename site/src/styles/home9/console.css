@@ -79,3 +79,121 @@
   color: var(--faint, #77736c);
   font: 500 0.625rem / 1 var(--latin, sans-serif);
 }
+
+/* ---------- WAJIHA'S OWN CONSOLE (owner, 2026-11-28) ----------
+   Header: the kit's mark and name, the project and branch, and its state. Middle: the changes. Bottom: the box.
+   Nothing from Claude's own app (no lights, no model, no Code/Chat). Orange stays on the one button. */
+.chat-bar.wj-head {
+  justify-content: flex-start;
+  gap: 0.875rem;
+  min-block-size: 3rem;
+  padding: 0.5rem 1rem;
+  background: #1a1a18;
+  color: var(--faint, #77736c);
+}
+
+.chat-bar.wj-head::after {
+  content: none;
+}
+
+.wj-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ivory, #f1ede7);
+  font-size: 0.9375rem;
+}
+
+.wj-brand svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.wj-brand b {
+  font-weight: 700;
+}
+
+.wj-project {
+  padding: 0.125rem 0.625rem;
+  border: 1px solid rgb(241 237 231 / 0.12);
+  border-radius: 0.5rem;
+  font: 500 0.75rem / 1.6 var(--code, monospace);
+}
+
+.wj-project i {
+  font-style: normal;
+  opacity: 0.5;
+}
+
+.wj-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-start: auto;
+  color: #5fd0d0;
+  font-size: 0.8125rem;
+}
+
+.wj-state i {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 0.125rem;
+  background: #19abab;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wj-state i {
+    animation: wj-beat 2s ease-in-out infinite;
+  }
+}
+
+@keyframes wj-beat {
+  50% { opacity: 0.35; }
+}
+
+/* The opening console keeps its pause button in that corner: the state steps in beside it. */
+.chat.live .wj-state {
+  margin-inline-end: 2.75rem;
+}
+
+.wj-box .wj-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.wj-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--faint, #77736c);
+  font-size: 0.75rem;
+}
+
+.wj-check i {
+  color: #19abab;
+  font-style: normal;
+}
+
+.wj-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: #141413;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.wj-send i {
+  font-style: normal;
+}
+
+@media (max-width: 40rem) {
+  .wj-project {
+    display: none;
+  }
+}
