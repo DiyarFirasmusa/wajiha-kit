@@ -1,4 +1,5 @@
 ---
+import '../../styles/home9/compare-rich.css'
 import SectionMark from './SectionMark.astro'
 import { compare } from '../../content/home9/showcase.ts'
 import type { Locale } from '../../content/types.ts'
@@ -10,6 +11,8 @@ interface Props {
 const { locale } = Astro.props
 const w = compare.slider
 const rows = [w.row1, w.row2, w.row3, w.row4]
+// Below the frame, the same difference in the code itself: what each side leaves in your project.
+const gains = compare.gains.slice(1)
 ---
 
 <section id="why" class="compare-section">
@@ -20,7 +23,17 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
   </div>
 
   <div class="column">
-    <p class="ba-ask"><span>{w.ask[locale]}</span></p>
+    <div class="ba-prompt">
+      <p class="ba-composer">
+        <i class="ba-spark" aria-hidden="true">✻</i>
+        <span class="ba-typed">{w.ask[locale]}</span>
+        <span class="ba-send" aria-hidden="true">↑</span>
+      </p>
+      <p class="ba-fork" aria-hidden="true">
+        <span class="is-bad">{compare.without[locale]}</span>
+        <span class="is-good">{compare.with[locale]}</span>
+      </p>
+    </div>
 
     <div class="ba" data-ba style="--pos: 50%">
       <div class="ba-layer ba-good" aria-label={compare.with[locale]} role="img">
@@ -97,15 +110,23 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
       <input class="ba-range" type="range" min="0" max="100" value="50" aria-label={w.drag[locale]} data-ba-range data-bad={compare.without[locale]} data-good={compare.with[locale]} />
     </div>
 
-    <ul class="ba-results">
-      {
-        w.results.map((result) => (
-          <li>
-            <i aria-hidden="true">✓</i>
-            {result[locale]}
-          </li>
-        ))
-      }
-    </ul>
+    <div class="ba-code" data-alive>
+      <p class="ba-code-head">
+        <span>{w.inCode[locale]}</span>
+        <span class="is-bad">✕ {compare.without[locale]}</span>
+        <span class="is-good">✓ {compare.with[locale]}</span>
+      </p>
+      <ul>
+        {
+          gains.map(({ name, bad, good }, i) => (
+            <li style={`--o:${i}`}>
+              <b>{name[locale]}</b>
+              <code class="is-bad" dir="ltr">{bad}</code>
+              <code class="is-good" dir="ltr">{good}</code>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </section>
