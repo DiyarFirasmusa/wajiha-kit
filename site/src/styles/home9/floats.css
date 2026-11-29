@@ -260,8 +260,8 @@
   }
 
   .start-stage .float-card.is-b {
-    inset-block: 4rem auto;
-    inset-inline-end: -6rem;
+    inset-block: -2rem auto;
+    inset-inline: -3rem auto;
   }
 
   @media (prefers-reduced-motion: no-preference) {
