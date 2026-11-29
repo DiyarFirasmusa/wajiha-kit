@@ -20,6 +20,10 @@ describe('isAdminPath', () => {
     expect(isAdminPath('/admin')).toBe(false);
   });
 
+  it('is /admin itself when the default language has no prefix (ADDRESS)', () => {
+    expect(isAdminPath('/admin', { prefixDefault: false, trailingSlash: false })).toBe(true);
+  });
+
   it('builds the admin home for a language', () => {
     expect(adminHome('ar')).toBe('/ar/admin');
   });

@@ -38,3 +38,25 @@ paths:
 - No library that injects `<style>` at runtime (the CSP is `style-src 'self'`). If you add one that does, look for the
   option that turns the injection off and move the few rules it needed into a CSS file; the e2e CSP check will show
   you if you missed one.
+- An area stylesheet (the CSS of one page or one shared component, imported by that component) wraps its rules in
+  `@layer components { ... }`. Unlayered CSS beats every Tailwind utility on the same element, so a `ps-4` next to
+  the class would silently lose. A shared component (used by two features) keeps its CSS beside it in
+  `src/shared/components/`, not in one page's stylesheet.
+- A per-item value (a stagger index, a bar height, a progress width) cannot be a `style` attribute under
+  `style-src 'self'`. In order of preference: a class per step (`:nth-child(n)` delays, or a fixed set of fraction
+  classes `h-1/4`, `h-1/2` ...); a `data-*` attribute matched in CSS (`[data-step='3']`); or a CSS variable set from
+  a ref in an effect (`element.style.setProperty('--h', value)`: the CSSOM is not an inline `style` attribute, so the
+  CSP allows it, and nothing renders on the server without it, so give the CSS a default).
+- `npm run check:css` catches left/right properties and utilities, `translateX`, `transform-origin` with left/right
+  and `linear-gradient(90deg/270deg | to left/right)`, which do not mirror in RTL. Mirror them under `[dir='rtl']` and
+  mark the line `physical-css-ok: why`.
+- A shared component (used by two features) has its own stylesheet beside it (`src/shared/components/<name>.css`,
+  imported by the component, rules inside `@layer components`): its keyframes never live in one page's CSS.
+- Identity tokens go into the token file with the others, by role, never as hex in a component: an always-dark
+  surface (`--console-bg`, `--console-text`, the same value in both themes: `light-dark(#111, #111)` or a plain
+  value), small fixed sizes (`--size-dot`, `--size-marker` mapped to `--spacing-*` or `--size-*` utilities), and
+  layout facts (`--header-h`, used by the sticky header and by `scroll-padding-top`). A new text/surface pair is
+  added to the contrast test.
+- Dark-first or light-first: set `SITE.defaultTheme` (`'system' | 'dark' | 'light'`) in `src/config/site.config.ts`. The
+  init script applies it before the first paint when the visitor has saved no choice; the tokens read `data-theme` as
+  usual. Without JavaScript the device setting still decides.

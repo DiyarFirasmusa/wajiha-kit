@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-router';
 import { useEffect, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { SITE } from '@/config/site.config';
+import { SITE, siteName } from '@/config/site.config';
 import { getFixedT } from '@/features/site/i18n/resources';
 import type { RouterContext } from '@/router';
 import { isAdminPath } from '@/shared/lib/admin-path';
@@ -31,7 +31,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     );
     const failed = missing || matches.some((match) => match.status === 'error');
     const t = getFixedT(locale);
-    const failedTitle = missing ? t('error.notFoundTitle') : t('error.errorTitle');
+    // Like seo(): the site name follows the page title. The <h1> has its own key (error.notFoundHeading).
+    const failedTitle = `${missing ? t('error.notFoundTitle') : t('error.errorTitle')} | ${siteName(locale)}`;
     return {
       meta: [
         { charSet: 'utf-8' },

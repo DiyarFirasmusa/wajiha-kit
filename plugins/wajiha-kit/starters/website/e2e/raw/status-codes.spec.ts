@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test';
+import { DEFAULT_LOCALE } from '../../src/shared/lib/i18n/languages';
 import { ARTICLE } from '../fixtures/app';
 import { metaContent, titles } from '../fixtures/html';
 
 // A missing thing is a real 404, a moved thing is a 301, and "/" is a temporary redirect.
 test.describe('redirects', () => {
-  test('"/" goes to Arabic by default, and keeps the query', async ({ request }) => {
+  test('"/" goes to the default language, and keeps the query', async ({ request }) => {
     const response = await request.get('/?utm_source=x', { maxRedirects: 0 });
     expect(response.status()).toBe(302);
-    expect(response.headers()['location']).toBe('/ar?utm_source=x');
+    expect(response.headers()['location']).toBe(`/${DEFAULT_LOCALE}?utm_source=x`);
     expect(response.headers()['vary']).toContain('Accept-Language');
   });
 

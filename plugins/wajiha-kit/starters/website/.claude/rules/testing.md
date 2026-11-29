@@ -45,3 +45,17 @@ paths:
   purpose, in the same commit, with the reason.
 - `npm run check:tooling` fails when a tool is configured but not wired (hooks, CI gates, `.gitignore` for env
   files) and when any doc, comment or message tells people to run an `npm run` script that does not exist.
+- jsdom has no layout: `src/test/setup.ts` stubs `matchMedia`, `ResizeObserver`, `IntersectionObserver`, `scrollTo`
+  and `scrollIntoView` as do-nothing functions. A test that needs one to fire mocks it in the test. Testing Library
+  cannot find `<search>` by role in jsdom: query it as `container.querySelector('search')` or find the search box
+  inside it (`getByRole('searchbox')`).
+- Token contrast is a unit test (`src/shared/style/tokens-contrast.test.ts`): every text colour on every surface it is
+  used on, in light and dark, is at least 4.5:1. axe sees only the colours a page happens to draw.
+- `scripts/source-patterns.test.ts` (part of `npm run test`) fails on an internal `<a href="/...">` (use `<Link>`; a real full
+  reload says `link-ok: why` on the line before) and on a CSS rule with an `infinite` animation that is not gated: give
+  the rule `animation-play-state: var(--play, running)` that a parent can set to `paused`, or a `[data-alive]` /
+  `[data-rest]` selector the page toggles (an IntersectionObserver sets `data-alive` while the element is on screen).
+- `npm run check:bundle` prints, for every page, "measured + 4%" (`scripts/budget.ts`): a budget is set from that
+  number, never guessed.
+- Idle prefetch: `useIdlePrefetch` (`src/shared/hooks/`, mounted in `LocaleLayout`) preloads every `MENU` page with
+  `router.preloadRoute` on `requestIdleCallback`; it is off on data-saving and 2G connections.

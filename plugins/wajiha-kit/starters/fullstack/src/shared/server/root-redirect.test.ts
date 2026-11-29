@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_LOCALE } from '@/shared/lib/i18n/languages';
 import { chooseLocale, redirectToLocale } from './root-redirect';
 
 const request = (headers: Record<string, string> = {}, path = '/') =>
@@ -31,7 +32,7 @@ describe('redirectToLocale', () => {
 
   it('keeps the query string (campaign tags)', () => {
     expect(redirectToLocale(request({}, '/?utm_source=x')).headers.get('location')).toBe(
-      '/ar?utm_source=x',
+      `/${DEFAULT_LOCALE}?utm_source=x`,
     );
   });
 });

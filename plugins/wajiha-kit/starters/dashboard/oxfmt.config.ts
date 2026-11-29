@@ -19,5 +19,8 @@ export default defineConfig({
     'public/theme-init.js',
     'public/mockServiceWorker.js',
     'package-lock.json',
+    // Files that are not the app: hand-made identity, design exports. Add your own next to these.
+    'brand/**',
+    'design/**',
   ],
 });

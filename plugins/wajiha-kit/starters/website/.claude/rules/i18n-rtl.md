@@ -16,8 +16,12 @@ paths:
   exists nowhere is a compile error; data that holds keys is typed `ParseKeys` (`labelKey`, `CONTACT_MESSAGES`).
 - Where text lives: a page in `src/features/website/<page>/locales/{ar,en}.json`; text every page needs (nav, footer,
   common, `error.*`) in `src/shared/locales/`.
-- Registration: none. `src/shared/lib/i18n/resources.ts` loads every `src/**/locales/<language>.json` by one glob and
-  merges key by key (everything is bundled so server-rendered text is never a raw key). It throws, and the validator
+- Registration: none. `src/shared/lib/i18n/resources.ts` loads `src/shared/locales/<language>.json` and
+  `page-text.ts` loads `src/features/**/locales/<language>.json`, each by one glob, merged key by key. Only the shared bundles (`src/shared/locales`) are in the entry script; a page's own bundle loads with
+  its route (`beforeLoad: ({ params, context }) => loadPageText('website/<page>', params.locale, context.i18n)`,
+  `src/shared/lib/i18n/page-text.ts`): the server awaits it before rendering and sends it with the HTML for hydration,
+  so server-rendered text is never a raw key. A page uses only its own groups and the shared ones (`resources.test.ts`
+  fails otherwise: move a key used by two pages to `src/shared/locales`). It throws, and the validator
   and `resources.test.ts` fail, on a file that is not a language in `LOCALES`, a folder missing a language, a key or a
   group defined in two bundles. The one manual line: list a new bundle in `i18next.d.ts` (typed keys); the validator
   fails when it is missing.
@@ -44,7 +48,7 @@ paths:
   a real language code (`fr`, `de`) as the unsupported one. Read `deploy/` and `public/` for anything
   language-specific (`public/site.webmanifest` carries the default language's name; a test ties it to `SITE`); you edit
   `public/`, not `deploy/`. Arabic plural forms: counted nouns need all six; another language needs its own forms.
-  Cost: every language's text is bundled into the entry script (about 0.3 to 1.3 KB gzip each; see "الأداء" in
+  Cost: every language's shared text is in the entry script (page text loads with its page; see "الأداء" in
   `STRUCTURE.md` for the budget headroom).
 - RTL: logical utilities only (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `border-s`, `rounded-s`).
   A pointing icon carries `icon-directional` (mirrored in RTL) or `rotate-180`. Latin text and numbers inside Arabic

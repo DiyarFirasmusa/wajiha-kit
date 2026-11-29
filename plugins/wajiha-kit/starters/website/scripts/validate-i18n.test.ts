@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_LOCALE, LOCALES } from '../src/shared/lib/i18n/languages.ts';
 
 const SCRIPT = join(process.cwd(), 'scripts', 'validate-i18n.ts');
-const GOOD_RESOURCES = "export const resources = import.meta.glob('/src/**/locales/*.json');\n";
+const GOOD_RESOURCES = "export const resources = import.meta.glob('/src/shared/locales/*.json');\n";
+const GOOD_PAGE_TEXT = "const PAGE_TEXT = import.meta.glob('/src/features/**/locales/*.json');\n";
 const typesFor = (...aliases: string[]): string =>
   aliases.map((alias) => `import type x from '${alias}';`).join('\n');
 
@@ -27,9 +28,10 @@ const roots: string[] = [];
 function project(extra: Files = {}, overrides: Files = {}): string {
   const files: Files = {
     'src/shared/lib/i18n/resources.ts': GOOD_RESOURCES,
+    'src/shared/lib/i18n/page-text.ts': GOOD_PAGE_TEXT,
     'src/shared/lib/i18n/i18next.d.ts': typesFor(
-      '@/shared/locales/ar.json',
-      '@/features/a/locales/ar.json',
+      `@/shared/locales/${DEFAULT_LOCALE}.json`,
+      `@/features/a/locales/${DEFAULT_LOCALE}.json`,
     ),
     ...bundle('src/shared/locales', { nav: { home: 'الرئيسية' } }, { nav: { home: 'Home' } }),
     ...bundle('src/features/a/locales', { page: { title: 'عنوان' } }, { page: { title: 'Title' } }),
@@ -70,7 +72,18 @@ describe('validate-i18n', () => {
     });
     const { status, output } = run(root);
     expect(status).toBe(1);
-    expect(output).toContain('does not list src/features/b/locales/ar.json');
+    expect(output).toContain(`does not list src/features/b/locales/${DEFAULT_LOCALE}.json`);
+  });
+
+  it('fails when page-text.ts stops loading page bundles by the glob, or a locales folder is elsewhere', () => {
+    const broken = run(project({}, { 'src/shared/lib/i18n/page-text.ts': 'export {};\n' }));
+    expect(broken.status).toBe(1);
+    expect(broken.output).toContain('no page bundle is forgotten');
+    const stray = run(
+      project(bundle('src/content/locales', { other: { a: 'ا' } }, { other: { a: 'a' } })),
+    );
+    expect(stray.status).toBe(1);
+    expect(stray.output).toContain('src/content/locales: a locales folder lives in');
   });
 
   it('fails when resources.ts stops loading bundles by the glob', () => {
@@ -86,9 +99,9 @@ describe('validate-i18n', () => {
       project({
         ...bundle('src/features/b/locales', { page: { other: 'ا' } }, { page: { other: 'a' } }),
         'src/shared/lib/i18n/i18next.d.ts': typesFor(
-          '@/shared/locales/ar.json',
-          '@/features/a/locales/ar.json',
-          '@/features/b/locales/ar.json',
+          `@/shared/locales/${DEFAULT_LOCALE}.json`,
+          `@/features/a/locales/${DEFAULT_LOCALE}.json`,
+          `@/features/b/locales/${DEFAULT_LOCALE}.json`,
         ),
       }),
     );

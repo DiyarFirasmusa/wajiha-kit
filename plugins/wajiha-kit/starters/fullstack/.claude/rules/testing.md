@@ -41,3 +41,7 @@ paths:
   `npm run build:proof && npm run check:bundle` proves every public page stays small and loads no admin module
   (source-map based; the maps are moved to `.proof-maps/`, and the check fails if `.output` holds a `.map` or the
   server serves one; `npm run check:maps` is the same rule for a plain build). Run both after touching imports in route files.
+- `scripts/source-patterns.test.ts` (part of `npm run test`) fails on an internal `<a href="/...">` (use `<Link>`) and on an
+  ungated `infinite` CSS animation (gate it with `animation-play-state: var(--play, running)` or a `[data-alive]` selector).
+  `check:bundle` prints "measured + 4%" per page (`scripts/budget.ts`): set budgets from it. `useIdlePrefetch`
+  (`features/site/layout/`) preloads the `NAV` pages when the browser is idle, never on data-saving or 2G connections.

@@ -74,7 +74,8 @@ src/content/           the CMS seam: articles.ts (async API), articles.data.ts +
 src/features/fallback/  not-found and route-error pages
 src/config/            site.config.ts (name, email, phone, share image), nav.config.ts (menu, footer, sitemap) and
                        canonical-site.ts (the pages and slug routes the server may redirect to)
-src/shared/            components/ (header, footer, Picture, ArticleCard), env/, lib/i18n (registry, resources, key
+src/shared/            components/ (header, footer, Picture, ArticleCard), hooks/ (create it for a hook more than one
+                       feature uses: use-<name>.ts, no JSX), env/, lib/i18n (registry, resources, key
                        types), lib/seo (seo, pageHead), lib/zod.ts, server/ (security headers, env check, "/" redirect),
                        style/ (tokens, fonts), utils/ (theme, dates), locales/
 src/start.ts           request middleware: body limit, CSRF, canonical redirect, security + cache headers
@@ -90,17 +91,27 @@ Every file an added page touches, in order (nothing else: the tests read NAV, th
    registration; the validator checks them).
 2. `src/shared/lib/i18n/i18next.d.ts`: `import type x from '@/features/website/<page>/locales/<default>.json'` and
    `& typeof x` (the typed keys; the validator fails if you forget).
-3. `src/routes/$locale/<page>.tsx`: copy `about.tsx`; its head is `pageHead(params.locale, '/$locale/<page>')`.
+3. `src/routes/$locale/<page>.tsx`: copy `about.tsx`; its head is `pageHead(params.locale, '/$locale/<page>')` and its
+   `beforeLoad` loads the page's own text (`loadPageText('website/<page>', ...)`: page text is not in the entry script).
 4. `npm run routes` (regenerates `src/routeTree.gen.ts` and exits), then `npm run fmt`.
 5. `src/config/nav.config.ts`: one `navItem(...)` (menu, footer, sitemap and head: `labelKey`, `metaTitleKey`,
    `metaDescriptionKey`), and the `nav.<page>` key in `src/shared/locales/<language>.json`. Without it the page
    would ship with no title, description or canonical, so `npm run typecheck` fails (the error names the route) and
    `src/routing-head.test.ts` fails too.
 6. `e2e/fixtures/app.ts`: add the page to `PAGES` (SEO, axe, layout-shift and smoke loops).
+7. Only if the page is a new kind (a form, a heavy widget): give it a line in `BUDGETS` in
+   `scripts/check-bundle-size.mjs`. A page removed or renamed leaves that list in the same commit (it answers 404).
+
+A page that should not be in the header and footer (a site with many guides or legal pages) still gets its `NAV`
+entry, with `menu: false`: head, sitemap and the route checks read `NAV`; the header and footer read `MENU`.
+
+Write a route file in one step (the Write tool, or write the full file elsewhere and move it). While `npm run dev`
+runs, the router plugin fills a file it sees empty with its own scaffold ("Hello ...") and may rewrite route files
+(`EPERM rename .tanstack/tmp` on Windows): stop dev, or write the whole file at once, then `npm run routes`.
 
 A page with a slug (`/$locale/<parent>/$slug`, like an article) is not in NAV: its head is its own `*-head.ts`, its
 sitemap entries come from `src/content/sitemap-entries.ts`, and it needs one line in `src/config/canonical-site.ts`
-(`slugRoutes`) so a link in another case is redirected to the stored spelling; `routing-head.test.ts` fails
+(`slugRoutes`; a slug of two or more segments, `/$locale/rules/$group/$name`, is `{ segments: 2, resolve }`) so a link in another case is redirected to the stored spelling; `routing-head.test.ts` fails
 without it, and its `SAMPLE_PARAMS` needs a sample for a new parameter name.
 Then `npm run check` and `npm run test:e2e`.
 
@@ -117,6 +128,17 @@ One registry, `src/shared/lib/i18n/languages.ts`. Every file an added language t
    was hard-coding the old list: fix the test to read `LOCALES`, never delete the assertion. Tests use `zz`, not a
    real code, for "an unsupported language", so no real language collides with them.
 
+## A site with no form
+
+Remove the contact page and everything that only it needs, in one change: the `contact/` feature folder and
+`src/routes/$locale/contact.tsx` (then `npm run routes`); its `NAV` entry and `nav.contact` keys; `CONTACT_WEBHOOK_URL`
+from `src/shared/env/schema.ts`, its test, `src/shared/server/env.server.ts` and `check-env-plugin.ts` (and their tests), `vite.config.ts`
+and `.env.example` (`npm run check:env` proves they agree); `e2e/ui/contact.spec.ts` and the contact lines in the
+other specs and `PAGES`; `/ar/contact` in `scripts/check-bundle-size.mjs` (then the form markers can go too);
+`react-hook-form`, `@hookform/resolvers` and, if nothing else validates, `zod` from `package.json`. `deploy/` is not
+yours to edit: tell the owner that the `/_serverFn/` rate limit in `deploy/nginx/site.conf` is now unused (it is
+harmless). Search the tree for `contact` and `CONTACT_` before you call it done.
+
 ## Add a language string
 
 Page text: `src/features/website/<page>/locales/<language>.json`. Text used everywhere (nav, footer, errors):
@@ -130,6 +152,14 @@ literal key. `npm run i18n:validate` checks it.
 also goes into `CONTACT_MESSAGES`, so the form can translate it with a typed key),
 `server/deliver-contact.server.ts` (the JSON posted to the webhook), and the tests next to them. Keep the honeypot
 `contactRef` and its odd name.
+
+## When a second feature needs a piece of another
+
+Features never import each other. When a second feature needs a component, hook or helper that lives in one
+feature, promote it in one change: move the file (and its test) to `src/shared/components/`, `src/shared/hooks/`
+or `src/shared/utils/`; give it plain props (no feature types, no feature locale keys: it takes text as props, or its
+keys move to `src/shared/locales/`); update the first feature's import; then use it from the second. Never copy it,
+and never import across features "just this once". Three copies of one small frame is the signal to promote it.
 
 ## Conventions
 

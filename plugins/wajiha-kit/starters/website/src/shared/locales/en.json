@@ -24,8 +24,10 @@
   },
   "error": {
     "notFoundTitle": "Page not found",
+    "notFoundHeading": "Page not found",
     "notFoundText": "The link you opened is wrong or the page has moved. Try the home page.",
     "errorTitle": "Something went wrong",
+    "errorHeading": "Something went wrong",
     "errorText": "This page could not be shown. Please try again in a moment.",
     "retry": "Try again",
     "goHome": "Back to the home page"

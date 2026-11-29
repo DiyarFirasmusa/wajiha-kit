@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getFixedT } from '@/shared/lib/i18n/create-i18n';
 import { LOCALES } from '@/shared/lib/i18n/languages';
-import { NAV, navItem, navItemFor, PAGE_PATHS, PAGE_SEGMENTS } from './nav.config';
+import { MENU, NAV, navItem, navItemFor, PAGE_PATHS, PAGE_SEGMENTS } from './nav.config';
 
 describe('NAV', () => {
   it('works out the language-free path and the id from the route', () => {
@@ -65,5 +65,12 @@ describe('PAGE_SEGMENTS and PAGE_PATHS', () => {
   it('PAGE_PATHS holds the language-free path of every NAV page, the home page included', () => {
     expect([...PAGE_PATHS].toSorted()).toEqual(NAV.map((item) => item.path).toSorted());
     expect(PAGE_PATHS.has('')).toBe(true);
+  });
+});
+
+describe('MENU', () => {
+  it('is NAV without the entries marked menu: false, in the same order', () => {
+    expect(MENU).toEqual(NAV.filter((item) => item.menu !== false));
+    expect(MENU.length).toBeGreaterThan(0);
   });
 });

@@ -11,8 +11,12 @@ export type SeoInput = {
   path: string;
   title: string;
   description: string;
-  /** Path or absolute URL of the share image. Defaults to the site image. */
-  image?: string;
+  /**
+   * The page's share image: one path for every language, or one per language (a missing language falls back to
+   * the site image). Put it in public/share/ at 1200x630 PNG or JPEG: one static-file rule covers that folder,
+   * and its size is announced like the default's. Defaults to SITE.ogImage.
+   */
+  image?: ShareImage;
   imageAlt?: string;
   type?: 'website' | 'article';
   publishedTime?: string;
@@ -20,6 +24,13 @@ export type SeoInput = {
   noindex?: boolean;
   jsonLd?: readonly JsonLd[];
 };
+
+export type ShareImage = string | Partial<Record<Locale, string>>;
+
+/** The share image of one language, or undefined when the page has none for it. */
+export function shareImageFor(image: ShareImage | undefined, locale: Locale): string | undefined {
+  return typeof image === 'string' || image === undefined ? image : image[locale];
+}
 
 type Meta =
   | { title: string }
@@ -43,9 +54,11 @@ export function seo(input: SeoInput, env: SeoEnv = defaultEnv()): HeadParts {
   const isHome = path === '' || path === '/';
   const title = fullTitle(input.title, locale, isHome);
   const url = canonicalUrl(env.siteUrl, locale, path);
-  const imagePath = input.image ?? SITE.ogImage.path;
+  const ownImage = shareImageFor(input.image, locale);
+  const imagePath = ownImage ?? SITE.ogImage.path;
   const imageUrl = /^https?:\/\//.test(imagePath) ? imagePath : absoluteUrl(env.siteUrl, imagePath);
-  const isDefaultImage = input.image === undefined;
+  // Images in public/share/ follow the default's 1200x630 size, so their size is announced too.
+  const isDefaultImage = ownImage === undefined || ownImage.startsWith('/share/');
   const indexable = env.allowIndexing && input.noindex !== true;
 
   const meta: Meta[] = [

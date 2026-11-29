@@ -170,7 +170,7 @@ website/
 3. أضف `<الرمز>.json` بجانب كل `ar.json` في كل مجلد `locales/` (`npm run i18n:validate` يسمّي الناقص).
 4. شغّل `npm run check` ثم `npm run test:e2e`: **لا تعدّل أي اختبار**. زر اللغة وhreflang وsitemap ومشاريع Playwright والاختبارات نفسها كلها تُبنى من `LOCALES` و`LANGUAGES`، واللغة "غير المدعومة" في الاختبارات هي الرمز الوهمي `zz` فلا تتعارض مع لغة حقيقية مثل `fr`. اختبار يفشل بعد إضافة لغة معناه أنه يفترض لغتين: اجعله يقرأ `LOCALES` ولا تحذف شرطه. (جُرّبت الخطوات بإضافة `fr` إلى نسخة والاختبارات كلها نجحت.) راجع `deploy/` و`public/site.webmanifest` إن كان فيهما ما يخص لغة بعينها: الـmanifest يحمل اسم اللغة الافتراضية ولغتها واتجاهها ويفحص اختبار أنها تطابق `SITE`.
 
-كلفة كل لغة: نصوصها تدخل الملف الأول الذي تحمّله كل صفحة (انظر "الأداء").
+كلفة كل لغة: نصوصها المشتركة (القائمة والتذييل والأخطاء) تدخل الملف الأول، ونصوص كل صفحة تُحمَّل مع صفحتها فقط (`loadPageText` في ملف المسار؛ انظر "الأداء").
 
 ## كيف تضيف مقالاً أو تربط CMS
 
@@ -258,7 +258,7 @@ website/
 - `src/config/site.config.ts`: الاسم، البريد، الهاتف، لون الثيم.
 - ملفات `locales/*.json` (العامة وفي كل ميزة): كل النصوص.
 - `src/content/` (`articles.data.ts` و`bodies/`): المقالات، أو اربطها بـCMS من `articles.ts`.
-- `public/favicon.svg` و `public/images/` و `public/og-default.png` (أعد توليدها بـ`node scripts/generate-og-image.mjs` أو ضع صورتك 1200×630).
+- `public/favicon.svg` و `public/images/` و `public/share/og-default.png` (أعد توليدها بـ`node scripts/generate-og-image.mjs` أو ضع صورتك 1200×630).
 - `public/site.webmanifest`: الاسم والاسم القصير (اسم اللغة الافتراضية)، و`theme_color` و`background_color` (يفحص اختبار أنهما من لوحة الألوان في `tokens.css` و`site.config.ts`).
 - `src/shared/style/tokens.css`: الألوان والخطوط (وغيّر `themeColor` في `site.config.ts` معها).
 - `package.json`: اسم المشروع.

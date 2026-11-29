@@ -17,7 +17,7 @@ export function AdminMessage({ kind }: { kind: 'forbidden' | 'notFound' }) {
   const card = (
     <section className="surface-card gap-row flex max-w-xl flex-col items-start">
       <h1 className="page-title">
-        {forbidden ? t('admin.forbiddenTitle') : t('error.notFoundTitle')}
+        {forbidden ? t('admin.forbiddenTitle') : t('error.notFoundHeading')}
       </h1>
       <p className="text-b1 text-text-secondary">
         {forbidden ? t('admin.forbiddenText') : t('error.notFoundText')}

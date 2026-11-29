@@ -48,6 +48,7 @@ export default defineConfig({
           environment: 'node',
           include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
           exclude: ['src/**/*.dom.test.ts'],
+          setupFiles: ['./src/test/page-text.setup.ts'],
         },
       },
       {
@@ -60,7 +61,7 @@ export default defineConfig({
           // A test that adds module-level state must reset it there.
           isolate: false,
           environmentOptions: { jsdom: { url: 'http://localhost:5190' } },
-          setupFiles: ['./src/test/setup.ts'],
+          setupFiles: ['./src/test/page-text.setup.ts', './src/test/setup.ts'],
           include: ['src/**/*.test.tsx', 'src/**/*.dom.test.ts'],
         },
       },

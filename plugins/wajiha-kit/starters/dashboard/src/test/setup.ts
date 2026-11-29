@@ -38,6 +38,19 @@ class ResizeObserverStub {
 globalThis.ResizeObserver ??=
   ResizeObserverStub as unknown as typeof ResizeObserver;
 
+// jsdom has no IntersectionObserver either: a do-nothing stub that never fires; a test that needs it to fire
+// mocks it itself.
+class IntersectionObserverStub extends ResizeObserverStub {
+  readonly root = null;
+  readonly rootMargin = '';
+  readonly thresholds: number[] = [];
+  takeRecords(): [] {
+    return [];
+  }
+}
+globalThis.IntersectionObserver ??=
+  IntersectionObserverStub as unknown as typeof IntersectionObserver;
+
 Element.prototype.scrollIntoView ??= () => {};
 window.scrollTo = () => {};
 window.HTMLElement.prototype.hasPointerCapture ??= () => false;

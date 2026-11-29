@@ -56,7 +56,15 @@ The user checks every screen on a phone and rejects any jump.
   hydration); fonts use `font-display: swap` with a metric-matched fallback (`size-adjust` on its `@font-face`).
 - Banners, cookie bars and "open in app" prompts overlay or reserve their
   space; they never push content down after load.
-- Animate `transform` and `opacity`, never `width`, `height`, `top`, `margin`.
+- Animate `transform` and `opacity`, never `width`, `height`, `top`, `margin`. Effects that look like they need
+  more have a transform form: a bar that fills is a full-height bar scaled with `transform: scaleY()` from
+  `transform-origin: bottom`; a colour drift across a title is a wider gradient layer (a pseudo-element or a
+  `background-clip: text` child) moved with `translate`, not `background-position`.
+- A looping animation pauses where it stands, without `!important`: put the pause in the same layer as the
+  animation, on the parent (`[data-rest] .loop, [data-rest] .loop * { animation-play-state: paused; }` inside
+  `@layer components`), or read it from a custom property the parent sets
+  (`animation-play-state: var(--play, running)`; the parent sets `--play: paused`). Every `infinite` animation is
+  gated like that, or by `prefers-reduced-motion`, so an idle page costs nothing.
 
 ## Images (usually the LCP)
 

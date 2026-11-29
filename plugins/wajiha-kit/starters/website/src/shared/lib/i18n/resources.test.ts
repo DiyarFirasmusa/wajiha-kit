@@ -20,13 +20,23 @@ function bundlesOnDisk(): { file: string; locale: string; bundle: Bundle }[] {
     }));
 }
 
-const keysOf = (locale: Locale): string[] =>
-  Object.entries(resources[locale].translation).flatMap(([group, values]) =>
-    Object.keys(values).map((name) => `${group}.${name}`),
-  );
+// Plural forms differ per language (Arabic has six, English two), so keys are compared without the plural
+// suffix; the validator checks each language's own forms.
+const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
+/** Shared and page text of one language, as a page sees it once its route loaded its bundle. */
+const everything = (locale: Locale): Bundle =>
+  createI18n(locale).getResourceBundle(locale, 'translation') as Bundle;
+
+const keysOf = (locale: Locale): string[] => [
+  ...new Set(
+    Object.entries(everything(locale)).flatMap(([group, values]) =>
+      Object.keys(values).map((name) => `${group}.${name}`.replace(PLURAL_SUFFIX, '')),
+    ),
+  ),
+];
 
 describe('translation resources', () => {
-  it('every language has exactly the same keys as the default language', () => {
+  it('every language has the same keys as the default language (plural forms aside)', () => {
     for (const locale of LOCALES) {
       expect(keysOf(locale).toSorted()).toEqual(keysOf(DEFAULT_LOCALE).toSorted());
     }
@@ -58,7 +68,7 @@ describe('registration: every bundle on disk is loaded', () => {
       expect(LOCALES as readonly string[], `${file} is not a registered language`).toContain(
         locale,
       );
-      const loaded = resources[locale as Locale].translation;
+      const loaded = everything(locale as Locale);
       for (const [group, keys] of Object.entries(bundle)) {
         for (const [name, text] of Object.entries(keys)) {
           expect(loaded[group]?.[name], `${file}: ${group}.${name} is not loaded`).toBe(text);
@@ -159,5 +169,40 @@ describe('createI18n', () => {
     expect(first.language).toBe('ar');
     await first.changeLanguage('en');
     expect(second.language).toBe('ar');
+  });
+});
+
+describe('page text loads with its page', () => {
+  it('the entry carries only the shared bundles', () => {
+    const shared = Object.keys(resources[DEFAULT_LOCALE].translation).toSorted();
+    const onDisk = bundlesOnDisk()
+      .filter(
+        ({ file }) => file.startsWith('shared/locales/') && file.endsWith(`${DEFAULT_LOCALE}.json`),
+      )
+      .flatMap(({ bundle }) => Object.keys(bundle))
+      .toSorted();
+    expect(shared).toEqual(onDisk);
+  });
+
+  it("a feature's code uses only its own bundle's groups and the shared ones (its route loads nothing else)", () => {
+    const sharedGroups = new Set(Object.keys(resources[DEFAULT_LOCALE].translation));
+    const features = bundlesOnDisk().filter(
+      ({ file, locale }) => file.startsWith('features/') && locale === DEFAULT_LOCALE,
+    );
+    for (const { file, bundle } of features) {
+      const folder = join(SRC, file.slice(0, file.indexOf('/locales/')));
+      const own = new Set(Object.keys(bundle));
+      const code = readdirSync(folder, { recursive: true, encoding: 'utf8' })
+        .filter((name) => /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name))
+        .map((name) => readFileSync(join(folder, name), 'utf8'))
+        .join(String.fromCharCode(10));
+      for (const match of code.matchAll(/(?<![\w.])t\(\s*'([a-z][a-zA-Z0-9]*)\./g)) {
+        const group = match[1] ?? '';
+        expect(
+          own.has(group) || sharedGroups.has(group),
+          `${folder}: t('${group}.…') is another page's text; move the key to src/shared/locales or this page's bundle`,
+        ).toBe(true);
+      }
+    }
   });
 });

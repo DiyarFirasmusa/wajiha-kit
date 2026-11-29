@@ -20,8 +20,9 @@ This file covers WCAG 2.2 AA criteria that coding agents miss. The bar is AA; AA
 - **Dialogs, tabs, menus, comboboxes.** Use the project's primitives. A modal traps focus, makes the rest inert, has a
   name, closes on Escape and returns focus to the opener. A non-modal popover does not trap focus. Site navigation is
   links with a disclosure button, not `role="menu"`.
-- **Scrollable regions.** A keyboard-scrollable wrapper with no focusable child gets `tabIndex={0}`, `role="region"` and
-  a name.
+- **Scrollable regions.** A keyboard-scrollable wrapper with no focusable child gets `tabIndex={0}` and a name. Write it
+  as `<section aria-label=... tabIndex={0}>` (a named section is a region) or `<pre tabIndex={0}>` for code: the
+  foundations' oxlint allows `tabIndex` on those two tags only, and `prefer-tag-over-role` refuses `role="region"`.
 
 ## Input and interaction
 
@@ -42,7 +43,9 @@ This file covers WCAG 2.2 AA criteria that coding agents miss. The bar is AA; AA
 ## Messages
 
 - **Status messages (4.1.3).** A result shown without moving focus (saved, deleted, N rows updated) is announced: a
-  `role="status"` region for polite messages, `role="alert"` only for an error that needs action now. The toast system is
+  status region for polite messages (`<output>` for a short phrase: the lint's `prefer-tag-over-role` refuses
+  `role="status"`; `<output>` holds phrasing content only, so a longer message is one `<output>` per line, or a
+  `<div aria-live="polite">`), `role="alert"` only for an error that needs action now. The toast system is
   one live region. An error the user must act on is never only a timed toast.
 - **Field errors.** `aria-invalid="true"` on the field and `aria-describedby` pointing at its message. On a failed submit,
   focus the first invalid field, and list the errors in a summary that links to them.

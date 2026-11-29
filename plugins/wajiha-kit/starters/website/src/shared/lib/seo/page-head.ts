@@ -16,6 +16,7 @@ export function pageHead(locale: Locale, to: PageRoute): HeadParts {
   const t = getFixedT(locale);
   return seo({
     locale,
+    image: item.shareImage,
     path: item.path,
     title: t(item.metaTitleKey),
     description: t(item.metaDescriptionKey),

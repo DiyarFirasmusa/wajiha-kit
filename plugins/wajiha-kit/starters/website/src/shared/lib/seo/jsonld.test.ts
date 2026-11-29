@@ -36,7 +36,7 @@ describe('builders', () => {
   it('organization and website use the page language and the language root URL', () => {
     expect(organizationJsonLd(SITE, 'en')).toMatchObject({
       '@type': 'Organization',
-      name: 'Example Company',
+      name: SITE_CONFIG.names.en,
       url: 'https://example.test/en',
     });
     expect(websiteJsonLd(SITE, 'ar')).toMatchObject({

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LANGUAGES, LOCALES } from './languages';
 import {
   DEFAULT_LOCALE,
   directionOf,
@@ -11,10 +12,12 @@ import {
 } from './languages';
 
 describe('languages', () => {
-  it('Arabic is the default and right-to-left; English is left-to-right', () => {
-    expect(DEFAULT_LOCALE).toBe('ar');
-    expect(directionOf('ar')).toBe('rtl');
-    expect(directionOf('en')).toBe('ltr');
+  // Reads the registry, so a site that puts English (or any language) first changes languages.ts only.
+  it('the default is a supported language and every language has its registry direction', () => {
+    expect(LOCALES).toContain(DEFAULT_LOCALE);
+    for (const locale of LOCALES) {
+      expect(directionOf(locale)).toBe(LANGUAGES[locale].dir);
+    }
   });
 
   it('isLocale and toLocale only accept supported languages', () => {

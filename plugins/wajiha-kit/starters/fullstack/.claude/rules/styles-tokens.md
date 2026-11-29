@@ -29,3 +29,12 @@ paths:
   primitives use `components/ui/button.tsx` (`buttonVariants`). Today only the admin uses `components/ui`, `table`, `dialog` and `fields` (the site never imports them and `check:bundle`
   fails if they reach a public page). If the site ever needs a primitive, move it down into `components/common` first.
 - Fonts are local (Cairo, preloaded for Arabic pages). Images get width and height. No third-party fonts or CDNs.
+- A shared component (used by two features) has its own stylesheet beside it (`src/style/<name>.css` or beside the component in `src/components/common/`,
+  imported by the component, rules inside `@layer components`): its keyframes never live in one page's CSS.
+- Identity tokens go into the token file with the others, by role, never as hex in a component: an always-dark
+  surface (`--console-bg`, `--console-text`, the same value in both themes: `light-dark(#111, #111)` or a plain
+  value), small fixed sizes (`--size-dot`, `--size-marker` mapped to `--spacing-*` or `--size-*` utilities), and
+  layout facts (`--header-h`, used by the sticky header and by `scroll-padding-top`). A new text/surface pair is
+  added to the contrast test.
+- Dark-first or light-first: set `SITE.defaultTheme` (`'system' | 'dark' | 'light'`) in `src/config/site.config.ts`. The
+  init script applies it before the first paint when the visitor has saved no choice.

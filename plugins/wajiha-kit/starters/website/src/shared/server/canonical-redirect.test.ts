@@ -4,13 +4,16 @@ import { canonicalRedirectIfExists, type CanonicalSite } from './canonical-redir
 
 // A fake site: two static pages and one slug route, whatever the real NAV and articles are.
 const STORED = ['Plan-It', 'q4-plan', 'مقال'];
+const RULES = ['Website/Performance', 'website/مقال'];
+const find = (list: string[], slug: string) =>
+  list.find((stored) => stored === slug) ??
+  list.find((stored) => stored.toLowerCase() === slug.toLowerCase());
 const SITE: CanonicalSite = {
   staticSegments: new Set(['about', 'news']),
   pagePaths: new Set(['', '/about', '/news']),
   slugRoutes: {
-    news: async (slug) =>
-      STORED.find((stored) => stored === slug) ??
-      STORED.find((stored) => stored.toLowerCase() === slug.toLowerCase()),
+    news: async (slug) => find(STORED, slug),
+    rules: { segments: 2, resolve: async (slug) => find(RULES, slug) },
   },
 };
 const LANG = DEFAULT_LOCALE;
@@ -100,5 +103,23 @@ describe('canonicalRedirectIfExists: redirects only to a page that exists', () =
   it('a slug route is looked up only under its own parent segment', async () => {
     expect(await go(`/${LANG}/about/PLAN-IT`)).toBeUndefined();
     expect(await go(`/${LANG}/constructor/x`)).toBeUndefined();
+  });
+});
+
+describe('slug routes deeper than one segment', () => {
+  it('matches every segment ignoring case and redirects to the stored spelling', async () => {
+    expect(await go(`/${LANG}/rules/website/performance`)).toBe(
+      `/${LANG}/rules/Website/Performance`,
+    );
+    expect(await go(`/${LANG}/rules/Website/Performance`)).toBeUndefined();
+    expect(await go(`/${LANG}/rules/WEBSITE/مقال/`)).toBe(
+      `/${LANG}/rules/website/%D9%85%D9%82%D8%A7%D9%84`,
+    );
+  });
+
+  it('a path with too few or too many segments, or an unknown slug, gets nothing', async () => {
+    expect(await go(`/${LANG}/rules/website`)).toBeUndefined();
+    expect(await go(`/${LANG}/rules/website/performance/extra`)).toBeUndefined();
+    expect(await go(`/${LANG}/rules/website/nothing`)).toBeUndefined();
   });
 });

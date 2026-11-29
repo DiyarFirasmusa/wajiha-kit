@@ -1,6 +1,8 @@
 // What a crawler or a chat app receives: the server HTML, with no JavaScript. A page that only looks right
 // after hydration would pass a browser test and still fail here.
 import { expect, test } from '@playwright/test';
+import { SITE } from '../../src/config/site.config';
+import { DEFAULT_LOCALE } from '../../src/shared/lib/i18n/languages';
 import { ARTICLE, PAGES } from '../fixtures/app';
 import {
   alternates,
@@ -56,7 +58,7 @@ test.describe('server HTML of every public page', () => {
       expect(metaContent(html, 'property', 'og:title')).toBe(titles(html)[0]);
       expect(metaContent(html, 'property', 'og:url')).toBe(`${baseURL}${item.path}`);
       expect(metaContent(html, 'property', 'og:locale')).toBe(item.ogLocale);
-      expect(metaContent(html, 'property', 'og:image')).toBe(`${baseURL}/og-default.png`);
+      expect(metaContent(html, 'property', 'og:image')).toBe(`${baseURL}${SITE.ogImage.path}`);
       expect(metaContent(html, 'property', 'og:image:width')).toBe('1200');
       expect(metaContent(html, 'property', 'og:image:height')).toBe('630');
       expect(metaContent(html, 'name', 'twitter:card')).toBe('summary_large_image');
@@ -115,7 +117,7 @@ test.describe('across pages', () => {
   });
 
   test('the home page carries Organization and WebSite data', async ({ request }) => {
-    const html = await (await request.get('/ar')).text();
+    const html = await (await request.get(`/${DEFAULT_LOCALE}`)).text();
     const types = jsonLd(html).map((block) => block['@type']);
     expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite']));
   });

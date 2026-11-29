@@ -64,6 +64,10 @@ export function buildResources(files: Readonly<Record<string, Bundle>>): Resourc
   return localeRecord((locale) => ({ translation: merged[locale] }));
 }
 
+/**
+ * The shared bundles only (src/shared/locales): they are in the entry script. Page bundles load with their
+ * route (page-text.ts); tests and the validator check every bundle with buildResources.
+ */
 export const resources: Resources = buildResources(
-  import.meta.glob<Bundle>('/src/**/locales/*.json', { eager: true, import: 'default' }),
+  import.meta.glob<Bundle>('/src/shared/locales/*.json', { eager: true, import: 'default' }),
 );

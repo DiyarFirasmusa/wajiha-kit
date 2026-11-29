@@ -5,6 +5,7 @@
 // with no entry here fails "npm run typecheck" (see NavCoversEveryPage below) and src/routing.test.ts.
 import type { ParseKeys } from 'i18next';
 import type { FileRouteTypes } from '@/routeTree.gen';
+import type { ShareImage } from '@/shared/lib/seo/seo';
 
 /**
  * Every page under /$locale that needs no other parameter (the article page needs a slug, so it is out; the
@@ -24,6 +25,13 @@ type NavInput<To extends PageRoute = PageRoute> = {
   metaDescriptionKey: ParseKeys;
   changefreq: 'daily' | 'weekly' | 'monthly' | 'yearly';
   priority: number;
+  /**
+   * false keeps the page out of the header and the footer (MENU) while it stays a page: head, sitemap and the
+   * route checks still read it from NAV. For a site with more pages than a menu can hold (guides, legal pages).
+   */
+  menu?: boolean;
+  /** The page's own share image in public/share/: one path, or one per language (see seo()). */
+  shareImage?: ShareImage;
 };
 
 export type NavItem<To extends PageRoute = PageRoute> = NavInput<To> & {
@@ -115,3 +123,6 @@ export const PAGE_SEGMENTS: ReadonlySet<string> = new Set(
 
 /** The language-free path of every NAV page ('', '/about', ...): the URLs that exist without a slug. */
 export const PAGE_PATHS: ReadonlySet<string> = new Set(NAV.map((item) => item.path));
+
+/** The pages the header and the footer link to: every NAV entry not marked `menu: false`. */
+export const MENU: readonly NavItem[] = NAV.filter((item) => item.menu !== false);

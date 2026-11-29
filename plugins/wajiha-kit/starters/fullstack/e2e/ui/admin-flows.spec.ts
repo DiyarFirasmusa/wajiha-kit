@@ -46,11 +46,11 @@ test.describe('admin: unknown URLs', () => {
     expect(response?.status()).toBe(404);
     const main = page.locator('main');
     await expect(main).toHaveCount(1);
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText(t('error.notFoundTitle'));
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(t('error.notFoundHeading'));
     await expect(main).toContainText(t('error.notFoundText'));
     await expect(page.locator('body')).not.toContainText(RAW_KEY);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/u);
-    await expect(page).toHaveTitle(t('error.notFoundTitle'));
+    await expect.poll(() => page.title()).toContain(t('error.notFoundTitle'));
     expect(await axeBlocking(page)).toEqual([]);
     // The way back works (to the login page when signed out).
     await main.getByRole('link', { name: t('error.backToAdmin') }).click();

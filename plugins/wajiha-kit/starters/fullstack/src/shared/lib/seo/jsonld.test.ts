@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SITE as SITE_CONFIG } from '@/config/site.config';
 import {
   articleJsonLd,
   breadcrumbJsonLd,
@@ -35,7 +36,7 @@ describe('builders', () => {
   it('organization and website use the page language and the language root URL', () => {
     expect(organizationJsonLd(SITE, 'en')).toMatchObject({
       '@type': 'Organization',
-      name: 'Example Company',
+      name: SITE_CONFIG.names.en,
       url: 'https://example.test/en',
     });
     expect(websiteJsonLd(SITE, 'ar')).toMatchObject({

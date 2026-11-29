@@ -36,3 +36,9 @@ paths:
   `src/config/canonical-site.ts` (`routing-head.test.ts` fails without it).
 - Every article has a title, summary, cover alt and paragraphs in every language (`LOCALES`): the types make a missing
   language a compile error. Paragraphs of one article are unique (they are React keys).
+- Data that comes from somewhere else at build time (another repository, a CMS export, a feed) is fetched by a
+  script in `scripts/` that runs before `vite build` and writes plain JSON into a git-ignored folder at the project
+  root (`.content-data/`, never under `src/`, so the checks that read `src` do not read it as source). The content
+  layer (`src/content/`) reads that JSON through one typed function and validates it with zod when it loads; a
+  missing or invalid file fails the build with a message, it never ships an empty page. Commit a small fixture for
+  tests so `npm run check` does not need the network.

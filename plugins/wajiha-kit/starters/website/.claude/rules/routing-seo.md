@@ -57,3 +57,12 @@ paths:
   level that differs per request (the router, the i18n instance and the nonce are made per request in `getRouter`).
 - Internal links use `<Link to="/$locale/..." params={{ locale }}>`; the language switch is a plain `<a>`
   (`LanguageSwitcher`).
+- Share images live in `public/share/` (one static-file rule, `'/share/**'` in `vite.config.ts`, covers them), 1200x630 PNG or JPEG.
+  A page passes its own to `seo({ image })`: one path, or one per language (`{ ar: '/share/about-ar.png', en: ... }`; a missing
+  language falls back to `SITE.ogImage`). A plain page sets `shareImage` on its `NAV` entry and `pageHead` passes it.
+- Address scheme: `ADDRESS` in `languages.ts` (`prefixDefault`, `trailingSlash`). The route tree always matches the internal form
+  `/<language>/...`; `src/shared/lib/i18n/address.ts` translates to the public form, the router's `rewrite` uses it, and
+  canonical, hreflang, the sitemap, the language switcher and the server 301 all print the public form. Keep the
+  defaults for a new site. To keep an existing site's addresses (default language at `/`, a slash at the end), change
+  them before launch. With no default prefix, "/" is the default language's home and no longer redirects by cookie or
+  browser language; the e2e specs assume the default style.

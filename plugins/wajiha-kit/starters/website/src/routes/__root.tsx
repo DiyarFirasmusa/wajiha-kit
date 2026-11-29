@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router';
 import { useEffect, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
+import { siteName } from '@/config/site.config';
 import type { RouterContext } from '@/router';
 import { ThemeColorMeta } from '@/shared/components/theme-color-meta';
 import { getFixedT } from '@/shared/lib/i18n/create-i18n';
@@ -27,7 +28,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         // theme-color is not here: head() keeps one meta per name (see ThemeColorMeta).
         // Real pages set their own title and robots through seo(); a failed page (404, error) is never indexed.
-        ...failedMeta(failureOf(matches), (key) => t(key)),
+        ...failedMeta(failureOf(matches), (key) => t(key), siteName(locale)),
       ],
       links: [
         { rel: 'stylesheet', href: appCss },

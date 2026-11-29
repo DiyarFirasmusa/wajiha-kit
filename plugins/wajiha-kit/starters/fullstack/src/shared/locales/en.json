@@ -25,8 +25,10 @@
     "address": "Baghdad, Iraq (sample address)"
   },
   "error": {
+    "notFoundHeading": "Page not found",
     "notFoundTitle": "Page not found",
     "notFoundText": "The link you opened is wrong or the page has moved. Try the home page.",
+    "errorHeading": "Something went wrong",
     "errorTitle": "Something went wrong",
     "errorText": "This page could not be shown. Please try again in a moment.",
     "retry": "Try again",

@@ -9,7 +9,7 @@ export function NotFound() {
   const { t, i18n } = useTranslation();
   return (
     <Container className="py-section">
-      <h1 className="text-4xl">{t('error.notFoundTitle')}</h1>
+      <h1 className="text-4xl">{t('error.notFoundHeading')}</h1>
       <p className="text-text-muted mt-4 max-w-prose text-lg">{t('error.notFoundText')}</p>
       <Link
         to="/$locale"

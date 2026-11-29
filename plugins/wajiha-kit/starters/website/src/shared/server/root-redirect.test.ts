@@ -39,7 +39,7 @@ describe('redirectToLocale', () => {
 
   it('keeps the query string (campaign tags)', () => {
     expect(redirectToLocale(request({}, '/?utm_source=x')).headers.get('location')).toBe(
-      '/ar?utm_source=x',
+      `/${DEFAULT_LOCALE}?utm_source=x`,
     );
   });
 });

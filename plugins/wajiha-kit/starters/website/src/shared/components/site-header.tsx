@@ -1,7 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NAV } from '@/config/nav.config';
+import { MENU } from '@/config/nav.config';
 import { siteName } from '@/config/site.config';
 import { Container } from '@/shared/components/container';
 import { CloseIcon, MenuIcon } from '@/shared/components/icons';
@@ -64,7 +64,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             open ? 'flex' : 'hidden',
           )}
         >
-          {NAV.map((item) => (
+          {MENU.map((item) => (
             <Link
               key={item.id}
               to={item.to}

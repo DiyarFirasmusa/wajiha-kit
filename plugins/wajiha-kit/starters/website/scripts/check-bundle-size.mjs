@@ -10,13 +10,17 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { HEADROOM, suggestBudget } from './budget.ts';
 
 /**
  * Largest allowed gzip size in bytes: all JS and CSS a page loads (total) and the entry chunk alone.
  * Measured on the starter (home 151,006 B total with an entry of 94,318 B; news 150,662 B; contact 188,352 B,
  * which adds the form libraries). The entry has about 4% headroom: each added language costs 0.3 to 1.3 KB of it
- * (all languages are bundled into the entry, see "Performance" in STRUCTURE.md).
+ * (the shared text of every language is in the entry; page text loads with its route, see "Performance" in
+ * STRUCTURE.md). After page text moved out of the entry: home 147,846 B total, entry 90,875 B.
  */
+// These are the demo's pages. When a page is removed or renamed (or the default language is not /ar), change
+// this list and NO_FORM_PAGES in the same commit: a page that is gone answers 404 and fails the check.
 const BUDGETS = {
   '/ar': { total: 169_000, entry: 98_000 },
   '/ar/news': { total: 169_000, entry: 98_000 },
@@ -66,6 +70,11 @@ process.on('exit', stop);
 
 async function fetchHtml(path) {
   const response = await fetch(`http://127.0.0.1:${port}${path}`, { redirect: 'manual' });
+  if (response.status === 404) {
+    throw new Error(
+      `${path} answered 404: the page is gone, so remove it from BUDGETS in scripts/check-bundle-size.mjs`,
+    );
+  }
   if (response.status !== 200) {
     throw new Error(`${path} answered ${response.status}`);
   }
@@ -79,7 +88,9 @@ async function waitForServer() {
       throw new Error(`the built server stopped (exit code ${server.exitCode})`);
     }
     try {
-      return await fetchHtml('/ar');
+      // "/" answers a redirect once the server is up; any answer means it is ready.
+      await fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' });
+      return undefined;
     } catch {
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
@@ -109,9 +120,9 @@ const problems = [];
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 
 try {
-  const first = await waitForServer();
+  await waitForServer();
   for (const [path, budget] of Object.entries(BUDGETS)) {
-    const html = path === '/ar' ? first : await fetchHtml(path);
+    const html = await fetchHtml(path);
     let total = 0;
     let entry = 0;
     for (const url of assetsOf(html)) {
@@ -142,6 +153,9 @@ try {
     }
     console.log(
       `check:bundle ${path.padEnd(12)} total ${total} B = ${kb(total)} (budget ${budget.total}), entry ${entry} B = ${kb(entry)} (budget ${budget.entry})`,
+    );
+    console.log(
+      `             measured + ${HEADROOM * 100}% would be { total: ${suggestBudget(total)}, entry: ${suggestBudget(entry)} }: set a budget from this, in the commit that changes the size, with the reason`,
     );
     if (total > budget.total) {
       problems.push(`${path}: ${kb(total)} gzip is over the budget of ${kb(budget.total)}`);

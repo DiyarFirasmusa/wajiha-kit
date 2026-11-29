@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { SITE } from '../../src/config/site.config';
+import { DEFAULT_LOCALE } from '../../src/shared/lib/i18n/languages';
 import { alternates, canonical, metaContent, pngSize } from '../fixtures/html';
 
 test.describe('robots.txt', () => {
@@ -60,7 +62,7 @@ test.describe('sitemap.xml', () => {
 
 test.describe('static files', () => {
   test('share image is a real 1200x630 PNG', async ({ request }) => {
-    const response = await request.get('/og-default.png');
+    const response = await request.get(SITE.ogImage.path);
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('image/png');
     expect(pngSize(await response.body())).toEqual({ width: 1200, height: 630 });
@@ -79,7 +81,7 @@ test.describe('static files', () => {
   });
 
   test('hashed build files are cacheable for a year', async ({ request }) => {
-    const html = await (await request.get('/ar')).text();
+    const html = await (await request.get(`/${DEFAULT_LOCALE}`)).text();
     const css = /href="(\/assets\/[^"]+\.css)"/.exec(html)?.[1];
     expect(css).toBeDefined();
     const response = await request.get(css ?? '/');

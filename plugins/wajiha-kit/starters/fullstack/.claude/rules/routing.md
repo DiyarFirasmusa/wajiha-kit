@@ -45,3 +45,9 @@ paths:
   `router.tsx` or in a route file outside a split property (it cost 4.6 KB gzip on every public page; and a
   `beforeLoad` return value must be serializable, which a QueryClient is not).
 - Never add an admin route to `NAV` (`nav.config.ts`): the type forbids it, and the sitemap must not list the admin.
+- Share images live in `public/share/` (one static-file rule, `'/share/**'` in `vite.config.ts`, covers them), 1200x630 PNG or JPEG.
+  A page passes its own to `seo({ image })`: one path, or one per language (`{ ar: '/share/about-ar.png', en: ... }`; a missing
+  language falls back to `SITE.ogImage`).
+- Address scheme: `ADDRESS` in `src/shared/lib/i18n/languages.ts` (`prefixDefault`, `trailingSlash`). Routes match the internal form
+  `/<language>/...`; `src/shared/lib/i18n/address.ts` and the router's `rewrite` translate to the public form, which canonical,
+  hreflang, the sitemap, the switcher and the 301 print. With no default prefix the default admin is `/admin`.

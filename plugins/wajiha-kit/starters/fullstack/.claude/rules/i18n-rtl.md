@@ -16,7 +16,9 @@ paths:
   `src/features/admin/<feature>/locales/`, and the general admin text (navigation labels, the no-access page) in
   `src/features/admin/locales/`; shared UI text in `src/components/locales/` (group `ui`); text needed everywhere,
   including before the admin loads (nav, common, `error.*`), in `src/shared/locales/`.
-- Registration: a public bundle is imported in `src/features/site/i18n/resources.ts` (it is bundled for SSR). Admin
+- Registration: shared site text (`src/shared/locales`, `src/components/locales`) is imported in
+  `src/features/site/i18n/resources.ts` (the entry). A page's own bundle needs no line: its route's `beforeLoad` calls
+  `loadPageText('<page>', ...)` (`page-text.ts`), the server awaits it and sends it with the HTML for hydration. Admin
   bundles are found by folder (`import.meta.glob` in `admin-resources.ts`): a new `locales/` folder needs no line.
 - The language is the URL prefix. One i18next instance per request lives in the router context. The admin adds its
   bundles in `beforeLoad` (`loadAdminI18n`); a component that can render before that (an unknown-URL page) may only

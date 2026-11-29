@@ -31,4 +31,8 @@ describe('failedMeta', () => {
     ]);
     expect(failedMeta('error', t)[0]).toEqual({ title: 'T:error.errorTitle' });
   });
+
+  it('adds the site name to the title, like seo()', () => {
+    expect(failedMeta('notFound', t, 'Site')[0]).toEqual({ title: 'T:error.notFoundTitle | Site' });
+  });
 });

@@ -20,6 +20,7 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { loadEnv } from 'vite';
+import { HEADROOM, suggestBudget } from './budget.ts';
 import { forbiddenSources, pagePath, sitemapPaths } from './bundle-sources.ts';
 import { findMaps, PROOF_MAPS_DIR } from './proof-maps.ts';
 
@@ -264,6 +265,9 @@ try {
     if (verbose || BUDGETS[pagePath(path)] !== undefined) {
       console.log(
         `check:bundle ${path.padEnd(22)} total ${total} B = ${kb(total)} (budget ${budget.total}), entry ${entry} B = ${kb(entry)} (budget ${budget.entry})`,
+      );
+      console.log(
+        `             measured + ${HEADROOM * 100}% would be { total: ${suggestBudget(total)}, entry: ${suggestBudget(entry)} }: set a budget from this, with the reason`,
       );
     }
     if (total > budget.total) {

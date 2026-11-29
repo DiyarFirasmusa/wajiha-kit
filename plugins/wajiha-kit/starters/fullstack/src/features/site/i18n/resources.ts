@@ -1,40 +1,37 @@
-// Every site locale bundle is imported statically, so server-rendered text is never a raw key and no
-// request ever waits for a translation file. Add a feature bundle here when you add a site feature.
+// The shared site text (src/shared/locales, src/components/locales) is imported statically: it is in the entry
+// script. Each page's own text loads with its route (page-text.ts), so the entry never carries every page.
 // The admin's bundles are not here: the admin layout adds them when it loads (src/features/admin/i18n),
 // so the public pages never download admin text.
 import type { i18n as I18n, TFunction } from 'i18next';
 import uiAr from '@/components/locales/ar.json';
 import uiEn from '@/components/locales/en.json';
-import aboutAr from '@/features/site/about/locales/ar.json';
-import aboutEn from '@/features/site/about/locales/en.json';
-import contactAr from '@/features/site/contact/locales/ar.json';
-import contactEn from '@/features/site/contact/locales/en.json';
-import homeAr from '@/features/site/home/locales/ar.json';
-import homeEn from '@/features/site/home/locales/en.json';
-import newsAr from '@/features/site/news/locales/ar.json';
-import newsEn from '@/features/site/news/locales/en.json';
-import servicesAr from '@/features/site/services/locales/ar.json';
-import servicesEn from '@/features/site/services/locales/en.json';
 import { createI18n, mergeBundles, type Resources } from '@/shared/lib/i18n/create-i18n';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/lib/i18n/languages';
+import { addPageText, loadedPageText } from './page-text';
 import sharedAr from '@/shared/locales/ar.json';
 import sharedEn from '@/shared/locales/en.json';
 
 export const resources: Resources = {
   ar: {
-    translation: mergeBundles(sharedAr, uiAr, homeAr, aboutAr, servicesAr, contactAr, newsAr),
+    translation: mergeBundles(sharedAr, uiAr),
   },
   en: {
-    translation: mergeBundles(sharedEn, uiEn, homeEn, aboutEn, servicesEn, contactEn, newsEn),
+    translation: mergeBundles(sharedEn, uiEn),
   },
 };
 
 /** The per-request instance the router holds (both parts of the project use it). */
 export function createSiteI18n(locale: Locale = DEFAULT_LOCALE): I18n {
-  return createI18n(resources, locale);
+  // A copy: adding a page bundle to this instance must not change the shared object.
+  const instance = createI18n(structuredClone(resources), locale);
+  for (const entry of loadedPageText()) {
+    addPageText(instance, entry);
+  }
+  return instance;
 }
 
 let fixedInstance: I18n | undefined;
+let fixedSynced = 0;
 
 /**
  * A translator bound to one language, for code that runs outside React (route head()).
@@ -42,5 +39,13 @@ let fixedInstance: I18n | undefined;
  */
 export function getFixedT(locale: Locale): TFunction {
   fixedInstance ??= createSiteI18n();
+  // Page bundles loaded since the instance was made (by any route, or with the server HTML).
+  const entries = loadedPageText();
+  if (entries.length !== fixedSynced) {
+    for (const entry of entries) {
+      addPageText(fixedInstance, entry);
+    }
+    fixedSynced = entries.length;
+  }
   return fixedInstance.getFixedT(locale);
 }
