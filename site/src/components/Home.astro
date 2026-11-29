@@ -8,6 +8,7 @@ import Header from './Header.astro'
 import Builds from './home9/Builds.astro'
 import Compare from './home9/Compare.astro'
 import Example from './home9/Example.astro'
+import Foundation from './home9/Foundation.astro'
 import GetIt from './home9/GetIt.astro'
 import Hero from './home9/Hero.astro'
 import SiteFooter from './SiteFooter.astro'
@@ -27,6 +28,7 @@ const route: Route = { kind: 'home' }
     <Hero locale={locale} />
     <Builds locale={locale} />
     <Compare locale={locale} />
+    <Foundation locale={locale} n={3} of={5} />
     <Example locale={locale} />
     <GetIt locale={locale} />
   </main>

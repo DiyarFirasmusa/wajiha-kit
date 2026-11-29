@@ -1,0 +1,120 @@
+---
+// "A foundation you can build on": the four sides of the starter every project begins from, as tabs on the words side
+// and the matching view in the site's one window. tabs.ts drives the tabs ([data-kinds]); foundation.ts in client walks
+// them by itself while the part is on screen, until someone picks one.
+import '../../styles/home9/foundation.css'
+import SectionMark from './SectionMark.astro'
+import { foundation as f } from '../../content/home9/foundation.ts'
+import type { Locale } from '../../content/types.ts'
+
+interface Props {
+  locale: Locale
+  n: number
+  of: number
+}
+
+const { locale, n, of } = Astro.props
+const tree = [
+  { d: 0, name: 'src/' },
+  { d: 1, name: 'features/', note: true },
+  { d: 2, name: 'orders/', hot: true },
+  { d: 3, name: 'pages/ · components/ · api/ · hooks/' },
+  { d: 2, name: 'customers/' },
+  { d: 1, name: 'shared/' },
+  { d: 2, name: 'ui/ · lib/ · i18n/' },
+  { d: 1, name: 'routes/' },
+  { d: 0, name: 'e2e/' },
+  { d: 0, name: 'STRUCTURE.md', map: true },
+]
+---
+
+<section id="foundation" class="foundation" data-kinds data-walk>
+  <div class="column fd-split" data-alive>
+    <div class="fd-words">
+      <SectionMark locale={locale} part={2} n={n} of={of} label={f.label[locale]} />
+      <h2>{f.title[locale]}</h2>
+      <p class="fd-lead">{f.lead[locale]}</p>
+      <div class="fd-tabs" role="tablist" aria-label={f.title[locale]}>
+        {
+          f.tabs.map(({ name, text }, i) => (
+            <button type="button" role="tab" id={`fd-tab-${i}`} aria-controls={`fd-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-kind-tab>
+              <b dir="ltr">{i + 1}</b>
+              <span>
+                <strong>{name[locale]}</strong>
+                <small>{text[locale]}</small>
+              </span>
+              <i class="fd-timer" aria-hidden="true"></i>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="fd-stage">
+    <div class="browser fd-window" data-tilt>
+      <div class="browser-bar">
+        <span class="chat-lights"><i></i><i></i><i></i></span>
+        <span class="browser-url" dir="ltr">~/my-shop</span>
+      </div>
+
+      <div class="fd-panel" role="tabpanel" id="fd-panel-0" aria-labelledby="fd-tab-0" data-kind="0">
+        <ul class="fd-stack">
+          {
+            f.stack.map(({ name, what }, i) => (
+              <li style={`--o:${i}`}>
+                <b dir="ltr">{name}</b>
+                <small>{what[locale]}</small>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="fd-panel" role="tabpanel" id="fd-panel-1" aria-labelledby="fd-tab-1" data-kind="1" data-hidden>
+        <ul class="fd-tree" dir="ltr">
+          {
+            tree.map(({ d, name, hot, map }, i) => (
+              <li class:list={[`d${d}`, { 'is-hot': hot, 'is-map': map }]} style={`--o:${i}`}>
+                {name}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="fd-note">{f.map[locale]}</p>
+      </div>
+
+      <div class="fd-panel" role="tabpanel" id="fd-panel-2" aria-labelledby="fd-tab-2" data-kind="2" data-hidden>
+        <p class="fd-cmd" dir="ltr"><span>$</span> npm run check</p>
+        <ul class="fd-checks">
+          {
+            f.checks.map(({ name, what }, i) => (
+              <li style={`--o:${i}`}>
+                <i>✓</i>
+                <code dir="ltr">{name}</code>
+                <small>{what[locale]}</small>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="fd-note">{f.full[locale]}</p>
+      </div>
+
+      <div class="fd-panel" role="tabpanel" id="fd-panel-3" aria-labelledby="fd-tab-3" data-kind="3" data-hidden>
+        <ul class="fd-safety">
+          {
+            f.safety.map(({ name, what }, i) => (
+              <li style={`--o:${i}`}>
+                <i aria-hidden="true">◆</i>
+                <span>
+                  <b>{name[locale]}</b>
+                  <small>{what[locale]}</small>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>

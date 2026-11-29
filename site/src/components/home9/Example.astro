@@ -13,7 +13,7 @@ const { locale } = Astro.props
 
 <section id="example" class="example">
   <div class="column section-head">
-    <SectionMark locale={locale} part={2} label={locale === 'ar' ? 'كيف تعمل' : 'How it works'} />
+    <SectionMark locale={locale} part={2} n={4} of={5} label={locale === 'ar' ? 'كيف تعمل' : 'How it works'} />
     <h2>{home.example[locale]}</h2>
     <p>{w.lead[locale]}</p>
   </div>

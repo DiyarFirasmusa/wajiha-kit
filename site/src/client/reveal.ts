@@ -11,12 +11,14 @@ import { all } from './dom.ts'
  * For a visitor who asked for less motion nothing is marked, so nothing moves.
  */
 const kinds: [string, string][] = [
-  ['main.home > section:not(#intro, #example) > .column:not(.vs)', 'rise'],
+  ['main.home > section:not(#intro, #example, #foundation) > .column:not(.vs)', 'rise'],
   ['main.home #install .start-window', 'flip'],
   ['main.home #builds .show-picture', 'flip'],
   ['main.home #why .vs-side.is-bad', 'flip'],
   ['main.home #why .vs-side.is-good', 'turn'],
+  ['main.home #foundation .fd-stage', 'flip'],
   ['main.home #example > .section-head', 'rise'],
+  ['main.home #foundation .fd-words', 'rise'],
   ['main.home #example .path-stop', 'step'],
   ['main.home #intro .hero-side', 'leave'],
   ['main.doc .doc-article > section.block', 'rise'],

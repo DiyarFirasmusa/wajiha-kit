@@ -1,0 +1,356 @@
+/* "A FOUNDATION YOU CAN BUILD ON" (2026-11-28): four tabs on the words side (tools, structure, checks, safety), the
+   matching view in the site's one window. The tabs walk by themselves while the part is on screen (walk.ts), and a
+   thin timer fills on the picked tab; the first press stops the walk. */
+.home > section.foundation {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.fd-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.fd-words h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.875rem, 1rem + 2.2vw, 2.95rem);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+  background: linear-gradient(270deg, var(--white, #fff) 60%, var(--amber));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[dir='ltr'] .fd-words h2 {
+  background-image: linear-gradient(90deg, var(--white, #fff) 60%, var(--amber));
+}
+
+.fd-lead {
+  max-width: 36rem;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-size: var(--lead);
+  line-height: 1.8;
+}
+
+/* The tabs: a number, a name and one line; the picked one is lit and carries the timer. */
+.fd-tabs {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fd-tabs button {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  overflow: hidden;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgb(241 237 231 / 0.1);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 0.3s,
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.fd-tabs button:hover {
+  border-color: rgb(241 237 231 / 0.22);
+}
+
+.fd-tabs button[aria-selected='true'] {
+  border-color: rgb(217 119 87 / 0.55);
+  background: rgb(217 119 87 / 0.08);
+  color: var(--ivory);
+}
+
+.fd-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fd-tabs b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border-radius: 0.45rem;
+  background: rgb(241 237 231 / 0.08);
+  font: 600 0.8125rem / 1 var(--latin);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.fd-tabs button[aria-selected='true'] b {
+  background: var(--accent);
+  color: #141413;
+}
+
+.fd-tabs span {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.fd-tabs strong {
+  font-size: var(--body);
+  font-weight: 600;
+}
+
+.fd-tabs small {
+  color: var(--faint);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.fd-timer {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+[dir='rtl'] .fd-timer {
+  transform-origin: right;
+}
+
+/* The window. */
+.fd-window {
+  min-block-size: 23rem;
+}
+
+.fd-panel {
+  padding: 1.4rem 1.5rem;
+}
+
+.fd-panel[data-hidden] {
+  display: none;
+}
+
+.fd-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 1: the tools, as a grid of named tiles. */
+.fd-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.fd-stack li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgb(241 237 231 / 0.08);
+  border-radius: 0.6rem;
+  background: #1a1a18;
+}
+
+.fd-stack b {
+  color: var(--ivory);
+  font: 600 0.9375rem var(--latin);
+}
+
+.fd-stack small {
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+
+/* 2: the structure, as a folder tree. */
+.fd-tree {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.9rem 1rem !important;
+  border-radius: 0.6rem;
+  background: #0b0b0a;
+  color: #bcb8b1;
+  font: 0.875rem / 1.7 var(--code);
+  text-align: left;
+}
+
+.fd-tree .d1 {
+  padding-inline-start: 1.1rem;
+}
+
+.fd-tree .d2 {
+  padding-inline-start: 2.2rem;
+}
+
+.fd-tree .d3 {
+  padding-inline-start: 3.3rem;
+  color: var(--faint);
+}
+
+.fd-tree .is-hot {
+  color: #f2a183;
+}
+
+.fd-tree .is-map {
+  color: #5fd0d0;
+}
+
+.fd-note {
+  margin: 0.9rem 0 0;
+  color: var(--faint);
+  font-size: 0.875rem;
+}
+
+/* 3: the checks, as the one command and its lines. */
+.fd-cmd {
+  margin: 0 0 0.8rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.55rem;
+  background: #0b0b0a;
+  color: var(--ivory);
+  font: 0.875rem var(--code);
+  text-align: left;
+}
+
+.fd-cmd span {
+  color: var(--accent);
+}
+
+.fd-checks {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.fd-checks li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.55rem;
+  background: rgb(25 171 171 / 0.07);
+}
+
+.fd-checks i,
+.fd-safety i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  border-radius: 0.4rem;
+  background: rgb(25 171 171 / 0.2);
+  color: #19abab;
+  font: normal 600 0.75rem var(--latin);
+}
+
+.fd-checks code {
+  color: var(--ivory);
+  font: 0.8125rem var(--code);
+}
+
+.fd-checks small {
+  margin-inline-start: auto;
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+
+/* 4: safety, as four guarded lines. */
+.fd-safety {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.fd-safety li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgb(241 237 231 / 0.08);
+  border-radius: 0.6rem;
+  background: #1a1a18;
+}
+
+.fd-safety i {
+  background: rgb(217 119 87 / 0.18);
+  color: var(--accent);
+  font-size: 0.625rem;
+}
+
+.fd-safety span {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.fd-safety b {
+  color: var(--ivory);
+  font-weight: 600;
+}
+
+.fd-safety small {
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The picked view's lines come in one after another. */
+  .fd-panel:not([data-hidden]) li {
+    animation: fd-in 0.5s ease both;
+    animation-delay: calc(var(--o, 0) * 0.06s);
+  }
+
+  @keyframes fd-in {
+    from {
+      opacity: 0;
+      translate: 0 0.4rem;
+    }
+  }
+
+  /* The timer on the picked tab while the tabs walk. */
+  .foundation.is-walking .fd-tabs button[aria-selected='true'] .fd-timer {
+    animation: fd-timer 4.5s linear both;
+  }
+
+  @keyframes fd-timer {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .fd-window[data-tilt] {
+    transform: perspective(70rem) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.5s var(--glide, ease);
+  }
+}
+
+@media (max-width: 860px) {
+  .fd-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fd-window {
+    min-block-size: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .fd-panel {
+    padding: 1rem;
+  }
+
+  .fd-stack b {
+    font-size: 0.8125rem;
+  }
+
+  .fd-checks small {
+    display: none;
+  }
+}

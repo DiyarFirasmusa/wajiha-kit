@@ -7,10 +7,13 @@ interface Props {
   locale: Locale
   /** 0 to 3: the top bar, the orange block, the tall turquoise column, the bottom bar. */
   part: -1 | 0 | 1 | 2 | 3
+  /** The place of this part on the page and how many parts there are, shown as n/of. */
+  n?: number
+  of?: number
   label: string
 }
 
-const { part, label } = Astro.props
+const { part, label, n = part + 1, of = 4 } = Astro.props
 const blocks = [
   { x: 5, y: 5, w: 54, h: 12, fill: '#f1ede7' },
   { x: 5, y: 21, w: 36, h: 20, fill: '#d97757' },
@@ -23,6 +26,6 @@ const blocks = [
   <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
     {blocks.map((b, i) => <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="4" fill={i === part || part === -1 ? b.fill : 'rgb(241 237 231 / 0.3)'} />)}
   </svg>
-  <span class="eyebrow-count" dir="ltr">{part + 1}/4</span>
+  <span class="eyebrow-count" dir="ltr">{n}/{of}</span>
   <span class="eyebrow-label">{label}</span>
 </p>
