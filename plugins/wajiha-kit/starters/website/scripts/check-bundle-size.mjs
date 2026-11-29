@@ -16,7 +16,8 @@ import { HEADROOM, suggestBudget } from './budget.ts';
  * Largest allowed gzip size in bytes: all JS and CSS a page loads (total) and the entry chunk alone.
  * Measured on the starter (home 151,006 B total with an entry of 94,318 B; news 150,662 B; contact 188,352 B,
  * which adds the form libraries). The entry has about 4% headroom: each added language costs 0.3 to 1.3 KB of it
- * (all languages are bundled into the entry, see "Performance" in STRUCTURE.md).
+ * (the shared text of every language is in the entry; page text loads with its route, see "Performance" in
+ * STRUCTURE.md). After page text moved out of the entry: home 147,846 B total, entry 90,875 B.
  */
 // These are the demo's pages. When a page is removed or renamed (or the default language is not /ar), change
 // this list and NO_FORM_PAGES in the same commit: a page that is gone answers 404 and fails the check.

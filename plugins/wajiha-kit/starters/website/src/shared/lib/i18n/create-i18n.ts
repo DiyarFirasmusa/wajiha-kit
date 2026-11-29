@@ -1,6 +1,7 @@
 import { createInstance, type i18n as I18n, type TFunction } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from './languages';
+import { addPageText, loadedPageText } from './page-text';
 import { resources } from './resources';
 
 /**
@@ -10,7 +11,8 @@ import { resources } from './resources';
 export function createI18n(locale: Locale = DEFAULT_LOCALE): I18n {
   const instance = createInstance();
   void instance.use(initReactI18next).init({
-    resources,
+    // A copy: adding a page bundle to this instance must not change the shared object.
+    resources: structuredClone(resources),
     lng: locale,
     fallbackLng: false,
     supportedLngs: [...LOCALES],
@@ -18,10 +20,25 @@ export function createI18n(locale: Locale = DEFAULT_LOCALE): I18n {
     interpolation: { escapeValue: false },
     initAsync: false,
   });
+  for (const entry of loadedPageText()) {
+    addPageText(instance, entry);
+  }
   return instance;
 }
 
 let fixedInstance: I18n | undefined;
+let fixedSynced = 0;
+
+/** Gives the getFixedT instance every page bundle loaded since it was made (tests, hydration, other routes). */
+function syncFixed(instance: I18n): void {
+  const entries = loadedPageText();
+  if (entries.length !== fixedSynced) {
+    for (const entry of entries) {
+      addPageText(instance, entry);
+    }
+    fixedSynced = entries.length;
+  }
+}
 
 /**
  * A translator bound to one language, for code that runs outside React (route head()).
@@ -29,5 +46,6 @@ let fixedInstance: I18n | undefined;
  */
 export function getFixedT(locale: Locale): TFunction {
   fixedInstance ??= createI18n();
+  syncFixed(fixedInstance);
   return fixedInstance.getFixedT(locale);
 }

@@ -7,6 +7,12 @@ import { DefaultCatchBoundary } from '@/features/fallback/route-error';
 import { toInternalPath, toPublicPath } from '@/shared/lib/i18n/address';
 import { createI18n } from '@/shared/lib/i18n/create-i18n';
 import { ADDRESS, DEFAULT_LOCALE, localeFromPath, type Locale } from '@/shared/lib/i18n/languages';
+import {
+  addPageText,
+  pageTextUsedBy,
+  rememberPageText,
+  type PageTextEntry,
+} from '@/shared/lib/i18n/page-text';
 import { nonceFor } from '@/shared/server/security-headers';
 import { routeTree } from './routeTree.gen';
 
@@ -46,9 +52,19 @@ const requestNonce = createIsomorphicFn()
 /** A new router per request: its i18n instance must never be shared between visitors. */
 export function getRouter() {
   const nonce = requestNonce();
+  const i18n = createI18n(initialLocale());
   return createRouter({
     routeTree,
-    context: { i18n: createI18n(initialLocale()) } satisfies RouterContext,
+    context: { i18n } satisfies RouterContext,
+    // The page bundles the server rendered with go to the browser with the page, so hydration shows the same
+    // text with no extra request (see src/shared/lib/i18n/page-text.ts).
+    dehydrate: () => ({ pageText: pageTextUsedBy(i18n) }),
+    hydrate: ({ pageText }: { pageText: PageTextEntry[] }) => {
+      for (const entry of pageText) {
+        addPageText(i18n, entry);
+      }
+      rememberPageText(pageText);
+    },
     // The router's own trailing-slash redirect (307) would send an unknown URL to another unknown URL before
     // its 404. The one canonical spelling is enforced earlier, in src/start.ts, and only for pages that exist.
     trailingSlash: 'preserve',

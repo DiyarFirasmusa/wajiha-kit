@@ -91,7 +91,8 @@ Every file an added page touches, in order (nothing else: the tests read NAV, th
    registration; the validator checks them).
 2. `src/shared/lib/i18n/i18next.d.ts`: `import type x from '@/features/website/<page>/locales/<default>.json'` and
    `& typeof x` (the typed keys; the validator fails if you forget).
-3. `src/routes/$locale/<page>.tsx`: copy `about.tsx`; its head is `pageHead(params.locale, '/$locale/<page>')`.
+3. `src/routes/$locale/<page>.tsx`: copy `about.tsx`; its head is `pageHead(params.locale, '/$locale/<page>')` and its
+   `beforeLoad` loads the page's own text (`loadPageText('website/<page>', ...)`: page text is not in the entry script).
 4. `npm run routes` (regenerates `src/routeTree.gen.ts` and exits), then `npm run fmt`.
 5. `src/config/nav.config.ts`: one `navItem(...)` (menu, footer, sitemap and head: `labelKey`, `metaTitleKey`,
    `metaDescriptionKey`), and the `nav.<page>` key in `src/shared/locales/<language>.json`. Without it the page

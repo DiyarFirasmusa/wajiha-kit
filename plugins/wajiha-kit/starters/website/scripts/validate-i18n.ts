@@ -22,6 +22,7 @@ const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 // A missing category falls back to _other, so only these two are required; counted nouns need all six (i18n-rtl.md).
 const REQUIRED_FORMS = ['one', 'other'];
 const RESOURCES_FILE = join(SRC, 'shared', 'lib', 'i18n', 'resources.ts');
+const PAGE_TEXT_FILE = join(SRC, 'shared', 'lib', 'i18n', 'page-text.ts');
 const KEY_TYPES_FILE = join(SRC, 'shared', 'lib', 'i18n', 'i18next.d.ts');
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -93,6 +94,13 @@ walk(SRC, (file) => {
   const match = /^(.*\/locales)\/([^/]+)\.json$/.exec(file);
   if (match) {
     const dir = match[1] ?? '';
+    const where = rel(dir).split(sep).join('/');
+    if (where !== 'src/shared/locales' && !where.startsWith('src/features/')) {
+      // Only these two places are loaded: shared text by resources.ts, page text by page-text.ts.
+      errors.push(
+        `${where}: a locales folder lives in src/shared/locales or in a feature under src/features`,
+      );
+    }
     const files = bundles.get(dir) ?? new Map<string, string>();
     files.set(match[2] ?? '', file);
     bundles.set(dir, files);
@@ -183,11 +191,25 @@ for (const [dir, files] of bundles) {
   }
 }
 
-// Registration: bundles are loaded by one glob and typed from one file, so check both stay generic.
-const GLOB = /import\.meta\.glob[^(]*\(\s*'\/src\/\*\*\/locales\/\*\.json'/;
-if (!GLOB.test(readFileSync(RESOURCES_FILE, 'utf8'))) {
+// Registration: shared text is loaded by one glob into the entry, page text by one glob with its route, and
+// both are typed from one file, so check they stay generic.
+const SHARED_GLOB = /import\.meta\.glob[^(]*\(\s*'\/src\/shared\/locales\/\*\.json'/;
+const PAGE_GLOB = /import\.meta\.glob[^(]*\(\s*'\/src\/features\/\*\*\/locales\/\*\.json'/;
+const readOrEmpty = (file: string): string => {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    return '';
+  }
+};
+if (!SHARED_GLOB.test(readOrEmpty(RESOURCES_FILE))) {
   errors.push(
-    `${rel(RESOURCES_FILE)}: must load bundles with import.meta.glob('/src/**/locales/*.json'), so no bundle is forgotten`,
+    `${rel(RESOURCES_FILE)}: must load bundles with import.meta.glob('/src/shared/locales/*.json'), so no bundle is forgotten`,
+  );
+}
+if (!PAGE_GLOB.test(readOrEmpty(PAGE_TEXT_FILE))) {
+  errors.push(
+    `${rel(PAGE_TEXT_FILE)}: must load bundles with import.meta.glob('/src/features/**/locales/*.json'), so no page bundle is forgotten`,
   );
 }
 let keyTypes = '';
