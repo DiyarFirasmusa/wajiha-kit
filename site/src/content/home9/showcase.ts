@@ -202,8 +202,6 @@ export const compare = {
     colTotal: t('Total', 'المبلغ'),
     week: t('Orders this week', 'طلبات هذا الأسبوع'),
     owner: t('Layla · manager', 'ليلى · مديرة'),
-    you: t('You', 'أنت'),
-    sentBoth: t('The same message, sent to both', 'الرسالة نفسها، أُرسلت إلى الاثنين'),
     aloneSub: t('no kit', 'بدون الإضافة'),
     withSub: t('the kit checked it', 'الإضافة فحصته'),
     claudeSays: t('Done! Your dashboard is ready ✓', 'تم! لوحتك جاهزة ✓'),
