@@ -145,16 +145,6 @@ main.home .hero-side {
   }
 }
 
-/* What you can build has no words beside its window any more: the window takes the whole panel. */
-main.home .show-panel {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-main.home .show-panel .show-picture {
-  inline-size: min(100%, 60rem);
-  margin-inline: auto;
-}
-
 .start-unknown {
   inline-size: min(100%, 56rem);
   margin-inline: auto;

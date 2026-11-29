@@ -5,6 +5,7 @@ import type { Locale } from '../../content/types.ts'
 import ChatEvent from './ChatEvent.astro'
 import ChatWindow from './ChatWindow.astro'
 import SectionMark from './SectionMark.astro'
+import { pageUrl } from '../../lib/links.ts'
 
 interface Props {
   locale: Locale
@@ -24,6 +25,13 @@ const { locale } = Astro.props
       <button type="button" data-share-link data-done={home.phoneDone[locale]}>{home.phoneCopy[locale]}</button>
       <a href="#example">{home.phoneOr[locale]}</a>
     </div>
+    <p class="hero-actions enter">
+      <a class="hero-start" href="#install">{home.start[locale]}</a>
+      <a href="#example">{home.see[locale]}</a>
+    </p>
+    <ul class="hero-audience enter" aria-label={home.audienceLabel[locale]}>
+      {home.audience.map(({ label, to }) => <li><a href={to.startsWith('#') ? to : pageUrl(locale, 'developers') + to.replace('developers', '')}>{label[locale]}</a></li>)}
+    </ul>
   </div>
   <div class="hero-side">
     <div class="hero-proof is-checks" aria-hidden="true">
