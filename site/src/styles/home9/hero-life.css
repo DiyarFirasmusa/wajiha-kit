@@ -1,0 +1,184 @@
+/* THE OPENING CONSOLE, ALIVE (owner, 2026-11-29: "things that appear and move, it gives the site life").
+   Everything here plays only while the opening console plays (.chat.is-playing, set by life.ts) and only for
+   people who allow motion; with less motion the console shows its finished state. Orange stays on buttons:
+   the moving parts are ivory and turquoise. */
+
+/* The thinking line: three dots that breathe, and a light that runs across the word. */
+.cs-dots {
+  display: none;
+  gap: 0.1875rem;
+  align-items: flex-end;
+  block-size: 0.875rem;
+}
+
+.cs-dots i {
+  inline-size: 0.25rem;
+  block-size: 0.25rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat.is-playing .cs-dots {
+    display: inline-flex;
+  }
+
+  .chat.is-playing .cs-dots i {
+    animation: hl-dot 1s ease-in-out infinite;
+  }
+
+  .chat.is-playing .cs-dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .chat.is-playing .cs-dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  .chat.is-playing .cs-think {
+    background: linear-gradient(90deg, var(--faint, #77736c) 30%, var(--ivory, #f1ede7) 50%, var(--faint, #77736c) 70%) 0 0 / 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: hl-shimmer 1.6s linear infinite;
+  }
+
+  /* Claude's words arrive as if written, a word at a time. */
+  .chat.is-playing .ce-claude.is-in .ce-w {
+    animation: hl-word 0.35s ease-out both;
+    animation-delay: calc(var(--w) * 45ms);
+  }
+
+  /* A tool runs before it is done: a turning ring, then the tick, while a light sweeps its row. */
+  .chat.is-playing .ce-tool.is-in {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chat.is-playing .ce-tool.is-in::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(25 171 171 / 0.18), transparent);
+    translate: -100% 0;
+    animation: hl-sweep 0.9s ease-out 0.05s both;
+    pointer-events: none;
+  }
+
+  .chat.is-playing .ce-tool.is-in .ce-tool-icon {
+    animation: hl-done 0.7s steps(1, end) both;
+  }
+
+  .chat.is-playing .ce-tool.is-in .ce-tool-icon::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border: 2px solid #19abab;
+    border-block-start-color: transparent;
+    border-radius: 50%;
+    animation:
+      chat-spin 0.6s linear,
+      hl-ring 0.7s steps(1, end) both;
+  }
+
+  .chat.is-playing .ce-tool.is-in .ce-tool-icon {
+    position: relative;
+  }
+
+  .chat.is-playing .ce-tool.is-in p small {
+    animation: hl-open 0.4s ease-out 0.6s both;
+  }
+
+  /* The choices of a question come in one after another. */
+  .chat.is-playing .ce-ask.is-in li {
+    animation: hl-word 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+    animation-delay: calc(0.25s + var(--o, 0) * 0.12s);
+  }
+
+  /* Your message leaves the box at the bottom and rises into place. */
+  .chat.is-playing .ce-user.is-in {
+    animation: hl-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* The box answers your typing: its edge lights while you write. */
+  .chat .wj-box {
+    transition: border-color 0.3s;
+  }
+
+  .chat .wj-box.is-typing {
+    border-color: rgb(241 237 231 / 0.32);
+  }
+}
+
+@keyframes hl-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+    translate: 0 0;
+  }
+
+  50% {
+    opacity: 1;
+    translate: 0 -0.25rem;
+  }
+}
+
+@keyframes hl-shimmer {
+  to {
+    background-position: -150% 0;
+  }
+}
+
+@keyframes hl-word {
+  from {
+    opacity: 0;
+    translate: 0 0.3rem;
+    filter: blur(2px);
+  }
+}
+
+@keyframes hl-sweep {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes hl-done {
+  0% {
+    color: transparent;
+    background: transparent;
+  }
+
+  100% {
+    color: inherit;
+  }
+}
+
+@keyframes hl-ring {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hl-open {
+  from {
+    opacity: 0;
+    max-block-size: 0;
+  }
+
+  to {
+    max-block-size: 2rem;
+  }
+}
+
+@keyframes hl-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+    scale: 0.96;
+  }
+}

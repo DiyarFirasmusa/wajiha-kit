@@ -1,5 +1,6 @@
 ---
 import { chatWords } from '../../content/home9/chat.ts'
+import '../../styles/home9/hero-life.css'
 import WjHead from './WjHead.astro'
 import WjBox from './WjBox.astro'
 import type { Locale } from '../../content/types.ts'
@@ -30,7 +31,8 @@ const { locale, label, live = false } = Astro.props
     <slot />
     <p class="chat-status" data-status hidden aria-hidden="true">
       <i class="ce-spark is-busy">✻</i>
-      <span>{chatWords.working[locale]}</span>
+      <span class="cs-think">{chatWords.working[locale]}</span>
+      <b class="cs-dots" aria-hidden="true"><i></i><i></i><i></i></b>
     </p>
   </div>
   <WjBox locale={locale} live={live} />

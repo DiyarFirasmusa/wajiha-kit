@@ -24,7 +24,7 @@ const say = (text: string | { en: string; ar: string } | undefined) => (typeof t
   event.kind === 'claude' && (
     <div class="ce ce-claude" data-ev="claude">
       <i class="ce-spark" aria-hidden="true">✻</i>
-      <p>{say(event.text)}</p>
+      <p>{(say(event.text) ?? '').split(' ').map((word, i) => <span class="ce-w" style={`--w:${i}`}>{word} </span>)}</p>
     </div>
   )
 }
@@ -46,7 +46,7 @@ const say = (text: string | { en: string; ar: string } | undefined) => (typeof t
       <p class="ce-question">{say(event.question)}</p>
       <ol>
         {event.options.map((option, i) => (
-          <li class:list={{ 'is-pick': i === event.picked }}>
+          <li class:list={{ 'is-pick': i === event.picked }} style={`--o:${i}`}>
             <span class="ce-key" dir="ltr">{i + 1}</span>
             <span>{say(option)}</span>
           </li>
