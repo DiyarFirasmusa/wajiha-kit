@@ -10,7 +10,7 @@
 // (escape hatch: a trailing `// i18n-dynamic-ok` comment), and keys held in data
 // (`successMessage`, `message`, `labelKey`) exist.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const ROOT = process.cwd();
 const SRC = join(ROOT, 'src');
@@ -24,7 +24,8 @@ const warnings: string[] = [];
 
 function walk(dir: string, visit: (file: string) => void): void {
   for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
+    // Forward slashes on every system: the patterns below (and the messages) use them, and Windows joins with \.
+    const full = sep === '/' ? join(dir, name) : join(dir, name).split(sep).join('/');
     if (statSync(full).isDirectory()) {
       walk(full, visit);
     } else {
@@ -33,7 +34,7 @@ function walk(dir: string, visit: (file: string) => void): void {
   }
 }
 
-const rel = (file: string): string => relative(ROOT, file);
+const rel = (file: string): string => relative(ROOT, file).split(sep).join('/');
 
 type Flat = Map<string, string>;
 
