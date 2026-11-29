@@ -9,9 +9,37 @@ export const foundation = {
   label: t('Foundation', 'الأساس'),
   title: t('A foundation you can keep building on', 'أساس تبني عليه لسنوات'),
   lead: t(
-    'Your project starts from a ready, checked project, so the tenth feature is as tidy as the first.',
-    'يبدأ مشروعك من مشروع جاهز ومفحوص، فتبقى الميزة العاشرة مرتبة مثل الأولى.',
+    'The work that takes weeks before a project can start - the tools, the layout, the checks and the protection. Wajiha Kit sets it up for you from the first minute.',
+    'العمل الذي يأخذ أسابيع قبل أن يبدأ مشروعك: الأدوات والترتيب والفحوص والحماية. واجهة تجهزه لك من أول دقيقة.',
   ),
+  // What you gain, said plainly (owner, 2026-11-29: the visitor should see the good thing offered), each with the
+  // difference without and with the kit, and the technical proof underneath, small.
+  gains: [
+    {
+      name: t('Your project does not age', 'مشروعك لا يتقادم'),
+      text: t('It starts on the tools teams choose today, so you do not rebuild it in a year.', 'يبدأ بأحدث الأدوات التي تختارها الفرق اليوم، فلا تحتاج إلى إعادة بنائه بعد سنة.'),
+      bad: t('You start on old tools and must replace them later', 'تبدأ بأدوات قديمة وتضطر إلى تغييرها لاحقا'),
+      good: t('Current versions, already set up together', 'أحدث الإصدارات، مضبوطة معا'),
+    },
+    {
+      name: t('You find anything in seconds', 'تجد كل شيء في ثوان'),
+      text: t('Each feature in its own folder - its pages, data and tests together. You or any developer can read it at a glance.', 'كل ميزة في مجلدها: صفحاتها وبياناتها واختباراتها معا. تفهمه أنت أو أي مطور من النظرة الأولى.'),
+      bad: t('Scattered files, and every edit breaks something elsewhere', 'ملفات متفرقة، وكل تعديل يكسر مكانا آخر'),
+      good: t('Each feature in its place, and new ones built the same way', 'كل ميزة في مكانها، والجديدة تُبنى بالطريقة نفسها'),
+    },
+    {
+      name: t('Nothing breaks without you knowing', 'لا ينكسر شيء دون أن تعرف'),
+      text: t('With every change Claude checks the errors, the tests and both languages, before the version reaches you.', 'مع كل تغيير يفحص Claude الأخطاء والاختبارات واللغتين، قبل أن تصلك النسخة.'),
+      bad: t('You find the error after your customer sees it', 'تكتشف الخطأ بعد أن يراه عميلك'),
+      good: t('The error is caught before you see it', 'يُكتشف الخطأ قبل أن تراه أنت'),
+    },
+    {
+      name: t('Your data and keys are protected', 'بياناتك ومفاتيحك محمية'),
+      text: t('Page protections come ready, secret keys are never committed, and each person sees only what is theirs.', 'حمايات الصفحات جاهزة، والمفاتيح السرية لا تُرفع، وكل شخص يرى ما يخصه فقط.'),
+      bad: t('A secret key committed by mistake, or staff seeing the manager’s page', 'مفتاح سري يُرفع بالخطأ، أو موظف يرى صفحة المدير'),
+      good: t('Keys kept safe, and access by role', 'المفاتيح محمية، والصلاحيات حسب الدور'),
+    },
+  ],
   tabs: [
     {
       name: t('Current tools', 'أحدث الأدوات'),

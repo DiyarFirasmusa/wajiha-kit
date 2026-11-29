@@ -1,0 +1,243 @@
+/* THE FOUNDATION, SAID AS WHAT YOU GAIN (2026-11-29, owner: the visitor should see the good thing offered). Four cards
+   in a row: number, a plain promise, two lines, the difference without and with the kit, and the proof at the foot in
+   the consoles' own code look. hub.ts sets data-on on .fg: the lit card rises and its proof wakes. */
+.home > section.fg-section {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.fg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block-start: 2rem;
+}
+
+.fg-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  border: 1px solid rgb(241 237 231 / 0.1);
+  border-radius: 1rem;
+  background: rgb(20 20 19 / 0.92);
+  outline: none;
+  transition:
+    border-color 0.35s,
+    translate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.2),
+    box-shadow 0.35s,
+    opacity 0.35s;
+}
+
+.fg-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.fg-num {
+  display: grid;
+  place-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  border-radius: 0.55rem;
+  background: rgb(241 237 231 / 0.07);
+  color: #5fd0d0;
+  font: 700 0.875rem / 1 var(--code, ui-monospace, monospace);
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+}
+
+.fg-card h3 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.125rem, 0.95rem + 0.4vw, 1.3rem);
+  line-height: 1.35;
+}
+
+.fg-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.fg-vs {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.fg-vs p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.6rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.fg-vs i {
+  flex: none;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.fg-vs span {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.fg-vs small {
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.fg-vs .is-bad {
+  background: rgb(229 83 75 / 0.08);
+  color: #e7a19b;
+}
+
+.fg-vs .is-bad i {
+  color: #e5534b;
+}
+
+.fg-vs .is-good {
+  background: rgb(25 171 171 / 0.09);
+  color: var(--muted);
+}
+
+.fg-vs .is-good i,
+.fg-vs .is-good small {
+  color: #5fd0d0;
+}
+
+.fg-proof {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgb(241 237 231 / 0.06);
+  border-radius: 0.65rem;
+  background: #0b0b0a;
+  color: #96938d;
+  font: 0.72rem / 1.8 var(--code, ui-monospace, monospace);
+  text-align: left;
+}
+
+.fg-proof p {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.fg-proof p span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fg-proof .in {
+  padding-inline-start: 0.9rem;
+}
+
+.fg-proof b {
+  color: #5fd0d0;
+  font-weight: 500;
+}
+
+.fg-proof em {
+  color: #5fd0d0;
+  font: 0.68rem var(--type, system-ui);
+  font-style: normal;
+}
+
+.fg-proof u {
+  color: #d97757;
+  text-decoration: none;
+}
+
+/* The lit card: the walk passes it, or the hand is on it. */
+.fg[data-on] .fg-card {
+  opacity: 0.72;
+}
+
+.fg[data-on='1'] .fg-card[data-n='1'],
+.fg[data-on='2'] .fg-card[data-n='2'],
+.fg[data-on='3'] .fg-card[data-n='3'],
+.fg[data-on='4'] .fg-card[data-n='4'] {
+  border-color: rgb(25 171 171 / 0.45);
+  box-shadow: 0 24px 50px -30px rgb(25 171 171 / 0.45);
+  opacity: 1;
+  translate: 0 -4px;
+}
+
+.fg[data-on='1'] .fg-card[data-n='1'] .fg-num,
+.fg[data-on='2'] .fg-card[data-n='2'] .fg-num,
+.fg[data-on='3'] .fg-card[data-n='3'] .fg-num,
+.fg[data-on='4'] .fg-card[data-n='4'] .fg-num {
+  background: #19abab;
+  color: #062a2a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fg.is-alive .fg-card {
+    animation: fg-in 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+    animation-delay: calc((var(--i, 0)) * 0.1s);
+  }
+
+  .fg .fg-card:nth-child(2) {
+    --i: 1;
+  }
+
+  .fg .fg-card:nth-child(3) {
+    --i: 2;
+  }
+
+  .fg .fg-card:nth-child(4) {
+    --i: 3;
+  }
+
+  @keyframes fg-in {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+  }
+
+  .fg[data-on='1'] .fg-card[data-n='1'] .fg-proof p,
+  .fg[data-on='2'] .fg-card[data-n='2'] .fg-proof p,
+  .fg[data-on='3'] .fg-card[data-n='3'] .fg-proof p,
+  .fg[data-on='4'] .fg-card[data-n='4'] .fg-proof p {
+    animation: fg-line 0.5s ease both;
+  }
+
+  .fg-proof p:nth-child(2) {
+    animation-delay: 0.15s !important;
+  }
+
+  .fg-proof p:nth-child(3) {
+    animation-delay: 0.3s !important;
+  }
+
+  @keyframes fg-line {
+    from {
+      opacity: 0;
+      translate: -6px 0;
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .fg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .fg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
