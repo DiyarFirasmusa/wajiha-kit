@@ -2,13 +2,15 @@
 
 {{PROJECT_DESCRIPTION}}
 
-One project, two apps in one TanStack Start tree: a public **site** and an **admin** dashboard under `{{ADMIN_PATH}}`.
-They share the toolchain and the root files only; their code, rules and checks are separate.
+One TanStack Start project with two apps: a public, server-rendered **site** and an **admin** dashboard under
+`{{ADMIN_PATH}}` (after the language segment when the site has one: `/{lang}{{ADMIN_PATH}}`). They share the toolchain,
+the root route, the design tokens and the shared folders; their features, rules and checks are separate, and neither
+imports the other.
 The bar every change meets: `.claude/rules/quality-bar.md`. Area rules load when a matching file is read or edited, not searched.
 
 | App   | Profile   | Code                                              | Routes                  | Rendering                    |
 | ----- | --------- | ------------------------------------------------- | ----------------------- | ---------------------------- |
-| site  | website   | `src/features`, `src/shared`                      | `{{SITE_ROUTES}}`       | SSR, SEO, public             |
+| site  | website   | `src` outside `{{ADMIN_DIR}}`                     | `{{SITE_ROUTES}}`       | SSR, SEO, public             |
 | admin | dashboard | `{{ADMIN_DIR}}`                                   | `{{ADMIN_ROUTES}}`      | `ssr: false`, `noindex`, auth |
 
 Which app is a file in? The longest `path` in `.claude/wajiha-kit.json` → `apps`. The hooks, the rules and the skills
@@ -16,16 +18,27 @@ follow that answer: `web-*` skills and the `site` rules for the site, `dash-*` s
 
 ## Hard rules
 
-- **Never import across apps.** `{{ADMIN_DIR}}/**` and `src/features|shared/**` do not import each other. Code both need
-  goes in `src/common/` (pure functions and types only: no providers, no stores, no components with state).
-- **Two providers, two instances.** The site makes one QueryClient and one i18n instance per request. The admin owns its
-  own QueryClient, i18n instance, Toaster and auth store inside its layout route; the layout overrides the router context.
-- **Every route path under the admin starts with `{{ADMIN_PATH}}`** (links, `navigate`, redirects, tests). `tsc` cannot
-  catch a missed prefix when the same path exists on the site (`/login`, `/`): grep for it.
-- The admin is never indexed: `noindex` header and meta. Not disallowed in robots.txt, which would hide the `noindex`.
-- Module top-level code in the admin must be SSR-safe (no `window` outside effects), the server bundle still imports it.
-- One theme file; admin-only token values live under `:root[data-app='admin']`. Never hardcode a colour.
-- `<html lang dir>` and the dark class have one owner each: the site's root; the admin restores them when it unmounts.
+- **Never import across apps.** `{{ADMIN_DIR}}/**` and the site's features do not import each other. Code both need
+  moves down into a shared folder (for example `src/components` for UI, `src/shared` for code without UI) that imports
+  no feature and no route. Lint enforces the direction, for `@/` and relative imports alike.
+- **Admin code never reaches a public page.** Route files are in the public entry chunk: they import admin code only
+  through `import()` or the route's split properties (`component`, `notFoundComponent`), never statically, and
+  `router.tsx` imports none. After a change to route files or imports, prove it with the project's bundle check (or
+  the source maps of the scripts a public page loads): no admin module may be among them.
+- **One i18n instance per request**, in the router context; the admin adds its own bundles to it when its layout loads
+  (`beforeLoad`). Text an admin URL shows before that (not found, errors) lives in the shared bundle. The admin owns its
+  QueryClient (browser only: it is never put in the router context or returned from `beforeLoad`) and its session store.
+- **The admin layout route is `ssr: false`** and its loaders only start requests (`prefetchQuery`, no `await`).
+- **Every admin path starts with `{{ADMIN_PATH}}`**, after the language segment when there is one (links, `navigate`,
+  redirects, tests). `tsc` cannot catch a missed prefix when the same path exists on the site (`/login`, `/`): grep for it.
+- The admin is never indexed: `noindex` header and meta, `Cache-Control: private, no-store`, never in the site's nav or
+  `sitemap.xml`. Not disallowed in robots.txt, which would hide the `noindex`.
+- Module top-level code must be SSR-safe in both apps (no `window` outside effects; the server bundle still imports the
+  admin's route files) and holds no state shared between requests (router, i18n instance, CSP nonce are per request).
+- One token system and one stylesheet for both apps; admin-only values, if any, live in that same theme. Never
+  hardcode a colour.
+- `<html lang dir>` and the theme attribute have one owner, the root route, for both apps (the language from the URL,
+  a saved theme applied before first paint). The admin never sets them.
 - Env names differ per app (`apiBaseEnv` per app in the config); never reuse one name with two meanings.
 - TypeScript strict: no `any`, no `@ts-ignore`, no `as` to silence the compiler. No hardcoded user-facing strings.
 - Never test against the live site ({{LIVE_HOST}}). Use MSW, local mocks or UAT ({{UAT_HOST}}).
@@ -39,8 +52,8 @@ follow that answer: `web-*` skills and the `site` rules for the site, `dash-*` s
 {{PM_RUN}} dev            # one dev server on :{{DEV_PORT}} serves both apps
 {{PM_RUN}} typecheck      # whole project
 {{PM_RUN}} lint:check
-{{PM_RUN}} test           # unit tests: one project per app (vitest test.projects)
-{{PM_RUN}} i18n:validate  # runs the site validator and the admin validator
+{{PM_RUN}} test           # unit tests of both apps
+{{PM_RUN}} i18n:validate  # every locale file of both apps
 {{PM_RUN}} build          # last
 ```
 
@@ -51,14 +64,18 @@ The gate runs each app's own related-tests and i18n commands on its own files (`
 ```text
 src/
 ├── routes/
-│   ├── __root.tsx        → site root (document, providers); shared by both apps
+│   ├── __root.tsx        → the one root for both apps (document, <html lang dir>, theme, robots meta)
 │   ├── _site/ _site.tsx  → the site's routes and layout
-│   └── admin/ admin.tsx  → the admin's routes; admin.tsx = layout (ssr:false, guard, providers)
-├── features/  shared/    → the SITE (feature folders, server functions, SEO, queries)
-├── admin/                → the ADMIN (api, components, features, guards, hooks, layout, lib, locales, services, store…)
-├── common/               → pure code both apps use (optional)
+│   └── admin/ admin.tsx  → the admin's routes; admin.tsx = layout (ssr: false, noindex, guard, providers)
+├── features/             → the SITE (feature folders, server functions, SEO)
+├── admin/                → the ADMIN (api, features, guards, layout, locales, services, store…)
+├── components/ shared/   → code both apps use (UI / no UI); imports no feature and no route
+├── style/                → the one token system and stylesheet
 └── router.tsx  routeTree.gen.ts   → shared; the route tree is generated, never edited
 ```
+
+With a language segment both apps sit under it: the site under `$locale/`, the admin under `$locale_/admin` (the
+trailing `_` keeps the language in the URL without the site's layout).
 
 Inside each app the layout rules of its profile apply (`website`: feature folders under `src/features`;
 `dashboard`: one folder per backend resource under `{{ADMIN_DIR}}/features`).

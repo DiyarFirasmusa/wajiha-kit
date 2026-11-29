@@ -113,4 +113,6 @@ direction matters.
 - **`scrollLeft` is 0 at the start and negative in RTL.** Compare with 0 for the start; use `Math.abs(scrollLeft)` for
   distance and for "reached the end".
 - **`uppercase` does nothing to Arabic,** and letter-spacing stays 0 on it.
-- **One mirror utility** for directional icons and arrows: `rtl:-scale-x-100`. Not `rotate-180`.
+- **One mirror utility** for directional icons and arrows: the one the project already uses (`rtl:-scale-x-100`,
+  `rtl:rotate-180` or a class such as `icon-directional`), never two side by side. For a new one prefer
+  `rtl:-scale-x-100`: `rotate-180` also turns an asymmetric icon upside down.

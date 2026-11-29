@@ -77,5 +77,9 @@ export function safeRedirect(value: string | null | undefined, origin: string, f
 - With Sentry 11 set `dataCollection` explicitly: left unset it collects user, cookies, headers, bodies and query values,
   and `stackFrameVariables` (default true) sends local variables. On a server set it to `false`.
 - Analytics and chat load after consent where the law requires it, and never receive personal data in events or URLs.
-- A Content Security Policy is recommended. The kit does not write one: the team owns the host configuration. Record
-  the decision in `project.md`.
+- A Content Security Policy is recommended. In an existing project the kit does not write one: the team owns the
+  headers. Record the decision in `project.md`.
+- Where the project has a strict one (`style-src 'self'`, scripts `'self'` plus a per-request nonce, no eval): headers
+  are set in one place, not again in nginx or a CDN; every inline script carries the request's nonce; no inline style
+  and no library that injects `<style>` or needs eval (zod 4: `z.config({ jitless: true })` in browser code); a new
+  third-party host goes into the policy's one list. A CSP violation fails the e2e test.

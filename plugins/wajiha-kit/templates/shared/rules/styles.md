@@ -36,7 +36,8 @@ so a component written with them needs no `dark:` variant.
   that is as readable as the Latin one.
 - Keep to the existing size steps rather than inventing new ones; when the
   design gives pixel sizes, map them to those steps. Weights: `font-medium`,
-  `font-semibold`, `font-bold`.
+  `font-semibold`, `font-bold`. Where the project's type utilities set size, line height and weight together
+  (a type ramp such as `text-b2`), use them alone: no `font-*` or `tracking-*` on top.
 - No positive letter-spacing on Arabic (`[&:lang(ar)]:tracking-normal` where Latin is tracked) and no tight line
   height: it clips the marks. Western digits with `tabular-nums` for prices, counters, table numbers and OTP.
 
@@ -67,8 +68,10 @@ On v4 a v3 habit compiles to nothing or to something else:
 
 The theme file may hold a few `@layer components` classes or `@utility`
 rules for pieces whose geometry is shared or animated. Reuse them; add a new
-one only when two places share non-trivial geometry or keyframes. Dashboard:
-prefer the UI kit's variants (`cva`) over new CSS classes.
+one only when two places share non-trivial geometry or keyframes. Repeated
+component styling goes where the project keeps it (the UI kit's variants, `cva`,
+or one CSS file per component family such as `button.css`); one-off layout stays
+in utilities.
 
 ## Icons and images
 
@@ -80,8 +83,11 @@ prefer the UI kit's variants (`cva`) over new CSS classes.
 
 ## Motion
 
-Short (150–300ms), purposeful, `transition-colors` / `transition-transform`.
-Respect `motion-reduce:` for anything that moves more than a few pixels.
+Short (150–300ms, from the project's duration tokens when it has them), purposeful,
+`transition-colors` / `transition-transform`. Respect reduced motion for anything that
+moves more than a few pixels: the project's one global rule where it has one (no
+per-component copy), else `motion-reduce:`. The same for focus: one global focus ring,
+never an outline removed in a component.
 
 ## No layout shift
 
@@ -95,6 +101,9 @@ one scale (the same `gap-*` across a list, phone and desktop alike).
 ## Never
 
 - Hex colours, inline `style={{}}` for static values, `!important`.
+- Under a strict CSP (`style-src` without `'unsafe-inline'`, `security.md`): no `style=` at all in
+  server-rendered markup, and no library that injects `<style>` at runtime (turn its injection off and move its few
+  rules into a CSS file).
 - Blanket descendant overrides (`[&_*]:text-[15px]`).
 - `dark:` variants to patch a hardcoded colour — use the token.
 - Physical `left` / `right` utilities for layout.

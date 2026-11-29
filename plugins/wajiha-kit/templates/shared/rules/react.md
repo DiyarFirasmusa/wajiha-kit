@@ -56,11 +56,15 @@ function OrderDetailPage() {
 ```
 
 Query 5.102+: `query()` replaces `ensureQueryData` and waits when the cache is stale. `staleTime: 'static'` at the call
-serves the cache instead; never put it on shared options (invalidation would refetch nothing).
+serves the cache instead; never put it on shared options (invalidation would refetch nothing). A detail loader like
+this one may wait for the record to exist; a list loader only starts the fetch
+(`void context.queryClient.query(options).catch(() => null)`, or `prefetchQuery`) and returns, so the page keeps its
+own loading, error and empty states and the previous page stays on screen.
 
-The page hook (`use-<page>-page.ts`) owns router state (`Route.useParams()`,
-`Route.useSearch()`, `useNavigate`), queries and mutations, local UI state,
-derived values and callbacks, and returns one object. The page component
+The page hook (`use-<page>-page.ts`) owns router state (params, search,
+`useNavigate`), queries and mutations, local UI state,
+derived values and callbacks, and returns one object. Outside the route file it reads params and search through
+`getRouteApi('<route id>')`, never by importing the `Route` object (the route file imports the page: a cycle). The page component
 holds no `useState`, `useEffect` or query. The route config owns params and
 search validation, `beforeLoad` guards, the `loader` and (website) `head()`.
 
@@ -93,7 +97,8 @@ search validation, `beforeLoad` guards, the `loader` and (website) `head()`.
   `params`. Anything a user clicks to go to another page is a `<Link>` (a
   real `<a href>`), not a `div` or `button` with `navigate()`.
 - URL state (tab, filter, page, sort) lives in search params, validated with
-  `validateSearch` (zod) and read with `Route.useSearch()`.
+  `validateSearch` (zod) and read with `Route.useSearch()` in the route file,
+  `getRouteApi('<route id>').useSearch()` elsewhere. Never copy it into `useState` or a store.
 - Redirect after a mutation from the page hook (`onSuccess`), never from a
   query hook.
 - Guards live in `beforeLoad` (`throw redirect(...)`) on a layout route;
@@ -109,7 +114,8 @@ search validation, `beforeLoad` guards, the `loader` and (website) `head()`.
   (dates, random ids) must not cause a hydration mismatch.
 - Server-only code (secrets, direct backend calls with private keys) lives in
   server functions (`createServerFn`); never import it from client code.
-- One query client per request on the server.
+- One router, query client and i18n instance per request on the server; no module-level state shared between
+  requests.
 
 ## Edges
 

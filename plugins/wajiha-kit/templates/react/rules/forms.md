@@ -13,7 +13,8 @@ Use the form library the project already has (`react-hook-form`, Formik, TanStac
 - **Messages are i18n keys**, not hardcoded strings; show them inline under the field with `aria-describedby`.
 - **Every input has a visible label** (or `aria-label` for icon-only), a correct `type`/`inputMode`/`autocomplete`.
 - **Single-flight submit**: disable the submit button and ignore a second submit while the mutation is pending;
-  re-enable on error.
+  re-enable on error. Guard with a ref set on the first submit: a pending flag (`isPending`) is still false for the
+  first moments, so a fast second tap gets through.
 - **Map backend field errors onto the inputs**; unknown errors become one toast/banner, not silence.
 - **Dirty guard**: leaving a form with unsaved changes asks first (router blocker or `beforeunload`).
 - **Never log or toast field values** (passwords, tokens, personal data).

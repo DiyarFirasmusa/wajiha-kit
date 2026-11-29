@@ -92,8 +92,10 @@ The project's test helpers (`project.md` names the folder) provide:
 - E2E sets `timezoneId` and `locale` in the project's `use`, for the same reason.
 - Text in both languages where it matters: one English assertion, one Arabic.
 - E2E: projects cover Arabic and English, desktop and mobile, and dark. Mock
-  the backend with route handlers that return the real envelope. Match text
-  in both languages with a regex. Assert `html[dir]` when direction matters.
+  the backend with route handlers that return the real envelope. Take expected
+  text from the locale files (a `t` helper or fixture), so a copy change breaks
+  no test; where a spec types the text, match both languages with a regex.
+  Assert `html[dir]` when direction matters.
 - axe checks the rendered DOM only: open dialogs and menus before the run. It does not check focus order, focus return,
   announcements, drag alternatives, redundant entry or authentication: those need a Playwright check or a manual pass.
 - E2E server: `reuseExistingServer` silently tests whatever already listens on
@@ -163,9 +165,11 @@ The project's test helpers (`project.md` names the folder) provide:
   functions) and test the logic behind them directly.
 - A `renderRoute({ url, routeId })` helper that builds the route id chain, adds
   the `stripSearchParams` defaults and the sibling routes covers most page tests.
-- E2E runs against the production build (`vite build && vite preview --port
-  <e2ePort> --strictPort`) **and a fake API server**: Playwright cannot
-  intercept the server-side fetches of SSR loaders.
+- E2E runs against the production build, served the way production serves it
+  (with Nitro: `node .output/server/index.mjs` on `<e2ePort>`; not the dev
+  server, `reuseExistingServer: false`), **and a fake API server** (or a fake
+  webhook receiver): Playwright cannot intercept the server-side fetches of SSR
+  loaders and server functions.
 - SSR markup is clickable before it is hydrated and the click does nothing. The
   root document sets `data-hydrated` on `<html>` after hydration; e2e helpers
   `gotoHydrated()` wait for it. URL-bound controlled inputs flip only after the

@@ -15,6 +15,10 @@ answer, not an obstacle: don't look for another spelling.
   before creating a new branch.
 - Refreshing a branch from `origin/{{DEFAULT_BRANCH}}` (rebase) only when the
   user asks.
+- A new project with no remote yet has no `origin/{{DEFAULT_BRANCH}}`: cut the
+  branch from the local `{{DEFAULT_BRANCH}}`, or, before the very first commit,
+  `git switch -c <branch>`. The user adds the remote; until then a "commit
+  push" commits and says there is nothing to push to.
 
 ## Commit and push
 
@@ -25,7 +29,8 @@ answer, not an obstacle: don't look for another spelling.
   co-author line follows the project's `attribution` setting (Claude Code adds it by
   default); no other mention of Claude in messages, branch names or ticket comments.
 - Conventional commits, enforced by commitlint: `<type>(<area>): <what changed>`
-  with type `feat | fix | ui | refactor | perf | test | docs | style | chore | build | ci | revert`.
+  with a type the project's commitlint config allows: `feat | fix | refactor | perf | test | docs | style | chore | build | ci | revert`,
+  and `ui` only where the config adds it (`@commitlint/config-conventional` alone rejects it).
   Body (optional): 1–4 plain lines on what changed for users.
 - Stage the task's files by path. Never stage `.env*`, `.claude/settings.local.json`,
   `.claude/state/`, `dist/`, `.output/`. Project config under `.claude/`

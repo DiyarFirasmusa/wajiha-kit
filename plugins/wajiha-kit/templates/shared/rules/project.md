@@ -22,7 +22,7 @@ open question: take the nearest code of that role, then the framework's conventi
 | Test | | |
 
 - i18n setup file and how bundles load (global bundle, per-feature bundles, loader or build-time glob):
-- The one helper that translates a key held in data (zod message, `successMessage`, a map of keys):
+- How a key held in data (zod message, `successMessage`, a map of keys) is checked and translated (typed key, validator, one helper):
 - Theme tokens file (`src/…/theme.css`) and the semantic utilities in use:
 - Formatters (numbers, dates, currency, missing value) and the digit system:
 - Test helpers folder (render helpers, MSW server and envelope builders, sign-in helper, fixtures):
