@@ -1,0 +1,211 @@
+/* THE CENTRED HOME PAGE (experiment, 2026-11-28): every part reads down one middle column - its mark, title and words
+   in the centre, its window under them - and the parts are joined by a thread down the middle: a line that fills as
+   you scroll, with the kit's mark where it meets the next part. The comparison keeps its two windows side by side. */
+
+/* Shared: every heading block in the middle. */
+main.home .section-head,
+main.home .fd-head {
+  display: grid;
+  justify-items: center;
+  max-inline-size: 52rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+main.home .section-head p:not(.eyebrow) {
+  margin-inline: auto;
+}
+
+main.home .eyebrow {
+  justify-content: center;
+}
+
+/* 1. The opening: words in the middle, the chat under them. */
+main.home .hero {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  row-gap: clamp(2.5rem, 5vw, 4rem);
+  text-align: center;
+}
+
+main.home .hero-copy {
+  display: grid;
+  justify-items: center;
+  max-inline-size: 56rem;
+  padding-inline: var(--edge);
+}
+
+main.home .hero-copy h1 {
+  text-wrap: balance;
+}
+
+main.home .hero-lead {
+  margin-inline: auto;
+}
+
+main.home :is(.hero-actions, .hero-audience) {
+  justify-content: center;
+}
+
+main.home .hero-side {
+  inline-size: min(100% - 2 * var(--edge), 52rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 2. What you can build: tabs in the middle, the words and their four cards, then the window. */
+main.home .show {
+  display: grid;
+  justify-items: center;
+}
+
+main.home .show-tabs {
+  margin-inline: auto;
+}
+
+main.home .show-panel {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+}
+
+main.home .show-words {
+  justify-items: center;
+  max-inline-size: 48rem;
+  text-align: center;
+}
+
+main.home .show-gets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  inline-size: 100%;
+  text-align: start;
+}
+
+main.home .show-picture {
+  inline-size: 100%;
+}
+
+/* 4. How it works keeps its row of six windows; only the heading moves to the middle (shared rule above). */
+
+/* 5. Start: the title, the two steps side by side under it, then the message window in the middle. */
+main.home .start-split {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  row-gap: 2.5rem;
+}
+
+main.home .start-side {
+  display: grid;
+  justify-items: center;
+  max-inline-size: 60rem;
+  text-align: center;
+}
+
+main.home .start-side > .start-lead {
+  margin-inline: auto;
+}
+
+main.home .start-line {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  inline-size: 100%;
+  text-align: start;
+}
+
+main.home .start-line-track {
+  display: none;
+}
+
+main.home .start-line > li:not(.start-line-track) {
+  padding: 1.25rem 1.4rem;
+  border: 1px solid rgb(241 237 231 / 0.12);
+  border-radius: 1rem;
+  background: #0d0e10;
+}
+
+main.home .start-window {
+  inline-size: min(100%, 46rem);
+}
+
+main.home .start-trust {
+  margin-inline: auto;
+}
+
+/* THE THREAD between the parts: a line down the middle from one part to the next, filling as the part comes up the
+   screen (reveal.ts gives each part's column --p), and the kit's mark as a knot at the top of every part. */
+main.home > section:not(#intro) {
+  position: relative;
+}
+
+main.home > section:not(#intro)::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  translate: 50% 0;
+  inline-size: 2px;
+  block-size: clamp(2.5rem, 5vw, 3.75rem);
+  border-radius: 1px;
+  background: linear-gradient(180deg, rgb(241 237 231 / 0), var(--accent) 70%, var(--turq));
+  opacity: 0.8;
+}
+
+[dir='ltr'] main.home > section:not(#intro)::before {
+  translate: -50% 0;
+}
+
+main.home > section:not(#intro)::after {
+  content: '';
+  position: absolute;
+  inset-block-start: clamp(2.5rem, 5vw, 3.75rem);
+  inset-inline-start: 50%;
+  translate: 50% -50%;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  border-radius: 0.3rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='12' rx='4' fill='%23f1ede7'/%3E%3Crect x='45' y='21' width='14' height='38' rx='4' fill='%2319abab'/%3E%3Crect x='5' y='21' width='36' height='20' rx='4' fill='%23d97757'/%3E%3Crect x='5' y='45' width='36' height='14' rx='4' fill='%23f1ede7'/%3E%3C/svg%3E") center / contain no-repeat;
+  box-shadow: 0 0 0 0.45rem var(--void, #050607);
+}
+
+[dir='ltr'] main.home > section:not(#intro)::after {
+  translate: -50% -50%;
+}
+
+/* The parts make room for the knot above their mark. */
+main.home > section:not(#intro) {
+  padding-block-start: calc(clamp(3.5rem, 7vw, 5.5rem) + 1.5rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main.home > section:not(#intro)::before {
+    transform-origin: top;
+    animation: thread-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+
+  @keyframes thread-in {
+    from {
+      transform: scaleY(0);
+    }
+  }
+}
+
+/* A phone: the same column; the four cards of a build go two by two and the start steps stack. */
+@media (max-width: 860px) {
+  main.home .show-gets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  main.home .start-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The step number sits at the top of its card, not over the title. */
+main.home .start-line .start-line-dot {
+  position: static;
+  inset: auto;
+  translate: none;
+  margin-block-end: 0.75rem;
+}
