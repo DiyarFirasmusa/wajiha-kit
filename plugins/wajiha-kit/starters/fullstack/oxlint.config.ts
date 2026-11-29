@@ -106,7 +106,10 @@ export default defineConfig({
     // Table columns hand a render function to the DataTable (cell: row => ...); that is a prop, not a component.
     'react/no-unstable-nested-components': ['warn', { allowAsProps: true }],
     // A wide table or code block sits in a focusable <section> (a region) or <pre> so keyboard users can scroll it (axe asks for it).
-    'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: ['pre', 'section'], roles: ['region'] }],
+    'jsx-a11y/no-noninteractive-tabindex': [
+      'error',
+      { tags: ['pre', 'section'], roles: ['region'] },
+    ],
     'react/exhaustive-deps': 'error',
     'typescript/consistent-type-imports': 'error',
     'typescript/no-explicit-any': 'error',
