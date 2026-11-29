@@ -8,6 +8,7 @@ paths:
   - "src/features/**/validations/search.ts"
   - "src/lib/list-search.ts"
   - "src/features/**/hooks/use-*-page.ts"
+  - "src/features/**/hooks/filter/**"
 ---
 
 # Routing (Next.js App Router, client-rendered admin)

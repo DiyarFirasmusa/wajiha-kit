@@ -34,11 +34,12 @@ Skill: `dash-create-crud`.
 | no deep link is needed                             | the form must be linkable or survive a reload        |
 
 - One dialog serves create and edit: `mode: { kind: 'create' } | { kind: 'edit'; id: string }`.
-  Which dialog is open is page-hook state, a single union, not three booleans.
+  Which dialog is open is page-hook state, a single union, not three booleans. The dialog is rendered with a `key`
+  of mode plus id, so each opening starts clean.
 - Edit loads the record by id with the detail query (not the possibly stale
-  row object) and resets the form once data arrives: `values` option or
-  `reset(toFormValues(detail))` keyed by id. Show a skeleton in the dialog body
-  until then; the submit stays disabled.
+  row object) and fills the form once data arrives: the `values` option with
+  `resetOptions: { keepDirtyValues: true }`, so a background refetch never overwrites what the user typed. Show a
+  skeleton in the dialog body until then and an inline error if it fails; the submit stays disabled in both.
 - Closing a dirty form asks to discard. `Esc` and the backdrop follow the same rule.
 
 ## Schema and values
@@ -56,17 +57,24 @@ Skill: `dash-create-crud`.
 ## Submit
 
 - **Single-flight.** The submit button is disabled and shows progress while
-  `mutation.isPending`; the handler returns early if a mutation is pending, so
-  Enter and double clicks cannot send twice.
+  `mutation.isPending`, but the guard is a ref, not `isPending`: that is a render-time value, still false for the first
+  milliseconds, so quick Enters or a double click all pass it. One shared hook (`useSingleFlight()`: `if (!flight.start())
+  return;` in the handler, `onSettled: flight.end` on the mutation) serves every submit and every confirm.
+  The dialog blocks `Esc` and the backdrop while the request is pending.
 - Submission goes through a mutation hook in `hooks/query/`. Never call the
   service from a component; never toast (the client does).
-- On success: close the dialog (or navigate), then the mutation's
-  `onSuccess` invalidates. On error: keep the form open with the user's input.
+- On success the mutation's `onSuccess` invalidates and **returns that promise**, so `isPending` lasts until the list
+  has refetched; then the dialog closes (or the page navigates). On error: keep the form open with the user's input.
 
 ## Invalidate or optimistic
 
-- **Default: invalidate.** `onSuccess: () => qc.invalidateQueries({ queryKey: qk.x.all })`.
+- **Default: invalidate.** `onSuccess: () => qc.invalidateQueries({ queryKey: qk.x.all })` for create and update.
   Correct for anything the server computes (totals, ordering, audit fields, paging).
+- **Delete is different**: the deleted record's own queries must not refetch (each would 404 and toast "not found").
+  `onSuccess` first cancels them and drops the ones nobody watches (one shared `forgetQueries(qc, [qk.x.detail(id)])`:
+  `cancelQueries`, then `removeQueries({ type: 'inactive' })`), then invalidates `qk.x.lists()`. Never `removeQueries` a
+  key a mounted component still watches: its observer creates and fetches it again. When the deleted record is the
+  selected one, move the selection off it in the same `onSuccess`.
 - **Optimistic** only for small, reversible, single-row toggles (active flag,
   pin, archive) where the server result is predictable:
   `onMutate` cancels `qk.x.all`, snapshots the affected list/detail, patches
@@ -119,9 +127,11 @@ that follows a successful save or create. One shared hook (`use-unsaved-changes-
 - Numbers are strings in the form and parsed once in `toXPayload`; the schema (`superRefine`) mirrors the server's
   cross-field rules (end after start, unique SKUs) so the user sees them before the round trip.
 - Uploads: multipart through the same client, a preview from the response URL, progress only if the API gives it.
-- `applyApiFieldErrors(error, setError, translate)` maps **every** key of the backend's `errors` object, including
-  dotted array paths (`variants.1.sku`); backend values are codes or English text, so translate them per field. The
-  single `field as Path<T>` cast inside this one helper is the allowed exception to the no-cast rule.
+- `applyApiFieldErrors(error, setError, fields)` puts the backend's `errors` under the inputs for the form's own field
+  names (`fields: readonly FieldPath<T>[]`, dotted array paths such as `variants.1.sku` included), so no cast is needed;
+  an error for a field the form does not show stays with the toast the client already raised. It reads both common
+  shapes (`errors: { field: string[] }` and `errors: [{ field, message }]`). Backend text arrives in the UI language
+  (`Accept-Language`); when the backend sends codes or English only, map them to i18n keys inside this one helper.
 
 ## Don't
 

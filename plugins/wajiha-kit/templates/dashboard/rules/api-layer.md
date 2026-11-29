@@ -67,7 +67,8 @@ mirror `docs/api/openapi.json`.
   `successMessage`). Steps that are not the user's action pass `{ silent: true }`.
 - Every error toasts `resolveApiErrorMessage(error)`: backend text → status
   fallback (403, 404, 409, 422, 429, 5xx) → network → generic. Cancellation
-  never toasts.
+  never toasts. The message is also the toast `id`, so a query's retry that fails again updates the toast on screen
+  instead of stacking a second one.
 - A screen with its own UI for an error (field errors, conflict dialog)
   passes `silentError` / `silentErrorStatuses` and renders it itself.
 - Components and hooks never call `toast` for API results.
@@ -131,7 +132,9 @@ export const qk = {
 - Lists: `placeholderData: keepPreviousData`. Lookups for selects:
   a longer `staleTime`. The QueryClient's default `staleTime` is above 0, so a hover or a remount is not a request.
 - `enabled: Boolean(id)` on every query that depends on an id or selection.
-- Mutations invalidate `qk.x.all` in `onSuccess` at the hook (`forms-crud.md`).
+- Mutations invalidate in `onSuccess` at the hook and return that promise (`forms-crud.md`): create and update
+  invalidate `qk.x.all`; delete forgets the record's own keys and invalidates `qk.x.lists()`, so the deleted record is
+  never refetched.
 - Sign-out clears the whole query cache.
 
 

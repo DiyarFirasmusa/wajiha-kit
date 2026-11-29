@@ -8,6 +8,7 @@ paths:
   - "src/features/**/validations/search.ts"
   - "src/lib/list-search.ts"
   - "src/features/**/hooks/use-*-page.ts"
+  - "src/features/**/hooks/filter/**"
   - "src/shared/guards/**"
   - "src/shared/lib/list-search.ts"
 ---
@@ -59,8 +60,8 @@ a filtered view shareable, keeps back/forward working and survives a reload.
 - Every field has `.catch()` (a bad value in a shared link falls back instead
   of throwing) and a default, so links can omit it.
 - Strip defaults from the URL with `stripSearchParams(defaultXSearch)`.
-- Keep ids and enums as strings in the URL; numbers through `z.coerce` only
-  when the schema owns them (`page`, `pageSize`).
+- Keep ids and enums as strings in the URL (free text and ids through `looseText`; an enum that can look numeric
+  needs a `z.preprocess` back to a string); numbers through `z.coerce` only when the schema owns them (`page`, `pageSize`).
 - The feature reads search with `getRouteApi('<route id>')` — never import the
   `Route` object into a feature (circular import, breaks code splitting).
 
@@ -69,7 +70,7 @@ export const userSearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
   pageSize: z.coerce.number().pipe(z.literal([10, 20, 50])).catch(20).default(20),
   sort: z.string().catch('').default(''),
-  q: z.string().trim().catch('').default(''),
+  q: looseText.catch('').default(''), // not z.string(): ?q=100553 arrives as a number (see below)
   status: z.enum(['all', 'active', 'disabled']).catch('all').default('all'),
 });
 export type UserSearch = z.infer<typeof userSearchSchema>;

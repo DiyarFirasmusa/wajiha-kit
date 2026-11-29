@@ -28,7 +28,7 @@ The bar every change meets: `.claude/rules/quality-bar.md`. Area rules: `.claude
 - Every route behind login has a permission guard and every action checks its
   permission (`permissions.md`); the backend still decides.
 - Only the API clients toast API results and handle 401 (`api-layer.md`).
-- A submit or a destructive action is single-flight; delete asks to confirm first.
+- A submit or a destructive action is single-flight (a ref, not `isPending`); delete confirms first (`forms-crud.md`).
 - No hardcoded user-facing strings: every string goes in both `ar` and `en`.
 - No PII in Sentry or logs (`error-monitoring.md`).
 - Never test against the live site ({{LIVE_HOST}}). Use MSW, local mocks or UAT ({{UAT_HOST}}).

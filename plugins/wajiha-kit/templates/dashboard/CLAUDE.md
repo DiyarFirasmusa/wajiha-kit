@@ -25,7 +25,7 @@ The bar every change meets: `.claude/rules/quality-bar.md`. Area rules: `.claude
 - Every route behind login has a permission guard and every action checks its
   permission (`permissions.md`); the backend still decides.
 - Only the API clients toast API results and handle 401 (`api-layer.md`).
-- A submit or a destructive action is single-flight; delete asks to confirm first.
+- A submit or a destructive action is single-flight (a ref, not `isPending`); delete confirms first (`forms-crud.md`).
 - No hardcoded user-facing strings: every string goes in both `ar` and `en`.
 - No PII in Sentry or logs (`error-monitoring.md`).
 - Never test against the live site ({{LIVE_HOST}}). Use MSW, local mocks or UAT ({{UAT_HOST}}).
@@ -78,9 +78,10 @@ A feature (one entity):
 ```text
 features/<group>/<entity>/
 ├── index.tsx                    → list container: JSX + one useListPage() call
-├── hooks/use-list-page.ts       → reads search, builds params, wires table + actions
-├── hooks/query/                 → <entity>QueryOptions, useXList, useXDetail, mutations
-├── hooks/<entity>-actions.ts    → pure canX(row, perms) / getRowActions(...)
+├── hooks/use-list-page.ts       → wires columns, table, dialog state, delete and actions
+├── hooks/filter/  hooks/form/   → the route's search (page, sort, filters); form state (dialog union, 422 errors)
+├── hooks/query/                 → xListQueryOptions, xDetailQueryOptions, useXList, useXDetail, mutations
+├── hooks/<entity>-actions.ts    → pure getXRowActions(row, { can, … })
 ├── components/<entity>-columns.tsx    → getXColumns({ t, …handlers }) column factory
 ├── components/dialog/           → create/edit form dialog
 ├── services/<entity>.service.ts → fetchX / createX / updateX / deleteX
