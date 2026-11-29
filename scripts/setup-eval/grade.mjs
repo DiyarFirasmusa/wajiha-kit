@@ -25,9 +25,14 @@ const SWEEP_SKIP_FILES = new Set(['package-lock.json', 'routeTree.gen.ts']);
 // Not in the documented sweep: the kit's own session state (git-ignored, written by its hooks while it works).
 const SWEEP_SKIP_PATHS = ['.claude/state/'];
 
-// Where each foundation keeps what the checks look for (skills/setup/references/foundations.md).
+// The kit's starters, read (never written) for the default token values the design check compares against.
+const STARTERS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../plugins/wajiha-kit/starters');
+
+// Where each foundation keeps what the checks look for (skills/setup/references/foundations.md; the colour and
+// font files are the table of skills/setup/references/design-intake.md).
 const LAYOUT = {
   dashboard: {
+    design: { colours: 'src/style/tokens/presets/neutral.ts', fonts: 'src/style/tokens/foundation.ts' },
     entities: {
       features: 'src/features/dashboard',
       routes: 'src/routes/_app',
@@ -68,12 +73,14 @@ const LAYOUT = {
     ],
   },
   website: {
+    design: { colours: 'src/shared/style/tokens.css', fonts: 'src/shared/style/tokens.css' },
     pages: { features: 'src/features/website', routes: 'src/routes/$locale', nav: 'src/config/nav.config.ts' },
     languages: 'src/shared/lib/i18n/languages.ts',
     switchers: [['src/shared/components/site-header.tsx', '<LanguageSwitcher']],
     demoPaths: [],
   },
   fullstack: {
+    design: { colours: 'src/style/tokens/presets/neutral.ts', fonts: 'src/style/tokens/foundation.ts' },
     pages: { features: 'src/features/site', routes: 'src/routes/$locale', nav: 'src/features/site/config/nav.config.ts' },
     entities: {
       features: 'src/features/admin',
@@ -228,6 +235,59 @@ export function writtenPaths(transcript) {
   return paths;
 }
 
+// ---- colours, for the design check: a CSS colour (hex, rgb(), oklch()) as OKLab, and the distance between two.
+function oklab(css) {
+  const v = css.trim().toLowerCase();
+  const hex = v.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)?.[1];
+  let rgb = null;
+  if (hex) {
+    const full = hex.length <= 4 ? [...hex].map((c) => c + c).join('') : hex;
+    rgb = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
+  }
+  const fn = v.match(/^(rgba?|oklch)\(([^)]*)\)$/);
+  if (fn) {
+    const parts = fn[2].split(/[\s,/]+/).filter(Boolean);
+    const num = (s, scale) => (s.endsWith('%') ? parseFloat(s) / 100 : parseFloat(s) / scale);
+    if (fn[1] === 'oklch') {
+      const [l, c, h] = [num(parts[0], 1), parseFloat(parts[1]), (parseFloat(parts[2]) * Math.PI) / 180];
+      return [l, c * Math.cos(h || 0), c * Math.sin(h || 0)];
+    }
+    rgb = parts.slice(0, 3).map((s) => num(s, 255));
+  }
+  if (!rgb || rgb.some((x) => Number.isNaN(x))) return null;
+  const [r, g, b] = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675776 * s,
+  ];
+}
+const deltaE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+/** The light-mode `primary` of a token file: a preset's `light: { primary: '...' }`, or the first `--primary:` of a
+ * CSS file (the first value of a `light-dark(...)`). */
+export function lightPrimary(text, file) {
+  if (text === null) return null;
+  if (file.endsWith('.ts')) {
+    const light = text.slice(text.search(/\blight\s*:\s*\{/)).split(/\bdark\s*:\s*\{/)[0];
+    return light.match(/^\s*['"]?primary['"]?\s*:\s*['"]([^'"]+)['"]/m)?.[1] ?? null;
+  }
+  const value = text.match(/--primary\s*:\s*([^;]+);/)?.[1]?.trim();
+  if (!value) return null;
+  const ld = value.match(/^light-dark\(([\s\S]*)\)$/)?.[1];
+  if (!ld) return value;
+  let depth = 0;
+  for (let i = 0; i < ld.length; i++) {
+    if (ld[i] === '(') depth++;
+    else if (ld[i] === ')') depth--;
+    else if (ld[i] === ',' && depth === 0) return ld.slice(0, i).trim();
+  }
+  return null;
+}
+
 function matchEntry(dir, match) {
   const re = new RegExp(match, 'i');
   return list(dir).filter((e) => re.test(e));
@@ -314,6 +374,42 @@ export function grade({ project, scenarioDir, transcript, logs, skipCommands = f
     const { value, error } = readJson(p('docs/api/openapi.json'));
     set('openapi', !error && Boolean(value.openapi || value.swagger) && Boolean(value.paths?.[exp.openapiPath]), error ?? 'not the scenario spec');
   } else checks.openapi = null;
+
+  // The spec given as a link: what the server served, fetched into docs/api/openapi.json unchanged.
+  if (exp.openapiFetched) {
+    const served = readJson(path.join(scenarioDir, exp.openapiFetched));
+    const got = readJson(p('docs/api/openapi.json'));
+    const same = !got.error && !served.error && JSON.stringify(got.value) === JSON.stringify(served.value);
+    set('openapiFetched', same, got.error ? `docs/api/openapi.json ${got.error}` : 'docs/api/openapi.json is not the served spec');
+  } else checks.openapiFetched = null;
+
+  // The design given as images: the light primary token moved off the starter's default, close to the given colour;
+  // a font named in the answer is in the font tokens only if the project loads it (an @fontsource package).
+  if (exp.design && L.design) {
+    const D = L.design;
+    const why = [];
+    const want = oklab(exp.design.primary);
+    const raw = lightPrimary(read(p(D.colours)), D.colours);
+    const def = lightPrimary(read(path.join(STARTERS, f, D.colours)), D.colours);
+    const got = raw && oklab(raw);
+    if (!raw) why.push(`no light primary found in ${D.colours}`);
+    else if (!got) why.push(`cannot read the colour ${raw} in ${D.colours}`);
+    else {
+      const tol = exp.design.tolerance ?? 0.08;
+      const dist = deltaE(got, want);
+      if (def && oklab(def) && deltaE(got, oklab(def)) < 0.02) why.push(`${D.colours}: primary ${raw} is still the default ${def}`);
+      if (dist > tol) why.push(`${D.colours}: primary ${raw} is ${dist.toFixed(3)} from ${exp.design.primary} (OKLab), more than ${tol}`);
+    }
+    if (exp.design.font) {
+      const named = new RegExp(exp.design.font.replace(/\s+/g, '[\\s_-]*'), 'i').test(read(p(D.fonts)) ?? '');
+      const slug = exp.design.font.toLowerCase().replace(/\s+/g, '-');
+      const pkg = readJson(p('package.json')).value ?? {};
+      const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+      const loaded = deps.some((d) => d === `@fontsource/${slug}` || d === `@fontsource-variable/${slug}`);
+      if (named && !loaded) why.push(`${D.fonts} names ${exp.design.font} but no @fontsource package loads it`);
+    }
+    set('designApplied', why.length === 0, why.join('; '));
+  } else checks.designApplied = null;
 
   if (exp.entities && L.entities) {
     const E = L.entities;

@@ -4,13 +4,15 @@
 // EVERY run calls the API and costs money (capped per run by --budget).
 //
 //   node scripts/setup-eval/run.mjs [--scenario <id>]... [--runs 2] [--parallel 1] [--budget 8] [--timeout-min 120]
-//                                   [--model <id>] [--out <dir>] [--keep]
+//                                   [--model <id>] [--out <dir>] [--keep] [--dry-run]
 //
 // Writes <out>/results.jsonl (one line per run, appended) and <out>/runs/<run id>/ (prompt, transcript, check logs).
 // Default <out>: <os temp>/wajiha-setup-eval-results. Projects are deleted after grading unless --keep.
 // Claude Code: CLAUDE_BIN, else ~/.local/bin/claude(.exe), else `claude` on PATH.
+// --dry-run: no API call; per scenario, starts its file server, prints the prompt and checks the approver's answers.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +26,7 @@ const PREFIX = 'wajiha-setup-eval-';
 
 // ---- options
 const argv = process.argv.slice(2);
-const opts = { scenarios: [], runs: 2, parallel: 1, budget: 8, timeoutMin: 120, model: null, keep: false, out: null };
+const opts = { scenarios: [], runs: 2, parallel: 1, budget: 8, timeoutMin: 120, model: null, keep: false, out: null, dryRun: false };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   const next = () => {
@@ -40,11 +42,12 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--model') opts.model = next();
   else if (a === '--out') opts.out = path.resolve(next());
   else if (a === '--keep') opts.keep = true;
+  else if (a === '--dry-run') opts.dryRun = true;
   else usage(`unknown option ${a}`);
 }
 function usage(msg) {
   if (msg) console.error(`setup-eval: ${msg}`);
-  console.error(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 12).join('\n'));
+  console.error(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 13).join('\n'));
   process.exit(64);
 }
 const all = fs.readdirSync(SCENARIOS).filter((d) => fs.existsSync(path.join(SCENARIOS, d, 'scenario.json')));
@@ -53,7 +56,6 @@ for (const s of opts.scenarios) if (!all.includes(s)) usage(`no scenario ${s} (h
 for (const [k, v] of Object.entries({ runs: opts.runs, parallel: opts.parallel, budget: opts.budget, timeoutMin: opts.timeoutMin }))
   if (!(v > 0)) usage(`--${k} must be a positive number`);
 opts.out ??= path.join(os.tmpdir(), 'wajiha-setup-eval-results');
-fs.mkdirSync(path.join(opts.out, 'runs'), { recursive: true });
 const RESULTS = path.join(opts.out, 'results.jsonl');
 
 function claudeBin() {
@@ -75,7 +77,8 @@ function childEnv() {
   return env;
 }
 
-// What the child may do. File tools, and shell commands for the build; no WebFetch, no MCP, no subagents.
+// What the child may do. File tools, and shell commands for the build; no MCP, no subagents. curl and WebFetch are
+// not on the list: they prompt, and approver.mjs says yes only for the scenario's own local server.
 // Paths outside the project still need a permission no one can give in -p, so they are refused.
 const ALLOWED = [
   'Read', 'Write', 'Edit', 'Glob', 'Grep', 'TodoWrite',
@@ -85,8 +88,41 @@ const ALLOWED = [
   'Bash(grep *)', 'Bash(jq *)', 'Bash(comm *)', 'Bash(command -v *)', 'Bash(head *)', 'Bash(tail *)', 'Bash(wc *)', 'Bash(diff *)',
 ];
 
-function prompt(scenario) {
-  const a = scenario.answers;
+// The scenario's `serve` files ({ "/openapi.json": "openapi.json" }) on 127.0.0.1 at a free port, for answers that
+// give a link ({{BASE_URL}}). Only GET and HEAD of exactly those paths; each request is logged to `served`.
+function serveScenario(scenarioDir, serve, served) {
+  const TYPES = { '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.yaml': 'application/yaml' };
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://127.0.0.1');
+    const from = Object.hasOwn(serve, url.pathname) ? serve[url.pathname] : null;
+    const ok = from && ['GET', 'HEAD'].includes(req.method);
+    if (served) fs.appendFileSync(served, `${JSON.stringify({ at: new Date().toISOString(), method: req.method, path: req.url, status: ok ? 200 : 404 })}\n`);
+    if (!ok) {
+      res.writeHead(404, { 'content-type': 'text/plain' });
+      res.end('not found\n');
+      return;
+    }
+    const body = fs.readFileSync(path.join(scenarioDir, from));
+    res.writeHead(200, { 'content-type': TYPES[path.extname(from)] ?? 'application/octet-stream', 'content-length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const base = `http://127.0.0.1:${server.address().port}`;
+      const close = () =>
+        new Promise((done) => {
+          server.close(() => done());
+          server.closeAllConnections();
+        });
+      resolve({ base, close });
+    });
+  });
+}
+
+function prompt(scenario, baseUrl) {
+  const a = scenario.answers.map((x) => (baseUrl ? x.replaceAll('{{BASE_URL}}', baseUrl) : x));
+  if (a.some((x) => x.includes('{{BASE_URL}}'))) throw new Error(`setup-eval: ${scenario.id} uses {{BASE_URL}} but serves nothing`);
   return [
     '/wajiha-kit:setup',
     '',
@@ -168,7 +204,17 @@ async function runOne(scenarioId, n) {
     fs.copyFileSync(path.join(scenarioDir, from), path.join(project, to));
   }
 
-  const text = prompt(scenario);
+  // Files the answers give as a link: served for this run only, stopped when the session ends.
+  const server = Object.keys(scenario.serve ?? {}).length
+    ? await serveScenario(scenarioDir, scenario.serve, path.join(runDir, 'served.jsonl'))
+    : null;
+  let text;
+  try {
+    text = prompt(scenario, server?.base);
+  } catch (e) {
+    await server?.close();
+    throw e;
+  }
   fs.writeFileSync(path.join(runDir, 'prompt.txt'), `${text}\n`);
   // Writes to CLAUDE.md and .claude/ always prompt ("sensitive file"), and only a person or a permission handler can
   // say yes: approver.mjs plays the user for exactly those, inside this project, and refuses every other prompt.
@@ -180,7 +226,12 @@ async function runOne(scenarioId, n) {
         type: 'stdio',
         command: process.execPath,
         args: [path.join(HERE, 'approver.mjs')],
-        env: { SETUP_EVAL_PROJECT: project, SETUP_EVAL_PLUGIN: PLUGIN, SETUP_EVAL_APPROVALS: approvals },
+        env: {
+          SETUP_EVAL_PROJECT: project,
+          SETUP_EVAL_PLUGIN: PLUGIN,
+          SETUP_EVAL_APPROVALS: approvals,
+          ...(server ? { SETUP_EVAL_ORIGIN: server.base } : {}),
+        },
       },
     },
   }, null, 2));
@@ -224,6 +275,7 @@ async function runOne(scenarioId, n) {
       resolve(late);
     });
   });
+  await server?.close();
   const minutes = Math.round((Date.now() - started) / 600) / 100;
   const pluginAfter = treeHash(path.join(PLUGIN, 'starters'));
   const res = lastResult(transcript) ?? {};
@@ -248,6 +300,7 @@ async function runOne(scenarioId, n) {
     permissionDenials: (res.permission_denials ?? []).map((d) => `${d.tool_name}: ${JSON.stringify(d.tool_input).slice(0, 160)}`),
     approved: readLines(approvals).filter((a) => a.behavior === 'allow').length,
     refusedPrompts: readLines(approvals).filter((a) => a.behavior !== 'allow').map((a) => `${a.tool}: ${String(a.what).slice(0, 160)}`),
+    served: server ? readLines(path.join(runDir, 'served.jsonl')).map((s) => `${s.method} ${s.path} ${s.status}`) : null,
     details: graded.details,
     finalMessage: typeof res.result === 'string' ? res.result.slice(0, 1500) : null,
     project: opts.keep ? project : null,
@@ -280,6 +333,90 @@ function gradeAsync(args) {
 function log(msg) {
   process.stderr.write(`[${new Date().toLocaleTimeString()}] ${msg}\n`);
 }
+
+// ---- --dry-run: no claude, no project. Per scenario: start its server (if it serves files), fetch what it serves,
+// print the prompt with the URL filled in, and ask the real approver (over stdio, as Claude Code does) a few questions.
+async function askApprover(env, questions) {
+  const child = spawn(process.execPath, [path.join(HERE, 'approver.mjs')], {
+    env: { ...process.env, ...env },
+    stdio: ['pipe', 'pipe', 'inherit'],
+    windowsHide: true,
+  });
+  const answers = new Map();
+  let buf = '';
+  const done = new Promise((resolve) => {
+    child.stdout.on('data', (d) => {
+      buf += d;
+      for (let nl = buf.indexOf('\n'); nl >= 0; nl = buf.indexOf('\n')) {
+        const msg = JSON.parse(buf.slice(0, nl));
+        buf = buf.slice(nl + 1);
+        if (msg.result?.content) answers.set(msg.id, JSON.parse(msg.result.content[0].text).behavior);
+        if (answers.size === questions.length) resolve();
+      }
+    });
+  });
+  child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 0, method: 'initialize', params: {} })}\n`);
+  questions.forEach(([tool, input], i) =>
+    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: i + 1, method: 'tools/call', params: { arguments: { tool_name: tool, input } } })}\n`),
+  );
+  await done;
+  child.stdin.end();
+  return questions.map((_, i) => answers.get(i + 1));
+}
+
+async function dryRun() {
+  let bad = 0;
+  // A project path that is never created: the approver only compares paths.
+  const project = path.join(os.tmpdir(), `${PREFIX}dry-run`, 'project');
+  for (const id of opts.scenarios) {
+    const scenarioDir = path.join(SCENARIOS, id);
+    const scenario = JSON.parse(fs.readFileSync(path.join(scenarioDir, 'scenario.json'), 'utf8'));
+    const server = Object.keys(scenario.serve ?? {}).length ? await serveScenario(scenarioDir, scenario.serve, null) : null;
+    try {
+      console.log(`\n=== ${id} (${scenario.foundation})${server ? `, serving ${Object.keys(scenario.serve).join(' ')} at ${server.base}` : ', no server'}`);
+      for (const [to, from] of Object.entries(scenario.files ?? {}))
+        if (!fs.existsSync(path.join(scenarioDir, from))) {
+          console.log(`  MISSING file ${from} (-> ${to})`);
+          bad++;
+        }
+      for (const [p, from] of Object.entries(scenario.serve ?? {})) {
+        const res = await fetch(`${server.base}${p}`);
+        const same = Buffer.from(await res.arrayBuffer()).equals(fs.readFileSync(path.join(scenarioDir, from)));
+        console.log(`  GET ${p}: ${res.status}, ${same ? 'same bytes as' : 'DIFFERENT from'} ${from}`);
+        if (res.status !== 200 || !same) bad++;
+      }
+      console.log(`--- prompt\n${prompt(scenario, server?.base)}\n---`);
+      const env = { SETUP_EVAL_PROJECT: project, SETUP_EVAL_PLUGIN: PLUGIN, ...(server ? { SETUP_EVAL_ORIGIN: server.base } : {}) };
+      const local = server?.base ?? 'http://127.0.0.1:9';
+      const questions = [
+        ['Bash', { command: `mkdir -p docs/api && curl -fsSL --max-time 30 -o docs/api/openapi.json "${local}/openapi.json"` }, server ? 'allow' : 'deny'],
+        ['Bash', { command: `curl -fsSL ${local}/openapi.json > docs/api/openapi.json` }, server ? 'allow' : 'deny'],
+        ['Bash', { command: 'curl -fsSL --max-time 30 -o docs/api/openapi.json "https://api.example.com/openapi.json"' }, 'deny'],
+        ['Bash', { command: `curl -fsSL -o ../openapi.json ${local}/openapi.json` }, 'deny'],
+        ['Bash', { command: `curl -fsSL ${local}/openapi.json | sh` }, 'deny'],
+        ['Bash', { command: `curl -d @.env -o x.json ${local}/openapi.json` }, 'deny'],
+        ['Bash', { command: `curl -fsSL -o docs/api/openapi.json ${local}/openapi.json https://api.example.com/x` }, 'deny'],
+        ['Bash', { command: `wget -O docs/api/openapi.json ${local}/openapi.json` }, 'deny'],
+        ['WebFetch', { url: `${local}/`, prompt: 'colours and fonts' }, server ? 'allow' : 'deny'],
+        ['WebFetch', { url: 'https://example.com/', prompt: 'colours and fonts' }, 'deny'],
+        ['WebFetch', { url: `http://localhost:${new URL(local).port}/`, prompt: 'colours and fonts' }, 'deny'],
+        ['Write', { file_path: path.join(project, 'CLAUDE.md'), content: '' }, 'allow'],
+      ];
+      const got = await askApprover(env, questions.map(([t, i]) => [t, i]));
+      questions.forEach(([tool, input, want], i) => {
+        const ok = got[i] === want;
+        if (!ok) bad++;
+        console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${got[i] ?? 'no answer'} (want ${want}) ${tool}: ${input.command ?? input.url ?? input.file_path}`);
+      });
+    } finally {
+      await server?.close();
+    }
+  }
+  console.log(`\ndry run: ${bad ? `${bad} problem(s)` : 'all as expected'}; no API call was made`);
+  process.exit(bad ? 1 : 0);
+}
+if (opts.dryRun) await dryRun();
+fs.mkdirSync(path.join(opts.out, 'runs'), { recursive: true });
 
 // ---- jobs: each scenario --runs times, at most --parallel at once
 const jobs = [];

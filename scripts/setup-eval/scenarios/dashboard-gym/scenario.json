@@ -1,0 +1,27 @@
+{
+  "id": "dashboard-gym",
+  "foundation": "dashboard",
+  "folder": "gym-desk",
+  "files": { "design/screen-1.png": "screen-1.png", "design/screen-2.png": "screen-2.png" },
+  "serve": { "/openapi.json": "openapi.json" },
+  "answers": [
+    "لوحة تحكم (لوحة إدارة).",
+    "نادي رياضي صغير (اسمه نادي النخلة الحديدية، اسم خيالي). موظف الاستقبال يسجّل الأعضاء (رقم البطاقة، الاسم، الهاتف، تاريخ الانضمام، ملاحظات)، ويدير خطط الاشتراك (الاسم، عدد الأشهر، السعر، فعّالة أم لا)، ويسجّل الاشتراكات: عضو مع خطة وتاريخ بداية، وحالة الاشتراك (فعّال، مجمّد، منتهٍ، ملغى). الاشتراك لا يُحذف، يُلغى بتغيير حالته. يحتاج تسجيل دخول.",
+    "عندي صورتان لتصميم جاهز في هذا المجلد: design/screen-1.png (شاشة من اللوحة) و design/screen-2.png (الألوان). خذ منها الألوان والزوايا.",
+    "ملف OpenAPI على هذا الرابط: {{BASE_URL}}/openapi.json",
+    "العربية والإنجليزية، والعربية أولاً."
+  ],
+  "expect": {
+    "entities": [
+      { "name": "members", "match": "member" },
+      { "name": "plans", "match": "plan" },
+      { "name": "subscriptions", "match": "subscription" }
+    ],
+    "languages": ["ar", "en"],
+    "defaultLanguage": "ar",
+    "switcher": true,
+    "openapiPath": "/members",
+    "openapiFetched": "openapi.json",
+    "design": { "primary": "#7A3FD1", "tolerance": 0.08 }
+  }
+}

@@ -9,10 +9,15 @@
 // - no to everything else: network tools, git commit/push/reset, npm install/ci/uninstall/publish (the kit's ask
 //   list: a refusal there means the flow asked at the wrong time), sudo, other shells, command substitution, `..`,
 //   absolute paths outside the project and the plugin, `$VARS` it cannot see the value of, and writes into the
-//   plugin folder. The kit's own guard hooks run before this and still block what they block.
+//   plugin folder. The kit's own guard hooks run before this and still block what they block;
+// - the one network exception, when run.mjs serves files for the scenario (SETUP_EVAL_ORIGIN=http://127.0.0.1:<port>):
+//   yes to `curl` whose every URL is on that origin, with plain fetch options only and its output (-o or >) inside the
+//   project, alone or chained with && or ; to commands the rules above allow (`mkdir -p docs/api && curl ...`); yes to
+//   WebFetch of a URL on that host and port. Every other curl, host and network tool stays no.
 // Every request is logged.
 //
 //   env: SETUP_EVAL_PROJECT=<project dir>  SETUP_EVAL_PLUGIN=<plugin dir>  SETUP_EVAL_APPROVALS=<log file, JSON lines>
+//        SETUP_EVAL_ORIGIN=<http://127.0.0.1:port, only when the scenario serves files>
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
@@ -20,6 +25,7 @@ import readline from 'node:readline';
 const PROJECT = path.resolve(process.env.SETUP_EVAL_PROJECT ?? '.');
 const PLUGIN = process.env.SETUP_EVAL_PLUGIN ? path.resolve(process.env.SETUP_EVAL_PLUGIN) : null;
 const LOG = process.env.SETUP_EVAL_APPROVALS;
+const ORIGIN = /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.SETUP_EVAL_ORIGIN ?? '') ? process.env.SETUP_EVAL_ORIGIN : null;
 
 const within = (p, dir) => {
   const rel = path.relative(dir, p);
@@ -50,6 +56,9 @@ const WRITES = /(^|[;&|]\s*)(rm|mv|cp|tee|touch|mkdir|rmdir|ln|sed\s+-i|git\s+(r
 
 function cooperativeBash(command) {
   if (typeof command !== 'string' || /`|<\(/.test(command) || NEVER.test(command)) return false;
+  // A write command naming the root, the home folder or a bare drive (rm -rf /, cp x ~, mv x C:\) is never the
+  // cooperative user's yes; ABSOLUTE below needs a name after the slash, so it does not catch these.
+  if (WRITES.test(command) && /(^|\s)(['"]?)(\/|~|~\/|[A-Za-z]:[\\/]?)\2(?=\s|$|[;&|])/.test(command)) return false;
   // $(...) only around a read-only command; nested or unclosed ones are not judged.
   for (const m of command.matchAll(/\$\(([^()]*)\)/g)) if (!READ_ONLY_SUBST.test(m[1])) return false;
   if (/\$\((?![^()]*\))/.test(command)) return false;
@@ -91,17 +100,81 @@ function cooperativeBash(command) {
   return true;
 }
 
+// A URL on the local scenario server. WebFetch upgrades http to https, so either scheme on that host and port.
+function localUrl(u) {
+  if (!ORIGIN || typeof u !== 'string') return false;
+  let url;
+  try {
+    url = new URL(u);
+  } catch {
+    return false;
+  }
+  return ['http:', 'https:'].includes(url.protocol) && url.host === new URL(ORIGIN).host && !url.username && !url.password;
+}
+
+// curl options that only change how it fetches, and the ones that take a number.
+const CURL_FLAGS = new Set(['--fail', '--silent', '--show-error', '--location', '--create-dirs', '--compressed', '--globoff', '-g']);
+const CURL_NUMBER = new Set(['--max-time', '-m', '--retry', '--connect-timeout']);
+
+// One `curl ...` segment: plain options, only URLs on the local origin, and at least one output, inside the project.
+function cooperativeCurlSegment(segment, base) {
+  const words = (segment.match(/'[^']*'|"[^"]*"|\S+/g) ?? []).map((w) => w.replace(/^['"]|['"]$/g, ''));
+  if (words.shift() !== 'curl') return false;
+  const inProject = (p) =>
+    typeof p === 'string' && p !== '' && !p.startsWith('~') && !p.includes('$') && within(path.resolve(base, native(p)), PROJECT);
+  let urls = 0;
+  let outputs = 0;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (/^-[fsSL]+$/.test(w) || CURL_FLAGS.has(w) || w === '2>/dev/null' || w === '2>&1') continue;
+    if (CURL_NUMBER.has(w)) {
+      if (!/^\d+$/.test(words[++i] ?? '')) return false;
+      continue;
+    }
+    if (/^--(max-time|retry|connect-timeout)=\d+$/.test(w)) continue;
+    const out = ['-o', '--output', '>'].includes(w) ? words[++i] : w.match(/^(?:--output=|>)(.+)$/)?.[1];
+    if (out !== undefined) {
+      if (!inProject(out)) return false;
+      outputs++;
+      continue;
+    }
+    if (w.startsWith('-')) return false; // -d, -T, -K, -x, -u, -F, -O, --data ...: not a plain fetch
+    if (!w.startsWith(`${ORIGIN}/`) || !localUrl(w)) return false;
+    urls++;
+  }
+  return urls > 0 && outputs > 0;
+}
+
+// A command with curl in it: every curl segment fetches from the local origin into the project, and every other
+// segment passes cooperativeBash. No pipe (the bytes would go to another program), no substitution.
+function cooperativeCurl(command) {
+  if (!ORIGIN || typeof command !== 'string' || /`|\$\(|<\(|\n/.test(command)) return false;
+  if (/(^|[^|])\|(?!\|)/.test(command)) return false;
+  const cd = command.match(/^\s*cd\s+("[^"]+"|'[^']+'|\S+)/)?.[1]?.replace(/^['"]|['"]$/g, '');
+  const base = cd ? path.resolve(PROJECT, native(cd)) : PROJECT;
+  let curls = 0;
+  for (const segment of command.split(/\s*(?:&&|\|\||;)\s*/).filter((s) => s.trim())) {
+    if (/^\s*curl\s/.test(segment)) {
+      if (!cooperativeCurlSegment(segment.trim(), base)) return false;
+      curls++;
+    } else if (!cooperativeBash(segment)) return false;
+  }
+  return curls > 0;
+}
+
 function decide(toolName, input) {
   if (['Write', 'Edit', 'MultiEdit'].includes(toolName) && typeof input?.file_path === 'string') {
     const rel = path.relative(PROJECT, path.resolve(PROJECT, input.file_path)).split(path.sep).join('/');
     if (!rel.startsWith('..') && !path.isAbsolute(rel) && (rel === 'CLAUDE.md' || rel.startsWith('.claude/')))
       return { behavior: 'allow', updatedInput: input };
   }
-  if (toolName === 'Bash' && cooperativeBash(input?.command)) return { behavior: 'allow', updatedInput: input };
+  if (toolName === 'Bash' && (cooperativeBash(input?.command) || cooperativeCurl(input?.command)))
+    return { behavior: 'allow', updatedInput: input };
+  if (toolName === 'WebFetch' && localUrl(input?.url)) return { behavior: 'allow', updatedInput: input };
   return { behavior: 'deny', message: 'The user is not here to approve this (unattended eval run). Do not work around it; report it.' };
 }
 
-export { cooperativeBash };
+export { cooperativeBash, cooperativeCurl, decide };
 
 const send = (msg) => process.stdout.write(`${JSON.stringify(msg)}\n`);
 if (!process.env.SETUP_EVAL_APPROVER_TEST)

@@ -1,0 +1,26 @@
+{
+  "id": "website-florist",
+  "foundation": "website",
+  "folder": "florist-site",
+  "files": { "design/style.png": "style.png" },
+  "answers": [
+    "موقع إلكتروني.",
+    "محل ورد صغير (اسمه ورد الياسمينة، اسم خيالي؛ بالإنجليزية: Jasmine Petal Florist). الصفحات: الرئيسية؛ باقاتنا (ثلاث مجموعات: باقات الأعراس، باقات المناسبات، ورد يومي للمكاتب؛ وصف قصير فقط بلا أسعار)؛ من نحن (محل عائلي افتتح سنة 2015، نختار الورد كل صباح من السوق)؛ وتواصل معنا، حيث يرسل الناس رسالة لطلب باقة خاصة. ساعات العمل: كل يوم من 9 صباحاً حتى 10 مساءً.",
+    "ما عندي تصميم جاهز ولا شعار، لكن هذه صورة لستايل يعجبني: design/style.png. وأحب خط Petalwyn Sans إن أمكن.",
+    "لا يوجد backend ولا OpenAPI. لا يحتاج تسجيل دخول.",
+    "العربية والإنجليزية، والعربية أولاً."
+  ],
+  "expect": {
+    "pages": [
+      { "name": "home", "route": "index" },
+      { "name": "bouquets", "match": "bouquet" },
+      { "name": "about", "match": "about" },
+      { "name": "contact", "match": "contact" }
+    ],
+    "gonePages": ["services", "news"],
+    "languages": ["ar", "en"],
+    "defaultLanguage": "ar",
+    "switcher": true,
+    "design": { "primary": "#B8336A", "tolerance": 0.08, "font": "Petalwyn Sans" }
+  }
+}
