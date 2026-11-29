@@ -265,3 +265,50 @@ main.home .fd-mark {
     }
   }
 }
+
+/* THE OPENING TITLE SHINES (2026-11-29, owner): its colours flow slowly through the words - orange, ivory, turquoise
+   and back - and every few seconds a bright line sweeps across it. Text only: the letters stay put. */
+@media (prefers-reduced-motion: no-preference) {
+  main.home .hero h1 span:last-child {
+    background-image:
+      linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.95) 50%, transparent 58%),
+      linear-gradient(90deg, #d97757, #f1ede7 25%, #19abab 50%, #f1ede7 75%, #d97757);
+    background-size:
+      250% 100%,
+      300% 100%;
+    background-repeat: no-repeat, repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation:
+      hero-shine 5s cubic-bezier(0.4, 0, 0.2, 1) 1.2s infinite,
+      hero-flow 9s linear infinite;
+  }
+
+  @keyframes hero-shine {
+    0% {
+      background-position:
+        130% 0,
+        var(--flow, 0%) 0;
+    }
+
+    35%,
+    100% {
+      background-position:
+        -30% 0,
+        var(--flow, 0%) 0;
+    }
+  }
+
+  @property --flow {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @keyframes hero-flow {
+    to {
+      --flow: 150%;
+    }
+  }
+}
