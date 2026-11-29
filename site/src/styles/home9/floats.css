@@ -413,7 +413,7 @@
   }
 
   .path-stage .float-card.is-yours {
-    inset-block: 1.5rem auto;
+    inset-block: auto calc(100% + 30rem);
     inset-inline-end: 0;
     border-color: rgb(25 171 171 / 0.45);
   }

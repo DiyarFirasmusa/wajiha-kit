@@ -481,3 +481,210 @@
     min-block-size: 9.5rem;
   }
 }
+
+/* RICHER CARDS (2026-11-28): each card shows its thing the way a developer would see it.
+   1 the tools as package.json lines, 2 the folders as a tree (a new feature keeps appearing in its place),
+   3 the checks running one by one, 4 the security headers set on every page and the .env that never leaves. */
+.fd-card ul.fd-pkg,
+.fd-card ul.fd-files,
+.fd-card ul.fd-run,
+.fd-card ul.fd-guard {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.6rem 0.7rem !important;
+  border-radius: 0.6rem;
+  background: #0b0b0a;
+  text-align: left;
+}
+
+.fd-pkg li,
+.fd-guard li,
+.fd-run li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.3rem;
+  border-radius: 0.35rem;
+}
+
+.fd-card code {
+  color: #e9e4dc;
+  font: 0.72rem / 1.6 var(--code);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fd-card small {
+  color: var(--faint);
+  font-size: 0.7rem;
+}
+
+.fd-pkg i {
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+}
+
+.fd-pkg .is-a {
+  background: #5fd0d0;
+}
+
+.fd-pkg .is-b {
+  background: #f2a183;
+}
+
+.fd-pkg .is-c {
+  background: #f1ede7;
+}
+
+.fd-files li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #bcb8b1;
+  font: 0.72rem / 1.7 var(--code);
+}
+
+.fd-files b {
+  color: #f1ede7;
+  font-weight: 500;
+}
+
+.fd-files .d1 {
+  padding-inline-start: 0.9rem;
+  border-inline-start: 1px solid rgb(241 237 231 / 0.12);
+  margin-inline-start: 0.3rem;
+}
+
+.fd-files .d2 {
+  padding-inline-start: 1.8rem;
+  border-inline-start: 1px solid rgb(241 237 231 / 0.12);
+  margin-inline-start: 0.3rem;
+}
+
+.fd-files .is-hot {
+  color: #f2a183;
+}
+
+.fd-files .is-map {
+  color: #5fd0d0;
+}
+
+.fd-files em {
+  padding: 0 0.35rem;
+  border-radius: 0.3rem;
+  background: rgb(25 171 171 / 0.2);
+  color: #5fd0d0;
+  font: normal 600 0.62rem var(--type);
+}
+
+.fd-run li {
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+}
+
+.fd-run-bar {
+  block-size: 0.3rem;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  background: rgb(241 237 231 / 0.08);
+}
+
+.fd-run-bar i {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: #19abab;
+  transform-origin: left;
+}
+
+.fd-run b,
+.fd-guard b {
+  color: #5fd0d0;
+  font: 600 0.7rem var(--code);
+}
+
+.fd-guard li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.fd-guard .is-env {
+  margin-block-start: 0.2rem;
+  padding-block-start: 0.35rem;
+  border-block-start: 1px dashed rgb(241 237 231 / 0.14);
+  border-radius: 0;
+}
+
+.fd-guard .is-env code {
+  color: #f2a183;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The lit card plays: package lines light one by one, the new folder appears, the checks run, the headers tick. */
+  .fd-hub[data-on='1'] .is-1 .fd-pkg li,
+  .fd-hub[data-on='4'] .is-4 .fd-guard li {
+    animation: fd-row 2.6s ease both;
+    animation-delay: calc(var(--k, 0) * 0.18s);
+  }
+
+  @keyframes fd-row {
+    0% {
+      background: transparent;
+    }
+
+    20% {
+      background: rgb(241 237 231 / 0.07);
+    }
+
+    60%,
+    100% {
+      background: transparent;
+    }
+  }
+
+  .fd-files .is-new {
+    animation: fd-new 5s ease infinite;
+  }
+
+  @keyframes fd-new {
+    0%,
+    20% {
+      opacity: 0;
+      translate: -0.4rem 0;
+    }
+
+    30%,
+    90% {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .fd-hub[data-on='3'] .is-3 .fd-run-bar i {
+    animation: fd-bar 0.9s ease both;
+    animation-delay: calc(var(--k, 0) * 0.45s);
+  }
+
+  .fd-hub[data-on='3'] .is-3 .fd-run b {
+    animation: fd-tick 0.3s ease both;
+    animation-delay: calc(var(--k, 0) * 0.45s + 0.8s);
+  }
+
+  @keyframes fd-bar {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes fd-tick {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+}

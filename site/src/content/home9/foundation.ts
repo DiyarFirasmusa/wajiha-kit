@@ -9,8 +9,8 @@ export const foundation = {
   label: t('Foundation', 'الأساس'),
   title: t('A foundation you can keep building on', 'أساس تبني عليه لسنوات'),
   lead: t(
-    'Your project does not start from an empty page. It starts from a ready, verified project with today’s tools, a fixed structure and checks that run on every change, so the tenth feature is as tidy as the first.',
-    'مشروعك لا يبدأ من صفحة فارغة. يبدأ من مشروع جاهز ومفحوص، بأحدث الأدوات وهيكل ثابت وفحوص تعمل مع كل تغيير، فتكون الميزة العاشرة مرتبة مثل الأولى.',
+    'Your project starts from a ready, checked project, so the tenth feature is as tidy as the first.',
+    'يبدأ مشروعك من مشروع جاهز ومفحوص، فتبقى الميزة العاشرة مرتبة مثل الأولى.',
   ),
   tabs: [
     {

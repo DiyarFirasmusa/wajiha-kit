@@ -22,7 +22,17 @@ const blocks = [
   { x: 45, y: 21, w: 14, h: 38 },
   { x: 5, y: 45, w: 36, h: 14 },
 ]
-const tree = ['src/features/orders/', 'src/features/customers/', 'src/shared/ui · lib · i18n', 'STRUCTURE.md']
+// The tools as they appear in the project's package.json, each with what it does (checked against the starters).
+const pkg = [
+  { dep: 'react', role: { en: 'screens', ar: 'الواجهات' }, tone: 'a' },
+  { dep: 'typescript', role: { en: 'strict types', ar: 'أنواع صارمة' }, tone: 'b' },
+  { dep: '@tanstack/react-router', role: { en: 'pages', ar: 'الصفحات' }, tone: 'a' },
+  { dep: '@tanstack/react-query', role: { en: 'data', ar: 'البيانات' }, tone: 'a' },
+  { dep: 'zod', role: { en: 'input checks', ar: 'التحقق' }, tone: 'b' },
+  { dep: 'react-hook-form', role: { en: 'forms', ar: 'النماذج' }, tone: 'a' },
+  { dep: 'tailwindcss', role: { en: 'the look', ar: 'الشكل' }, tone: 'c' },
+  { dep: 'vitest · playwright', role: { en: 'tests', ar: 'الاختبارات' }, tone: 'b' },
+]
 ---
 
 <section id="foundation" class="foundation">
@@ -45,37 +55,44 @@ const tree = ['src/features/orders/', 'src/features/customers/', 'src/shared/ui 
             </p>
             <p class="fd-card-text">{text[locale]}</p>
             {i === 0 && (
-              <ul class="fd-chips" dir="ltr">
-                {f.stack.map(({ name: tool }) => (
-                  <li>{tool}</li>
+              <ul class="fd-pkg" dir="ltr">
+                {pkg.map(({ dep, role, tone }, k) => (
+                  <li style={`--k:${k}`}>
+                    <i class={`is-${tone}`}></i>
+                    <code>{dep}</code>
+                    <small dir={locale === 'ar' ? 'rtl' : 'ltr'}>{role[locale]}</small>
+                  </li>
                 ))}
               </ul>
             )}
             {i === 1 && (
-              <ul class="fd-tree" dir="ltr">
-                {tree.map((line, k) => (
-                  <li class:list={{ 'is-hot': k === 0, 'is-map': k === tree.length - 1 }}>{line}</li>
-                ))}
+              <ul class="fd-files" dir="ltr">
+                <li><b>src/</b></li>
+                <li class="d1"><b>features/</b></li>
+                <li class="d2 is-hot">orders/<small>pages · api · hooks</small></li>
+                <li class="d2">customers/</li>
+                <li class="d2 is-new">returns/<em>{locale === 'ar' ? 'جديد' : 'new'}</em></li>
+                <li class="d1"><b>shared/</b><small>ui · lib · i18n</small></li>
+                <li class="is-map">STRUCTURE.md</li>
               </ul>
             )}
             {i === 2 && (
-              <ul class="fd-oks">
-                {f.checks.map(({ what }) => (
-                  <li>
-                    <i aria-hidden="true">✓</i>
-                    {what[locale]}
+              <ul class="fd-run" dir="ltr">
+                {['typecheck', 'lint', 'i18n', 'test'].map((step, k) => (
+                  <li style={`--k:${k}`}>
+                    <code>{step}</code>
+                    <span class="fd-run-bar"><i></i></span>
+                    <b>{step === 'test' ? '38/38' : '✓'}</b>
                   </li>
                 ))}
               </ul>
             )}
             {i === 3 && (
-              <ul class="fd-oks is-safe">
-                {f.safety.map(({ name: guard }) => (
-                  <li>
-                    <i aria-hidden="true">◆</i>
-                    {guard[locale]}
-                  </li>
+              <ul class="fd-guard" dir="ltr">
+                {['Content-Security-Policy', 'Strict-Transport-Security', 'X-Frame-Options', 'Referrer-Policy'].map((header, k) => (
+                  <li style={`--k:${k}`}><code>{header}</code><b>✓</b></li>
                 ))}
+                <li class="is-env"><code>.env</code><small dir={locale === 'ar' ? 'rtl' : 'ltr'}>{locale === 'ar' ? 'لا يُرفع' : 'never committed'}</small></li>
               </ul>
             )}
           </article>
