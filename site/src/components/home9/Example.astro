@@ -1,7 +1,6 @@
 ---
 import '../../styles/home9/windows.css'
 import SectionMark from './SectionMark.astro'
-import { floats as fl } from '../../content/home9/floats.ts'
 import { home } from '../../content/home9/home.ts'
 import { journeyWords as w } from '../../content/home9/showcase.ts'
 import type { Locale } from '../../content/types.ts'
@@ -115,10 +114,4 @@ const { locale } = Astro.props
       ))
     }
   </ol>
-  <div class="column path-stage">
-    <div class="float-card is-yours" aria-hidden="true">
-      <p class="fc-head"><i>✓</i>{fl.yours.head[locale]}</p>
-      <ul>{fl.yours.rows.map((row) => <li><span>{row[locale]}</span><b>✓</b></li>)}</ul>
-    </div>
-  </div>
 </section>
