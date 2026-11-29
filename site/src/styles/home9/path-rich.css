@@ -618,7 +618,7 @@
   .home .path {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 3rem;
-    row-gap: 3.5rem;
+    row-gap: 9rem;
     margin-inline: auto;
     padding-inline: 2.25rem;
   }
@@ -776,5 +776,172 @@
 
   .home .path .path-picture.pp > .wj-head :is(.wj-clock, .wj-line) {
     display: none;
+  }
+}
+
+
+/* THE HAND-OVER (2026-11-29, owner): a light runs along your three steps, then one line leaves each of them, the three
+   meet in a knot and part again into Claude's three windows, and the light runs along Claude's steps - one loop of
+   seven seconds while the part is on screen. */
+@media (min-width: 961px) {
+  .road-ink.is-top {
+    stroke: #d97757;
+  }
+
+  .road-ink.is-bottom {
+    stroke: #19abab;
+  }
+
+  .road-knot {
+    fill: #0b0b0a;
+    stroke: #f1ede7;
+    stroke-width: 2;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .path.is-alive .road-light {
+      opacity: 0;
+      animation: none;
+    }
+
+    .path.is-alive .road-light.is-top {
+      animation: road-top 7s linear 2.8s infinite both;
+    }
+
+    .path.is-alive .road-light.is-in {
+      animation: road-in 7s linear 2.8s infinite both;
+    }
+
+    .path.is-alive .road-light.is-out {
+      animation: road-out 7s linear 2.8s infinite both;
+    }
+
+    .path.is-alive .road-light.is-bottom {
+      animation: road-bottom 7s linear 2.8s infinite both;
+    }
+
+    .path.is-alive .road-knot {
+      animation: road-knot 7s ease 2.8s infinite both;
+    }
+
+    @keyframes road-top {
+      0% {
+        stroke-dasharray: 0.08 1.2;
+        stroke-dashoffset: 0.08;
+        opacity: 1;
+      }
+
+      30% {
+        stroke-dasharray: 0.08 1.2;
+        stroke-dashoffset: -1.1;
+        opacity: 1;
+      }
+
+      31%,
+      100% {
+        stroke-dasharray: 0.08 1.2;
+        stroke-dashoffset: -1.1;
+        opacity: 0;
+      }
+    }
+
+    @keyframes road-in {
+      0%,
+      30% {
+        stroke-dasharray: 0.25 1.3;
+        stroke-dashoffset: 0.25;
+        opacity: 0;
+      }
+
+      31% {
+        opacity: 1;
+      }
+
+      48% {
+        stroke-dasharray: 0.25 1.3;
+        stroke-dashoffset: -1.05;
+        opacity: 1;
+      }
+
+      49%,
+      100% {
+        stroke-dasharray: 0.25 1.3;
+        stroke-dashoffset: -1.05;
+        opacity: 0;
+      }
+    }
+
+    @keyframes road-knot {
+      0%,
+      46% {
+        scale: 1;
+        stroke: #f1ede7;
+      }
+
+      50% {
+        scale: 1.6;
+        stroke: #d97757;
+      }
+
+      58%,
+      100% {
+        scale: 1;
+        stroke: #f1ede7;
+      }
+    }
+
+    @keyframes road-out {
+      0%,
+      49% {
+        stroke-dasharray: 0.25 1.3;
+        stroke-dashoffset: 0.25;
+        opacity: 0;
+      }
+
+      50% {
+        opacity: 1;
+      }
+
+      67% {
+        stroke-dasharray: 0.25 1.3;
+        stroke-dashoffset: -1.05;
+        opacity: 1;
+      }
+
+      68%,
+      100% {
+        stroke-dasharray: 0.25 1.3;
+        stroke-dashoffset: -1.05;
+        opacity: 0;
+      }
+    }
+
+    @keyframes road-bottom {
+      0%,
+      68% {
+        stroke-dasharray: 0.08 1.2;
+        stroke-dashoffset: 0.08;
+        opacity: 0;
+      }
+
+      69% {
+        opacity: 1;
+      }
+
+      98% {
+        stroke-dasharray: 0.08 1.2;
+        stroke-dashoffset: -1.1;
+        opacity: 1;
+      }
+
+      99%,
+      100% {
+        stroke-dasharray: 0.08 1.2;
+        stroke-dashoffset: -1.1;
+        opacity: 0;
+      }
+    }
   }
 }
