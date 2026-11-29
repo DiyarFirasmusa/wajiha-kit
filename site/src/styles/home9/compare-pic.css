@@ -658,41 +658,115 @@
 /* WHICH IS WHICH, AT A GLANCE (2026-11-29, owner: tell the visitor quickly which side is without and which is with):
    a key above the two sides, and each side's own name in a coloured tag. The broken side's console is Claude's alone,
    so its header carries Claude's name, not the kit's. */
-.vs-key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem 0.75rem;
-  margin-block: 0.5rem 1.75rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
+/* Between the two sides, a marker says which is which: an arrow to the side without the kit, an arrow to the side
+   with it. */
+.vs {
+  position: relative;
 }
 
-.vs-key b {
+/* The marker gets its own lane between the two windows (owner: give it room, even if the windows get smaller). */
+@media (min-width: 901px) {
+  .vs {
+    column-gap: 9rem;
+  }
+}
+
+.vs-mid {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+[dir='rtl'] .vs-mid {
+  translate: 50% -50%;
+}
+
+.vs-mid::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: -9rem;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  background: linear-gradient(transparent, rgb(241 237 231 / 0.25) 30%, rgb(241 237 231 / 0.25) 70%, transparent);
+}
+
+.vs-mid b {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.85rem;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
   border: 1px solid;
   border-radius: 999px;
-  font-weight: 600;
+  background: #0b0b0a;
+  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.9);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.vs-key b i {
+.vs-mid i {
   font-style: normal;
 }
 
-.vs-key .is-bad {
-  border-color: rgb(229 83 75 / 0.45);
-  background: rgb(229 83 75 / 0.1);
+.vs-mid span {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #0b0b0a;
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+
+.vs-mid .is-bad {
+  border-color: rgb(229 83 75 / 0.55);
   color: #f08a83;
 }
 
-.vs-key .is-good {
-  border-color: rgb(25 171 171 / 0.45);
-  background: rgb(25 171 171 / 0.1);
+.vs-mid .is-good {
+  border-color: rgb(25 171 171 / 0.55);
   color: #5fd0d0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vs-mid .is-bad i {
+    animation: vs-point-bad 1.6s ease-in-out infinite;
+  }
+
+  .vs-mid .is-good i {
+    animation: vs-point-good 1.6s ease-in-out infinite;
+  }
+
+  @keyframes vs-point-bad {
+    50% {
+      translate: 3px 0;
+    }
+  }
+
+  @keyframes vs-point-good {
+    50% {
+      translate: -3px 0;
+    }
+  }
+
+  [dir='ltr'] .vs-mid .is-bad i {
+    animation-name: vs-point-good;
+  }
+
+  [dir='ltr'] .vs-mid .is-good i {
+    animation-name: vs-point-bad;
+  }
+}
+
+@media (max-width: 900px) {
+  .vs-mid {
+    display: none;
+  }
 }
 
 .vs-side.is-bad .vs-label small,
