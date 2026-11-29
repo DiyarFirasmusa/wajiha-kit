@@ -4,29 +4,33 @@ Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A
 that number changes.
 
 ## 1.18.0
-Fixes from rebuilding the kit's own website on the website foundation (40 findings; the ones below are in the plugin).
+Every finding from rebuilding the kit's own website on the website foundation (40 items) is handled in the plugin.
 
-- **The first commit works on Windows.** lint-staged now runs each command on chunks of 30 files
-  (`.lintstagedrc.mjs`), so committing a freshly copied foundation no longer fails with "The command line is too long".
-- **English first needs no test edit.** The foundation's tests read the default language, the site name and the share
-  image from the registry and `SITE`; the e2e specs too (root redirect, share image path). Languages are compared
-  without plural suffixes, so English no longer has to carry Arabic's six forms. The internal-link check accepts a
-  `#hash`.
-- **Checks read only the project.** `check:tooling` lists files through git (tracked plus untracked, not ignored), so
-  build-time data in an ignored folder is not read as docs. `npm run fmt` skips `brand/` and `design/`.
-  `check:bundle` says which page to remove from its list when a page answers 404.
-- **Rules match the lint.** Scroll regions may be a focusable `<pre>` or named `<section>` (oxlint allows `tabIndex`
-  there); the accessibility rule recommends `<output>` instead of `role="status"`; `<Trans>` links use a small
-  component; the React rule names `set-state-in-effect` and `exhaustive-effect-dependencies`; only i18next's function
-  may be called `t`.
-- **Website foundation additions.** `menu: false` on a `NAV` entry keeps a page out of the header and footer (`MENU`)
-  while it keeps its head and sitemap entry; jsdom stubs for `ResizeObserver`, `IntersectionObserver`, `scrollTo` and
-  `scrollIntoView`; a unit test of every token text/surface pair in light and dark; `check:css` also catches
-  `translateX`, `transform-origin` left/right and sideways gradients (fullstack too).
-- **Recipes:** a site with no form, content fetched at build time, area stylesheets in `@layer components`, per-item
-  values under the strict CSP, a shared `hooks/` folder, writing a route file while `npm run dev` runs. Setup tells the
-  user to update the "Arabic is the default" lines when English is first, and that the kit's rules load only when
-  Claude Code opens the project folder.
+- **The first commit works on Windows.** lint-staged runs each command on chunks of 30 files (`.lintstagedrc.mjs`,
+  all three foundations), so committing a freshly copied foundation no longer fails with "The command line is too long".
+- **English first needs no test edit.** Tests and e2e specs read the default language, site name and share image from
+  the registry and `SITE`; languages are compared without plural suffixes; the link check accepts a `#hash`.
+- **Address scheme.** `ADDRESS` in `languages.ts` (website and fullstack): a default language without a URL prefix and
+  trailing slashes, used by canonical, hreflang, the sitemap, the language switcher, the router's `rewrite` and the
+  301. The defaults are unchanged; both settings are tested and were checked on a real build.
+- **Page text loads with its page.** Only shared text is in the entry script; each page's bundle loads in its route's
+  `beforeLoad` and is sent with the server HTML for hydration, so no raw key is ever shown. Entry on the demos:
+  website 94,793 to 90,875 B gzip, fullstack 95,901 to 93,176 B.
+- **Website foundation additions.** `menu: false` keeps a page out of the header and footer (`MENU`); per-page and
+  per-language share images (`seo({ image })`, `NAV.shareImage`), all in `public/share/` under one static-file rule;
+  `SITE.defaultTheme` for a dark-first or light-first site; slug routes deeper than one segment
+  (`{ segments, resolve }`); the 404 and error headings have their own keys and failed-page titles carry the site name.
+- **New checks.** `scripts/source-patterns.test.ts` refuses an internal `<a href="/...">` and an ungated `infinite`
+  animation; a token-contrast unit test; `check:css` also catches `translateX`, `transform-origin` left/right and
+  sideways gradients; `check:tooling` lists files through git; `check:bundle` prints "measured + 4%" per page and names
+  the page to remove on a 404. Idle prefetch of menu pages with `router.preloadRoute` (off on save-data and 2G).
+- **Fixed in fullstack.** Tailwind skipped `src/features/site`, so some utilities were missing from the build and the
+  sticky header covered the article's back link (the navigation e2e test failed on main too).
+- **Rules match the lint**, and new recipes: a site with no form, build-time content, area stylesheets in
+  `@layer components`, per-item values under the strict CSP, transform-only fills and drifts, pausing loops without
+  `!important`, shared component stylesheets, identity tokens, promoting a piece to shared, writing a route file while
+  `npm run dev` runs. `npm run fmt` skips `brand/` and `design/`. jsdom stubs for the observers and scrolling.
+  Setup explains English-first wording, the first commit, and that the rules load only in the project folder.
 
 ## 1.17.2
 Setup reads an OpenAPI link reliably.
