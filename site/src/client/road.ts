@@ -34,8 +34,8 @@ export function initRoad(signal: AbortSignal): void {
     const [a, b, c, d, e, f] = at as [Point, Point, Point, Point, Point, Point]
     const capBottom = stops.slice(0, 3).map((stop) => stop.getBoundingClientRect().bottom - box.top)
     const lowTop = stops.slice(3).map((stop) => stop.querySelector('.path-picture')!.getBoundingClientRect().top - box.top)
-    const leave = Math.max(...capBottom) + 10
-    const arrive = Math.min(...lowTop) - 12
+    const leave = Math.max(...capBottom) + 6
+    const arrive = Math.min(...lowTop) - 8
     const knot = { x: (a.x + c.x) / 2, y: (leave + arrive) / 2 }
 
     const wave = (p: Point, q: Point, up: number): string => {
