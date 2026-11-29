@@ -3,7 +3,7 @@ import { all } from './dom.ts'
 /**
  * "How it works" in two rows of three, joined by ONE line that is never cut (owner's drawing): it starts at a dot
  * before your first step, runs through your three steps, turns round the end of the last one's words, runs back under
- * them, goes down the lane between Claude's first two windows, under the first window into its number, and on through
+ * them, goes down the lane between Claude's second and third windows, under the windows into the first one's number, and on through
  * Claude's steps to an arrowhead. The colour turns from yours (orange) to Claude's (teal) on the way down. The line
  * draws itself as the page scrolls (owner: not all at once), and each arrowhead and number lights as the line reaches
  * it; once it is whole, an arrow walks it (the CSS in home9/path-rich.css). Measured from where the numbers, words and windows
@@ -43,7 +43,7 @@ export function initRoad(signal: AbortSignal): void {
     })
     const [a, b, c, dd, e, f] = at as [Point, Point, Point, Point, Point, Point]
     // From your last step the line turns round the end of its words, runs back under them, goes down the lane between
-    // Claude's first two windows, under the first window and into its number - one line, never cut, inside the part.
+    // Claude's second and third windows, under the first window and into its number - one line, never cut, inside the part.
     const side = c.x < a.x ? -1 : 1
     const rect = (el: Element | null | undefined): DOMRect => el!.getBoundingClientRect()
     const words = [...stops[2]!.querySelectorAll('.path-label strong, .path-label p')].map((el) => rect(el))
@@ -51,8 +51,10 @@ export function initRoad(signal: AbortSignal): void {
     const textBottom = Math.max(...words.map((w) => w.bottom)) - box.top
     const win4 = rect(stops[3]!.querySelector('.path-picture'))
     const win5 = rect(stops[4]!.querySelector('.path-picture'))
+    const win6 = rect(stops[5]!.querySelector('.path-picture'))
     const out = textEdge + side * 18
-    const lane = (side < 0 ? win4.right + win5.left : win4.left + win5.right) / 2 - box.left
+    // The lane between Claude's second and third windows (owner: not beside the first window).
+    const lane = (side < 0 ? win5.right + win6.left : win5.left + win6.right) / 2 - box.left
     const mid = (textBottom + win4.top - box.top) / 2
     const under = win4.bottom - box.top + 14
     const r = 14
