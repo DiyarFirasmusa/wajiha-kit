@@ -50,3 +50,10 @@ paths:
 - `npm run check:css` catches left/right properties and utilities, `translateX`, `transform-origin` with left/right
   and `linear-gradient(90deg/270deg | to left/right)`, which do not mirror in RTL. Mirror them under `[dir='rtl']` and
   mark the line `physical-css-ok: why`.
+- A shared component (used by two features) has its own stylesheet beside it (`src/shared/components/<name>.css`,
+  imported by the component, rules inside `@layer components`): its keyframes never live in one page's CSS.
+- Identity tokens go into the token file with the others, by role, never as hex in a component: an always-dark
+  surface (`--console-bg`, `--console-text`, the same value in both themes: `light-dark(#111, #111)` or a plain
+  value), small fixed sizes (`--size-dot`, `--size-marker` mapped to `--spacing-*` or `--size-*` utilities), and
+  layout facts (`--header-h`, used by the sticky header and by `scroll-padding-top`). A new text/surface pair is
+  added to the contrast test.

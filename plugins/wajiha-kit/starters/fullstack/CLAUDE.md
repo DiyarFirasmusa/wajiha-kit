@@ -116,6 +116,14 @@ you edit `types/api.ts`, the mock's overview handler and the page. The copied pa
 Any name signs in as administrator. `viewer`: read only, every change answers 403. `expired`: signs in, then
 every request answers 401. `blocked`: the login answers 401. The mock enforces permissions like a backend.
 
+## When a second feature needs a piece of another
+
+Features never import each other. When a second feature needs a component, hook or helper that lives in one
+feature, promote it in one change: move the file (and its test) to `src/shared/components/`, `src/shared/hooks/`
+or `src/shared/utils/`; give it plain props (no feature types, no feature locale keys: it takes text as props, or its
+keys move to `src/shared/locales/`); update the first feature's import; then use it from the second. Never copy it,
+and never import across features "just this once". Three copies of one small frame is the signal to promote it.
+
 ## Conventions
 
 - Language is the URL prefix. The router context holds one i18n instance per request; the admin adds its

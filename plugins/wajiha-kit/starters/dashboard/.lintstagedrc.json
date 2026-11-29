@@ -1,7 +1,0 @@
-{
-  "*.{js,jsx,ts,tsx,json,css,md}": ["oxfmt --no-error-on-unmatched-pattern"],
-  "*.{js,jsx,ts,tsx}": [
-    "oxlint --fix --no-error-on-unmatched-pattern",
-    "vitest related --run --passWithNoTests"
-  ]
-}

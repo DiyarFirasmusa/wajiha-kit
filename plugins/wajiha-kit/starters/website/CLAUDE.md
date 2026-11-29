@@ -152,6 +152,14 @@ also goes into `CONTACT_MESSAGES`, so the form can translate it with a typed key
 `server/deliver-contact.server.ts` (the JSON posted to the webhook), and the tests next to them. Keep the honeypot
 `contactRef` and its odd name.
 
+## When a second feature needs a piece of another
+
+Features never import each other. When a second feature needs a component, hook or helper that lives in one
+feature, promote it in one change: move the file (and its test) to `src/shared/components/`, `src/shared/hooks/`
+or `src/shared/utils/`; give it plain props (no feature types, no feature locale keys: it takes text as props, or its
+keys move to `src/shared/locales/`); update the first feature's import; then use it from the second. Never copy it,
+and never import across features "just this once". Three copies of one small frame is the signal to promote it.
+
 ## Conventions
 
 - Every plain page: `head: ({ params }) => pageHead(params.locale, '/$locale/<page>')`. One `<h1>` per page;
