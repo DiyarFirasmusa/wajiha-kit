@@ -97,7 +97,8 @@ export default defineConfig(({ command, mode }) => {
           '/mockServiceWorker.js': { headers: STATIC_FILE_HEADERS },
           '/images/**': { headers: STATIC_IMAGE_HEADERS },
           '/favicon.svg': { headers: STATIC_IMAGE_HEADERS },
-          '/og-default.png': { headers: STATIC_IMAGE_HEADERS },
+          // Every share image (the default and any per-page or per-language one) lives in public/share/.
+          '/share/**': { headers: STATIC_IMAGE_HEADERS },
         },
       }),
       viteReact(),

@@ -45,3 +45,6 @@ paths:
   `router.tsx` or in a route file outside a split property (it cost 4.6 KB gzip on every public page; and a
   `beforeLoad` return value must be serializable, which a QueryClient is not).
 - Never add an admin route to `NAV` (`nav.config.ts`): the type forbids it, and the sitemap must not list the admin.
+- Share images live in `public/share/` (one static-file rule, `'/share/**'` in `vite.config.ts`, covers them), 1200x630 PNG or JPEG.
+  A page passes its own to `seo({ image })`: one path, or one per language (`{ ar: '/share/about-ar.png', en: ... }`; a missing
+  language falls back to `SITE.ogImage`).

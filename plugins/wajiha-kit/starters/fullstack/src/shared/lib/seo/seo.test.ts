@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SITE, siteName } from '@/config/site.config';
+import { LOCALES } from '@/shared/lib/i18n/languages';
 import { seo, type HeadParts } from './seo';
 
 const env = { siteUrl: 'https://example.test', allowIndexing: true };
@@ -50,6 +51,23 @@ describe('seo()', () => {
     expect(meta(parts, 'property', 'og:image:width')).toBe(String(SITE.ogImage.width));
     expect(meta(parts, 'property', 'og:image:height')).toBe(String(SITE.ogImage.height));
     expect(meta(parts, 'name', 'twitter:card')).toBe('summary_large_image');
+  });
+
+  it('takes a per-page share image, one for all languages or one per language', () => {
+    const own = seo({ ...base, image: '/share/about.png' }, env);
+    expect(meta(own, 'property', 'og:image')).toBe('https://example.test/share/about.png');
+    expect(meta(own, 'property', 'og:image:width')).toBe(String(SITE.ogImage.width));
+    const [first, ...rest] = LOCALES;
+    const perLanguage = { [first]: '/share/first.png' };
+    expect(
+      meta(seo({ ...base, locale: first, image: perLanguage }, env), 'property', 'og:image'),
+    ).toBe('https://example.test/share/first.png');
+    for (const locale of rest) {
+      // A language without its own image falls back to the site image.
+      expect(meta(seo({ ...base, locale, image: perLanguage }, env), 'property', 'og:image')).toBe(
+        `https://example.test${SITE.ogImage.path}`,
+      );
+    }
   });
 
   it('is indexable on a production site', () => {

@@ -57,3 +57,6 @@ paths:
   level that differs per request (the router, the i18n instance and the nonce are made per request in `getRouter`).
 - Internal links use `<Link to="/$locale/..." params={{ locale }}>`; the language switch is a plain `<a>`
   (`LanguageSwitcher`).
+- Share images live in `public/share/` (one static-file rule, `'/share/**'` in `vite.config.ts`, covers them), 1200x630 PNG or JPEG.
+  A page passes its own to `seo({ image })`: one path, or one per language (`{ ar: '/share/about-ar.png', en: ... }`; a missing
+  language falls back to `SITE.ogImage`). A plain page sets `shareImage` on its `NAV` entry and `pageHead` passes it.

@@ -7,7 +7,7 @@ export const SITE = {
   email: 'hello@example.com',
   phone: '+000 000 000 0000',
   /** Share image: 1200x630 PNG in /public. Chat apps do not read SVG. */
-  ogImage: { path: '/og-default.png', width: 1200, height: 630 },
+  ogImage: { path: '/share/og-default.png', width: 1200, height: 630 },
   /** Browser bar colour: the default preset's light --primary (src/style/tokens/presets/neutral.ts). */
   themeColor: '#18181b',
 } as const;

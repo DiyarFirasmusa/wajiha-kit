@@ -1,4 +1,4 @@
-// Writes public/og-default.png (1200x630), the default share image, without any image library.
+// Writes public/share/og-default.png (1200x630), the default share image, without any image library.
 // It is a plain brand-colour placeholder with three bars: replace the PNG with real artwork.
 // Chat apps (WhatsApp, Telegram, X) do not read SVG, so the share image must be a PNG or JPEG.
 import { writeFileSync } from 'node:fs';
@@ -64,5 +64,5 @@ const png = Buffer.concat([
   chunk('IDAT', deflateSync(raw, { level: 9 })),
   chunk('IEND', Buffer.alloc(0)),
 ]);
-writeFileSync(new URL('../public/og-default.png', import.meta.url), png);
-console.log(`wrote public/og-default.png (${png.length} bytes)`);
+writeFileSync(new URL('../public/share/og-default.png', import.meta.url), png);
+console.log(`wrote public/share/og-default.png (${png.length} bytes)`);

@@ -269,5 +269,5 @@ src/style/
 - `src/config/site.config.ts`: الاسم، البريد، الهاتف، لون الثيم.
 - ملفات `locales/*.json`: كل النصوص.
 - `src/features/site/news/data/articles.ts`: المقالات.
-- `public/favicon.svg` و `public/images/` و `public/og-default.png` و `public/site.webmanifest`.
+- `public/favicon.svg` و `public/images/` و `public/share/og-default.png` و `public/site.webmanifest`.
 - `src/style/tokens/presets/`: الألوان (ثم `npm run tokens`).

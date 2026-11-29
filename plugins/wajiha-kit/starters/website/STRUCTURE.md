@@ -258,7 +258,7 @@ website/
 - `src/config/site.config.ts`: الاسم، البريد، الهاتف، لون الثيم.
 - ملفات `locales/*.json` (العامة وفي كل ميزة): كل النصوص.
 - `src/content/` (`articles.data.ts` و`bodies/`): المقالات، أو اربطها بـCMS من `articles.ts`.
-- `public/favicon.svg` و `public/images/` و `public/og-default.png` (أعد توليدها بـ`node scripts/generate-og-image.mjs` أو ضع صورتك 1200×630).
+- `public/favicon.svg` و `public/images/` و `public/share/og-default.png` (أعد توليدها بـ`node scripts/generate-og-image.mjs` أو ضع صورتك 1200×630).
 - `public/site.webmanifest`: الاسم والاسم القصير (اسم اللغة الافتراضية)، و`theme_color` و`background_color` (يفحص اختبار أنهما من لوحة الألوان في `tokens.css` و`site.config.ts`).
 - `src/shared/style/tokens.css`: الألوان والخطوط (وغيّر `themeColor` في `site.config.ts` معها).
 - `package.json`: اسم المشروع.

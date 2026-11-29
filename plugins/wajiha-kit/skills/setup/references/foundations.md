@@ -96,7 +96,7 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
   Routes: `src/routes/$locale/{index,about,services,contact}.tsx`, `news/{index,$slug}.tsx`.
 - Registries: `src/config/nav.config.ts` (one `navItem` per page; also drives header, footer, sitemap), `src/shared/lib/i18n/resources.ts` (each page's two locale files),
   `src/shared/locales/{ar,en}.json` (`nav.*`, footer), `e2e/fixtures/app.ts` (`PAGES`, `ARTICLE` come from the first article: drop both with the news pages).
-- Company facts: `src/config/site.config.ts` (names, email, phone, `themeColor`), `public/{favicon.svg,og-default.png,site.webmanifest}`,
+- Company facts: `src/config/site.config.ts` (names, email, phone, `themeColor`), `public/{favicon.svg,share/og-default.png,site.webmanifest}`,
   `public/images/news-*.svg`; regenerate the share image with `node scripts/generate-og-image.mjs` (or the user's 1200x630 PNG).
 - Tests naming the demo company: `src/shared/lib/seo/{jsonld,seo}.test.ts`, `e2e/ui/contact.spec.ts`, contact tests: update the expected name.
 - Env: `.env.example` is the only env file; `npm run setup:env` copies it to `.env.local` (the user runs it: Claude cannot write `.env*`).

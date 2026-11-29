@@ -5,6 +5,7 @@
 // with no entry here fails "npm run typecheck" (see NavCoversEveryPage below) and src/routing.test.ts.
 import type { ParseKeys } from 'i18next';
 import type { FileRouteTypes } from '@/routeTree.gen';
+import type { ShareImage } from '@/shared/lib/seo/seo';
 
 /**
  * Every page under /$locale that needs no other parameter (the article page needs a slug, so it is out; the
@@ -29,6 +30,8 @@ type NavInput<To extends PageRoute = PageRoute> = {
    * route checks still read it from NAV. For a site with more pages than a menu can hold (guides, legal pages).
    */
   menu?: boolean;
+  /** The page's own share image in public/share/: one path, or one per language (see seo()). */
+  shareImage?: ShareImage;
 };
 
 export type NavItem<To extends PageRoute = PageRoute> = NavInput<To> & {
