@@ -514,3 +514,92 @@
   position: relative;
   z-index: 1;
 }
+
+/* THE WAVE (2026-11-28, owner: the line should snake between the steps): instead of a straight line, a wave runs
+   through the six numbers, bending up and down between them. It draws itself from the first step when the part comes
+   on screen (alive.ts adds .has-started), then a short light keeps travelling along it. The straight line and its light
+   are hidden. In Arabic the first step is on the right, so the wave is mirrored. */
+.path::before,
+.path::after,
+.path-track {
+  display: none;
+}
+
+.path-wave {
+  position: absolute;
+  z-index: 0;
+  inset-inline: 0;
+  inset-block-start: calc(12.5rem + 1.25rem + 0.9375rem);
+  block-size: 3.5rem;
+  translate: 0 -50%;
+  pointer-events: none;
+  list-style: none;
+}
+
+[dir='rtl'] .path-wave svg {
+  scale: -1 1;
+}
+
+.path-wave svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.path-wave path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.pw-base {
+  stroke: rgb(241 237 231 / 0.14);
+  stroke-dasharray: 0.006 0.008;
+}
+
+.pw-ink {
+  stroke: url(#path-wave-ink);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.pw-light {
+  stroke: #f1ede7;
+  stroke-width: 3;
+  stroke-dasharray: 0.035 1;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pw-ink {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+  }
+
+  .path.has-started .pw-ink {
+    stroke-dashoffset: 0;
+  }
+
+  .path.is-alive .pw-light {
+    opacity: 0.85;
+    animation: pw-run 4.5s linear 2.6s infinite;
+  }
+
+  @keyframes pw-run {
+    from {
+      stroke-dashoffset: 0.035;
+    }
+
+    to {
+      stroke-dashoffset: -1;
+    }
+  }
+}
+
+/* On a phone the steps stack, so the wave steps aside. */
+@media (max-width: 860px) {
+  .path-wave {
+    display: none;
+  }
+}
