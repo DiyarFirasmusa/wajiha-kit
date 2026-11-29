@@ -6,6 +6,7 @@ import { all } from './dom.ts'
  * - rise: the parts of a page come up and sharpen (section titles, boards, the guide's blocks, the footer);
  * - flip: the "start" window and the "what you can build" window turn in from their side;
  * - turn: the comparison window turns in from the other side;
+ * - zoom: the build window grows in from a little smaller, from its middle;
  * - step: the six windows of "how it works" come up one after another;
  * - leave: a window leans back a little as you scroll away from it (no longer used on the home page: the opening
  *   chat stays still, owner's request 2026-11-28).
@@ -15,6 +16,7 @@ const kinds: [string, string][] = [
   ['main.home > section:not(#intro, #example, #foundation) > .column:not(.vs)', 'rise'],
   ['main.home #install .start-window', 'flip'],
   ['main.home #builds .show-picture', 'flip'],
+  ['main.home #builds .show-picture', 'zoom'],
   ['main.home #why .vs-side.is-bad', 'flip'],
   ['main.home #why .vs-side.is-good', 'turn'],
   ['main.home #foundation .fd-hub', 'rise'],

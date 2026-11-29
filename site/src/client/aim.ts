@@ -5,8 +5,10 @@
  * - Foundation: the number of the lit card (hub.ts sets data-on).
  * - How it works: the dot of the current step (board-life.ts sets .is-current).
  * - Start: the "Copy the message" button, pressed now and then.
+ * - What you can build: the three tabs, one after another every few seconds, and it really presses them, until the
+ *   visitor presses something in the part themself.
  * The pointer is drawn once per part ([data-aim] on the part's column) and moved with a transform, so nothing reflows.
- * Only for a mouse-sized screen and a visitor who did not ask for less motion.
+ * Not for a visitor who asked for less motion.
  */
 import { all } from './dom.ts'
 
@@ -20,13 +22,25 @@ const finders: Record<string, Find> = {
   hub: (root) => root.querySelector(`.fd-card[data-n="${root.dataset['on'] ?? '1'}"] .fd-card-head b`),
   path: (root) => root.querySelector('.path-stop.is-current .path-dot') ?? root.querySelector('.path-dot'),
   copy: (root) => root.querySelector('.start-copy'),
+  tabs: (root) => {
+    const tabs = all<HTMLElement>('[data-kind-tab]', root)
+    return tabs[Math.floor(Date.now() / TAB_EVERY) % tabs.length]
+  },
+}
+
+/** What the pointer does when it has landed, besides the press it always shows. */
+const acts: Record<string, (target: Element, root: HTMLElement) => void> = {
+  tabs: (target, root) => {
+    if (root.dataset['touched'] !== 'yes') (target as HTMLElement).click()
+  },
 }
 
 const LOOK = 350
+const TAB_EVERY = 4500
 const PRESS_EVERY = 3200
 
 export function initAim(signal: AbortSignal): void {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(min-width: 961px) and (hover: hover)').matches) return
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   for (const root of all<HTMLElement>('[data-aim]')) {
     const find = finders[root.dataset['aim'] ?? '']
     if (!find) continue
@@ -70,8 +84,18 @@ export function initAim(signal: AbortSignal): void {
         shown = true
         arrow.classList.add('is-on')
       }
-      window.setTimeout(press, 750)
+      window.setTimeout(() => {
+        press()
+        acts[root.dataset['aim'] ?? '']?.(target, root)
+      }, 750)
     }
+    root.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.isTrusted) root.dataset['touched'] = 'yes'
+      },
+      { signal },
+    )
     const start = (): void => {
       if (timer) return
       move()

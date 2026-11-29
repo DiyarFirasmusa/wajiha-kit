@@ -498,3 +498,13 @@ main.home .hero-side {
     block-size: 1.25rem;
   }
 }
+
+/* What you can build has no words above its window any more: the panel keeps the full width on its own. */
+main.home .show-panel {
+  inline-size: 100%;
+}
+
+main.home .show-panel .show-picture {
+  inline-size: 100%;
+  margin-block-start: 1.5rem;
+}

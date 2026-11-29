@@ -166,21 +166,6 @@
     font-size: 0.75rem;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .float-card {
-      animation: fc-bob 6s ease-in-out infinite;
-    }
-
-    .float-card.is-b {
-      animation-delay: -3s;
-    }
-
-    @keyframes fc-bob {
-      50% {
-        translate: 0 -0.4rem;
-      }
-    }
-  }
 }
 
 /* The demo pointer: it glides (transform only) and dips with a ring when it presses. */
@@ -193,8 +178,8 @@
   z-index: 6;
   inset-block-start: 0;
   left: 0;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
+  inline-size: 2.1rem;
+  block-size: 2.1rem;
   opacity: 0;
   pointer-events: none;
   filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.6));
@@ -219,8 +204,8 @@
   position: absolute;
   inset-block-start: -0.35rem;
   left: -0.4rem;
-  inline-size: 1.1rem;
-  block-size: 1.1rem;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
   border: 2px solid var(--accent);
   border-radius: 50%;
   opacity: 0;
@@ -249,5 +234,133 @@
   to {
     opacity: 0;
     scale: 1.8;
+  }
+}
+
+/* EACH WINDOW ITS OWN WAY (2026-11-28): the cards never sit in the same places twice, and each part moves its own way.
+   - Opening chat: a checked card high on the reading side, the folders low on the far side; they rise in once.
+   - Build window: the phone halfway down the reading side, the search result above the far top corner; they slide in
+     from their own side and sway gently.
+   - Start window: the tools low on the reading side, the source high on the far side; they pop in turned a little and
+     their check marks tick one after another. */
+@media (min-width: 1180px) {
+  .show-picture .float-card.is-a {
+    inset-block-start: 38%;
+    inset-inline-start: -11.5rem;
+  }
+
+  .show-picture .float-card.is-b {
+    inset-block: -2.25rem auto;
+    inset-inline-end: -7rem;
+  }
+
+  .start-stage .float-card.is-a {
+    inset-block: auto 5rem;
+    inset-inline-start: -10.5rem;
+  }
+
+  .start-stage .float-card.is-b {
+    inset-block: 4rem auto;
+    inset-inline-end: -10.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .show.is-alive .show-picture .float-card {
+      animation:
+        fc-slide-a 0.9s var(--glide, ease) both,
+        fc-sway 7s ease-in-out 0.9s infinite;
+    }
+
+    .show.is-alive .show-picture .float-card.is-b {
+      animation-name: fc-slide-b, fc-sway;
+      animation-delay: 0.3s, 1.2s;
+    }
+
+    @keyframes fc-slide-a {
+      from {
+        opacity: 0;
+        translate: 3rem 0;
+      }
+    }
+
+    @keyframes fc-slide-b {
+      from {
+        opacity: 0;
+        translate: -3rem 0;
+      }
+    }
+
+    [dir='ltr'] .show.is-alive .show-picture .float-card {
+      animation-name: fc-slide-b, fc-sway;
+    }
+
+    [dir='ltr'] .show.is-alive .show-picture .float-card.is-b {
+      animation-name: fc-slide-a, fc-sway;
+    }
+
+    @keyframes fc-sway {
+      0%,
+      100% {
+        rotate: 0deg;
+      }
+
+      50% {
+        rotate: -1.2deg;
+      }
+    }
+
+    .start-split.is-alive .float-card {
+      animation: fc-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    }
+
+    .start-split.is-alive .float-card.is-a {
+      rotate: -3deg;
+      animation-delay: 0.2s;
+    }
+
+    .start-split.is-alive .float-card.is-b {
+      rotate: 2.5deg;
+      animation-delay: 0.5s;
+    }
+
+    @keyframes fc-pop {
+      from {
+        opacity: 0;
+        scale: 0.6;
+      }
+    }
+
+    .start-split.is-alive .is-tools li b {
+      animation: fc-tick 3.6s ease infinite;
+    }
+
+    .start-split.is-alive .is-tools li:nth-child(2) b {
+      animation-delay: 0.6s;
+    }
+
+    .start-split.is-alive .is-tools li:nth-child(3) b {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes fc-tick {
+      0%,
+      12% {
+        opacity: 0;
+        scale: 0.4;
+      }
+
+      22%,
+      100% {
+        opacity: 1;
+        scale: 1;
+      }
+    }
+  }
+}
+
+/* The build window grows in from a little smaller as it comes up the screen (reveal.ts gives it --p). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-scroll='zoom'] {
+    transform: perspective(1200px) translateY(calc((1 - var(--p, 1)) * 3rem)) scale(calc(0.86 + var(--p, 1) * 0.14));
   }
 }

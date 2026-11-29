@@ -20,7 +20,7 @@ const { locale } = Astro.props
     <h2>{home.builds.title[locale]}</h2>
     <p>{home.builds.lead[locale]}</p>
   </div>
-  <div class="column show" data-alive>
+  <div class="column show" data-alive data-aim="tabs">
     <div class="show-tabs" role="tablist" aria-label={home.builds.title[locale]}>
       {
         showcase.map(({ id, tab }, i) => (
@@ -31,12 +31,9 @@ const { locale } = Astro.props
       }
     </div>
     {
-      showcase.map(({ id, title, text, features, url }, i) => (
+      showcase.map(({ id, title, text, url }, i) => (
         <div class="show-panel" role="tabpanel" tabindex="0" id={`kind-${id}`} aria-labelledby={`tab-${id}`} data-kind={i} data-hidden={i > 0 ? '' : undefined}>
-          <div class="show-words">
-            <h3>{title[locale]}</h3>
-            <p>{text[locale]}</p>
-          </div>
+          <p class="sr-only">{title[locale]}. {text[locale]}</p>
           <div class="show-picture" aria-hidden="true">
             <div class="float-card is-a is-phone">
               <p class="fc-head"><i>▯</i>{fl.phone.head[locale]}</p>
