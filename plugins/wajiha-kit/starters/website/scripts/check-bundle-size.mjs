@@ -10,6 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { HEADROOM, suggestBudget } from './budget.ts';
 
 /**
  * Largest allowed gzip size in bytes: all JS and CSS a page loads (total) and the entry chunk alone.
@@ -151,6 +152,9 @@ try {
     }
     console.log(
       `check:bundle ${path.padEnd(12)} total ${total} B = ${kb(total)} (budget ${budget.total}), entry ${entry} B = ${kb(entry)} (budget ${budget.entry})`,
+    );
+    console.log(
+      `             measured + ${HEADROOM * 100}% would be { total: ${suggestBudget(total)}, entry: ${suggestBudget(entry)} }: set a budget from this, in the commit that changes the size, with the reason`,
     );
     if (total > budget.total) {
       problems.push(`${path}: ${kb(total)} gzip is over the budget of ${kb(budget.total)}`);
