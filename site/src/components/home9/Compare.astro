@@ -20,61 +20,15 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
     <p>{w.lead[locale]}</p>
   </div>
 
-  <div class="column">
-
-    <div class="ba" data-ba data-alive style="--pos: 50%">
-      <div class="ba-layer ba-good" aria-label={compare.with[locale]} role="img">
-        <div class="dash" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-          <div class="dash-side">
-            <b class="dash-logo"><i class="dash-mark"></i>my-shop</b>
-            <span class="is-on"><i>▤</i>{w.orders[locale]}<em>24</em></span>
-            <span><i>◉</i>{w.customers[locale]}</span>
-            <span><i>▦</i>{w.products[locale]}</span>
-            <span><i>⚙</i>{w.settings[locale]}</span>
-            <span class="dash-user"><i class="dash-avatar">ل</i>{w.owner[locale]}</span>
-          </div>
-          <div class="dash-main">
-            <div class="dash-top">
-              <span class="dash-title">
-                <strong>{w.orders[locale]}</strong>
-                <small>{w.today[locale]}</small>
-              </span>
-              <span class="dash-search">⌕ {w.search[locale]}</span>
-              <span class="dash-button">+ {w.newOrder[locale]}</span>
-            </div>
-            <div class="dash-stats">
-              <span><b>128</b>{w.statAll[locale]}<em class="is-up" dir="ltr">+12%</em></span>
-              <span><b>24</b>{w.statWait[locale]}<em dir="ltr">−3</em></span>
-              <span><b>96%</b>{w.statDone[locale]}<em class="is-up" dir="ltr">+2%</em></span>
-            </div>
-            <div class="dash-panels">
-              <div class="dash-table">
-                <p class="dash-head">
-                  <span>{w.colOrder[locale]}</span>
-                  <span>{w.colCustomer[locale]}</span>
-                  <span>{w.colStatus[locale]}</span>
-                </p>
-                {
-                  rows.map((row, i) => (
-                    <p>
-                      <code dir="ltr">#{1042 - i}</code>
-                      <span><i class="dash-avatar">{row[locale].slice(0, 1)}</i>{row[locale]}</span>
-                      <i class:list={['dash-pill', i === 1 ? 'is-wait' : 'is-done']}>{i === 1 ? w.wait[locale] : w.done[locale]}</i>
-                    </p>
-                  ))
-                }
-              </div>
-              <div class="dash-chart">
-                <small>{w.week[locale]}</small>
-                <span class="dash-bars">{[42, 58, 50, 74, 66, 88, 96].map((h) => <i style={`--h:${h}%`}></i>)}</span>
-              </div>
-            </div>
-            <p class="dash-toast"><svg class="ba-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>{w.checked[locale]} · <span dir="ltr">0 errors · 38/38</span></p>
-          </div>
-        </div>
-      </div>
-
-      <div class="ba-layer ba-bad" aria-label={compare.without[locale]} role="img">
+  <div class="column vs" data-alive>
+    <figure class="vs-side is-bad">
+      <figcaption class="vs-label">
+        <i class="ba-spark" aria-hidden="true">✻</i>
+        <span><b>{compare.without[locale]}</b><small>{w.aloneSub[locale]}</small></span>
+        <em class="vs-verdict">✕</em>
+      </figcaption>
+      <div class="vs-window" aria-hidden="true">
+        <div class="vs-bar"><span class="chat-lights"><i></i><i></i><i></i></span><span dir="ltr">localhost:3000/orders</span></div>
         <div class="dash is-broken" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
           <div class="dash-side">
             <b class="dash-logo">my-shop</b>
@@ -84,18 +38,17 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
             <span>settings_page</span>
           </div>
           <div class="dash-main">
-            <p class="dash-error">✕ {w.error[locale]}</p>
+            <p class="dash-error"><mark class="vs-pin">1</mark>✕ {w.error[locale]}</p>
             <div class="dash-top">
               <span class="dash-title"><strong>{w.broken[locale]}</strong></span>
               <span class="dash-button">{w.newOrder[locale]}</span>
             </div>
-            <div class="dash-stats">
+            <div class="dash-stats"><mark class="vs-pin">2</mark>
               <span><b>NaN</b>{w.statAll[locale]}</span>
               <span><b>undefined</b></span>
               <span><b>0%</b>{w.statDone[locale]}</span>
             </div>
-            <p class="dash-says"><i aria-hidden="true">✻</i>Claude: {w.claudeSays[locale]}</p>
-            <div class="dash-panels">
+            <div class="dash-panels"><mark class="vs-pin">3</mark>
               <div class="dash-table">
                 <p class="dash-head" dir="ltr">
                   <span>order_id</span>
@@ -118,29 +71,72 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
           </div>
         </div>
       </div>
+      <ol class="vs-notes">
+        {w.badNotes.map((note, i) => <li><b>{i + 1}</b>{note[locale]}</li>)}
+      </ol>
+      <p class="vs-end"><i aria-hidden="true">✻</i>{w.badEnd[locale]}</p>
+    </figure>
 
-      <span class="ba-tag is-bad">
-        <i class="ba-spark" aria-hidden="true">✻</i>
-        <span class="ba-tag-words"><b>{compare.without[locale]}</b><small>{w.aloneSub[locale]}</small></span>
-      </span>
-      <span class="ba-tag is-good">
+    <figure class="vs-side is-good">
+      <figcaption class="vs-label">
         <svg class="ba-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>
-        <span class="ba-tag-words"><b>{compare.with[locale]}</b><small>{w.withSub[locale]}</small></span>
-      </span>
-      <span class="ba-handle" aria-hidden="true"><i>⟷</i></span>
-      <span class="ba-cue" aria-hidden="true">{w.cue[locale]}</span>
-      <input class="ba-range" type="range" min="0" max="100" value="50" aria-label={w.drag[locale]} data-ba-range data-bad={compare.without[locale]} data-good={compare.with[locale]} />
-    </div>
-
-    <ul class="ba-results">
-      {
-        w.results.map((result) => (
-          <li>
-            <i aria-hidden="true">✓</i>
-            {result[locale]}
-          </li>
-        ))
-      }
-    </ul>
+        <span><b>{compare.with[locale]}</b><small>{w.withSub[locale]}</small></span>
+        <em class="vs-verdict">✓</em>
+      </figcaption>
+      <div class="vs-window" aria-hidden="true">
+        <div class="vs-bar"><span class="chat-lights"><i></i><i></i><i></i></span><span dir="ltr">localhost:3000/orders</span></div>
+        <div class="dash" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+          <div class="dash-side">
+            <b class="dash-logo"><i class="dash-mark"></i>my-shop</b>
+            <span class="is-on"><i>▤</i>{w.orders[locale]}<em>24</em></span>
+            <span><i>◉</i>{w.customers[locale]}</span>
+            <span><i>▦</i>{w.products[locale]}</span>
+            <span><i>⚙</i>{w.settings[locale]}</span>
+            <span class="dash-user"><i class="dash-avatar">ل</i>{w.owner[locale]}</span>
+          </div>
+          <div class="dash-main">
+            <div class="dash-top"><mark class="vs-pin">1</mark>
+              <span class="dash-title">
+                <strong>{w.orders[locale]}</strong>
+                <small>{w.today[locale]}</small>
+              </span>
+              <span class="dash-search">⌕ {w.search[locale]}</span>
+              <span class="dash-button">+ {w.newOrder[locale]}</span>
+            </div>
+            <div class="dash-stats"><mark class="vs-pin">2</mark>
+              <span><b>128</b>{w.statAll[locale]}<em class="is-up" dir="ltr">+12%</em></span>
+              <span><b>24</b>{w.statWait[locale]}<em dir="ltr">−3</em></span>
+              <span><b>96%</b>{w.statDone[locale]}<em class="is-up" dir="ltr">+2%</em></span>
+            </div>
+            <div class="dash-panels"><mark class="vs-pin">3</mark>
+              <div class="dash-table">
+                <p class="dash-head">
+                  <span>{w.colOrder[locale]}</span>
+                  <span>{w.colCustomer[locale]}</span>
+                  <span>{w.colStatus[locale]}</span>
+                </p>
+                {
+                  rows.map((row, i) => (
+                    <p>
+                      <code dir="ltr">#{1042 - i}</code>
+                      <span><i class="dash-avatar">{row[locale].slice(0, 1)}</i>{row[locale]}</span>
+                      <i class:list={['dash-pill', i === 1 ? 'is-wait' : 'is-done']}>{i === 1 ? w.wait[locale] : w.done[locale]}</i>
+                    </p>
+                  ))
+                }
+              </div>
+              <div class="dash-chart">
+                <small>{w.week[locale]}</small>
+                <span class="dash-bars">{[42, 58, 50, 74, 66, 88, 96].map((h) => <i style={`--h:${h}%`}></i>)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ol class="vs-notes">
+        {w.goodNotes.map((note, i) => <li><b>{i + 1}</b>{note[locale]}</li>)}
+      </ol>
+      <p class="vs-end"><svg class="ba-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>{w.goodEnd[locale]}</p>
+    </figure>
   </div>
 </section>

@@ -325,3 +325,263 @@
     block-size: 1.3rem;
   }
 }
+
+/* TWO WINDOWS, SIDE BY SIDE (2026-11-28). The drag line made people work out what they were looking at, so the two
+   results now stand next to each other, each named at the top, with numbered marks on the parts that matter and the
+   same numbers explained underneath: what went wrong without the kit, what is right with it. On a phone they stack. */
+.vs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.vs-side {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 1rem;
+  margin: 0;
+}
+
+.vs-label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.vs-label > span {
+  display: grid;
+  line-height: 1.3;
+}
+
+.vs-label b {
+  font-size: 1.0625rem;
+}
+
+.vs-label small {
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+
+.vs-label .ba-mark {
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  padding: 0.3rem;
+  border-radius: 0.5rem;
+  background: #1a1a18;
+}
+
+.vs-label .ba-spark {
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+}
+
+.vs-verdict {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.is-bad .vs-verdict {
+  background: rgb(224 119 107 / 0.18);
+  color: var(--bad);
+}
+
+.is-good .vs-verdict {
+  background: rgb(25 171 171 / 0.2);
+  color: #5fd0d0;
+}
+
+.vs-window {
+  overflow: hidden;
+  border: 1px solid rgb(241 237 231 / 0.12);
+  border-radius: 0.9rem;
+  background: #0f0f0e;
+  font-size: clamp(0.5rem, 0.15rem + 0.55vw, 0.75rem);
+}
+
+.is-bad .vs-window {
+  border-color: rgb(224 119 107 / 0.4);
+}
+
+.is-good .vs-window {
+  border-color: rgb(25 171 171 / 0.45);
+}
+
+.vs-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.85rem;
+  border-block-end: 1px solid rgb(241 237 231 / 0.08);
+  background: #1a1a18;
+  color: var(--faint);
+  font: 0.6875rem var(--code);
+}
+
+.vs-bar span:last-child {
+  margin-inline: auto;
+}
+
+.vs .dash {
+  block-size: 27em;
+  min-block-size: 0;
+  padding-block-start: 0;
+}
+
+/* The numbered marks on the picture. */
+.vs .dash-error,
+.vs .dash-top,
+.vs .dash-stats,
+.vs .dash-panels {
+  position: relative;
+}
+
+.vs-pin {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: -0.8em;
+  inset-inline-end: -0.6em;
+  display: grid;
+  place-items: center;
+  inline-size: 1.9em;
+  block-size: 1.9em;
+  border: 2px solid #0f0f0e;
+  border-radius: 50%;
+  font: 700 1em / 1 var(--latin);
+  font-size: 1rem;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  font-size: 0.8125rem;
+}
+
+.is-bad .vs-pin {
+  background: var(--bad);
+  color: #1a0a08;
+}
+
+.is-good .vs-pin {
+  background: #19abab;
+  color: #062a2a;
+}
+
+/* The same numbers explained under each window. */
+.vs-notes {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vs-notes li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.vs-notes b {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border-radius: 50%;
+  font: 700 0.75rem / 1 var(--latin);
+}
+
+.is-bad .vs-notes b {
+  background: rgb(224 119 107 / 0.18);
+  color: var(--bad);
+}
+
+.is-good .vs-notes b {
+  background: rgb(25 171 171 / 0.2);
+  color: #5fd0d0;
+}
+
+/* The last line: what Claude said on its own, and what the kit's check found. */
+.vs-end {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.7rem;
+  font-weight: 600;
+}
+
+.vs-end i {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.vs-end .ba-mark {
+  flex: none;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.is-bad .vs-end {
+  border: 1px solid rgb(241 237 231 / 0.12);
+  background: #1a1a18;
+  color: var(--ivory);
+}
+
+.is-good .vs-end {
+  background: rgb(25 171 171 / 0.14);
+  color: #7ad9d9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vs.is-alive .vs-pin {
+    animation: vs-pin 4s ease infinite;
+  }
+
+  .vs.is-alive .dash-stats .vs-pin {
+    animation-delay: 0.4s;
+  }
+
+  .vs.is-alive .dash-panels .vs-pin {
+    animation-delay: 0.8s;
+  }
+
+  @keyframes vs-pin {
+    0%,
+    70%,
+    100% {
+      scale: 1;
+    }
+
+    80% {
+      scale: 1.25;
+    }
+  }
+
+  .vs.is-alive .dash:not(.is-broken) .dash-bars i {
+    animation: dash-grow 6s ease infinite;
+    transform-origin: bottom;
+  }
+}
+
+@media (max-width: 860px) {
+  .vs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .vs-window {
+    font-size: clamp(0.5rem, 0.2rem + 1.4vw, 0.75rem);
+  }
+}
+
+.vs-bar .chat-lights {
+  position: static;
+  translate: none;
+}

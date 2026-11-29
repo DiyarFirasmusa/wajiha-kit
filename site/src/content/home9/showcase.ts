@@ -173,7 +173,7 @@ export const compare = {
   instead: t('Instead of', 'بدلا من'),
   /** The same request, two results: a frame with a line you drag between them. */
   slider: {
-    lead: t('The same request, two results. Drag the line to see the difference.', 'الطلب نفسه، ونتيجتان. اسحب الخط لترى الفرق.'),
+    lead: t('We sent the same request twice: “I want a dashboard to manage my shop orders”. Here is what came back each time.', 'أرسلنا الطلب نفسه مرتين: «أريد لوحة تحكم لإدارة طلبات متجري». وهذا ما رجع في كل مرة.'),
     ask: t('“I want a dashboard to manage my shop orders”', '«أريد لوحة تحكم لإدارة طلبات متجري»'),
     drag: t('Move the line between the two results', 'حرّك الخط بين النتيجتين'),
     cue: t('Drag to compare', 'اسحب لتقارن'),
@@ -206,6 +206,18 @@ export const compare = {
     withSub: t('the kit checked it', 'الإضافة فحصته'),
     claudeSays: t('Done! Your dashboard is ready ✓', 'تم! لوحتك جاهزة ✓'),
     checked: t('Checked by Wajiha Kit', 'فحصته واجهة'),
+    badNotes: [
+      t('The orders did not load', 'الطلبات لم تُحمَّل'),
+      t('Wrong numbers: NaN and undefined', 'أرقام خاطئة: NaN و undefined'),
+      t('Code names instead of words, and the chart crashed', 'أسماء برمجية بدل الكلمات، والرسم انهار'),
+    ],
+    goodNotes: [
+      t('The orders load, with search and a new-order button', 'الطلبات تُحمَّل، مع البحث وزر طلب جديد'),
+      t('The right numbers, with how they changed', 'أرقام صحيحة، ومعها مقدار تغيرها'),
+      t('Readable columns and a working chart', 'أعمدة مقروءة ورسم يعمل'),
+    ],
+    badEnd: t('Yet Claude said: “Done!”', 'ومع ذلك قال Claude: «تم!»'),
+    goodEnd: t('Checked before you saw it: 0 errors, 38 of 38 tests', 'فُحص قبل أن تراه: 0 أخطاء، و38 من 38 اختبارا'),
     chartError: 'TypeError: cannot read properties of undefined (reading "map")',
     results: [
       t('Claude looks for mistakes before you see the project', 'يبحث Claude عن الأخطاء قبل أن ترى المشروع'),
