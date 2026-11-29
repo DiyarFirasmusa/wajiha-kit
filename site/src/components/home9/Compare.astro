@@ -1,4 +1,5 @@
 ---
+import '../../styles/home9/compare-pic.css'
 import SectionMark from './SectionMark.astro'
 import { compare } from '../../content/home9/showcase.ts'
 import type { Locale } from '../../content/types.ts'
@@ -22,35 +23,52 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
   <div class="column">
     <p class="ba-ask"><span>{w.ask[locale]}</span></p>
 
-    <div class="ba" data-ba style="--pos: 50%">
+    <div class="ba" data-ba data-alive style="--pos: 50%">
       <div class="ba-layer ba-good" aria-label={compare.with[locale]} role="img">
         <div class="dash" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
           <div class="dash-side">
-            <b class="dash-logo">▣ my-shop</b>
-            <span class="is-on">{w.orders[locale]}</span>
-            <span>{w.customers[locale]}</span>
-            <span>{w.products[locale]}</span>
+            <b class="dash-logo"><i class="dash-mark"></i>my-shop</b>
+            <span class="is-on"><i>▤</i>{w.orders[locale]}<em>24</em></span>
+            <span><i>◉</i>{w.customers[locale]}</span>
+            <span><i>▦</i>{w.products[locale]}</span>
+            <span><i>⚙</i>{w.settings[locale]}</span>
+            <span class="dash-user"><i class="dash-avatar">ل</i>{w.owner[locale]}</span>
           </div>
           <div class="dash-main">
             <div class="dash-top">
-              <strong>{w.orders[locale]}</strong>
-              <span class="dash-search">{w.search[locale]}</span>
-              <span class="dash-button">{w.newOrder[locale]}</span>
+              <span class="dash-title">
+                <strong>{w.orders[locale]}</strong>
+                <small>{w.today[locale]}</small>
+              </span>
+              <span class="dash-search">⌕ {w.search[locale]}</span>
+              <span class="dash-button">+ {w.newOrder[locale]}</span>
             </div>
             <div class="dash-stats">
-              <span><b>128</b>{w.statAll[locale]}</span>
-              <span><b>24</b>{w.statWait[locale]}</span>
-              <span><b>96%</b>{w.statDone[locale]}</span>
+              <span><b>128</b>{w.statAll[locale]}<em class="is-up" dir="ltr">+12%</em></span>
+              <span><b>24</b>{w.statWait[locale]}<em dir="ltr">−3</em></span>
+              <span><b>96%</b>{w.statDone[locale]}<em class="is-up" dir="ltr">+2%</em></span>
             </div>
-            <div class="dash-table">
-              {
-                rows.map((row, i) => (
-                  <p>
-                    <span>{row[locale]}</span>
-                    <i class:list={['dash-pill', i === 1 ? 'is-wait' : 'is-done']}>{i === 1 ? w.wait[locale] : w.done[locale]}</i>
-                  </p>
-                ))
-              }
+            <div class="dash-panels">
+              <div class="dash-table">
+                <p class="dash-head">
+                  <span>{w.colOrder[locale]}</span>
+                  <span>{w.colCustomer[locale]}</span>
+                  <span>{w.colStatus[locale]}</span>
+                </p>
+                {
+                  rows.map((row, i) => (
+                    <p>
+                      <code dir="ltr">#{1042 - i}</code>
+                      <span><i class="dash-avatar">{row[locale].slice(0, 1)}</i>{row[locale]}</span>
+                      <i class:list={['dash-pill', i === 1 ? 'is-wait' : 'is-done']}>{i === 1 ? w.wait[locale] : w.done[locale]}</i>
+                    </p>
+                  ))
+                }
+              </div>
+              <div class="dash-chart">
+                <small>{w.week[locale]}</small>
+                <span class="dash-bars">{[42, 58, 50, 74, 66, 88, 96].map((h) => <i style={`--h:${h}%`}></i>)}</span>
+              </div>
             </div>
             <p class="dash-toast">✓ {w.saved[locale]}</p>
           </div>
@@ -60,15 +78,16 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
       <div class="ba-layer ba-bad" aria-label={compare.without[locale]} role="img">
         <div class="dash is-broken" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
           <div class="dash-side">
-            <b class="dash-logo">▣ my-shop</b>
+            <b class="dash-logo">my-shop</b>
             <span>{w.orders[locale]}</span>
             <span>{w.customers[locale]}</span>
             <span>{w.products[locale]}</span>
+            <span>settings_page</span>
           </div>
           <div class="dash-main">
             <p class="dash-error">✕ {w.error[locale]}</p>
             <div class="dash-top">
-              <strong>{w.broken[locale]}</strong>
+              <span class="dash-title"><strong>{w.broken[locale]}</strong></span>
               <span class="dash-button">{w.newOrder[locale]}</span>
             </div>
             <div class="dash-stats">
@@ -76,15 +95,25 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
               <span><b>undefined</b></span>
               <span><b>0%</b>{w.statDone[locale]}</span>
             </div>
-            <div class="dash-table">
-              {
-                rows.map((row, i) => (
-                  <p style={`--n:${i}`}>
-                    <span>{row[locale]}</span>
-                    <i class="dash-pill">{i % 2 ? 'status' : '...'}</i>
-                  </p>
-                ))
-              }
+            <div class="dash-panels">
+              <div class="dash-table">
+                <p class="dash-head" dir="ltr">
+                  <span>order_id</span>
+                  <span>customerName</span>
+                  <span>status_code</span>
+                </p>
+                {
+                  rows.map((row, i) => (
+                    <p style={`--n:${i}`}>
+                      <span>{row[locale]}</span>
+                      <i class="dash-pill">{i % 2 ? 'status' : '...'}</i>
+                    </p>
+                  ))
+                }
+              </div>
+              <div class="dash-chart">
+                <code dir="ltr">{w.chartError}</code>
+              </div>
             </div>
           </div>
         </div>

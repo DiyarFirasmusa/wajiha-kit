@@ -1,0 +1,223 @@
+/* THE TWO PICTURES OF "WHY NOT JUST ASK AN AI?" (2026-11-28): the same orders dashboard, finished with the kit and broken
+   without it, drawn in more detail - icons and a count in the menu, the manager at the bottom, a date line, trends on
+   the numbers, a table with its column names, ids and faces, and the week's chart. The broken one has the same parts,
+   gone wrong: raw field names, NaN, a chart that crashed. Only the drawing changed; the frame and the line stay. */
+
+.dash-side {
+  grid-template-rows: auto repeat(4, auto) 1fr;
+}
+
+.dash-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.dash-mark {
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  border-radius: 0.3em;
+  background: linear-gradient(135deg, var(--accent) 55%, var(--turq) 55%);
+}
+
+.dash-side > span {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+
+.dash-side > span > i {
+  inline-size: 1.1em;
+  color: var(--faint);
+  font-style: normal;
+  text-align: center;
+}
+
+.dash-side .is-on > i {
+  color: #7ad9d9;
+}
+
+.dash-side em {
+  margin-inline-start: auto;
+  padding: 0 0.45em;
+  border-radius: 0.4em;
+  background: var(--accent);
+  color: #141413;
+  font: 600 0.8em / 1.5 var(--latin);
+}
+
+.dash-user {
+  align-self: end;
+  margin-block-start: 0.5em;
+  padding-block-start: 0.7em !important;
+  border-block-start: 1px solid rgb(241 237 231 / 0.08);
+  border-radius: 0 !important;
+  color: var(--faint);
+  font-size: 0.85em;
+}
+
+.dash-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.6em;
+  block-size: 1.6em;
+  border-radius: 50%;
+  background: rgb(217 119 87 / 0.22);
+  color: var(--amber, #f2a183);
+  font: normal 600 0.75em / 1 var(--type);
+}
+
+.dash-title {
+  display: grid;
+}
+
+.dash-title small {
+  color: var(--faint);
+  font-size: 0.8em;
+}
+
+.dash:not(.is-broken) .dash-stats span {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.dash-stats em {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: start;
+  color: var(--faint);
+  font: normal 600 0.8em var(--latin);
+}
+
+.dash-stats em.is-up {
+  color: #7ad9d9;
+}
+
+/* The table and the chart side by side. */
+.dash-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 0.75em;
+}
+
+.dash:not(.is-broken) .dash-table p {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr) auto;
+  gap: 0.75em;
+  padding-block: 0.45em;
+}
+
+.dash-table p span {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.dash-table code {
+  color: var(--faint);
+  font: 0.85em var(--code);
+}
+
+.dash-head {
+  color: var(--faint);
+  font-size: 0.8em;
+}
+
+.dash:not(.is-broken) .dash-head span:last-child {
+  justify-self: end;
+}
+
+.dash-chart {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.6em;
+  padding: 0.75em 0.9em;
+  border: 1px solid rgb(241 237 231 / 0.08);
+  border-radius: 0.75em;
+}
+
+.dash-chart small {
+  color: var(--faint);
+  font-size: 0.8em;
+}
+
+.dash-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35em;
+  min-block-size: 5em;
+}
+
+.dash-bars i {
+  flex: 1;
+  block-size: var(--h);
+  border-radius: 0.25em 0.25em 0 0;
+  background: rgb(25 171 171 / 0.55);
+}
+
+.dash-bars i:last-child {
+  background: var(--accent);
+}
+
+/* The broken one: field names for column titles, a crashed chart, a menu with a raw name. */
+.is-broken .dash-head {
+  display: flex;
+  gap: 1.2em;
+  font: 0.75em var(--code);
+  text-align: left;
+}
+
+.is-broken .dash-chart {
+  grid-template-rows: 1fr;
+  align-content: center;
+  border-style: dashed;
+  border-color: rgb(224 119 107 / 0.4);
+  background: rgb(224 119 107 / 0.05);
+}
+
+.is-broken .dash-chart code {
+  color: rgb(255 170 160 / 0.85);
+  font: 0.72em / 1.5 var(--code);
+  overflow-wrap: anywhere;
+}
+
+.is-broken .dash-side span:last-child {
+  font-family: var(--code);
+  font-size: 0.8em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ba.is-alive .dash:not(.is-broken) .dash-bars i,
+  .is-alive .dash:not(.is-broken) .dash-bars i {
+    animation: dash-grow 6s ease infinite;
+    transform-origin: bottom;
+  }
+
+  @keyframes dash-grow {
+    0%,
+    8% {
+      transform: scaleY(0.15);
+    }
+
+    30%,
+    100% {
+      transform: scaleY(1);
+    }
+  }
+}
+
+/* On a small screen the chart steps aside so the table keeps its room. */
+@media (max-width: 720px) {
+  .dash-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dash-chart,
+  .dash-user,
+  .dash-search {
+    display: none;
+  }
+}
