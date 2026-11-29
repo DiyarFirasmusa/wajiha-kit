@@ -85,10 +85,6 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
           </div>
         </div>
       </Console>
-      <ol class="vs-notes">
-        {w.badNotes.map((note, i) => <li data-n={i + 1} tabindex="0"><b>{i + 1}</b>{note[locale]}</li>)}
-      </ol>
-      <p class="vs-end"><i aria-hidden="true">✻</i>{w.badEnd[locale]}</p>
     </figure>
 
     <figure class="vs-side is-good" data-vs>
@@ -153,10 +149,6 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
           </div>
         </div>
       </Console>
-      <ol class="vs-notes">
-        {w.goodNotes.map((note, i) => <li data-n={i + 1} tabindex="0"><b>{i + 1}</b>{note[locale]}</li>)}
-      </ol>
-      <p class="vs-end"><svg class="ba-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>{w.goodEnd[locale]}</p>
     </figure>
   </div>
 </section>
