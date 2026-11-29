@@ -1,7 +1,8 @@
 ---
-// "A foundation you can build on": the four sides of the starter every project begins from, as tabs on the words side
-// and the matching view in the site's one window. tabs.ts drives the tabs ([data-kinds]); foundation.ts in client walks
-// them by itself while the part is on screen, until someone picks one.
+// "A foundation you can build on" (design 8, chosen by the owner 2026-11-28): the kit's mark in the middle and its four
+// sides around it, each tied to one block of the mark - the top bar to the tools, the orange block to the structure,
+// the tall turquoise column to the checks, the bottom bar to safety. hub.ts walks 1-2-3-4 while the part is on screen;
+// pointing at or tapping a card holds it. The facts come from the verified starters (content/home9/foundation.ts).
 import '../../styles/home9/foundation.css'
 import SectionMark from './SectionMark.astro'
 import { foundation as f } from '../../content/home9/foundation.ts'
@@ -14,107 +15,75 @@ interface Props {
 }
 
 const { locale, n, of } = Astro.props
-const tree = [
-  { d: 0, name: 'src/' },
-  { d: 1, name: 'features/', note: true },
-  { d: 2, name: 'orders/', hot: true },
-  { d: 3, name: 'pages/ · components/ · api/ · hooks/' },
-  { d: 2, name: 'customers/' },
-  { d: 1, name: 'shared/' },
-  { d: 2, name: 'ui/ · lib/ · i18n/' },
-  { d: 1, name: 'routes/' },
-  { d: 0, name: 'e2e/' },
-  { d: 0, name: 'STRUCTURE.md', map: true },
+const blocks = [
+  { x: 5, y: 5, w: 54, h: 12 },
+  { x: 5, y: 21, w: 36, h: 20 },
+  { x: 45, y: 21, w: 14, h: 38 },
+  { x: 5, y: 45, w: 36, h: 14 },
 ]
+const tree = ['src/features/orders/', 'src/features/customers/', 'src/shared/ui · lib · i18n', 'STRUCTURE.md']
 ---
 
-<section id="foundation" class="foundation" data-kinds data-walk>
-  <div class="column fd-split" data-alive>
-    <div class="fd-words">
-      <SectionMark locale={locale} part={2} n={n} of={of} label={f.label[locale]} />
-      <h2>{f.title[locale]}</h2>
-      <p class="fd-lead">{f.lead[locale]}</p>
-      <div class="fd-tabs" role="tablist" aria-label={f.title[locale]}>
-        {
-          f.tabs.map(({ name, text }, i) => (
-            <button type="button" role="tab" id={`fd-tab-${i}`} aria-controls={`fd-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-kind-tab>
-              <b dir="ltr">{i + 1}</b>
-              <span>
-                <strong>{name[locale]}</strong>
-                <small>{text[locale]}</small>
-              </span>
-              <i class="fd-timer" aria-hidden="true"></i>
-            </button>
-          ))
-        }
-      </div>
-    </div>
+<section id="foundation" class="foundation">
+  <div class="column fd-head">
+    <SectionMark locale={locale} part={2} n={n} of={of} label={f.label[locale]} />
+    <h2>{f.title[locale]}</h2>
+    <p class="fd-lead">{f.lead[locale]}</p>
+  </div>
 
-    <div class="fd-stage">
-    <div class="browser fd-window" data-tilt>
-      <div class="browser-bar">
-        <span class="chat-lights"><i></i><i></i><i></i></span>
-        <span class="browser-url" dir="ltr">~/my-shop</span>
-      </div>
+  <div class="column fd-hub" data-hub data-alive>
+    {
+      f.tabs.map(({ name, text }, i) => (
+        <article class:list={['fd-card', `is-${i + 1}`]} data-n={i + 1} tabindex="0">
+          <span class="fd-line" aria-hidden="true"></span>
+          <p class="fd-card-head">
+            <b dir="ltr">{i + 1}</b>
+            <strong>{name[locale]}</strong>
+          </p>
+          <p class="fd-card-text">{text[locale]}</p>
+          {i === 0 && (
+            <ul class="fd-chips" dir="ltr">
+              {f.stack.map(({ name: tool }) => (
+                <li>{tool}</li>
+              ))}
+            </ul>
+          )}
+          {i === 1 && (
+            <ul class="fd-tree" dir="ltr">
+              {tree.map((line, k) => (
+                <li class:list={{ 'is-hot': k === 0, 'is-map': k === tree.length - 1 }}>{line}</li>
+              ))}
+            </ul>
+          )}
+          {i === 2 && (
+            <ul class="fd-oks">
+              {f.checks.map(({ what }) => (
+                <li>
+                  <i aria-hidden="true">✓</i>
+                  {what[locale]}
+                </li>
+              ))}
+            </ul>
+          )}
+          {i === 3 && (
+            <ul class="fd-oks is-safe">
+              {f.safety.map(({ name: guard }) => (
+                <li>
+                  <i aria-hidden="true">◆</i>
+                  {guard[locale]}
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))
+    }
 
-      <div class="fd-panel" role="tabpanel" id="fd-panel-0" aria-labelledby="fd-tab-0" data-kind="0">
-        <ul class="fd-stack">
-          {
-            f.stack.map(({ name, what }, i) => (
-              <li style={`--o:${i}`}>
-                <b dir="ltr">{name}</b>
-                <small>{what[locale]}</small>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="fd-panel" role="tabpanel" id="fd-panel-1" aria-labelledby="fd-tab-1" data-kind="1" data-hidden>
-        <ul class="fd-tree" dir="ltr">
-          {
-            tree.map(({ d, name, hot, map }, i) => (
-              <li class:list={[`d${d}`, { 'is-hot': hot, 'is-map': map }]} style={`--o:${i}`}>
-                {name}
-              </li>
-            ))
-          }
-        </ul>
-        <p class="fd-note">{f.map[locale]}</p>
-      </div>
-
-      <div class="fd-panel" role="tabpanel" id="fd-panel-2" aria-labelledby="fd-tab-2" data-kind="2" data-hidden>
-        <p class="fd-cmd" dir="ltr"><span>$</span> npm run check</p>
-        <ul class="fd-checks">
-          {
-            f.checks.map(({ name, what }, i) => (
-              <li style={`--o:${i}`}>
-                <i>✓</i>
-                <code dir="ltr">{name}</code>
-                <small>{what[locale]}</small>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="fd-note">{f.full[locale]}</p>
-      </div>
-
-      <div class="fd-panel" role="tabpanel" id="fd-panel-3" aria-labelledby="fd-tab-3" data-kind="3" data-hidden>
-        <ul class="fd-safety">
-          {
-            f.safety.map(({ name, what }, i) => (
-              <li style={`--o:${i}`}>
-                <i aria-hidden="true">◆</i>
-                <span>
-                  <b>{name[locale]}</b>
-                  <small>{what[locale]}</small>
-                </span>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
+    <div class="fd-core" aria-hidden="true">
+      <svg class="fd-mark" viewBox="0 0 64 64">
+        {blocks.map((b, i) => <rect class={`b${i + 1}`} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />)}
+      </svg>
+      <p dir="ltr">npm run check <span>✓</span></p>
     </div>
   </div>
 </section>
