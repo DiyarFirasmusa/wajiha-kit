@@ -36,18 +36,17 @@ const pkg = [
 ---
 
 <section id="foundation" class="foundation">
-  <div class="column fd-head">
+  <div class="column section-head fd-head">
     <SectionMark locale={locale} part={2} n={n} of={of} label={f.label[locale]} />
     <h2>{f.title[locale]}</h2>
-    <p class="fd-lead">{f.lead[locale]}</p>
-    <p class="fd-check" dir="ltr">npm run check <span>✓</span></p>
+    <p>{f.lead[locale]}</p>
   </div>
 
   <div class="column fd-console">
     <div class="column fd-hub" data-hub data-alive data-aim="hub">
       {
         f.tabs.map(({ name, text }, i) => (
-          <article class:list={['fd-card', `is-${i + 1}`]} data-n={i + 1} tabindex="0">
+          <article class:list={['fd-card', `is-${i + 1}`]} data-n={i + 1} tabindex="0" data-tilt>
             <span class="fd-line" aria-hidden="true"></span>
             <p class="fd-card-head">
               <b dir="ltr">{i + 1}</b>
@@ -55,45 +54,62 @@ const pkg = [
             </p>
             <p class="fd-card-text">{text[locale]}</p>
             {i === 0 && (
-              <ul class="fd-pkg" dir="ltr">
-                {pkg.map(({ dep, role, tone }, k) => (
-                  <li style={`--k:${k}`}>
-                    <i class={`is-${tone}`}></i>
-                    <code>{dep}</code>
-                    <small dir={locale === 'ar' ? 'rtl' : 'ltr'}>{role[locale]}</small>
-                  </li>
-                ))}
-              </ul>
+              <div class="fd-pane" dir="ltr">
+                <p class="fd-tab"><i class="is-json"></i>package.json</p>
+                <ol class="fd-json">
+                  <li><span class="p">{'"dependencies": {'}</span></li>
+                  {pkg.map(({ dep, role, tone }, k) => (
+                    <li class="in" style={`--k:${k}`}>
+                      <i class={`is-${tone}`}></i>
+                      <span class="k">"{dep}"</span>
+                      <small dir={locale === 'ar' ? 'rtl' : 'ltr'}>{role[locale]}</small>
+                    </li>
+                  ))}
+                  <li><span class="p">{'}'}</span></li>
+                </ol>
+                <p class="fd-foot"><b>✓</b> npm install</p>
+              </div>
             )}
             {i === 1 && (
-              <ul class="fd-files" dir="ltr">
-                <li><b>src/</b></li>
-                <li class="d1"><b>features/</b></li>
-                <li class="d2 is-hot">orders/<small>pages · api · hooks</small></li>
-                <li class="d2">customers/</li>
-                <li class="d2 is-new">returns/<em>{locale === 'ar' ? 'جديد' : 'new'}</em></li>
-                <li class="d1"><b>shared/</b><small>ui · lib · i18n</small></li>
-                <li class="is-map">STRUCTURE.md</li>
-              </ul>
+              <div class="fd-pane" dir="ltr">
+                <p class="fd-tab"><i class="is-dir"></i>src</p>
+                <ul class="fd-files">
+                  <li><i class="dir"></i><b>features/</b></li>
+                  <li class="d1 is-hot"><i class="dir"></i>orders/<small>pages · api · hooks</small></li>
+                  <li class="d1"><i class="dir"></i>customers/</li>
+                  <li class="d1 is-new"><i class="dir"></i>returns/<em>{locale === 'ar' ? 'جديد' : 'new'}</em></li>
+                  <li><i class="dir"></i><b>shared/</b><small>ui · lib · i18n</small></li>
+                  <li class="is-map"><span class="file-ico" aria-hidden="true">▤</span>STRUCTURE.md</li>
+                </ul>
+              </div>
             )}
             {i === 2 && (
-              <ul class="fd-run" dir="ltr">
-                {['typecheck', 'lint', 'i18n', 'test'].map((step, k) => (
-                  <li style={`--k:${k}`}>
-                    <code>{step}</code>
-                    <span class="fd-run-bar"><i></i></span>
-                    <b>{step === 'test' ? '38/38' : '✓'}</b>
-                  </li>
-                ))}
-              </ul>
+              <div class="fd-pane" dir="ltr">
+                <p class="fd-tab"><i class="is-term"></i>terminal</p>
+                <p class="fd-cmdline"><span>$</span> npm run check</p>
+                <ul class="fd-run">
+                  {['typecheck', 'lint', 'i18n', 'test'].map((step, k) => (
+                    <li style={`--k:${k}`}>
+                      <code>{step}</code>
+                      <span class="fd-run-bar"><i></i></span>
+                      <b>{step === 'test' ? '38/38' : '✓'}</b>
+                    </li>
+                  ))}
+                </ul>
+                <p class="fd-foot"><b>✓</b> {locale === 'ar' ? 'كل الفحوص نجحت' : 'all checks passed'}</p>
+              </div>
             )}
             {i === 3 && (
-              <ul class="fd-guard" dir="ltr">
-                {['Content-Security-Policy', 'Strict-Transport-Security', 'X-Frame-Options', 'Referrer-Policy'].map((header, k) => (
-                  <li style={`--k:${k}`}><code>{header}</code><b>✓</b></li>
-                ))}
-                <li class="is-env"><code>.env</code><small dir={locale === 'ar' ? 'rtl' : 'ltr'}>{locale === 'ar' ? 'لا يُرفع' : 'never committed'}</small></li>
-              </ul>
+              <div class="fd-pane" dir="ltr">
+                <p class="fd-tab"><i class="is-lock"></i>{locale === 'ar' ? 'ترويسات كل صفحة' : 'response headers'}</p>
+                <ul class="fd-guard">
+                  <li class="is-status"><code>HTTP/2 200</code></li>
+                  {[['Content-Security-Policy', "default-src 'self'"], ['Strict-Transport-Security', 'max-age=…'], ['X-Frame-Options', 'DENY'], ['Referrer-Policy', 'strict-origin…']].map(([header, value], k) => (
+                    <li style={`--k:${k}`}><code><span class="h">{header}:</span> {value}</code><b>✓</b></li>
+                  ))}
+                </ul>
+                <p class="fd-foot is-env"><b>●</b> .env <small dir={locale === 'ar' ? 'rtl' : 'ltr'}>{locale === 'ar' ? 'في .gitignore، لا يُرفع' : 'in .gitignore, never committed'}</small></p>
+              </div>
             )}
           </article>
         ))
