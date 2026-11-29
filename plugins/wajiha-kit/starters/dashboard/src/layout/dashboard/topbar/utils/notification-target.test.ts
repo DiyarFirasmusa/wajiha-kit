@@ -49,11 +49,11 @@ describe('unread helpers', () => {
   });
 
   it('prefers the backend total and falls back to the rows on the page', () => {
-    expect(getUnreadCount({ unreadCount: 7, content: [] })).toBe(7);
+    expect(getUnreadCount({ unreadCount: 7, items: [] })).toBe(7);
     expect(
       getUnreadCount({
         unreadCount: null,
-        content: [
+        items: [
           {
             id: 'a',
             type: 'INFO',

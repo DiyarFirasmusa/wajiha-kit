@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   toBackendSort,
+  toPageCount,
   toPaginationState,
   toSortingState,
   toSortParam,
@@ -31,5 +32,12 @@ describe('table state', () => {
     expect(toTableStatus({ ...base, isError: true })).toBe('error');
     expect(toTableStatus({ ...base, isFetching: true })).toBe('refetching');
     expect(toTableStatus(base)).toBe('ready');
+  });
+
+  it('counts the pages from the total and the page size', () => {
+    expect(toPageCount({ total: 37, pageSize: 10 })).toBe(4);
+    expect(toPageCount({ total: 40, pageSize: 10 })).toBe(4);
+    expect(toPageCount({ total: 0, pageSize: 10 })).toBe(0);
+    expect(toPageCount()).toBeUndefined();
   });
 });

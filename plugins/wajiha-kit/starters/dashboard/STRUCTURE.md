@@ -141,8 +141,8 @@ dashboard-starter/
 
 - **الرابط يملك حالة القائمة**: الصفحة وحجمها والترتيب والبحث والفلاتر بـ`validations/search.ts` (كل حقل له `.catch()` وقيمة افتراضية)،
   والقيم الافتراضية تنحذف من الرابط. لا `useState` للفلاتر ولا `useEffect` للمزامنة.
-- **السيرفر يرقّم ويرتّب**: الرد بشكل Spring `{content, totalElements, totalPages, number, size}` (`src/types/api/page.ts`)،
-  والخدمة تحوّل `page` من 1 إلى 0 و`name.asc` إلى `sort=name,asc` بدالة وحدة.
+- **السيرفر يرقّم ويرتّب**: الرد بشكل `{items, total, page, pageSize}` (`src/types/api/page.ts`)، و`page` تبدأ من 1 مثل الرابط،
+  والخدمة تحوّل `name.asc` إلى `sort=name,asc` بدالة وحدة.
 - **`queryOptions` مشتركة** بين الـloader (يبدأ الطلب ولا ينتظره) والهوك، ومع `signal` حتى ينلغي الطلب لما تتغير الصفحة.
 - **جدول TanStack Table 9** (`src/components/table/data-table.tsx`): `manualPagination` و`manualSorting`، والأعمدة من `getXColumns`.
 - **حوار واحد للإضافة والتعديل** بحالة وحدة `closed | create | edit(id)`، والتعديل يقرأ السجل من السيرفر بالـid، وأخطاء الحقول من الباكند
@@ -230,7 +230,7 @@ PWA: الألوان من الثيم الافتراضي، أيقونات PNG 192 
 - **طبقة وحدة**: نفس handlers تخدم المتصفح (`npm run dev`)، واختبارات الوحدة (`server.use(...supplierHandlers)`)،
   وPlaywright (`mockApi.backend()` يمرر كل طلب لـ`getResponse` من MSW). المسارات تطابق أي origin (`*/api/...`).
   `resetMockDb()` يرجّع الجداول للبداية قبل كل اختبار. ملفات `e2e/fixtures/` (`home.ts` و`warehouses.ts`) تبقى فقط لاختبارات الرئيسية والبحث العام والإشعارات التي تحتاج ردوداً ثابتة بعينها؛ كل صفحات القوائم تستخدم `mockApi.backend()`.
-- **شكل الردود مثل باكند OpenAPI عادي**: القوائم مرقّمة (`?page=0&size=10&sort=name,asc` ← `{content, totalElements, ...}`)،
+- **شكل الردود مثل باكند OpenAPI عادي**: القوائم مرقّمة (`?page=1&pageSize=10&sort=name,asc` ← `{items, total, page, pageSize}`)،
   التحقق 422 بشكل problem+json مع `errors: { field: [..] }`، 404 لسجل غير موجود، 409 لما قاعدة ترفض.
 
 - 7 مستودعات مع مواقع وأعضاء، و25 مورداً، و12 وحدة قياس، و31 تصنيفاً بشجرة، و13 خاصية.

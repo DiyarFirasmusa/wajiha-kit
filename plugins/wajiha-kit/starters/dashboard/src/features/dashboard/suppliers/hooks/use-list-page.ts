@@ -5,7 +5,7 @@ import { PERMS } from '@/constants/permissions';
 import { useDeleteDialog } from '@/hooks/use-delete-dialog';
 import { useListExport } from '@/hooks/use-list-export';
 import { useClampPage } from '@/hooks/use-list-search';
-import { toTableStatus } from '@/utils/table-state';
+import { toPageCount, toTableStatus } from '@/utils/table-state';
 import { getSupplierColumns } from '../components/supplier-columns';
 import { fetchSuppliers } from '../services/suppliers.service';
 import type { SupplierRow } from '../types/types';
@@ -54,7 +54,7 @@ export function useSuppliersListPage() {
     [t, getActions],
   );
 
-  useClampPage(filters.search.page, query.data?.totalPages, filters.goToPage);
+  useClampPage(filters.search.page, toPageCount(query.data), filters.goToPage);
 
   const exportColumns = useMemo(() => getSupplierExportColumns(t), [t]);
   const exportExcel = useListExport({
@@ -63,13 +63,13 @@ export function useSuppliersListPage() {
     columns: exportColumns,
     params,
     fetchAll: fetchSuppliers,
-    total: query.data?.totalElements,
+    total: query.data?.total,
   });
 
   return {
     t,
-    rows: query.data?.content ?? NO_ROWS,
-    rowCount: query.data?.totalElements,
+    rows: query.data?.items ?? NO_ROWS,
+    rowCount: query.data?.total,
     status: toTableStatus(query),
     retry: () => {
       void query.refetch();

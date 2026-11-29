@@ -62,12 +62,12 @@ describe('suppliers list (real route, shared mock backend)', () => {
     const { user, router } = await openList();
     expect(await within(table()).findByText('SUP-001', {}, WAIT)).toBeVisible();
     expect(within(table()).queryByText('SUP-011')).toBeNull();
-    expect(requests[0]).toBe('GET /api/suppliers?page=0&size=10');
+    expect(requests[0]).toBe('GET /api/suppliers?page=1&pageSize=10');
 
     await user.click(screen.getByRole('button', { name: '2' }));
     expect(await within(table()).findByText('SUP-011', {}, WAIT)).toBeVisible();
     expect(router.state.location.search).toMatchObject({ page: 2 });
-    expect(requests).toContain('GET /api/suppliers?page=1&size=10');
+    expect(requests).toContain('GET /api/suppliers?page=2&pageSize=10');
   });
 
   it('sorts on the server when a header is clicked', async () => {
@@ -86,7 +86,7 @@ describe('suppliers list (real route, shared mock backend)', () => {
     expect(await within(table()).findByText('SUP-025', {}, WAIT)).toBeVisible();
     expect(header).toHaveAttribute('aria-sort', 'descending');
     expect(requests.at(-1)).toBe(
-      'GET /api/suppliers?page=0&size=10&sort=code,desc',
+      'GET /api/suppliers?page=1&pageSize=10&sort=code,desc',
     );
   });
 
@@ -96,7 +96,7 @@ describe('suppliers list (real route, shared mock backend)', () => {
       await screen.findByText(tt('suppliers.emptyFiltered'), {}, WAIT),
     ).toBeVisible();
     expect(requests[0]).toBe(
-      'GET /api/suppliers?page=0&size=10&q=zzz&isActive=false',
+      'GET /api/suppliers?page=1&pageSize=10&q=zzz&isActive=false',
     );
 
     const clear = within(table()).getByRole('button', {
@@ -119,7 +119,7 @@ describe('suppliers list (real route, shared mock backend)', () => {
     }, WAIT);
     expect(await within(table()).findByText('SUP-003')).toBeVisible();
     expect(requests.filter((line) => line.includes('q='))).toEqual([
-      'GET /api/suppliers?page=0&size=10&q=SUP-003',
+      'GET /api/suppliers?page=1&pageSize=10&q=SUP-003',
     ]);
   });
 

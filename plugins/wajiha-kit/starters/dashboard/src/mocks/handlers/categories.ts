@@ -211,8 +211,8 @@ export const categoryHandlers = [
     return ok(
       paginate(
         visible.map((c) => toCategory(c)),
-        intParam(url, 'page', 0),
-        intParam(url, 'size', 10),
+        intParam(url, 'page', 1),
+        intParam(url, 'pageSize', 10),
       ),
     );
   }),

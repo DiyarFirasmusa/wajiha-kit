@@ -31,9 +31,9 @@ export function useCategorySelection(
   const { q, category: picked } = filters.search;
   const view = useCategoriesList({ q });
   const full = useCategoriesList({ q: '' });
-  const categories = full.data?.content ?? NO_CATEGORIES;
+  const categories = full.data?.items ?? NO_CATEGORIES;
   const nodes = useMemo(
-    () => buildCategoryTree(view.data?.content ?? NO_CATEGORIES),
+    () => buildCategoryTree(view.data?.items ?? NO_CATEGORIES),
     [view.data],
   );
 

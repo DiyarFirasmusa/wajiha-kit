@@ -169,7 +169,7 @@ export function NotificationsMenu(): ReactElement {
                 isError={menu.isError}
                 error={menu.error}
                 data={menu.data}
-                isEmpty={(page) => (page.content ?? []).length === 0}
+                isEmpty={(page) => (page.items ?? []).length === 0}
                 emptyMessage={t('notifications.empty')}
                 errorMessage={t('notifications.error')}
                 onRetry={menu.retry}
@@ -177,7 +177,7 @@ export function NotificationsMenu(): ReactElement {
               >
                 {(page) => (
                   <ul className="space-y-1 p-1">
-                    {(page.content ?? []).map((notification) => (
+                    {(page.items ?? []).map((notification) => (
                       <li key={notification.id}>
                         <NotificationItem
                           notification={notification}

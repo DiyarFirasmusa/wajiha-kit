@@ -5,7 +5,7 @@ import { PERMS } from '@/constants/permissions';
 import { useDeleteDialog } from '@/hooks/use-delete-dialog';
 import { useListExport } from '@/hooks/use-list-export';
 import { useClampPage } from '@/hooks/use-list-search';
-import { toTableStatus } from '@/utils/table-state';
+import { toPageCount, toTableStatus } from '@/utils/table-state';
 import { getUnitOfMeasureColumns } from '../components/uom-columns';
 import { fetchUnitsOfMeasure } from '../services/units-of-measure.service';
 import type { UnitOfMeasureRow } from '../types/types';
@@ -56,7 +56,7 @@ export function useUnitsOfMeasureListPage() {
     [t, getActions],
   );
 
-  useClampPage(filters.search.page, query.data?.totalPages, filters.goToPage);
+  useClampPage(filters.search.page, toPageCount(query.data), filters.goToPage);
 
   const exportColumns = useMemo(() => getUnitOfMeasureExportColumns(t), [t]);
   const exportExcel = useListExport({
@@ -65,13 +65,13 @@ export function useUnitsOfMeasureListPage() {
     columns: exportColumns,
     params,
     fetchAll: fetchUnitsOfMeasure,
-    total: query.data?.totalElements,
+    total: query.data?.total,
   });
 
   return {
     t,
-    rows: query.data?.content ?? NO_ROWS,
-    rowCount: query.data?.totalElements,
+    rows: query.data?.items ?? NO_ROWS,
+    rowCount: query.data?.total,
     status: toTableStatus(query),
     retry: () => {
       void query.refetch();

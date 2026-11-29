@@ -3,7 +3,7 @@ import { expect, loginAs, test } from './fixtures/app';
 
 const NOTIFICATIONS: NotificationPageResponse = {
   unreadCount: 1,
-  content: [
+  items: [
     {
       id: '11111111-1111-4111-8111-111111111111',
       type: 'INFO',
@@ -25,10 +25,9 @@ const NOTIFICATIONS: NotificationPageResponse = {
       read: true,
     },
   ],
-  page: 0,
-  size: 10,
-  totalElements: 2,
-  totalPages: 1,
+  page: 1,
+  pageSize: 10,
+  total: 2,
 };
 
 const BELL = /^(Notifications|الإشعارات)/;

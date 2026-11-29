@@ -1,16 +1,16 @@
 /**
- * Shapes most OpenAPI backends (Spring Data, problem+json) return. Mirror the
- * real spec: if yours says `items` / `total`, change these two types and the
- * services that read them; nothing else depends on the names.
+ * The list and error shapes the mock backend answers with. Mirror the real
+ * spec: if yours names them differently, change these types and the services
+ * that read them; nothing else depends on the names.
  */
 
-/** One page of a list. `number` is the 0-based page index. */
+/** One page of a list. `page` starts at 1, as in the URL. */
 export interface PageResponse<T> {
-  content: T[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-  size: number;
+  items: T[];
+  /** Rows matching the filter, across every page. */
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 /** Field name (dotted for nested and array fields) to its messages. */

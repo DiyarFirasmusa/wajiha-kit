@@ -18,7 +18,7 @@ export function CategoryTreePanel({ tree }: { tree: CategoriesPage['tree'] }) {
         isLoading={query.isPending}
         isError={query.isError}
         error={query.error}
-        data={query.data?.content}
+        data={query.data?.items}
         // An empty result of a search is not an empty tree: the box must stay.
         isEmpty={(rows) => rows.length === 0 && !tree.isSearching}
         loadingFallback={

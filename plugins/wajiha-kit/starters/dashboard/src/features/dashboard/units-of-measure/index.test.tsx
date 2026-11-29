@@ -61,12 +61,12 @@ describe('units of measure list (real route, shared mock backend)', () => {
     const { user, router } = await openList();
     expect(await within(table()).findByText('PCS', {}, WAIT)).toBeVisible();
     expect(within(table()).queryByText('DOZ')).toBeNull();
-    expect(requests[0]).toBe('GET /api/units-of-measure?page=0&size=10');
+    expect(requests[0]).toBe('GET /api/units-of-measure?page=1&pageSize=10');
 
     await user.click(screen.getByRole('button', { name: '2' }));
     expect(await within(table()).findByText('DOZ', {}, WAIT)).toBeVisible();
     expect(router.state.location.search).toMatchObject({ page: 2 });
-    expect(requests).toContain('GET /api/units-of-measure?page=1&size=10');
+    expect(requests).toContain('GET /api/units-of-measure?page=2&pageSize=10');
   });
 
   it('sorts on the server when a header is clicked', async () => {
@@ -83,7 +83,7 @@ describe('units of measure list (real route, shared mock backend)', () => {
     expect(await within(table()).findByText('TON', {}, WAIT)).toBeVisible();
     expect(header).toHaveAttribute('aria-sort', 'descending');
     expect(requests.at(-1)).toBe(
-      'GET /api/units-of-measure?page=0&size=10&sort=code,desc',
+      'GET /api/units-of-measure?page=1&pageSize=10&sort=code,desc',
     );
   });
 
@@ -94,7 +94,7 @@ describe('units of measure list (real route, shared mock backend)', () => {
     expect(await within(table()).findByText('TON', {}, WAIT)).toBeVisible();
     expect(within(table()).queryByText('PCS')).toBeNull();
     expect(requests[0]).toBe(
-      'GET /api/units-of-measure?page=0&size=10&isActive=false&decimalPlaces=3',
+      'GET /api/units-of-measure?page=1&pageSize=10&isActive=false&decimalPlaces=3',
     );
 
     await user.click(

@@ -23,8 +23,8 @@ describe('useNotificationsList', () => {
     });
     expect(result.current.data).toEqual(NOTIFICATIONS_PAGE);
     expect(requests).toHaveLength(1);
-    expect(requests[0]?.get('page')).toBe('0');
-    expect(requests[0]?.get('size')).toBe('10');
+    expect(requests[0]?.get('page')).toBe('1');
+    expect(requests[0]?.get('pageSize')).toBe('10');
   });
 
   it('surfaces a failed request as an error', async () => {
