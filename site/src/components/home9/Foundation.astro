@@ -78,6 +78,8 @@ const pkg = [
                   <li class="d1 is-hot"><i class="dir"></i>orders/<small>pages · api · hooks</small></li>
                   <li class="d1"><i class="dir"></i>customers/</li>
                   <li class="d1 is-new"><i class="dir"></i>returns/<em>{locale === 'ar' ? 'جديد' : 'new'}</em></li>
+                  <li class="d2 is-grow" style="--k:0"><span class="file-ico" aria-hidden="true">▤</span>ReturnsPage.tsx</li>
+                  <li class="d2 is-grow" style="--k:1"><span class="file-ico" aria-hidden="true">▤</span>returns.api.ts</li>
                   <li><i class="dir"></i><b>shared/</b><small>ui · lib · i18n</small></li>
                   <li class="is-map"><span class="file-ico" aria-hidden="true">▤</span>STRUCTURE.md</li>
                 </ul>
@@ -86,7 +88,7 @@ const pkg = [
             {i === 2 && (
               <div class="fd-pane" dir="ltr">
                 <p class="fd-tab"><i class="is-term"></i>terminal</p>
-                <p class="fd-cmdline"><span>$</span> npm run check</p>
+                <p class="fd-cmdline"><span>$</span> npm run check<i class="fd-caret" aria-hidden="true"></i></p>
                 <ul class="fd-run">
                   {['typecheck', 'lint', 'i18n', 'test'].map((step, k) => (
                     <li style={`--k:${k}`}>
