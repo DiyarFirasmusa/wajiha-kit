@@ -73,7 +73,7 @@ export const journeyWords = {
     t('Claude checks it', 'يفحصه Claude'),
     t('You decide', 'القرار لك'),
   ],
-  lead: t('This is how the kit works, from the first message to a project you can open and maintain. Questions may appear in a slightly different order.', 'هكذا تعمل الإضافة، من أول رسالة إلى مشروع تفتحه وتصونه. وقد يختلف ترتيب الأسئلة قليلا.'),
+  lead: t('This is how the kit works, from the first message to a project you can open and maintain.', 'هكذا تعمل الإضافة، من أول رسالة إلى مشروع تفتحه وتصونه.'),
   /** What happens at each stop, one sentence each. */
   details: [
     t('In the Claude app you send one message. Claude installs the kit and starts the setup.', 'في تطبيق Claude ترسل رسالة واحدة. فيثبت Claude الإضافة ويبدأ الإعداد.'),

@@ -44,8 +44,8 @@ export const installFlow: { title: ReturnType<typeof t>; text: ReturnType<typeof
 ]
 
 export const questionsLead = t(
-  'The setup asks the same few questions of everyone. Answer in your own words. The questions can vary a little between versions, for example which kind of project and which framework. Answer in the same plain way.',
-  'يسأل Claude الجميع الأسئلة القليلة نفسها. أجب بكلماتك أنت. وتتحسن أسئلة الإعداد باستمرار، فقد تختلف قليلا عما تراه هنا، مثل نوع المشروع والإطار الذي يُبنى به. أجب بالطريقة البسيطة نفسها.',
+  'The setup asks the same few questions of everyone. Answer in your own words. These are the questions for a new project. If you add the kit to a project you already have, it first asks what you want to do, what kind of project it is and which framework it uses.',
+  'يسأل Claude الجميع الأسئلة القليلة نفسها. أجب بكلماتك أنت. هذه أسئلة المشروع الجديد. وإن أضفت الإضافة إلى مشروع عندك، فتسألك أولا ماذا تريد أن تفعل، وما نوع المشروع، وأي إطار يستخدم.',
 )
 
 export const questions = [

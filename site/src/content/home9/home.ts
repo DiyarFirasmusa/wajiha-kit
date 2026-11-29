@@ -49,7 +49,7 @@ export const home = {
   docs: t('Read the guide', 'اقرأ الدليل'),
 
   example: t('From an idea to a working project', 'من فكرة إلى مشروع يعمل'),
-  exampleLead: t('You say what you want. This is what happens next, in plain words. Questions may appear in a slightly different order. Answer in your own words.', 'تقول ما تريده. وهذا ما يحدث بعدها، بكلمات بسيطة. وقد يختلف ترتيب الأسئلة قليلا. أجب بكلماتك.'),
+  exampleLead: t('You say what you want. This is what happens next, in plain words. Answer in your own words.', 'تقول ما تريده. وهذا ما يحدث بعدها، بكلمات بسيطة. أجب بكلماتك.'),
   prompt: t('I want a dashboard to manage my shop orders', 'أريد لوحة تحكم لإدارة طلبات متجري'),
   steps: {
     install: {
