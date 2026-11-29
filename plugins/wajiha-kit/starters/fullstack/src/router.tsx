@@ -5,7 +5,8 @@ import type { i18n as I18n } from 'i18next';
 import { NotFound } from '@/components/common/not-found';
 import { DefaultCatchBoundary } from '@/components/common/route-error';
 import { createSiteI18n } from '@/features/site/i18n/resources';
-import { DEFAULT_LOCALE, localeFromPath, type Locale } from '@/shared/lib/i18n/languages';
+import { toInternalPath, toPublicPath } from '@/shared/lib/i18n/address';
+import { ADDRESS, DEFAULT_LOCALE, localeFromPath, type Locale } from '@/shared/lib/i18n/languages';
 import { nonceFor } from '@/shared/server/security-headers';
 import { routeTree } from './routeTree.gen';
 
@@ -13,8 +14,29 @@ export type RouterContext = { i18n: I18n };
 
 /** The language of the page being rendered, read from the URL on both sides so they always agree. */
 const initialLocale = createIsomorphicFn()
-  .server((): Locale => localeFromPath(new URL(getRequest().url).pathname) ?? DEFAULT_LOCALE)
-  .client((): Locale => localeFromPath(window.location.pathname) ?? DEFAULT_LOCALE);
+  .server(
+    (): Locale =>
+      localeFromPath(toInternalPath(new URL(getRequest().url).pathname)) ?? DEFAULT_LOCALE,
+  )
+  .client((): Locale => localeFromPath(toInternalPath(window.location.pathname)) ?? DEFAULT_LOCALE);
+
+/**
+ * The router matches internal paths (/<language>/...). When ADDRESS writes public URLs another way (no default
+ * prefix, trailing slashes), this translates in both directions; with the default style it is not installed.
+ */
+const ADDRESS_REWRITE =
+  ADDRESS.prefixDefault && !ADDRESS.trailingSlash
+    ? undefined
+    : {
+        input: ({ url }: { url: URL }) => {
+          url.pathname = toInternalPath(url.pathname);
+          return url;
+        },
+        output: ({ url }: { url: URL }) => {
+          url.pathname = toPublicPath(url.pathname);
+          return url;
+        },
+      };
 
 /** The CSP nonce of the current server request (undefined in the browser). */
 const requestNonce = createIsomorphicFn()
@@ -33,6 +55,7 @@ export function getRouter() {
     defaultErrorComponent: DefaultCatchBoundary,
     defaultNotFoundComponent: NotFound,
     ...(nonce === undefined ? {} : { ssr: { nonce } }),
+    ...(ADDRESS_REWRITE === undefined ? {} : { rewrite: ADDRESS_REWRITE }),
   });
 }
 

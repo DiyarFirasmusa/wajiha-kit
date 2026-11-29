@@ -7,6 +7,8 @@
 // its own inline scripts, so script-src needs no 'unsafe-inline'.
 
 import { isAdminPath } from '../lib/admin-path.ts';
+import { toInternalPath, toPublicPath } from '../lib/i18n/address.ts';
+import { ADDRESS, type AddressStyle } from '../lib/i18n/languages.ts';
 
 const SELF = "'self'";
 const NONE = "'none'";
@@ -127,7 +129,7 @@ export function nonceFor(request: Request): string | undefined {
  * to the one canonical spelling. Returns undefined when the path is already canonical or is not a page
  * (assets, server functions and files keep their case: hashed file names are case-sensitive).
  */
-export function canonicalRedirect(url: URL): string | undefined {
+export function canonicalRedirect(url: URL, style: AddressStyle = ADDRESS): string | undefined {
   const { pathname, search } = url;
   const isPage =
     !pathname.startsWith('/assets/') &&
@@ -137,10 +139,12 @@ export function canonicalRedirect(url: URL): string | undefined {
     return undefined;
   }
   // Collapse leading slashes first: a Location of "//evil.example" would be read as another host.
-  let target = pathname.toLowerCase().replace(/^\/{2,}/, '/');
+  // Work on the internal form (/<language>/...), then write it in the site's public form (ADDRESS).
+  let target = toInternalPath(pathname.toLowerCase().replace(/^\/{2,}/, '/'), style);
   if (target.length > 1) {
     target = target.replace(/\/+$/, '');
   }
+  target = toPublicPath(target, style);
   return target === pathname ? undefined : `${target}${search}`;
 }
 

@@ -1,5 +1,6 @@
 import { useRouterState } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { toInternalPath, toPublicPath } from '@/shared/lib/i18n/address';
 import {
   LANGUAGES,
   LOCALE_COOKIE,
@@ -24,7 +25,7 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
   };
   return (
     <a
-      href={`${swapLocaleInPath(pathname, target)}${searchStr}${tail}`}
+      href={`${toPublicPath(swapLocaleInPath(toInternalPath(pathname), target))}${searchStr}${tail}`}
       hrefLang={LANGUAGES[target].hreflang}
       lang={target}
       onClick={remember}
