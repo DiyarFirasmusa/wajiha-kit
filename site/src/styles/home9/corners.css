@@ -16,14 +16,12 @@
   border-radius: 0.75rem;
 }
 
-.chat {
-  border-radius: 1rem;
-}
-
+/* One window everywhere: the chat, the browser, the comparison and the small step windows share one corner. */
+.chat,
 .browser,
 .ba,
 .path-picture {
-  border-radius: 0.9rem;
+  border-radius: 1rem;
 }
 
 .start-line-dot,

@@ -21,14 +21,14 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
   </div>
 
   <div class="column vs" data-alive>
-    <figure class="vs-side is-bad">
+    <figure class="vs-side is-bad" data-vs>
       <figcaption class="vs-label">
         <i class="ba-spark" aria-hidden="true">✻</i>
         <span><b>{compare.without[locale]}</b><small>{w.aloneSub[locale]}</small></span>
         <em class="vs-verdict">✕</em>
       </figcaption>
-      <div class="vs-window" aria-hidden="true">
-        <div class="vs-bar"><span class="chat-lights"><i></i><i></i><i></i></span><span dir="ltr">localhost:3000/orders</span></div>
+      <div class="browser vs-window" aria-hidden="true" data-tilt>
+        <div class="browser-bar"><span class="chat-lights"><i></i><i></i><i></i></span><span class="browser-url" dir="ltr">localhost:3000/orders</span></div>
         <div class="dash is-broken" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
           <div class="dash-side">
             <b class="dash-logo">my-shop</b>
@@ -38,17 +38,17 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
             <span>settings_page</span>
           </div>
           <div class="dash-main">
-            <p class="dash-error"><mark class="vs-pin">1</mark>✕ {w.error[locale]}</p>
+            <p class="dash-error" data-n="1"><mark class="vs-pin">1</mark>✕ {w.error[locale]}</p>
             <div class="dash-top">
               <span class="dash-title"><strong>{w.broken[locale]}</strong></span>
               <span class="dash-button">{w.newOrder[locale]}</span>
             </div>
-            <div class="dash-stats"><mark class="vs-pin">2</mark>
+            <div class="dash-stats" data-n="2"><mark class="vs-pin">2</mark>
               <span><b>NaN</b>{w.statAll[locale]}</span>
               <span><b>undefined</b></span>
               <span><b>0%</b>{w.statDone[locale]}</span>
             </div>
-            <div class="dash-panels"><mark class="vs-pin">3</mark>
+            <div class="dash-panels" data-n="3"><mark class="vs-pin">3</mark>
               <div class="dash-table">
                 <p class="dash-head" dir="ltr">
                   <span>order_id</span>
@@ -72,19 +72,19 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
         </div>
       </div>
       <ol class="vs-notes">
-        {w.badNotes.map((note, i) => <li><b>{i + 1}</b>{note[locale]}</li>)}
+        {w.badNotes.map((note, i) => <li data-n={i + 1} tabindex="0"><b>{i + 1}</b>{note[locale]}</li>)}
       </ol>
       <p class="vs-end"><i aria-hidden="true">✻</i>{w.badEnd[locale]}</p>
     </figure>
 
-    <figure class="vs-side is-good">
+    <figure class="vs-side is-good" data-vs>
       <figcaption class="vs-label">
         <svg class="ba-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>
         <span><b>{compare.with[locale]}</b><small>{w.withSub[locale]}</small></span>
         <em class="vs-verdict">✓</em>
       </figcaption>
-      <div class="vs-window" aria-hidden="true">
-        <div class="vs-bar"><span class="chat-lights"><i></i><i></i><i></i></span><span dir="ltr">localhost:3000/orders</span></div>
+      <div class="browser vs-window" aria-hidden="true" data-tilt>
+        <div class="browser-bar"><span class="chat-lights"><i></i><i></i><i></i></span><span class="browser-url" dir="ltr">localhost:3000/orders</span></div>
         <div class="dash" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
           <div class="dash-side">
             <b class="dash-logo"><i class="dash-mark"></i>my-shop</b>
@@ -95,7 +95,7 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
             <span class="dash-user"><i class="dash-avatar">ل</i>{w.owner[locale]}</span>
           </div>
           <div class="dash-main">
-            <div class="dash-top"><mark class="vs-pin">1</mark>
+            <div class="dash-top" data-n="1"><mark class="vs-pin">1</mark>
               <span class="dash-title">
                 <strong>{w.orders[locale]}</strong>
                 <small>{w.today[locale]}</small>
@@ -103,12 +103,12 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
               <span class="dash-search">⌕ {w.search[locale]}</span>
               <span class="dash-button">+ {w.newOrder[locale]}</span>
             </div>
-            <div class="dash-stats"><mark class="vs-pin">2</mark>
+            <div class="dash-stats" data-n="2"><mark class="vs-pin">2</mark>
               <span><b>128</b>{w.statAll[locale]}<em class="is-up" dir="ltr">+12%</em></span>
               <span><b>24</b>{w.statWait[locale]}<em dir="ltr">−3</em></span>
               <span><b>96%</b>{w.statDone[locale]}<em class="is-up" dir="ltr">+2%</em></span>
             </div>
-            <div class="dash-panels"><mark class="vs-pin">3</mark>
+            <div class="dash-panels" data-n="3"><mark class="vs-pin">3</mark>
               <div class="dash-table">
                 <p class="dash-head">
                   <span>{w.colOrder[locale]}</span>
@@ -134,7 +134,7 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
         </div>
       </div>
       <ol class="vs-notes">
-        {w.goodNotes.map((note, i) => <li><b>{i + 1}</b>{note[locale]}</li>)}
+        {w.goodNotes.map((note, i) => <li data-n={i + 1} tabindex="0"><b>{i + 1}</b>{note[locale]}</li>)}
       </ol>
       <p class="vs-end"><svg class="ba-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>{w.goodEnd[locale]}</p>
     </figure>

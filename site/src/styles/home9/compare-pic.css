@@ -397,34 +397,13 @@
 }
 
 .vs-window {
-  overflow: hidden;
-  border: 1px solid rgb(241 237 231 / 0.12);
-  border-radius: 0.9rem;
-  background: #0f0f0e;
   font-size: clamp(0.5rem, 0.15rem + 0.55vw, 0.75rem);
 }
 
-.is-bad .vs-window {
-  border-color: rgb(224 119 107 / 0.4);
-}
-
-.is-good .vs-window {
-  border-color: rgb(25 171 171 / 0.45);
-}
-
-.vs-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.85rem;
-  border-block-end: 1px solid rgb(241 237 231 / 0.08);
-  background: #1a1a18;
-  color: var(--faint);
-  font: 0.6875rem var(--code);
-}
-
-.vs-bar span:last-child {
-  margin-inline: auto;
+/* The window is the site's one window (.browser): same edge, corner, bar, lights and stamp. Only the words of the
+   bar keep their own size, since the picture inside is drawn smaller. */
+.vs-window .browser-bar {
+  font-size: 1rem;
 }
 
 .vs .dash {
@@ -581,7 +560,97 @@
   }
 }
 
-.vs-bar .chat-lights {
-  position: static;
-  translate: none;
+/* THE WINDOWS ANSWER THE HAND (vs.ts sets data-on on the figure): the note, its mark and the part it points at light
+   together; the others step back a little. */
+.vs [data-n] {
+  transition:
+    outline-color 0.3s,
+    box-shadow 0.3s,
+    opacity 0.3s,
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.vs .dash [data-n] {
+  outline: 2px solid transparent;
+  outline-offset: 0.25em;
+  border-radius: 0.6em;
+}
+
+.vs-notes li {
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.6rem;
+  cursor: default;
+}
+
+.vs-notes li:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.vs-pin {
+  transition:
+    scale 0.35s var(--spring, ease),
+    box-shadow 0.35s;
+}
+
+.is-bad:is([data-on='1'], [data-on='2'], [data-on='3']) .dash [data-n] {
+  opacity: 0.55;
+}
+
+.is-good:is([data-on='1'], [data-on='2'], [data-on='3']) .dash [data-n] {
+  opacity: 0.6;
+}
+
+.vs-side[data-on='1'] .dash [data-n='1'],
+.vs-side[data-on='2'] .dash [data-n='2'],
+.vs-side[data-on='3'] .dash [data-n='3'] {
+  opacity: 1;
+}
+
+.is-bad[data-on='1'] .dash [data-n='1'],
+.is-bad[data-on='2'] .dash [data-n='2'],
+.is-bad[data-on='3'] .dash [data-n='3'] {
+  outline-color: var(--bad);
+  box-shadow: 0 0 0 0.5em rgb(224 119 107 / 0.12);
+}
+
+.is-good[data-on='1'] .dash [data-n='1'],
+.is-good[data-on='2'] .dash [data-n='2'],
+.is-good[data-on='3'] .dash [data-n='3'] {
+  outline-color: #19abab;
+  box-shadow: 0 0 0 0.5em rgb(25 171 171 / 0.12);
+}
+
+.vs-side[data-on='1'] [data-n='1'] > .vs-pin,
+.vs-side[data-on='2'] [data-n='2'] > .vs-pin,
+.vs-side[data-on='3'] [data-n='3'] > .vs-pin {
+  scale: 1.3;
+}
+
+.is-bad[data-on='1'] .vs-notes [data-n='1'],
+.is-bad[data-on='2'] .vs-notes [data-n='2'],
+.is-bad[data-on='3'] .vs-notes [data-n='3'] {
+  background: rgb(224 119 107 / 0.1);
+  color: var(--ivory);
+}
+
+.is-good[data-on='1'] .vs-notes [data-n='1'],
+.is-good[data-on='2'] .vs-notes [data-n='2'],
+.is-good[data-on='3'] .vs-notes [data-n='3'] {
+  background: rgb(25 171 171 / 0.12);
+  color: var(--ivory);
+}
+
+/* The window leans toward the mouse like the others (tilt.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  .vs-window[data-tilt] {
+    transform: perspective(70rem) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:
+      transform 0.5s var(--glide, ease),
+      border-color 0.3s;
+  }
+
+  .vs.is-alive .vs-pin {
+    animation: none;
+  }
 }

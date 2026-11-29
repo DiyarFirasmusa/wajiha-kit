@@ -16,6 +16,7 @@ import { initTilt } from './tilt.ts'
 import { initTabs } from './tabs.ts'
 import { initToc } from './toc.ts'
 import { initTopSearch } from './top-search.ts'
+import { initVs } from './vs.ts'
 import { warmPages } from './warm.ts'
 
 let page = new AbortController()
@@ -44,6 +45,7 @@ document.addEventListener('astro:page-load', () => {
     ['pointer', () => initPointer(signal)],
     ['tilt', () => initTilt(signal)],
     ['live', () => initLive(signal)],
+    ['vs', () => initVs(signal)],
   ]
   for (const [name, start] of starters) {
     try {
