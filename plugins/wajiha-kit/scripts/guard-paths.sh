@@ -92,6 +92,13 @@ fi
 allow_own_skill_file() {
   local given skills real
   given="$(hook_field '.tool_input.file_path')"
+  # Windows: Claude Code sends C:\Users\...\skills\x\references\y.md. Judge the . / .. / // steps on the text as sent
+  # (cygpath would fold them away), then compare in the same spelling as the plugin's own path.
+  case "$given" in
+    [A-Za-z]:[\\/]*)
+      case "${given//\\//}/" in */../* | */./* | *//*) return 0 ;; esac
+      given="$(hook_unix_path "$given")" ;;
+  esac
   case "$given" in /*) ;; *) return 0 ;; esac
   case "$given/" in */../* | */./* | *//*) return 0 ;; esac
   skills="$(cd "$(dirname "$0")/../skills" 2>/dev/null && pwd -P)" || return 0
