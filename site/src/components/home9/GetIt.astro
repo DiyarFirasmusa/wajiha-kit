@@ -1,5 +1,6 @@
 ---
 import SectionMark from './SectionMark.astro'
+import { floats as fl } from '../../content/home9/floats.ts'
 import { chatWords } from '../../content/home9/chat.ts'
 import { installWords as w } from '../../content/home9/showcase.ts'
 import { installFlow, installMessage, needs } from '../../content/home9/start.ts'
@@ -21,7 +22,7 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
 ---
 
 <section id="install" class="get-it">
-  <div class="column start-split" data-alive>
+  <div class="column start-split" data-alive data-aim="copy">
     <div class="start-side">
       <SectionMark locale={locale} part={3} n={5} of={5} label={locale === 'ar' ? 'ابدأ' : 'Start'} />
       <h2>{w.title[locale]}</h2>
@@ -49,6 +50,16 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
       </p>
     </div>
 
+    <div class="start-stage">
+    <div class="float-card is-a is-tools" aria-hidden="true">
+      <p class="fc-head"><i>✓</i>{fl.tools.head[locale]}</p>
+      <ul dir="ltr">{fl.tools.rows.map((tool) => <li><span>{tool}</span><b>✓</b></li>)}</ul>
+    </div>
+    <div class="float-card is-b is-source" aria-hidden="true">
+      <p class="fc-head"><i>⚿</i>{fl.source.head[locale]}</p>
+      <code dir="ltr">{fl.source.url}</code>
+      <span class="fc-note">{fl.source.text[locale]}</span>
+    </div>
     <figure class="chat start-window" aria-label={w.title[locale]}>
       <div class="chat-bar" aria-hidden="true">
         <span class="chat-lights"><i></i><i></i><i></i></span>
@@ -88,5 +99,6 @@ const lines = message.split(String.fromCharCode(10)).map((line) => {
         </div>
       </div>
     </figure>
+    </div>
   </div>
 </section>

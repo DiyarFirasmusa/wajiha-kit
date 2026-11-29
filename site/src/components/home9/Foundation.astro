@@ -31,7 +31,7 @@ const tree = ['src/features/orders/', 'src/features/customers/', 'src/shared/ui 
     <p class="fd-lead">{f.lead[locale]}</p>
   </div>
 
-  <div class="column fd-hub" data-hub data-alive>
+  <div class="column fd-hub" data-hub data-alive data-aim="hub">
     {
       f.tabs.map(({ name, text }, i) => (
         <article class:list={['fd-card', `is-${i + 1}`]} data-n={i + 1} tabindex="0">

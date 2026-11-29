@@ -1,0 +1,253 @@
+/* FLOATING CARDS AND THE DEMO POINTER (2026-11-28, after the owner liked the two cards beside the opening chat).
+   - .float-card: a small window that hangs over the edge of a part's main window and says one thing you get
+     (works on phones, found in search, checks your computer, one source). Shown on wide screens only.
+   - .aim: a mouse pointer that glides to what a part is showing and presses it (aim.ts). */
+
+.show-picture,
+.start-stage {
+  position: relative;
+}
+
+.start-stage {
+  inline-size: min(100%, 46rem);
+}
+
+.start-stage .start-window {
+  inline-size: 100%;
+}
+
+.float-card {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .float-card {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    gap: 0.55rem;
+    inline-size: 14rem;
+    padding: 0.85rem 0.95rem;
+    border: 1px solid rgb(241 237 231 / 0.16);
+    border-radius: 1rem;
+    background: rgb(20 20 19 / 0.92);
+    box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.9);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--ivory);
+    text-align: start;
+  }
+
+  .float-card.is-a {
+    inset-block-start: 3rem;
+    inset-inline-start: -10.5rem;
+    border-color: rgb(25 171 171 / 0.45);
+  }
+
+  .float-card.is-b {
+    inset-block-end: 3rem;
+    inset-inline-end: -10.5rem;
+    border-color: rgb(217 119 87 / 0.45);
+  }
+
+  .float-card p,
+  .float-card ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fc-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .fc-head i {
+    display: grid;
+    place-items: center;
+    inline-size: 1.3rem;
+    block-size: 1.3rem;
+    border-radius: 0.4rem;
+    background: rgb(25 171 171 / 0.2);
+    color: #19abab;
+    font: normal 600 0.75rem var(--latin);
+  }
+
+  .is-b .fc-head i {
+    background: rgb(217 119 87 / 0.2);
+    color: var(--accent);
+  }
+
+  .float-card li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.45rem;
+    background: rgb(25 171 171 / 0.07);
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  .float-card li + li {
+    margin-block-start: 0.3rem;
+  }
+
+  .float-card li b {
+    color: #5fd0d0;
+  }
+
+  /* A tiny phone with the page in it. */
+  .fc-phone {
+    justify-self: center;
+    display: grid;
+    gap: 0.25rem;
+    inline-size: 3.4rem;
+    padding: 0.45rem 0.35rem 0.35rem;
+    border: 2px solid rgb(241 237 231 / 0.25);
+    border-radius: 0.6rem;
+  }
+
+  .fc-phone i {
+    block-size: 0.25rem;
+    border-radius: 0.15rem;
+    background: rgb(241 237 231 / 0.18);
+  }
+
+  .fc-phone i:first-child {
+    inline-size: 60%;
+  }
+
+  .fc-phone b {
+    block-size: 0.9rem;
+    border-radius: 0.25rem;
+    background: rgb(217 119 87 / 0.6);
+  }
+
+  /* A search result. */
+  .fc-result {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.5rem;
+    background: #0b0b0a;
+  }
+
+  .fc-result small {
+    color: #5fd0d0;
+    font: 0.6875rem var(--code);
+    text-align: left;
+  }
+
+  .fc-result b {
+    color: #8ab4f8;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .fc-result span {
+    color: var(--faint);
+    font-size: 0.75rem;
+  }
+
+  .float-card code {
+    padding: 0.4rem 0.5rem;
+    border-radius: 0.45rem;
+    background: #0b0b0a;
+    color: #5fd0d0;
+    font: 0.6875rem var(--code);
+    overflow-wrap: anywhere;
+  }
+
+  .fc-note {
+    color: var(--faint);
+    font-size: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .float-card {
+      animation: fc-bob 6s ease-in-out infinite;
+    }
+
+    .float-card.is-b {
+      animation-delay: -3s;
+    }
+
+    @keyframes fc-bob {
+      50% {
+        translate: 0 -0.4rem;
+      }
+    }
+  }
+}
+
+/* The demo pointer: it glides (transform only) and dips with a ring when it presses. */
+[data-aim] {
+  position: relative;
+}
+
+.aim {
+  position: absolute;
+  z-index: 6;
+  inset-block-start: 0;
+  left: 0;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.6));
+  transition:
+    transform 0.75s cubic-bezier(0.3, 0.8, 0.25, 1),
+    opacity 0.4s;
+}
+
+.aim.is-on {
+  opacity: 1;
+}
+
+.aim svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-origin: 20% 15%;
+}
+
+.aim::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -0.35rem;
+  left: -0.4rem;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.aim.is-press svg {
+  animation: aim-dip 0.35s ease;
+}
+
+.aim.is-press::after {
+  animation: aim-ring 0.6s ease-out;
+}
+
+@keyframes aim-dip {
+  50% {
+    scale: 0.82;
+  }
+}
+
+@keyframes aim-ring {
+  from {
+    opacity: 0.9;
+    scale: 0.3;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.8;
+  }
+}

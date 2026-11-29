@@ -1,5 +1,7 @@
 ---
+import '../../styles/home9/floats.css'
 import SectionMark from './SectionMark.astro'
+import { floats as fl } from '../../content/home9/floats.ts'
 import { home } from '../../content/home9/home.ts'
 import { showcase } from '../../content/home9/showcase.ts'
 import type { Locale } from '../../content/types.ts'
@@ -10,12 +12,6 @@ interface Props {
 }
 
 const { locale } = Astro.props
-// A small sign for each thing you get, in the order of the features of each kind.
-const icons: Record<string, string[]> = {
-  website: ['◔', '⌕', '⤴', 'ع'],
-  dashboard: ['☰', '✓', '⚿', '▥'],
-  fullstack: ['⧉', '▣', '⇄', '◐'],
-}
 ---
 
 <section id="builds" class="builds" data-kinds>
@@ -40,17 +36,21 @@ const icons: Record<string, string[]> = {
           <div class="show-words">
             <h3>{title[locale]}</h3>
             <p>{text[locale]}</p>
-            <ul class="show-gets">
-              {features.map(({ name, text: line }, n) => (
-                <li style={`--n:${n}`}>
-                  <i aria-hidden="true">{icons[id]?.[n] ?? '✓'}</i>
-                  <b>{name[locale]}</b>
-                  <span>{line[locale]}</span>
-                </li>
-              ))}
-            </ul>
           </div>
           <div class="show-picture" aria-hidden="true">
+            <div class="float-card is-a is-phone">
+              <p class="fc-head"><i>▯</i>{fl.phone.head[locale]}</p>
+              <span class="fc-phone"><i></i><i></i><i></i><b></b></span>
+              <ul>{fl.phone.rows.map((row) => <li><span>{row[locale]}</span><b>✓</b></li>)}</ul>
+            </div>
+            <div class="float-card is-b is-search">
+              <p class="fc-head"><i>⌕</i>{fl.search.head[locale]}</p>
+              <span class="fc-result">
+                <small dir="ltr">{fl.search.url}</small>
+                <b>{fl.search.title[locale]}</b>
+                <span>{fl.search.text[locale]}</span>
+              </span>
+            </div>
             <div class="browser" data-tilt>
               <div class="browser-bar">
                 <span class="chat-lights"><i></i><i></i><i></i></span>

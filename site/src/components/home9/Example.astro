@@ -18,7 +18,7 @@ const { locale } = Astro.props
     <h2>{home.example[locale]}</h2>
     <p>{w.lead[locale]}</p>
   </div>
-  <ol class="column path" data-alive>
+  <ol class="column path" data-alive data-aim="path">
     <li class="path-track" role="presentation" aria-hidden="true"><i></i></li>
     {
       w.stops.map((stop, i) => (
