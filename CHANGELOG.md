@@ -3,6 +3,17 @@
 Versions are the `version` in `plugins/frontend-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.17.1
+Windows fixes found by running the full hook test suite there.
+
+- **Skill hints work in a Windows checkout.** Git for Windows turns line endings into CRLF, which left a `\r` on every
+  trigger pattern, so no prompt ever got a hint. The repository now keeps LF everywhere (`.gitattributes`), and both
+  readers drop a trailing `\r`.
+- **A skill's own references open without a prompt on Windows.** The `C:\` path from Claude Code never matched the
+  plugin's own path; `.`, `..` and `//` steps are still judged on the path as sent.
+- **The shipped i18n validator finds locale files on Windows.** It reported 0 bundles and passed, so the edit hook never
+  caught a missing or empty translation in an existing project (the three foundations' own validators were not affected).
+
 ## 1.17.0
 A new project from five plain questions, on one of three verified foundations; a smaller kit; the hooks work on Windows.
 
