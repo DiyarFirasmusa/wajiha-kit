@@ -12,40 +12,41 @@ export const foundation = {
     'What takes weeks of work before any project can start comes ready with Wajiha Kit from the first minute.',
     'ما يأخذ أسابيع من العمل قبل أن يبدأ أي مشروع، تجده جاهزا مع واجهة من أول دقيقة.',
   ),
-  // The kit's main strengths, said plainly (owner, 2026-11-29: show Wajiha's features, the points to promote - not a
-  // without/with). Each with a short highlight and the proof underneath, small.
-  gains: [
-    {
-      name: t('Your project does not age', 'مشروعك لا يتقادم'),
-      text: t('It starts on the tools teams choose today, set up to work together, so you do not rebuild it in a year.', 'يبدأ بأحدث الأدوات التي تختارها الفرق اليوم، مضبوطة لتعمل معا، فلا تحتاج إلى إعادة بنائه بعد سنة.'),
-      tag: t('9 current tools', '9 أدوات حديثة'),
+  // The project growing, feature by feature (owner, 2026-11-29: the visitor should see they can rely on it to build
+  // their project and keep building). Test counts are illustrative, as in the other consoles.
+  grow: {
+    lead: t(
+      'Add a feature and watch: your project grows, each new part is built like the ones before it, and nothing that worked stops working.',
+      'أضف ميزة وراقب: مشروعك يكبر، وكل جزء جديد يُبنى مثل الذي قبله، ولا يتوقف شيء كان يعمل.',
+    ),
+    askFirst: t('A dashboard for my shop: orders and customers', 'لوحة لمتجري: الطلبات والعملاء'),
+    ask: t('Add a {name} page, like the orders page', 'أضف صفحة {name}، مثل صفحة الطلبات'),
+    add: t('Add a feature', 'أضف ميزة'),
+    reset: t('Start again', 'ابدأ من جديد'),
+    allGood: t('All checks passed', 'كل الفحوص نجحت'),
+    stats: {
+      features: t('features', 'ميزات'),
+      tests: t('tests passing', 'اختبارا ناجحا'),
+      errors: t('errors', 'أخطاء'),
     },
-    {
-      name: t('You find anything in seconds', 'تجد كل شيء في ثوان'),
-      text: t('Each feature in its own folder with its pages, data and tests, and every new one built the same way.', 'كل ميزة في مجلدها مع صفحاتها وبياناتها واختباراتها، وكل ميزة جديدة تُبنى بالطريقة نفسها.'),
-      tag: t('one folder per feature', 'مجلد لكل ميزة'),
-    },
-    {
-      name: t('Checked with every change', 'يُفحص مع كل تغيير'),
-      text: t('Claude checks the errors, the tests and both languages before the version reaches you.', 'يفحص Claude الأخطاء والاختبارات واللغتين قبل أن تصلك النسخة.'),
-      tag: t('before you see it', 'قبل أن تراه'),
-    },
-    {
-      name: t('Arabic and English from day one', 'عربي وإنجليزي من أول يوم'),
-      text: t('Both languages and right-to-left layout are built in, with a reviewer that checks words, direction, numbers and dates.', 'اللغتان والكتابة من اليمين إلى اليسار جاهزة، ومعها مراجع يفحص الكلمات والاتجاه والأرقام والتواريخ.'),
-      tag: t('RTL included', 'من اليمين إلى اليسار'),
-    },
-    {
-      name: t('A team of fourteen specialists', 'فريق من أربعة عشر مختصا'),
-      text: t('A designer, a code reviewer, a tester, a security reviewer and more. Claude calls the right one for each job.', 'مصمم ومراجع كود ومهندس اختبارات ومراجع أمان وغيرهم. يستدعي Claude المناسب لكل مهمة.'),
-      tag: t('14 agents', '14 مختصا'),
-    },
-    {
-      name: t('Safe from day one', 'آمن من أول يوم'),
-      text: t('Page protections come ready, secret keys are never committed, and each person sees only what is theirs.', 'حمايات الصفحات جاهزة، والمفاتيح السرية لا تُرفع، وكل شخص يرى ما يخصه فقط.'),
-      tag: t('keys and roles', 'المفاتيح والصلاحيات'),
-    },
-  ],
+    testsAt: (features: number) => 12 + features * 9,
+    keeps: [
+      { name: t('The same layout every time', 'نفس الترتيب كل مرة'), text: t('Each new feature is built like the one before it.', 'كل ميزة جديدة تُبنى مثل التي قبلها.') },
+      { name: t('What worked keeps working', 'القديم لا ينكسر'), text: t('The old tests still pass with every addition.', 'الاختبارات القديمة تبقى ناجحة مع كل إضافة.') },
+      { name: t('Checked before you see it', 'يُفحص قبل أن تراه'), text: t('Errors, tests and both languages, every time.', 'الأخطاء والاختبارات واللغتان، كل مرة.') },
+      { name: t('Any developer can read it', 'يفهمه أي مطور'), text: t('A map in the project says where each thing goes.', 'خريطة في المشروع تشرح مكان كل شيء.') },
+    ],
+    features: [
+      { id: 'orders', name: t('orders', 'الطلبات') },
+      { id: 'customers', name: t('customers', 'العملاء') },
+      { id: 'products', name: t('products', 'المنتجات') },
+      { id: 'returns', name: t('returns', 'المرتجعات') },
+      { id: 'reports', name: t('reports', 'التقارير') },
+      { id: 'invoices', name: t('invoices', 'الفواتير') },
+      { id: 'staff', name: t('staff', 'الموظفين') },
+      { id: 'coupons', name: t('coupons', 'القسائم') },
+    ],
+  },
   tabs: [
     {
       name: t('Current tools', 'أحدث الأدوات'),

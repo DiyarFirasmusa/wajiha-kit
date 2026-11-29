@@ -1,10 +1,11 @@
 ---
-// "A foundation you can keep building on" as layers (owner's pick, 2026-11-29: design 2): the kit's six strengths drawn
-// as six slabs stacked like the foundation of a building, each named beside it. hub.ts walks them one by one while the
-// part is on screen: the lit slab slides out and shows its proof on its face, and its name lights. Pointing at a name
-// holds it. On narrow screens the names stand alone as a list.
-import '../../styles/home9/foundation-gains.css'
+// "A foundation you can keep building on", shown, not told (owner, 2026-11-29: the visitor should see they can rely on
+// it to build their project, and that it keeps growing). Press "Add a feature" - or wait, it adds them by itself - and
+// the console shows the project grow: you ask for the next page, a new folder appears beside the others laid out the
+// same way, the checks run again and stay green, the tests go up and the errors stay at zero. grow.ts runs it.
+import '../../styles/home9/foundation-grow.css'
 import SectionMark from './SectionMark.astro'
+import Console from './Console.astro'
 import { foundation as f } from '../../content/home9/foundation.ts'
 import type { Locale } from '../../content/types.ts'
 
@@ -15,59 +16,80 @@ interface Props {
 }
 
 const { locale, n, of } = Astro.props
+const g = f.grow
 const ar = locale === 'ar'
-const signs = ['⚛', '▤', '✓', 'ع', '◐', '⚿']
-// Each slab's proof, printed on its face: [text, mark] per line.
-const proofs: [string, string][][] = [
-  [['react · typescript · router', ''], ['query · zod · tailwind', '✓ 9']],
-  [['features/orders/   pages · api · tests', ''], ['features/returns/  ' + (ar ? 'نفس الترتيب' : 'same layout'), '✓']],
-  [['typecheck ✓  lint ✓  i18n ✓', ''], ['test', '✓ 38/38']],
-  [['messages/ ar.json · en.json', '✓'], ['dir="rtl"  i18n-rtl-reviewer', '✓']],
-  [['ui-designer · frontend-reviewer · qa', ''], ['+ 11 ' + (ar ? 'غيرهم' : 'more'), '14']],
-  [['Content-Security-Policy  ✓   .env ' + (ar ? 'لا يُرفع' : 'ignored'), ''], ['roles  ' + (ar ? 'مدير · موظف' : 'manager · staff'), '✓']],
-]
+// The features the project grows through; the first two are there from the start.
+const features = g.features.map((feature) => ({ id: feature.id, name: feature.name[locale] }))
+const start = 2
 ---
 
-<section id="foundation" class="foundation fg-section">
+<section id="foundation" class="foundation gr-section">
   <div class="column section-head fd-head">
     <SectionMark locale={locale} part={2} n={n} of={of} label={f.label[locale]} />
     <h2>{f.title[locale]}</h2>
-    <p>{f.lead[locale]}</p>
+    <p>{g.lead[locale]}</p>
   </div>
 
-  <div class="column fs" data-hub data-alive data-aim="hub">
-    <ol class="fs-names">
-      {
-        f.gains.map(({ name, text, tag }, i) => (
-          <li class="fs-name" data-n={i + 1} tabindex="0">
-            <span class:list={['fs-sign', { 'is-o': i % 2 === 1 }]} aria-hidden="true">{signs[i]}</span>
-            <span class="fs-words">
-              <strong>{name[locale]}</strong>
-              <small>{text[locale]}</small>
-            </span>
-            <em class="fs-tag">{tag[locale]}</em>
-          </li>
-        ))
-      }
-    </ol>
-    <div class="fs-stack" aria-hidden="true">
-      {
-        proofs.map((lines, i) => (
-          <div class="fs-slab" data-p={i + 1} style={`--k:${i}`}>
-            <div class="fs-face" dir="ltr">
-              <b class="fs-num">{i + 1}</b>
-              <div class="fs-lines">
-                {lines.map(([line, mark]) => (
-                  <p>
-                    <span>{line}</span>
-                    {mark && <i>{mark}</i>}
-                  </p>
-                ))}
-              </div>
-            </div>
+  <div class="column gr" data-grow data-alive data-start={start} data-ask={g.ask[locale]}>
+    <div class="gr-words">
+      <div class="gr-stats" role="status">
+        <p><b data-stat="features">{start}</b><span>{g.stats.features[locale]}</span></p>
+        <p><b data-stat="tests">{g.testsAt(start)}</b><span>{g.stats.tests[locale]}</span></p>
+        <p class="is-zero"><b>0</b><span>{g.stats.errors[locale]}</span></p>
+      </div>
+      <ul class="gr-keeps">
+        {
+          g.keeps.map(({ name, text }, i) => (
+            <li style={`--i:${i}`}>
+              <i aria-hidden="true">✓</i>
+              <span>
+                <strong>{name[locale]}</strong>
+                <small>{text[locale]}</small>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="gr-actions">
+        <button type="button" class="gr-add" data-grow-add><i aria-hidden="true">+</i>{g.add[locale]}</button>
+        <button type="button" class="gr-reset" data-grow-reset hidden>{g.reset[locale]}</button>
+      </div>
+    </div>
+
+    <div class="gr-picture" aria-hidden="true">
+      <Console locale={locale} ask={g.askFirst[locale]}>
+        <div class="gr-body">
+          <div class="gr-tree" dir="ltr">
+            <p class="gr-root"><i class="dir"></i>features/</p>
+            <ul data-grow-tree>
+              {
+                features.map(({ id, name }, i) => (
+                  <li data-feature={id} data-name={name} hidden={i >= start ? true : undefined}>
+                    <i class="dir"></i>
+                    <b>{id}/</b>
+                    <span>pages · api · tests</span>
+                    <em>{ar ? 'جديد' : 'new'}</em>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="gr-shared"><i class="dir"></i>shared/<span>ui · lib · i18n</span></p>
           </div>
-        ))
-      }
+          <div class="gr-run" dir="ltr">
+            <p class="gr-cmd"><u>$</u> npm run check</p>
+            {
+              ['typecheck', 'lint', 'i18n', 'test'].map((step, k) => (
+                <p class="gr-step" style={`--k:${k}`}>
+                  <code>{step}</code>
+                  <span class="gr-bar"><i></i></span>
+                  <b data-step={step}>{step === 'test' ? `${g.testsAt(start)}/${g.testsAt(start)}` : '✓'}</b>
+                </p>
+              ))
+            }
+            <p class="gr-ok"><i>✓</i>{g.allGood[locale]}</p>
+          </div>
+        </div>
+      </Console>
     </div>
   </div>
 </section>
