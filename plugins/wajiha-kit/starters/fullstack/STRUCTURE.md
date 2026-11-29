@@ -211,7 +211,7 @@ src/style/
 مثال: "الأسئلة الشائعة" على `/ar/faq`.
 
 1. أنشئ `src/features/site/faq/` وفيه `index.tsx` و `faq-head.ts` (انسخ `about/about-head.ts`) و `locales/ar.json` و `locales/en.json` بمجموعة واحدة `{ "faq": { ... } }`.
-2. سجّل ملفي اللغة في `src/features/site/i18n/resources.ts`.
+2. لا تسجيل: ملف المسار يحمّل نصوص صفحته بـ`beforeLoad` و`loadPageText('<page>', ...)` (`src/features/site/i18n/page-text.ts`).
 3. أنشئ `src/routes/$locale/faq.tsx` (انسخ `about.tsx`).
 4. شغّل `npm run dev` مرة: يتحدث `routeTree.gen.ts` وحده.
 5. لتظهر في القائمة والفوتر والـsitemap: سطر في `src/features/site/config/nav.config.ts` ومفتاح `nav.faq` في `src/shared/locales/`. (`nav.config.ts` لا يقبل مساراً من الإدارة: النوع يمنعه.)

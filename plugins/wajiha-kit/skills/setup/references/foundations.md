@@ -94,7 +94,7 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
 - Pages: `src/features/website/{home,about,services,news}/` (news: `pages/`, `locales/`; its articles live in `src/content/`: `articles.data.ts`, `bodies/*.ts`,
   `articles.ts`, `sitemap-entries.ts` and their tests, also read by the home page, the sitemap and `routing*.test.ts`); keep `contact/` (a real form with server delivery) and `fallback/`.
   Routes: `src/routes/$locale/{index,about,services,contact}.tsx`, `news/{index,$slug}.tsx`.
-- Registries: `src/config/nav.config.ts` (one `navItem` per page; also drives header, footer, sitemap), `src/shared/lib/i18n/resources.ts` (each page's two locale files),
+- Registries: `src/config/nav.config.ts` (one `navItem` per page; also drives header, footer, sitemap), each page route's `beforeLoad` (`loadPageText('website/<page>', ...)`: page text loads with its route, no registration),
   `src/shared/locales/{ar,en}.json` (`nav.*`, footer), `e2e/fixtures/app.ts` (`PAGES`, `ARTICLE` come from the first article: drop both with the news pages).
 - Company facts: `src/config/site.config.ts` (names, email, phone, `themeColor`), `public/{favicon.svg,share/og-default.png,site.webmanifest}`,
   `public/images/news-*.svg`; regenerate the share image with `node scripts/generate-og-image.mjs` (or the user's 1200x630 PNG).
@@ -106,7 +106,7 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
 ### fullstack
 
 - Site: same as website but under `src/features/site/{home,about,services,news}/`, routes `src/routes/$locale/`, nav in `src/features/site/config/nav.config.ts`,
-  locale registration in `src/features/site/i18n/resources.ts`, `e2e/fixtures/app.ts`, `src/config/site.config.ts`, `public/*`.
+  page text loaded by each route's `beforeLoad` (`loadPageText('<page>', ...)`), `e2e/fixtures/app.ts`, `src/config/site.config.ts`, `public/*`.
 - Admin: `src/features/admin/suppliers/` (reference entity), `overview/` (stat cards; rewrite for the user's entities), `settings/` (profile form: keep),
   route `src/routes/$locale_/admin/_shell/suppliers.tsx`, nav `src/features/admin/layout/nav-config.ts` plus `admin.nav*` labels in `src/features/admin/locales/{ar,en}.json`,
   `types/api.ts`, `api/endpoints.ts`, `api/query-keys.ts`, `constants/permissions.ts`, mock API `mocks/{suppliers,seed,db,handlers}.ts`, e2e `e2e/ui/admin*.spec.ts`.
