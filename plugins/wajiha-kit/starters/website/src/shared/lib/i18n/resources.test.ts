@@ -20,13 +20,19 @@ function bundlesOnDisk(): { file: string; locale: string; bundle: Bundle }[] {
     }));
 }
 
-const keysOf = (locale: Locale): string[] =>
-  Object.entries(resources[locale].translation).flatMap(([group, values]) =>
-    Object.keys(values).map((name) => `${group}.${name}`),
-  );
+// Plural forms differ per language (Arabic has six, English two), so keys are compared without the plural
+// suffix; the validator checks each language's own forms.
+const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
+const keysOf = (locale: Locale): string[] => [
+  ...new Set(
+    Object.entries(resources[locale].translation).flatMap(([group, values]) =>
+      Object.keys(values).map((name) => `${group}.${name}`.replace(PLURAL_SUFFIX, '')),
+    ),
+  ),
+];
 
 describe('translation resources', () => {
-  it('every language has exactly the same keys as the default language', () => {
+  it('every language has the same keys as the default language (plural forms aside)', () => {
     for (const locale of LOCALES) {
       expect(keysOf(locale).toSorted()).toEqual(keysOf(DEFAULT_LOCALE).toSorted());
     }

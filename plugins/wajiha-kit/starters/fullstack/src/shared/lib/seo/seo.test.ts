@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SITE, siteName } from '@/config/site.config';
 import { seo, type HeadParts } from './seo';
 
 const env = { siteUrl: 'https://example.test', allowIndexing: true };
@@ -20,14 +21,14 @@ const base = {
 describe('seo()', () => {
   it('builds title with the site name, description and canonical', () => {
     const parts = seo(base, env);
-    expect(parts.meta[0]).toEqual({ title: 'About us | Example Company' });
+    expect(parts.meta[0]).toEqual({ title: `About us | ${siteName('en')}` });
     expect(meta(parts, 'name', 'description')).toBe('A short description.');
     expect(parts.links).toContainEqual({ rel: 'canonical', href: 'https://example.test/en/about' });
   });
 
   it('does not repeat the site name on the home page', () => {
-    const parts = seo({ ...base, path: '', title: 'Example Company: consulting' }, env);
-    expect(parts.meta[0]).toEqual({ title: 'Example Company: consulting' });
+    const parts = seo({ ...base, path: '', title: `${siteName('en')}: consulting` }, env);
+    expect(parts.meta[0]).toEqual({ title: `${siteName('en')}: consulting` });
     expect(parts.links).toContainEqual({ rel: 'canonical', href: 'https://example.test/en' });
   });
 
@@ -45,9 +46,9 @@ describe('seo()', () => {
 
   it('uses an absolute share image with its size, and the big card', () => {
     const parts = seo(base, env);
-    expect(meta(parts, 'property', 'og:image')).toBe('https://example.test/og-default.png');
-    expect(meta(parts, 'property', 'og:image:width')).toBe('1200');
-    expect(meta(parts, 'property', 'og:image:height')).toBe('630');
+    expect(meta(parts, 'property', 'og:image')).toBe(`https://example.test${SITE.ogImage.path}`);
+    expect(meta(parts, 'property', 'og:image:width')).toBe(String(SITE.ogImage.width));
+    expect(meta(parts, 'property', 'og:image:height')).toBe(String(SITE.ogImage.height));
     expect(meta(parts, 'name', 'twitter:card')).toBe('summary_large_image');
   });
 

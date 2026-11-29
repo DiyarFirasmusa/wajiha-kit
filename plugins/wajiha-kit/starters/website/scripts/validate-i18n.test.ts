@@ -28,8 +28,8 @@ function project(extra: Files = {}, overrides: Files = {}): string {
   const files: Files = {
     'src/shared/lib/i18n/resources.ts': GOOD_RESOURCES,
     'src/shared/lib/i18n/i18next.d.ts': typesFor(
-      '@/shared/locales/ar.json',
-      '@/features/a/locales/ar.json',
+      `@/shared/locales/${DEFAULT_LOCALE}.json`,
+      `@/features/a/locales/${DEFAULT_LOCALE}.json`,
     ),
     ...bundle('src/shared/locales', { nav: { home: 'الرئيسية' } }, { nav: { home: 'Home' } }),
     ...bundle('src/features/a/locales', { page: { title: 'عنوان' } }, { page: { title: 'Title' } }),
@@ -70,7 +70,7 @@ describe('validate-i18n', () => {
     });
     const { status, output } = run(root);
     expect(status).toBe(1);
-    expect(output).toContain('does not list src/features/b/locales/ar.json');
+    expect(output).toContain(`does not list src/features/b/locales/${DEFAULT_LOCALE}.json`);
   });
 
   it('fails when resources.ts stops loading bundles by the glob', () => {
@@ -86,9 +86,9 @@ describe('validate-i18n', () => {
       project({
         ...bundle('src/features/b/locales', { page: { other: 'ا' } }, { page: { other: 'a' } }),
         'src/shared/lib/i18n/i18next.d.ts': typesFor(
-          '@/shared/locales/ar.json',
-          '@/features/a/locales/ar.json',
-          '@/features/b/locales/ar.json',
+          `@/shared/locales/${DEFAULT_LOCALE}.json`,
+          `@/features/a/locales/${DEFAULT_LOCALE}.json`,
+          `@/features/b/locales/${DEFAULT_LOCALE}.json`,
         ),
       }),
     );
