@@ -3,6 +3,31 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.18.0
+Fixes from rebuilding the kit's own website on the website foundation (40 findings; the ones below are in the plugin).
+
+- **The first commit works on Windows.** lint-staged now runs each command on chunks of 30 files
+  (`.lintstagedrc.mjs`), so committing a freshly copied foundation no longer fails with "The command line is too long".
+- **English first needs no test edit.** The foundation's tests read the default language, the site name and the share
+  image from the registry and `SITE`; the e2e specs too (root redirect, share image path). Languages are compared
+  without plural suffixes, so English no longer has to carry Arabic's six forms. The internal-link check accepts a
+  `#hash`.
+- **Checks read only the project.** `check:tooling` lists files through git (tracked plus untracked, not ignored), so
+  build-time data in an ignored folder is not read as docs. `npm run fmt` skips `brand/` and `design/`.
+  `check:bundle` says which page to remove from its list when a page answers 404.
+- **Rules match the lint.** Scroll regions may be a focusable `<pre>` or named `<section>` (oxlint allows `tabIndex`
+  there); the accessibility rule recommends `<output>` instead of `role="status"`; `<Trans>` links use a small
+  component; the React rule names `set-state-in-effect` and `exhaustive-effect-dependencies`; only i18next's function
+  may be called `t`.
+- **Website foundation additions.** `menu: false` on a `NAV` entry keeps a page out of the header and footer (`MENU`)
+  while it keeps its head and sitemap entry; jsdom stubs for `ResizeObserver`, `IntersectionObserver`, `scrollTo` and
+  `scrollIntoView`; a unit test of every token text/surface pair in light and dark; `check:css` also catches
+  `translateX`, `transform-origin` left/right and sideways gradients (fullstack too).
+- **Recipes:** a site with no form, content fetched at build time, area stylesheets in `@layer components`, per-item
+  values under the strict CSP, a shared `hooks/` folder, writing a route file while `npm run dev` runs. Setup tells the
+  user to update the "Arabic is the default" lines when English is first, and that the kit's rules load only when
+  Claude Code opens the project folder.
+
 ## 1.17.2
 Setup reads an OpenAPI link reliably.
 
