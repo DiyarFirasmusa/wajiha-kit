@@ -1,14 +1,7 @@
 /* THE HOME PAGE AFTER THE CENTRED EXPERIMENT (2026-11-28): the owner kept the two-sided layout, so this file now only
-   carries what was added on top of it - the pill over the opening title, the two cards beside the opening chat, the
+   carries what was added on top of it - the two cards beside the opening chat, the
    build window alone in its panel (its words are gone), the folded advice under the start window, orange only on
    buttons, and Claude "thinking" before it asks to run the install. Loaded last, from Home.astro. */
-
-main.home .hero .eyebrow {
-  padding: 0.35rem 0.85rem 0.35rem 0.6rem;
-  border: 1px solid rgb(241 237 231 / 0.12);
-  border-radius: 999px;
-  background: rgb(20 20 19 / 0.7);
-}
 
 main.home .hero-side {
   position: relative;
@@ -133,17 +126,6 @@ main.home .hero-side {
   }
 }
 
-@media (max-width: 600px) {
-  main.home .hero .eyebrow {
-    padding: 0.3rem 0.75rem 0.3rem 0.5rem;
-    font-size: 0.75rem;
-  }
-
-  main.home .hero .eyebrow svg {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-  }
-}
 
 .start-unknown {
   inline-size: min(100%, 56rem);
