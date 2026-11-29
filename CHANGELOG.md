@@ -3,6 +3,18 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.17.2
+Setup reads an OpenAPI link reliably.
+
+- **An OpenAPI link goes straight into `docs/api/openapi.json`.** A real run first downloaded it to a temp folder, was
+  refused there, and then wrote a guessed spec from the project description. Now the download lands in the project, and
+  when a link or a file the user gave can't be read, setup stops and asks for it: it never builds screens on a guessed
+  backend. A draft spec is only for a user who said there is none yet.
+- The mappings for removing the demo words stay out of `.claude/`, which the kit's guard protects.
+- Proven end to end: a dashboard with its OpenAPI given as a link and its design as two images, and a website with its
+  design as an image and a font that doesn't exist, both pass every check (`scripts/setup-eval/`: `dashboard-gym`,
+  `website-florist`).
+
 ## 1.17.1
 Windows fixes found by running the full hook test suite there.
 
