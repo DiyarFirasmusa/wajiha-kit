@@ -111,6 +111,12 @@ const pkg = [
                 <p class="fd-foot is-env"><b>●</b> .env <small dir={locale === 'ar' ? 'rtl' : 'ltr'}>{locale === 'ar' ? 'في .gitignore، لا يُرفع' : 'in .gitignore, never committed'}</small></p>
               </div>
             )}
+            {i === 3 && (
+              <ul class="fd-mini">
+                <li><i aria-hidden="true">◆</i><code dir="ltr">npm audit</code><small>{locale === 'ar' ? 'يكشف الحزم الخطيرة المعروفة' : 'flags known high-risk packages'}</small></li>
+                <li><i aria-hidden="true">◆</i><span>{locale === 'ar' ? 'من يرى ماذا' : 'Who sees what'}</span><small>{locale === 'ar' ? 'الصفحات والأزرار حسب الدور' : 'pages and buttons by role'}</small></li>
+              </ul>
+            )}
           </article>
         ))
       }
