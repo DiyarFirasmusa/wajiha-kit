@@ -595,7 +595,8 @@ fi
 # A jq that can read input but can't build the deny JSON: hook_deny falls back to exit 2 + stderr.
 BROKEN_JQ="$WORK/broken-jq-bin"
 mkdir -p "$BROKEN_JQ"
-printf '#!/bin/bash\n[ "$1" = -n ] && exit 127\nexec %q "$@"\n' "$(type -P jq)" >"$BROKEN_JQ/jq"
+# Fails whenever it is asked to build JSON (-n anywhere: on Windows jq-compat puts -b first).
+printf '#!/bin/bash\nfor a; do [ "$a" = -n ] && exit 127; done\nexec %q "$@"\n' "$(type -P jq)" >"$BROKEN_JQ/jq"
 chmod +x "$BROKEN_JQ/jq"
 export CLAUDE_PROJECT_DIR="$FEATURE"
 run_hook_with_path "$BROKEN_JQ:$PATH" guard-paths.sh "$(jq -n --arg f "$FEATURE/.env" '{tool_name: "Read", tool_input: {file_path: $f}}')"
