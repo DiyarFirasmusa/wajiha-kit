@@ -1,8 +1,7 @@
 ---
-// "A foundation you can keep building on", said as what you gain (owner, 2026-11-29: the visitor should see the good
-// thing offered). A switch on top - without the kit / with the kit - flips all four cards (sides.ts): each card keeps
-// its plain promise and two lines, and shows that side's outcome and proof. hub.ts lights the cards one by one;
-// pointing at one holds it. The facts come from the verified starters (content/home9/foundation.ts).
+// "A foundation you can keep building on": the kit's six main strengths, said plainly (owner, 2026-11-29: show what
+// Wajiha Kit gives, the points to promote). Each card: number, a plain promise, two lines, a short highlight, and the
+// proof underneath in the consoles' code look. hub.ts lights the cards one by one; pointing at one holds it.
 import '../../styles/home9/foundation-gains.css'
 import SectionMark from './SectionMark.astro'
 import { foundation as f } from '../../content/home9/foundation.ts'
@@ -16,24 +15,14 @@ interface Props {
 
 const { locale, n, of } = Astro.props
 const ar = locale === 'ar'
-// Each card's proof, as it looks without the kit and with it: [text, mark, tone] per line.
-const proofs: { bad: [string, string][]; good: [string, string][] }[] = [
-  {
-    bad: [['react 16 · moment · jquery', ''], [ar ? 'مكتبات قديمة' : 'outdated packages', '✕ 5']],
-    good: [['react · typescript · router', ''], ['query · zod · tailwind', '✓ 9']],
-  },
-  {
-    bad: [['src/', ''], ['  page2-final.tsx · utils2.ts …', ''], [ar ? 'ملفات في مجلد واحد' : 'files in one folder', '✕ 214']],
-    good: [['features/', ''], ['  orders/   pages · api · tests', ''], ['  returns/  ' + (ar ? 'نفس الترتيب' : 'same layout'), '✓']],
-  },
-  {
-    bad: [['$ —', ''], ['test', '✕ 0/0'], [ar ? 'الخطأ وجده العميل' : 'the customer found the error', '✕']],
-    good: [['$ npm run check', ''], ['typecheck ✓  lint ✓  i18n ✓', ''], ['test', '✓ 38/38']],
-  },
-  {
-    bad: [['.env', ar ? '✕ مرفوع' : '✕ committed'], ['Content-Security-Policy', '✕'], ['roles', ar ? '✕ لا يوجد' : '✕ none']],
-    good: [['.env', ar ? '✓ لا يُرفع' : '✓ never committed'], ['Content-Security-Policy', '✓'], ['roles', ar ? 'مدير · موظف ✓' : 'manager · staff ✓']],
-  },
+// Each card's proof: [text, mark] per line.
+const proofs: [string, string][][] = [
+  [['react · typescript · router', ''], ['query · zod · tailwind', '✓ 9']],
+  [['features/', ''], ['  orders/   pages · api · tests', ''], ['  returns/  ' + (ar ? 'نفس الترتيب' : 'same layout'), '✓']],
+  [['$ npm run check', ''], ['typecheck ✓  lint ✓  i18n ✓', ''], ['test', '✓ 38/38']],
+  [['messages/ ar.json · en.json', '✓'], ['dir="rtl"', '✓'], ['i18n-rtl-reviewer', '✓']],
+  [['ui-designer · frontend-reviewer', ''], ['test-engineer · qa-engineer', ''], ['+ 10 ' + (ar ? 'غيرهم' : 'more'), '14']],
+  [['Content-Security-Policy', '✓'], ['.env', ar ? '✓ لا يُرفع' : '✓ never committed'], ['roles', ar ? 'مدير · موظف ✓' : 'manager · staff ✓']],
 ]
 ---
 
@@ -44,42 +33,26 @@ const proofs: { bad: [string, string][]; good: [string, string][] }[] = [
     <p>{f.lead[locale]}</p>
   </div>
 
-  <div class="column fg-wrap" data-sides data-side="good">
-    <div class="fg-switch" role="group" aria-label={ar ? 'قارن' : 'Compare'}>
-      <button type="button" data-side-to="bad" aria-pressed="false"><i aria-hidden="true">✕</i>{ar ? 'بدون واجهة' : 'Without the kit'}</button>
-      <button type="button" data-side-to="good" aria-pressed="true"><i aria-hidden="true">✓</i>{ar ? 'مع واجهة' : 'With the kit'}</button>
-      <span class="fg-thumb" aria-hidden="true"></span>
-    </div>
-    <div class="fg" data-hub data-alive data-aim="hub">
-      {
-        f.gains.map(({ name, text, bad, good }, i) => (
-          <article class="fg-card" data-n={i + 1} tabindex="0" data-tilt>
-            <p class="fg-top">
-              <b class="fg-num" dir="ltr">{i + 1}</b>
-              <span class="fg-state is-bad">{ar ? 'بدون واجهة' : 'Without the kit'}</span>
-              <span class="fg-state is-good">{ar ? 'مع واجهة' : 'With the kit'}</span>
-            </p>
-            <h3>{name[locale]}</h3>
-            <p class="fg-text">{text[locale]}</p>
-            <div class="fg-outcome">
-              <p class="is-bad"><i aria-hidden="true">✕</i>{bad[locale]}</p>
-              <p class="is-good"><i aria-hidden="true">✓</i>{good[locale]}</p>
-            </div>
-            <div class="fg-proof" dir="ltr" aria-hidden="true">
-              {(['bad', 'good'] as const).map((side) => (
-                <div class:list={['fg-lines', `is-${side}`]}>
-                  {proofs[i]![side].map(([line, mark], k) => (
-                    <p style={`--k:${k}`}>
-                      <span>{line}</span>
-                      {mark && <b>{mark}</b>}
-                    </p>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </article>
-        ))
-      }
-    </div>
+  <div class="column fg" data-hub data-alive data-aim="hub">
+    {
+      f.gains.map(({ name, text, tag }, i) => (
+        <article class="fg-card" data-n={i + 1} tabindex="0" data-tilt>
+          <p class="fg-top">
+            <b class="fg-num" dir="ltr">{i + 1}</b>
+            <span class="fg-tag">{tag[locale]}</span>
+          </p>
+          <h3>{name[locale]}</h3>
+          <p class="fg-text">{text[locale]}</p>
+          <div class="fg-proof" dir="ltr" aria-hidden="true">
+            {proofs[i]!.map(([line, mark], k) => (
+              <p style={`--k:${k}`}>
+                <span>{line}</span>
+                {mark && <b>{mark}</b>}
+              </p>
+            ))}
+          </div>
+        </article>
+      ))
+    }
   </div>
 </section>

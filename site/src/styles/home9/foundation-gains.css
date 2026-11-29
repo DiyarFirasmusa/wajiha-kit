@@ -1,122 +1,38 @@
-/* THE FOUNDATION, SAID AS WHAT YOU GAIN (2026-11-29, owner: the visitor should see the good thing offered; then: develop
-   it). A switch on top - without the kit / with the kit - flips the four cards (sides.ts sets data-side on .fg-wrap):
-   without, a card turns red and shows what goes wrong and its broken proof; with, it turns turquoise and shows the
-   outcome and the real proof. hub.ts sets data-on on .fg: the lit card rises. */
+/* THE KIT'S MAIN STRENGTHS (2026-11-29, owner: show what Wajiha Kit gives, the points to promote). Six cards, three to
+   a row: number and a short highlight, a plain promise, two lines, and the proof at the foot in the consoles' code
+   look. hub.ts sets data-on on .fg: the lit card rises, its highlight fills and its proof lines come in. */
 .home > section.fg-section {
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
 }
 
-.fg-wrap {
+.fg {
   display: grid;
-  justify-items: center;
-  gap: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
   margin-block-start: 2rem;
 }
 
-/* ---------- The switch ---------- */
-.fg-switch {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 0.3rem;
-  border: 1px solid rgb(241 237 231 / 0.12);
-  border-radius: 999px;
-  background: rgb(20 20 19 / 0.92);
-}
-
-.fg-switch button {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-block-size: 2.6rem;
-  padding-inline: 1.3rem;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--muted);
-  font: 600 0.9375rem var(--type, system-ui);
-  cursor: pointer;
-  transition: color 0.35s;
-}
-
-.fg-switch button i {
-  font-style: normal;
-}
-
-.fg-thumb {
-  position: absolute;
-  inset-block: 0.3rem;
-  inset-inline-start: 0.3rem;
-  inline-size: calc(50% - 0.3rem);
-  border-radius: 999px;
-  transition:
-    translate 0.45s cubic-bezier(0.3, 1.2, 0.4, 1),
-    background-color 0.35s,
-    box-shadow 0.35s;
-}
-
-.fg-wrap[data-side='bad'] .fg-thumb {
-  background: rgb(229 83 75 / 0.16);
-  box-shadow: inset 0 0 0 1px rgb(229 83 75 / 0.5);
-}
-
-.fg-wrap[data-side='good'] .fg-thumb {
-  translate: 100% 0;
-  background: rgb(25 171 171 / 0.16);
-  box-shadow: inset 0 0 0 1px rgb(25 171 171 / 0.55);
-}
-
-[dir='rtl'] .fg-wrap[data-side='good'] .fg-thumb {
-  translate: -100% 0;
-}
-
-.fg-wrap[data-side='bad'] [data-side-to='bad'] {
-  color: #f08a83;
-}
-
-.fg-wrap[data-side='good'] [data-side-to='good'] {
-  color: #5fd0d0;
-}
-
-.fg-switch button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* ---------- The cards ---------- */
-.fg {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  inline-size: 100%;
-}
-
 .fg-card {
-  --tone: 25 171 171;
   position: relative;
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: auto auto 1fr auto;
   gap: 0.75rem;
-  padding: 1.25rem;
-  border: 1px solid rgb(var(--tone) / 0.22);
+  padding: 1.35rem;
+  border: 1px solid rgb(241 237 231 / 0.1);
   border-radius: 1rem;
   background:
-    radial-gradient(120% 60% at 50% 0%, rgb(var(--tone) / 0.07), transparent 70%),
+    radial-gradient(120% 60% at 50% 0%, rgb(25 171 171 / 0.05), transparent 70%),
     rgb(20 20 19 / 0.94);
   outline: none;
   transition:
-    border-color 0.45s,
-    background 0.45s,
+    border-color 0.4s,
     translate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.2),
-    box-shadow 0.45s,
+    box-shadow 0.4s,
     opacity 0.35s;
 }
 
-.fg-wrap[data-side='bad'] .fg-card {
-  --tone: 229 83 75;
+.fg-card:hover {
+  border-color: rgb(241 237 231 / 0.25);
 }
 
 .fg-card:focus-visible {
@@ -128,6 +44,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   margin: 0;
 }
 
@@ -137,27 +54,30 @@
   inline-size: 1.9rem;
   block-size: 1.9rem;
   border-radius: 0.55rem;
-  background: rgb(var(--tone) / 0.14);
-  color: rgb(var(--tone));
+  background: rgb(25 171 171 / 0.12);
+  color: #5fd0d0;
   font: 700 0.875rem / 1 var(--code, ui-monospace, monospace);
   transition:
-    background-color 0.45s,
-    color 0.45s;
+    background-color 0.4s,
+    color 0.4s;
 }
 
-.fg-state {
-  padding: 0.2rem 0.6rem;
+.fg-tag {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid rgb(25 171 171 / 0.3);
   border-radius: 999px;
-  background: rgb(var(--tone) / 0.12);
-  color: rgb(var(--tone));
-  font-size: 0.72rem;
+  color: #5fd0d0;
+  font-size: 0.75rem;
   font-weight: 700;
+  transition:
+    background-color 0.4s,
+    color 0.4s;
 }
 
 .fg-card h3 {
   margin: 0;
   color: #fff;
-  font-size: clamp(1.125rem, 0.95rem + 0.4vw, 1.3rem);
+  font-size: clamp(1.15rem, 0.95rem + 0.45vw, 1.35rem);
   line-height: 1.35;
 }
 
@@ -165,64 +85,21 @@
   margin: 0;
   color: var(--muted);
   font-size: 0.9375rem;
-  line-height: 1.7;
-}
-
-.fg-outcome {
-  display: grid;
-}
-
-.fg-outcome p {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  margin: 0;
-  padding: 0.65rem 0.75rem;
-  border-radius: 0.65rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.55;
-  transition:
-    opacity 0.35s,
-    translate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.2);
-}
-
-.fg-outcome i {
-  flex: none;
-  font-style: normal;
-}
-
-.fg-outcome .is-bad {
-  background: rgb(229 83 75 / 0.1);
-  color: #f08a83;
-}
-
-.fg-outcome .is-good {
-  background: rgb(25 171 171 / 0.1);
-  color: #7fdcdc;
+  line-height: 1.75;
 }
 
 .fg-proof {
   display: grid;
   padding: 0.65rem 0.8rem;
-  border: 1px solid rgb(var(--tone) / 0.16);
+  border: 1px solid rgb(241 237 231 / 0.06);
   border-radius: 0.65rem;
   background: #0b0b0a;
   color: #96938d;
   font: 0.72rem / 1.8 var(--code, ui-monospace, monospace);
   text-align: left;
-  transition: border-color 0.45s;
 }
 
-.fg-lines {
-  grid-area: 1 / 1;
-  display: grid;
-  align-content: start;
-  transition: opacity 0.35s;
-}
-
-.fg-lines p {
+.fg-proof p {
   display: flex;
   justify-content: space-between;
   gap: 0.6rem;
@@ -230,64 +107,41 @@
   white-space: pre;
 }
 
-.fg-lines p span {
+.fg-proof p span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.fg-lines b {
-  font-weight: 600;
-}
-
-.fg-lines.is-bad b {
-  color: #f08a83;
-}
-
-.fg-lines.is-good b {
+.fg-proof b {
   color: #5fd0d0;
-}
-
-/* One side at a time. */
-.fg-wrap[data-side='good'] :is(.fg-state.is-bad, .fg-outcome .is-bad, .fg-lines.is-bad),
-.fg-wrap[data-side='bad'] :is(.fg-state.is-good, .fg-outcome .is-good, .fg-lines.is-good) {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.fg-wrap[data-side='good'] .fg-outcome .is-bad,
-.fg-wrap[data-side='bad'] .fg-outcome .is-good {
-  translate: 0 6px;
-}
-
-.fg-state {
-  transition: opacity 0.35s;
-}
-
-.fg-top {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-}
-
-.fg-top .fg-state {
-  grid-row: 1;
-  grid-column: 2;
-  justify-self: end;
+  font-weight: 600;
 }
 
 /* The lit card: the walk passes it, or the hand is on it. */
 .fg[data-on] .fg-card {
-  opacity: 0.78;
+  opacity: 0.8;
 }
 
 .fg[data-on='1'] .fg-card[data-n='1'],
 .fg[data-on='2'] .fg-card[data-n='2'],
 .fg[data-on='3'] .fg-card[data-n='3'],
-.fg[data-on='4'] .fg-card[data-n='4'] {
-  border-color: rgb(var(--tone) / 0.55);
-  box-shadow: 0 24px 50px -30px rgb(var(--tone) / 0.5);
+.fg[data-on='4'] .fg-card[data-n='4'],
+.fg[data-on='5'] .fg-card[data-n='5'],
+.fg[data-on='6'] .fg-card[data-n='6'] {
+  border-color: rgb(25 171 171 / 0.5);
+  box-shadow: 0 24px 50px -30px rgb(25 171 171 / 0.5);
   opacity: 1;
   translate: 0 -4px;
+}
+
+.fg[data-on='1'] .fg-card[data-n='1'] :is(.fg-num, .fg-tag),
+.fg[data-on='2'] .fg-card[data-n='2'] :is(.fg-num, .fg-tag),
+.fg[data-on='3'] .fg-card[data-n='3'] :is(.fg-num, .fg-tag),
+.fg[data-on='4'] .fg-card[data-n='4'] :is(.fg-num, .fg-tag),
+.fg[data-on='5'] .fg-card[data-n='5'] :is(.fg-num, .fg-tag),
+.fg[data-on='6'] .fg-card[data-n='6'] :is(.fg-num, .fg-tag) {
+  background: #19abab;
+  color: #062a2a;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -296,15 +150,23 @@
   }
 
   .fg .fg-card:nth-child(2) {
-    animation-delay: 0.1s;
+    animation-delay: 0.08s;
   }
 
   .fg .fg-card:nth-child(3) {
-    animation-delay: 0.2s;
+    animation-delay: 0.16s;
   }
 
   .fg .fg-card:nth-child(4) {
-    animation-delay: 0.3s;
+    animation-delay: 0.24s;
+  }
+
+  .fg .fg-card:nth-child(5) {
+    animation-delay: 0.32s;
+  }
+
+  .fg .fg-card:nth-child(6) {
+    animation-delay: 0.4s;
   }
 
   @keyframes fg-in {
@@ -314,9 +176,12 @@
     }
   }
 
-  /* The proof lines of the shown side come in one after another each time the side changes. */
-  .fg-wrap[data-side='bad'] .fg-lines.is-bad p,
-  .fg-wrap[data-side='good'] .fg-lines.is-good p {
+  .fg[data-on='1'] .fg-card[data-n='1'] .fg-proof p,
+  .fg[data-on='2'] .fg-card[data-n='2'] .fg-proof p,
+  .fg[data-on='3'] .fg-card[data-n='3'] .fg-proof p,
+  .fg[data-on='4'] .fg-card[data-n='4'] .fg-proof p,
+  .fg[data-on='5'] .fg-card[data-n='5'] .fg-proof p,
+  .fg[data-on='6'] .fg-card[data-n='6'] .fg-proof p {
     animation: fg-line 0.45s ease both;
     animation-delay: calc(var(--k, 0) * 0.12s + 0.1s);
   }
@@ -327,23 +192,9 @@
       translate: -6px 0;
     }
   }
-
-  .fg-wrap[data-side='bad'] .fg-num {
-    animation: fg-shake 0.4s ease;
-  }
-
-  @keyframes fg-shake {
-    25% {
-      translate: -2px 0;
-    }
-
-    75% {
-      translate: 2px 0;
-    }
-  }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1000px) {
   .fg {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

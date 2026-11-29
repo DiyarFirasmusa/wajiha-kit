@@ -9,35 +9,41 @@ export const foundation = {
   label: t('Foundation', 'الأساس'),
   title: t('A foundation you can keep building on', 'أساس تبني عليه لسنوات'),
   lead: t(
-    'The work that takes weeks before a project can start - the tools, the layout, the checks and the protection. Wajiha Kit sets it up for you from the first minute.',
-    'العمل الذي يأخذ أسابيع قبل أن يبدأ مشروعك: الأدوات والترتيب والفحوص والحماية. واجهة تجهزه لك من أول دقيقة.',
+    'What takes weeks of work before any project can start comes ready with Wajiha Kit from the first minute.',
+    'ما يأخذ أسابيع من العمل قبل أن يبدأ أي مشروع، تجده جاهزا مع واجهة من أول دقيقة.',
   ),
-  // What you gain, said plainly (owner, 2026-11-29: the visitor should see the good thing offered), each with the
-  // difference without and with the kit, and the technical proof underneath, small.
+  // The kit's main strengths, said plainly (owner, 2026-11-29: show Wajiha's features, the points to promote - not a
+  // without/with). Each with a short highlight and the proof underneath, small.
   gains: [
     {
       name: t('Your project does not age', 'مشروعك لا يتقادم'),
-      text: t('It starts on the tools teams choose today, so you do not rebuild it in a year.', 'يبدأ بأحدث الأدوات التي تختارها الفرق اليوم، فلا تحتاج إلى إعادة بنائه بعد سنة.'),
-      bad: t('You start on old tools and must replace them later', 'تبدأ بأدوات قديمة وتضطر إلى تغييرها لاحقا'),
-      good: t('Current versions, already set up together', 'أحدث الإصدارات، مضبوطة معا'),
+      text: t('It starts on the tools teams choose today, set up to work together, so you do not rebuild it in a year.', 'يبدأ بأحدث الأدوات التي تختارها الفرق اليوم، مضبوطة لتعمل معا، فلا تحتاج إلى إعادة بنائه بعد سنة.'),
+      tag: t('9 current tools', '9 أدوات حديثة'),
     },
     {
       name: t('You find anything in seconds', 'تجد كل شيء في ثوان'),
-      text: t('Each feature in its own folder - its pages, data and tests together. You or any developer can read it at a glance.', 'كل ميزة في مجلدها: صفحاتها وبياناتها واختباراتها معا. تفهمه أنت أو أي مطور من النظرة الأولى.'),
-      bad: t('Scattered files, and every edit breaks something elsewhere', 'ملفات متفرقة، وكل تعديل يكسر مكانا آخر'),
-      good: t('Each feature in its place, and new ones built the same way', 'كل ميزة في مكانها، والجديدة تُبنى بالطريقة نفسها'),
+      text: t('Each feature in its own folder with its pages, data and tests, and every new one built the same way.', 'كل ميزة في مجلدها مع صفحاتها وبياناتها واختباراتها، وكل ميزة جديدة تُبنى بالطريقة نفسها.'),
+      tag: t('one folder per feature', 'مجلد لكل ميزة'),
     },
     {
-      name: t('Nothing breaks without you knowing', 'لا ينكسر شيء دون أن تعرف'),
-      text: t('With every change Claude checks the errors, the tests and both languages, before the version reaches you.', 'مع كل تغيير يفحص Claude الأخطاء والاختبارات واللغتين، قبل أن تصلك النسخة.'),
-      bad: t('You find the error after your customer sees it', 'تكتشف الخطأ بعد أن يراه عميلك'),
-      good: t('The error is caught before you see it', 'يُكتشف الخطأ قبل أن تراه أنت'),
+      name: t('Checked with every change', 'يُفحص مع كل تغيير'),
+      text: t('Claude checks the errors, the tests and both languages before the version reaches you.', 'يفحص Claude الأخطاء والاختبارات واللغتين قبل أن تصلك النسخة.'),
+      tag: t('before you see it', 'قبل أن تراه'),
     },
     {
-      name: t('Your data and keys are protected', 'بياناتك ومفاتيحك محمية'),
+      name: t('Arabic and English from day one', 'عربي وإنجليزي من أول يوم'),
+      text: t('Both languages and right-to-left layout are built in, with a reviewer that checks words, direction, numbers and dates.', 'اللغتان والكتابة من اليمين إلى اليسار جاهزة، ومعها مراجع يفحص الكلمات والاتجاه والأرقام والتواريخ.'),
+      tag: t('RTL included', 'من اليمين إلى اليسار'),
+    },
+    {
+      name: t('A team of fourteen specialists', 'فريق من أربعة عشر مختصا'),
+      text: t('A designer, a code reviewer, a tester, a security reviewer and more. Claude calls the right one for each job.', 'مصمم ومراجع كود ومهندس اختبارات ومراجع أمان وغيرهم. يستدعي Claude المناسب لكل مهمة.'),
+      tag: t('14 agents', '14 مختصا'),
+    },
+    {
+      name: t('Safe from day one', 'آمن من أول يوم'),
       text: t('Page protections come ready, secret keys are never committed, and each person sees only what is theirs.', 'حمايات الصفحات جاهزة، والمفاتيح السرية لا تُرفع، وكل شخص يرى ما يخصه فقط.'),
-      bad: t('A secret key committed by mistake, or staff seeing the manager’s page', 'مفتاح سري يُرفع بالخطأ، أو موظف يرى صفحة المدير'),
-      good: t('Keys kept safe, and access by role', 'المفاتيح محمية، والصلاحيات حسب الدور'),
+      tag: t('keys and roles', 'المفاتيح والصلاحيات'),
     },
   ],
   tabs: [
