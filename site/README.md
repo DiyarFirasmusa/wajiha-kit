@@ -84,8 +84,8 @@ The house look, kept the same in every part:
 - **Alive only on screen.** Loops start when their part is seen (`data-alive`), and nothing moves for a visitor who
   asked for less motion.
 - **Floating cards only on a console's edge**, never over the conversation or the words.
-- The ground is the grid of lines with two slow lights in the kit's colours (`home9/docs-space.css`, `html::before`);
-  the pointer lights the grid around it (`body::before`, `client/pointer.ts`).
+- The ground is a plain grid of lines with no coloured light behind it; the pointer lights the grid around it
+  (`body::before`, `client/pointer.ts`).
 - The header lifts into a floating bar once the page moves, and the footer is a console window
   (`src/styles/chrome-console.css`, imported by `Header.astro` and `SiteFooter.astro`).
 

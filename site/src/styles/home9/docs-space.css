@@ -2170,37 +2170,3 @@ body:has(main.doc)::after {
 body:has(main.doc)::after {
   opacity: 0.35;
 }
-
-/* ---------- THE GROUND, MATCHED TO THE CONSOLES (2026-11-29, owner: a background that fits the design) ----------
-   The grid of lines stays (owner: the lines were nicer than dots); behind it, two soft lights in the kit's own colours
-   - orange high on one side, turquoise low on the other - drift very slowly. Both stay put while the page moves. */
-/* The two lights sit on their own layer (html::before): body::before is the layer that lights the grid around the
-   pointer (plain.css, pointer.ts). */
-html::before {
-  content: '';
-  position: fixed;
-  inset: -10%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(44rem 32rem at 82% 14%, rgb(217 119 87 / 0.17), transparent 70%),
-    radial-gradient(50rem 36rem at 12% 86%, rgb(25 171 171 / 0.15), transparent 70%),
-    radial-gradient(60rem 30rem at 50% -10%, rgb(241 237 231 / 0.05), transparent 70%);
-  will-change: transform;
-}
-
-html[dir='rtl']::before {
-  scale: -1 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html::before {
-    animation: ground-drift 40s ease-in-out infinite alternate;
-  }
-
-  @keyframes ground-drift {
-    to {
-      translate: -4% 3%;
-    }
-  }
-}
