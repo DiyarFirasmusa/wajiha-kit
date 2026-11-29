@@ -371,3 +371,74 @@
     border-radius: 1.75rem;
   }
 }
+
+/* TWO SIDES (2026-11-28, owner liked the hub but wanted it on one side, design A): the title and words stand on the
+   reading side like the other parts, and the console with the mark and its four cards fills the other side. */
+@media (min-width: 1100px) {
+  .home > section.foundation {
+    display: grid;
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 3.5vw, 3.5rem);
+    align-items: center;
+    max-inline-size: 92rem;
+    margin-inline: auto;
+    padding-inline: var(--edge);
+  }
+
+  .foundation > .column {
+    inline-size: auto;
+    max-inline-size: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .foundation .fd-head {
+    justify-items: start;
+    margin: 0;
+    text-align: start;
+  }
+
+  .foundation .fd-head .eyebrow {
+    justify-content: flex-start;
+  }
+
+  .foundation .fd-lead {
+    max-inline-size: 19rem;
+  }
+
+  .foundation .fd-head h2 {
+    font-size: clamp(1.875rem, 1rem + 1.6vw, 2.6rem);
+  }
+
+  .foundation .fd-console .fd-hub {
+    inline-size: 100%;
+    max-inline-size: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .foundation .fd-oks {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .foundation .fd-hub {
+    --gap: clamp(1.75rem, 3vw, 2.75rem);
+    grid-template-columns: minmax(0, 1fr) 9.5rem minmax(0, 1fr);
+    row-gap: 1rem;
+  }
+
+  .foundation .fd-mark {
+    inline-size: 9.5rem;
+    block-size: 9.5rem;
+    padding: 2rem;
+    border-radius: 1.75rem;
+  }
+
+  .foundation .fd-card {
+    padding: 0.95rem 1.05rem 1.05rem;
+  }
+
+  .foundation .fd-card-head strong {
+    font-size: 1rem;
+  }
+}
