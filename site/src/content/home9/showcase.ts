@@ -202,6 +202,10 @@ export const compare = {
     colTotal: t('Total', 'المبلغ'),
     week: t('Orders this week', 'طلبات هذا الأسبوع'),
     owner: t('Layla · manager', 'ليلى · مديرة'),
+    aloneSub: t('no kit', 'بدون الإضافة'),
+    withSub: t('the kit checked it', 'الإضافة فحصته'),
+    claudeSays: t('Done! Your dashboard is ready ✓', 'تم! لوحتك جاهزة ✓'),
+    checked: t('Checked by Wajiha Kit', 'فحصته واجهة'),
     chartError: 'TypeError: cannot read properties of undefined (reading "map")',
     results: [
       t('Claude looks for mistakes before you see the project', 'يبحث Claude عن الأخطاء قبل أن ترى المشروع'),

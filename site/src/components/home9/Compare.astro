@@ -70,7 +70,7 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
                 <span class="dash-bars">{[42, 58, 50, 74, 66, 88, 96].map((h) => <i style={`--h:${h}%`}></i>)}</span>
               </div>
             </div>
-            <p class="dash-toast">✓ {w.saved[locale]}</p>
+            <p class="dash-toast"><svg class="ba-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>{w.checked[locale]} · <span dir="ltr">0 errors · 38/38</span></p>
           </div>
         </div>
       </div>
@@ -95,6 +95,7 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
               <span><b>undefined</b></span>
               <span><b>0%</b>{w.statDone[locale]}</span>
             </div>
+            <p class="dash-says"><i aria-hidden="true">✻</i>Claude: {w.claudeSays[locale]}</p>
             <div class="dash-panels">
               <div class="dash-table">
                 <p class="dash-head" dir="ltr">
@@ -119,8 +120,14 @@ const rows = [w.row1, w.row2, w.row3, w.row4]
         </div>
       </div>
 
-      <span class="ba-tag is-bad"><span aria-hidden="true">✕ </span>{compare.without[locale]}</span>
-      <span class="ba-tag is-good"><span aria-hidden="true">✓ </span>{compare.with[locale]}</span>
+      <span class="ba-tag is-bad">
+        <i class="ba-spark" aria-hidden="true">✻</i>
+        <span class="ba-tag-words"><b>{compare.without[locale]}</b><small>{w.aloneSub[locale]}</small></span>
+      </span>
+      <span class="ba-tag is-good">
+        <svg class="ba-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="12" rx="4" fill="#f1ede7" /><rect x="5" y="21" width="36" height="20" rx="4" fill="#d97757" /><rect x="45" y="21" width="14" height="38" rx="4" fill="#19abab" /><rect x="5" y="45" width="36" height="14" rx="4" fill="#f1ede7" /></svg>
+        <span class="ba-tag-words"><b>{compare.with[locale]}</b><small>{w.withSub[locale]}</small></span>
+      </span>
       <span class="ba-handle" aria-hidden="true"><i>⟷</i></span>
       <span class="ba-cue" aria-hidden="true">{w.cue[locale]}</span>
       <input class="ba-range" type="range" min="0" max="100" value="50" aria-label={w.drag[locale]} data-ba-range data-bad={compare.without[locale]} data-good={compare.with[locale]} />

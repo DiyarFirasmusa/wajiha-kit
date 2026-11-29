@@ -221,3 +221,107 @@
     display: none;
   }
 }
+
+/* WHO IS WHO. Each side is named with its own sign: Claude's spark for Claude on its own, the kit's mark for Claude with
+   the kit. Inside the pictures the same two speak: on the broken one Claude says it is done, on the finished one the
+   kit's stamp says it checked the work. */
+.ba .ba-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.8);
+}
+
+[dir='rtl'] .ba .ba-tag {
+  padding: 0.4rem 0.5rem 0.4rem 0.85rem;
+}
+
+.ba-tag-words {
+  display: grid;
+  line-height: 1.25;
+}
+
+.ba-tag-words small {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.ba-spark {
+  display: grid;
+  place-items: center;
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border-radius: 0.5rem;
+  background: rgb(217 119 87 / 0.18);
+  color: var(--accent);
+  font-style: normal;
+  font-size: 1rem;
+}
+
+.ba-tag .ba-mark {
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  background: #141413;
+}
+
+.ba .ba-tag.is-good {
+  border: 1px solid rgb(25 171 171 / 0.6);
+  background: rgb(14 40 40 / 0.95);
+  color: var(--ivory);
+}
+
+/* Claude on its own says it is done, under a page that is broken (on its own side of the line). */
+.dash-says {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 1em;
+  inset-inline-start: 1.4em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0.45em 0.9em;
+  border: 1px solid rgb(241 237 231 / 0.14);
+  border-radius: 0.8em;
+  background: #1f1e1c;
+  color: var(--ivory);
+}
+
+.dash-says i {
+  color: var(--accent);
+  font-style: normal;
+}
+
+/* The finished one carries the kit's stamp. */
+.dash-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.dash-toast .ba-mark {
+  inline-size: 1.2em;
+  block-size: 1.2em;
+}
+
+@media (max-width: 720px) {
+  .ba-tag-words small {
+    display: none;
+  }
+
+  .ba .ba-tag {
+    gap: 0.4rem;
+    font-size: 0.6875rem;
+  }
+
+  .ba-spark,
+  .ba-tag .ba-mark {
+    inline-size: 1.3rem;
+    block-size: 1.3rem;
+  }
+}
