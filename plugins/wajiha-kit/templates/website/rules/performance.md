@@ -23,11 +23,19 @@ everything up front and loading only what the next screen needs.
 | INP | < 200 ms |
 | CLS | < 0.1 |
 | TTFB | < 0.8 s (awaited loader reads are on this path) |
-| Route JS | < ~150 KB gzip; no feature code in the shell |
+| Page JS + CSS | a written gzip budget per key page and for the entry chunk; no feature code in the shell |
 
 Measure on the **built** server (dev mode is not representative): Lighthouse
 mobile, the devtools Performance panel with 4× CPU slowdown and a 4G
 profile. Before/after numbers for every performance change.
+
+- The budget is checked by a script, not by eye: start the built server, add
+  up the gzip size of every script and stylesheet a key page loads, fail over
+  the budget, and fail when a heavy library (form, chart, editor) shows up on a
+  page that does not use it. A small Start + React + i18n site already loads
+  about 150 KB gzip of JS + CSS per page, so set the numbers from a measurement
+  with a little headroom.
+  Raise a budget only on purpose, in the same commit, with the reason.
 
 ## TTFB: what the loader awaits
 
@@ -64,8 +72,9 @@ The user checks every screen on a phone and rejects any jump.
 ## Fonts
 
 - Self-hosted woff2, only the weights and subsets used (Arabic + Latin).
-- Preload the one weight the above-the-fold text uses, from `__root.tsx`
-  `head()` links. No more than two preloaded fonts.
+- Preload only the page language's files (the one weight the above-the-fold
+  text uses), from `__root.tsx` `head()` links: an English page that uses the
+  system font preloads nothing. No more than two preloaded fonts.
 
 ## JavaScript
 
@@ -101,5 +110,6 @@ The user checks every screen on a phone and rejects any jump.
 
 - Static assets are fingerprinted by the build: long `immutable` cache.
 - Public HTML may get a short `s-maxage` + `stale-while-revalidate` from
-  `headers()` only when it does not vary by cookie; sensitive HTML is `private, no-store`, other personalised HTML
-  `private, no-cache`. The host config is owned by deploy; recommend, don't edit.
+  `headers()` only when it carries no per-response CSP nonce and does not vary by cookie; sensitive HTML is
+  `private, no-store`, nonce or personalised HTML `private, no-cache`. The host config is owned by deploy;
+  recommend, don't edit.

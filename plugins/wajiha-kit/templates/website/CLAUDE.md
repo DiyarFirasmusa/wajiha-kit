@@ -67,14 +67,14 @@ only behave for real in a production build.
 ```
 src/
 ├── router.tsx          getRouter(): per-request QueryClient + i18n, router context, defaults, SSR Query integration
-├── start.ts            (optional) createStart: request middleware (language cookie, security headers)
+├── start.ts            (optional) createStart: request middleware (CSRF, canonical redirect, security + cache headers)
 ├── routeTree.gen.ts    generated, never edited
 ├── routes/             thin route files only (file-based routing)
-│   ├── __root.tsx      the document: <html lang dir>, <HeadContent/>, <Scripts/>, site-wide head, root notFound/error
-│   ├── _site.tsx       pathless layout: header + footer + <Outlet/>
-│   ├── _site/…         public pages
-│   ├── _account.tsx    pathless guard (beforeLoad → redirect), noindex
-│   └── sitemap[.]xml.ts, robots[.]txt.ts   server routes
+│   ├── __root.tsx      the document: <html lang dir>, <HeadContent/>, <Scripts/>, site-wide head, noindex on failed pages
+│   ├── index.tsx       "/" only: 302 to a language (saved cookie, Accept-Language, site default)
+│   ├── $locale.tsx     language param (unknown language → no match → 404), header + footer + <Outlet/>
+│   ├── $locale/…       public pages; $locale/_account.tsx = pathless guard (beforeLoad → redirect), noindex
+│   └── $.tsx, $locale/$.tsx, sitemap[.]xml.ts, robots[.]txt.ts   splats (unmatched URL → notFound()), server routes
 ├── features/
 │   ├── website/<feature>/   index.tsx container, use-<feature>-page.ts, queries/, server/, components/, pages/, locales/
 │   ├── auth/
@@ -84,8 +84,8 @@ src/
 ```
 
 - **Containers render, hooks think.** A container (`index.tsx`) is JSX plus
-  one `use-<page>-page.ts` call. Page hooks read the route with
-  `getRouteApi('<route id>')` (no import cycle with the route file).
+  one `use-<page>-page.ts` call when the page has data or logic. Page hooks read
+  the route with `getRouteApi('<route id>')` (no import cycle with the route file).
 - **The feature root is the main page**; every other page owns a folder under
   `pages/`; a wizard's steps own folders under `steps/`.
 - **A file lives in the deepest folder that contains every importer.** Promote
@@ -104,8 +104,8 @@ src/
   from `src/shared/constants/api.ts`.
 - Mutation toasts come from one place (the `MutationCache` handlers); read
   errors go to the route `errorComponent` or the section's inline error.
-- Language comes from a cookie, is resolved on the server, and the same value
-  hydrates on the client — `<html lang dir>` never flips after load.
+- Language is the first URL segment (`/ar/…`, `/en/…`), or the project's existing
+  cookie; server and client read the same value, so `<html lang dir>` never flips.
 - Details: `.claude/rules/` `routing-ssr`, `data-loading`, `api-layer`, `seo-share`, `performance`.
 
 ## Task delivery

@@ -118,8 +118,9 @@ loader: async ({ context: { queryClient }, params }) => {
 - Responses with session or sensitive data (account, checkout, OTP):
   `headers: () => ({ 'Cache-Control': 'private, no-store' })` on the route and
   `setResponseHeaders` in the server function. HTML that only varies by a preference cookie: `private, no-cache`
-  (`no-store` costs the back/forward cache). Public pages may get a short
-  `s-maxage` only if the HTML does not vary by cookie.
+  (`no-store` costs the back/forward cache). HTML with a per-response CSP nonce is `private, no-cache` too
+  (`routing-ssr.md` → Security headers). Public pages may get a short `s-maxage` only if the HTML carries no
+  nonce and does not vary by cookie.
 - On sign-out: cancel and remove the account's queries
   (`queryClient.removeQueries({ queryKey: qk.account.all })`), clear stores,
   then `router.invalidate()`.
