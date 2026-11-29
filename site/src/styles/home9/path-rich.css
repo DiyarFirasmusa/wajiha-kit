@@ -781,7 +781,7 @@
 
 
 /* ONE LINE (2026-11-29, owner: one clear line, so you know where it starts and where it ends): a dot where it starts,
-   an arrowhead where it ends, and one light running the whole way while the part is on screen. */
+   an arrowhead where it ends, and an arrow walking the whole way while the part is on screen. */
 @media (min-width: 961px) {
   .road-start {
     fill: #d97757;
@@ -791,25 +791,45 @@
     transform-origin: center;
   }
 
+  /* Room under Claude's windows for the line to pass before their numbers. */
+  .path-stop:nth-child(n + 6) {
+    row-gap: 2.5rem;
+  }
+
+  .road-walker {
+    fill: #f1ede7;
+    stroke: #0b0b0a;
+    stroke-width: 1.5;
+    offset-rotate: auto;
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .path.is-alive .road-light.is-one {
-      opacity: 0.95;
-      stroke-dasharray: 0.05 1.1;
-      animation: road-one 6s linear 2.8s infinite;
+    .path.is-alive .road-walker {
+      animation: road-walk 8s cubic-bezier(0.45, 0, 0.55, 1) 2.8s infinite;
+    }
+
+    @keyframes road-walk {
+      0% {
+        offset-distance: 0%;
+        opacity: 0;
+      }
+
+      4%,
+      92% {
+        opacity: 1;
+      }
+
+      96%,
+      100% {
+        offset-distance: 100%;
+        opacity: 0;
+      }
     }
 
     .path.is-alive .road-start {
       animation: road-start 6s ease 2.8s infinite;
-    }
-
-    @keyframes road-one {
-      from {
-        stroke-dashoffset: 0.05;
-      }
-
-      to {
-        stroke-dashoffset: -1.02;
-      }
     }
 
     @keyframes road-start {
