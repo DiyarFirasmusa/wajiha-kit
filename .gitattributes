@@ -1,0 +1,14 @@
+# LF everywhere, also in a Windows checkout (Git for Windows turns on core.autocrlf by default). The plugin's hooks read
+# their own .tsv/.txt tables line by line, and a trailing \r made every pattern miss.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary

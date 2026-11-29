@@ -153,6 +153,7 @@ function define(term,    list, n, i, part, verb) {
 function load_rules(    line, tab, name, body, list, terms, n, m, i, j, term) {
   if (rules == "") return
   while ((getline line < rules) > 0) {
+    sub(/\r$/, "", line) # a Windows checkout (core.autocrlf) ends each line with \r
     if (line ~ /^[ \t]*(#|$)/) continue
     if (line ~ /^[ \t]/) {
       # A continued line belongs to the name above it.

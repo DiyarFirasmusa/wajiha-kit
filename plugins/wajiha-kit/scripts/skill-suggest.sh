@@ -72,6 +72,8 @@ esac
 if [ -f "$TRIGGERS" ]; then
   while IFS="$(printf '\t')" read -r skill regex; do
     [ "$COUNT" -ge "$MAX_SUGGESTIONS" ] && break
+    # A Windows checkout (core.autocrlf) ends each line with \r, and no prompt would match the pattern.
+    regex="${regex%$'\r'}"
     case "$skill" in '' | '#'*) continue ;; esac
     case "$PROFILE:$skill" in
       dashboard:web-create-* | dashboard:web-server-fn | dashboard:web-seo-page) continue ;;
