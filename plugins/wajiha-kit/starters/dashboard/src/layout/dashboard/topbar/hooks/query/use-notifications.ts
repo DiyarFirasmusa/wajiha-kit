@@ -15,8 +15,8 @@ import {
 import type { NotificationListParams } from '../../types/types';
 
 export const NOTIFICATIONS_PARAMS: NotificationListParams = {
-  page: 0,
-  size: 10,
+  page: 1,
+  pageSize: 10,
 };
 
 export function useNotificationsList(): UseQueryResult<NotificationPageResponse> {

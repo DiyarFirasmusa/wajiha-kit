@@ -27,9 +27,10 @@ export interface UserListParams {
 }
 
 export interface UserListResponse {
-  content: UserRow[];
-  totalElements: number;
-  totalPages: number;
+  items: UserRow[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 ```
 
@@ -58,9 +59,9 @@ import { privateApi } from '@/api/client/private';
 import { endpoints } from '@/constants/api';
 import type { UserListParams, UserListResponse } from '../types/types';
 
-// Backend is 0-based and wants `sort=name,asc`; the UI never sees that.
+// The backend wants `sort=name,asc`; the UI never sees that. Another backend's names (0-based `page`, `size`) are mapped here too.
 function toUserListQuery(params: UserListParams): Record<string, string | number> {
-  const query: Record<string, string | number> = { page: params.page - 1, size: params.pageSize };
+  const query: Record<string, string | number> = { page: params.page, pageSize: params.pageSize };
   if (params.sort) {
     query.sort = params.sort.replace('.', ',');
   }
@@ -266,7 +267,7 @@ export function useUsersListPage() {
   };
 
   // A shared link or a delete can leave the page past the end; snap back.
-  const totalPages = query.data?.totalPages;
+  const totalPages = query.data ? Math.ceil(query.data.total / query.data.pageSize) : undefined;
   useEffect(() => {
     if (totalPages !== undefined && totalPages > 0 && search.page > totalPages) {
       void navigate({ search: (prev) => ({ ...prev, page: totalPages }), replace: true });
@@ -275,8 +276,8 @@ export function useUsersListPage() {
 
   return {
     t,
-    rows: query.data?.content ?? NO_ROWS,
-    rowCount: query.data?.totalElements,
+    rows: query.data?.items ?? NO_ROWS,
+    rowCount: query.data?.total,
     status: toTableStatus(query),
     retry: () => { void query.refetch(); },
     columns,

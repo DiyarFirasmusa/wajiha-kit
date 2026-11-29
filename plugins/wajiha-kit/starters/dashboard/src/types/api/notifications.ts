@@ -5,15 +5,13 @@ export type NotificationType = 'INFO' | 'SUCCESS' | 'WARNING' | 'DANGER';
 export interface NotificationPageResponse {
   /** int64 */
   unreadCount: number | null;
-  content: NotificationResponse[] | null;
+  items: NotificationResponse[] | null;
   /** int32 */
   page: number | null;
   /** int32 */
-  size: number | null;
+  pageSize: number | null;
   /** int64 */
-  totalElements: number | null;
-  /** int32 */
-  totalPages: number | null;
+  total: number | null;
 }
 
 export interface NotificationResponse {

@@ -170,11 +170,10 @@ export class MockApi {
     });
     await this.json('**/api/notifications*', {
       unreadCount: 0,
-      content: [],
-      page: 0,
-      size: 20,
-      totalElements: 0,
-      totalPages: 0,
+      items: [],
+      page: 1,
+      pageSize: 20,
+      total: 0,
     });
   }
 

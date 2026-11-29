@@ -23,21 +23,21 @@ export function useAuditLog({ entity, entityId, enabled }: UseAuditLogOptions) {
           entity,
           ...(entityId ? { entityId } : {}),
           page: pageParam,
-          size: AUDIT_LOG_PAGE_SIZE,
+          pageSize: AUDIT_LOG_PAGE_SIZE,
         },
         { signal },
       ),
-    initialPageParam: 0,
+    initialPageParam: 1,
     getNextPageParam: (last) => {
-      const page = last.page ?? 0;
-      const totalPages = last.totalPages ?? 0;
-      return page + 1 < totalPages ? page + 1 : undefined;
+      const page = last.page ?? 1;
+      const pageSize = last.pageSize ?? AUDIT_LOG_PAGE_SIZE;
+      return page * pageSize < (last.total ?? 0) ? page + 1 : undefined;
     },
     enabled,
   });
 
   const entries = useMemo<AuditLogResponse[]>(
-    () => query.data?.pages.flatMap((page) => page.content ?? []) ?? [],
+    () => query.data?.pages.flatMap((page) => page.items ?? []) ?? [],
     [query.data],
   );
 

@@ -13,13 +13,13 @@ interface RequestOptions {
   signal?: AbortSignal;
 }
 
-/** UI params -> the backend's names: 0-based `page`, `size`, `sort=name,asc`. */
+/** UI params -> the backend's names: `page`, `pageSize`, `sort=name,asc`. */
 export function toWarehouseListQuery(
   params: WarehouseListParams,
 ): Record<string, string | number | boolean> {
   const query: Record<string, string | number | boolean> = {
-    page: params.page - 1,
-    size: params.pageSize,
+    page: params.page,
+    pageSize: params.pageSize,
   };
   const sort = toBackendSort(params.sort);
   if (sort) {

@@ -5,7 +5,7 @@ import {
   type UnitOfMeasureResponse,
 } from '@/types/api/catalog';
 /**
- * Units of measure: a paged list (`?page=0&size=10&sort=name,asc`), 404 for a
+ * Units of measure: a paged list (`?page=1&pageSize=10&sort=name,asc`), 404 for a
  * missing id, 422 problem+json with field errors, 409 when a rule refuses the
  * action. Same shape as the suppliers mock.
  */
@@ -93,8 +93,8 @@ export const unitHandlers = [
     return ok(
       paginate(
         sortBy(filtered, url, SORTABLE),
-        intParam(url, 'page', 0),
-        intParam(url, 'size', 10),
+        intParam(url, 'page', 1),
+        intParam(url, 'pageSize', 10),
       ),
     );
   }),

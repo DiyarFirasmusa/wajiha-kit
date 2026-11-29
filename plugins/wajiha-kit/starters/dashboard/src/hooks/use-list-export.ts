@@ -2,7 +2,7 @@ import { useExcelExport } from '@/hooks/use-excel-export';
 import type { PageResponse } from '@/types/api/page';
 import type { ExportColumn } from '@/types/export';
 
-/** One request for the whole filtered set; the backend caps `size`. */
+/** One request for the whole filtered set; the backend caps `pageSize`. */
 const EXPORT_PAGE_SIZE = 1000;
 
 interface UseListExportOptions<
@@ -39,9 +39,9 @@ export function useListExport<P extends { page: number; pageSize: number }, T>({
         pageSize: EXPORT_PAGE_SIZE,
       });
       return {
-        rows: all.content,
-        total: all.totalElements,
-        isTruncated: all.totalElements > all.content.length,
+        rows: all.items,
+        total: all.total,
+        isTruncated: all.total > all.items.length,
         limit: EXPORT_PAGE_SIZE,
       };
     },

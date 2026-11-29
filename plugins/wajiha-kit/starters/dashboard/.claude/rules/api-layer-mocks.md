@@ -21,11 +21,11 @@ nothing upstream repeats them. `axios` is imported only inside `src/api`.
   `lists()`, `list(params)`, `detail(id)`). No inline URLs or key arrays.
 - Mirror the backend contract in `src/types/api/<x>.ts` (hand-written for the demo;
   generate from OpenAPI for a real backend). Lists are `PageResponse<T>`
-  (`content`, `totalElements`, `totalPages`, `number`, `size`); errors are
+  (`items`, `total`, `page`, `pageSize`; `page` starts at 1); errors are
   problem+json with `errors: { field: string[] }`. If the real spec differs, change
   `src/types/api/page.ts` and the services that read it, nothing else.
-- A service maps UI params to the backend in one `toXListQuery(params)`: 1-based
-  page to `page=0`, `name.asc` to `sort=name,asc`, "all" filters left out.
+- A service maps UI params to the backend in one `toXListQuery(params)`: `page`
+  and `pageSize` as they are, `name.asc` to `sort=name,asc`, "all" filters left out.
   `fetchX(params, { signal })` forwards the query's `signal`, so leaving the page
   or changing the filters cancels the request. Every `queryFn` forwards it (a test
   checks); the batched directory-entry lookup is the one exception.

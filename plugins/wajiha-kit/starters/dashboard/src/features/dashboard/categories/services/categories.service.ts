@@ -23,8 +23,8 @@ export function toCategoryListQuery(
   params: CategoryListParams,
 ): Record<string, string | number> {
   const query: Record<string, string | number> = {
-    page: 0,
-    size: TREE_PAGE_SIZE,
+    page: 1,
+    pageSize: TREE_PAGE_SIZE,
   };
   if (params.q) {
     query.q = params.q;

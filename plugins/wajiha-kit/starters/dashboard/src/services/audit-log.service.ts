@@ -7,7 +7,7 @@ export interface AuditLogParams {
   entity: AuditEntity;
   entityId?: string;
   page: number;
-  size: number;
+  pageSize: number;
 }
 
 /** `signal` comes from TanStack Query, so a cancelled query aborts the request. */

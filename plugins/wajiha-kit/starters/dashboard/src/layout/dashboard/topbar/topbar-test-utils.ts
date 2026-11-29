@@ -37,7 +37,7 @@ export function mockSearch(
 
 export const NOTIFICATIONS_PAGE: NotificationPageResponse = {
   unreadCount: 1,
-  content: [
+  items: [
     {
       id: 'n-1',
       type: 'INFO',
@@ -59,19 +59,17 @@ export const NOTIFICATIONS_PAGE: NotificationPageResponse = {
       read: true,
     },
   ],
-  page: 0,
-  size: 10,
-  totalElements: 2,
-  totalPages: 1,
+  page: 1,
+  pageSize: 10,
+  total: 2,
 };
 
 export const EMPTY_NOTIFICATIONS_PAGE: NotificationPageResponse = {
   unreadCount: 0,
-  content: [],
-  page: 0,
-  size: 10,
-  totalElements: 0,
-  totalPages: 0,
+  items: [],
+  page: 1,
+  pageSize: 10,
+  total: 0,
 };
 
 /** Stub `GET /api/notifications` and collect the query of every request. */

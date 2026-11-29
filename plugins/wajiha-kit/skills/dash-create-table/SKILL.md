@@ -17,7 +17,7 @@ Shared table component: `references/data-table.md`. Feature files, end to end:
 ## 0. Gather
 
 - The list endpoint from `docs/api/openapi.json`: paging params and response
-  shape (`content` / `totalElements`, `items` / `total`…), which fields the
+  shape (`items` / `total`, `content` / `totalElements`…), which fields the
   backend can sort by, which filters it accepts. Mirror them; don't invent.
 - Columns to show (in order) and which are hidden on phones.
 - Row actions and the permission for each; is there a detail page?

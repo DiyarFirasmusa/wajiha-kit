@@ -55,7 +55,7 @@
             "$ref": "#/components/parameters/page"
           },
           {
-            "$ref": "#/components/parameters/size"
+            "$ref": "#/components/parameters/pageSize"
           },
           {
             "$ref": "#/components/parameters/sort"
@@ -186,7 +186,7 @@
             "$ref": "#/components/parameters/page"
           },
           {
-            "$ref": "#/components/parameters/size"
+            "$ref": "#/components/parameters/pageSize"
           },
           {
             "$ref": "#/components/parameters/sort"
@@ -309,7 +309,7 @@
             "$ref": "#/components/parameters/page"
           },
           {
-            "$ref": "#/components/parameters/size"
+            "$ref": "#/components/parameters/pageSize"
           },
           {
             "$ref": "#/components/parameters/sort"
@@ -450,12 +450,12 @@
         "in": "query",
         "schema": {
           "type": "integer",
-          "minimum": 0,
-          "default": 0
+          "minimum": 1,
+          "default": 1
         }
       },
-      "size": {
-        "name": "size",
+      "pageSize": {
+        "name": "pageSize",
         "in": "query",
         "schema": {
           "type": "integer",
@@ -751,7 +751,7 @@
               "content"
             ],
             "properties": {
-              "content": {
+              "items": {
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/Member"
@@ -772,7 +772,7 @@
               "content"
             ],
             "properties": {
-              "content": {
+              "items": {
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/Plan"
@@ -793,7 +793,7 @@
               "content"
             ],
             "properties": {
-              "content": {
+              "items": {
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/Subscription"
@@ -805,25 +805,11 @@
       },
       "PageMeta": {
         "type": "object",
-        "required": [
-          "totalElements",
-          "totalPages",
-          "number",
-          "size"
-        ],
+        "required": ["total", "page", "pageSize"],
         "properties": {
-          "totalElements": {
-            "type": "integer"
-          },
-          "totalPages": {
-            "type": "integer"
-          },
-          "number": {
-            "type": "integer"
-          },
-          "size": {
-            "type": "integer"
-          }
+          "total": { "type": "integer" },
+          "page": { "type": "integer", "minimum": 1 },
+          "pageSize": { "type": "integer" }
         }
       }
     }

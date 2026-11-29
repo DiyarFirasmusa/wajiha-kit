@@ -26,13 +26,11 @@ export interface AuditLogResponse {
 }
 
 export interface PageResponseAuditLogResponse {
-  content: AuditLogResponse[] | null;
+  items: AuditLogResponse[] | null;
   /** int32 */
   page: number | null;
   /** int32 */
-  size: number | null;
+  pageSize: number | null;
   /** int64 */
-  totalElements: number | null;
-  /** int32 */
-  totalPages: number | null;
+  total: number | null;
 }

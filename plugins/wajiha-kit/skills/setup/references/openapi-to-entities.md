@@ -51,8 +51,8 @@ Every page gets its row in `PERMISSIONS.md` (dashboard).
 
 ## 4. Shape differences to fix once, not per entity
 
-- Pagination: the dashboard assumes `page` (1-based in the UI, 0-based on the wire), `size`, `sort=name,asc` and the answer
-  `{content,totalElements,totalPages,number,size}` (`src/types/api/page.ts`). Fullstack admin assumes `items` and a total (`features/admin/types/api.ts`).
+- Pagination: both foundations assume `page` (1-based, as in the URL), `pageSize`, and the answer `{items,total,page,pageSize}`
+  (dashboard `src/types/api/page.ts`, fullstack `features/admin/types/api.ts`); the dashboard also sends `sort=name,asc`.
   If the spec differs, change that one type and the shared conversion (`to*ListQuery` in the entity services, `src/mocks/core.ts` helpers) first, then build the entities.
 - Errors: validation as `422` with `errors: { field: [..] }` (problem+json) lands under the input (`src/api/error/field-errors.ts`). A different error body: adapt
   that parser once.

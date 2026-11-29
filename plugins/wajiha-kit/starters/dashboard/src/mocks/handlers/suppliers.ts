@@ -7,7 +7,7 @@ import {
 /**
  * Suppliers: the reference mock for a CRUD entity. Copy this file for a new
  * one. It answers like a typical OpenAPI backend: a paged list
- * (`?page=0&size=10&sort=name,asc`), 404 for a missing id, 422 problem+json
+ * (`?page=1&pageSize=10&sort=name,asc`), 404 for a missing id, 422 problem+json
  * with field errors, 409 when a rule refuses the action.
  */
 import {
@@ -94,8 +94,8 @@ export const supplierHandlers = [
     return ok(
       paginate(
         sortBy(filtered, url, SORTABLE),
-        intParam(url, 'page', 0),
-        intParam(url, 'size', 10),
+        intParam(url, 'page', 1),
+        intParam(url, 'pageSize', 10),
       ),
     );
   }),

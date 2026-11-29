@@ -171,21 +171,20 @@ export function sameCode(
   return (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
 }
 
-/** The page of a list in the Spring Data shape (`page` is 0-based). */
+/** The page of a list (`page` starts at 1). */
 export function paginate<T>(
   rows: T[],
   page: number,
-  size: number,
-): PageResponse<T> & { page: number } {
-  const safeSize = Math.min(1000, Math.max(1, size));
-  const safePage = Math.max(0, page);
+  pageSize: number,
+): PageResponse<T> {
+  const safeSize = Math.min(1000, Math.max(1, pageSize));
+  const safePage = Math.max(1, page);
+  const start = (safePage - 1) * safeSize;
   return {
-    content: rows.slice(safePage * safeSize, safePage * safeSize + safeSize),
+    items: rows.slice(start, start + safeSize),
+    total: rows.length,
     page: safePage,
-    number: safePage,
-    size: safeSize,
-    totalElements: rows.length,
-    totalPages: Math.ceil(rows.length / safeSize),
+    pageSize: safeSize,
   };
 }
 

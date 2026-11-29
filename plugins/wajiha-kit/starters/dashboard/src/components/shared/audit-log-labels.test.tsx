@@ -45,7 +45,7 @@ describe('audit log labels', () => {
     server.use(
       http.get(api(endpoints.auditLog.list), () =>
         HttpResponse.json({
-          content: [
+          items: [
             {
               id: 'log-1',
               entity: 'ATTRIBUTE_OPTION',
@@ -58,10 +58,9 @@ describe('audit log labels', () => {
               changes: [],
             },
           ],
-          page: 0,
-          size: 20,
-          totalElements: 1,
-          totalPages: 1,
+          page: 1,
+          pageSize: 20,
+          total: 1,
         }),
       ),
     );
@@ -92,11 +91,10 @@ describe('audit log labels', () => {
     server.use(
       http.get(api(endpoints.auditLog.list), () =>
         HttpResponse.json({
-          content: [],
-          page: 0,
-          size: 20,
-          totalElements: 0,
-          totalPages: 0,
+          items: [],
+          page: 1,
+          pageSize: 20,
+          total: 0,
         }),
       ),
     );

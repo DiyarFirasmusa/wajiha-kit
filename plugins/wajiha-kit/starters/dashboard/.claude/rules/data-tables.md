@@ -14,7 +14,7 @@ TanStack Table v9. A feature never calls `useTable`; it passes columns, rows, th
 total and the URL state, and gets a table back.
 
 - **The server pages and sorts.** `manualPagination` and `manualSorting` are on;
-  `rowCount` is the response's `totalElements`. Filters are not table state: they
+  `rowCount` is the response's `total`. Filters are not table state: they
   live in the URL (`routing-url-state.md`) and go into the query params.
 - **Pagination and sorting come from the URL.** `useListSearch` derives them with
   `toPaginationState` / `toSortingState` (`utils/table-state.ts`, the only place

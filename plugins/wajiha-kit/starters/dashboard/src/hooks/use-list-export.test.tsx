@@ -22,8 +22,8 @@ const columns: ExportColumn<Row>[] = [
   { header: 'Code', value: (row) => row.code },
 ];
 
-function pageOf(content: Row[], totalElements: number): PageResponse<Row> {
-  return { content, totalElements, totalPages: 1, number: 0, size: 1000 };
+function pageOf(items: Row[], total: number): PageResponse<Row> {
+  return { items, total, page: 1, pageSize: 1000 };
 }
 
 function renderListExport(

@@ -4,10 +4,10 @@ import { defaultWarehouseSearch } from '../validations/search';
 import { toWarehouseListQuery } from './warehouses.service';
 
 describe('toWarehouseListQuery', () => {
-  it('sends 0-based paging and leaves default filters out', () => {
+  it('sends the page and page size and leaves default filters out', () => {
     expect(
       toWarehouseListQuery(toWarehouseListParams(defaultWarehouseSearch)),
-    ).toEqual({ page: 0, size: 10 });
+    ).toEqual({ page: 1, pageSize: 10 });
   });
 
   it('maps sort, search, status and type to the backend names', () => {
@@ -21,8 +21,8 @@ describe('toWarehouseListQuery', () => {
         type: 'transit',
       }),
     ).toEqual({
-      page: 1,
-      size: 20,
+      page: 2,
+      pageSize: 20,
       sort: 'locationCount,desc',
       q: 'bgd',
       isActive: false,
