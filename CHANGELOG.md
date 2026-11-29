@@ -3,8 +3,8 @@
 Versions are the `version` in `plugins/frontend-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
-## Unreleased
-A smaller kit: fewer overlapping skills, less always-loaded text.
+## 1.17.0
+A new project from five plain questions, on one of three verified foundations; a smaller kit; the hooks work on Windows.
 
 - **Skills 41 to 32.** Removed `typescript-advanced-types`, `web-design-guidelines`, `explain`, `fix-everywhere` and
   `i18n-conventions` (their short essentials moved into `scope.md` and `i18n.md`). Merged `branch-status` into `sync-main`,
@@ -19,7 +19,15 @@ A smaller kit: fewer overlapping skills, less always-loaded text.
 - **New project path in `/wajiha-kit:setup`.** *New project* in an empty folder asks five plain questions (project type, "tell me about your project", design, OpenAPI link or file,
   languages), shows a summary, then copies the dashboard, website or fullstack foundation from `starters/`, writes `CLAUDE.md`, `.claude/rules/`, `settings.json` and
   `wajiha-kit.json`, replaces the demo content with the user's pages and entities (from `docs/api/openapi.json` when given), applies the design and runs the foundation's checks
-  until green. The details are in `skills/setup/references/` (no new skill, agent or hook). The flow was written against the starters but not yet run end to end.
+  until green. The details are in `skills/setup/references/` (no new skill, agent or hook). Run for real with headless Claude Code sessions on three
+  fictional projects (a dashboard, a website, a site with an admin; `scripts/setup-eval/`): each passed all checks (config, rules, demo removed, leak sweep,
+  languages, typecheck, lint, format, tests, i18n, build) in two runs in a row.
+- **The three foundations** (`starters/dashboard`, `starters/website`, `starters/fullstack`) went through three rounds of expert critique with an
+  independent check of every finding; the last round found no high-severity issue in any of them.
+- **The templates for existing projects teach what the foundations do:** single-flight submits by a ref, delete forgets the record's queries,
+  language in the URL with hreflang, splat 404s with noindex, CSP nonce and cache headers, per-request i18n, e2e on the real production server.
+- **Windows.** The edit hook formats and lints again (it compared `C:\proj\src\a.ts` with `/c/proj` and skipped every file); the mode guard reads
+  `C:\` paths; the shell guard allows deletes inside the project; the Stop gate runs the whole suite when a change is too wide for one command line.
 - Run `/wajiha-kit:setup` again to get the changed rules: copied rules don't update by themselves.
 
 ## 1.16.0
