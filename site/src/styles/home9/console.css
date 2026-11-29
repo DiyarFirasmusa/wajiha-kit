@@ -1,0 +1,81 @@
+/* THE ONE CONSOLE: every part's picture sits in the same Claude window as the opening chat (Console.astro).
+   Bar, Code/Chat row and reply box come from chat.css and visual.css; this file only lays out the conversation
+   around the part's own picture, which keeps its own drawing and motion. */
+.chat.console {
+  inline-size: 100%;
+  text-align: start;
+}
+
+.console-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.25rem 1.25rem 0.75rem;
+}
+
+.console-ask {
+  font-size: 0.9375rem;
+}
+
+.console-say {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  color: var(--ivory, #f1ede7);
+  font-size: 0.9375rem;
+}
+
+.console-say i {
+  color: var(--accent);
+  font-style: normal;
+}
+
+/* What Claude shows sits like a preview inside the reply: the part's own window loses its own frame and fits. */
+.console-show {
+  min-inline-size: 0;
+}
+
+.console-show > :is(.browser, .dash-frame) {
+  border-radius: 0.75rem;
+}
+
+.console .chat-input {
+  margin-block-start: 0.25rem;
+}
+
+@media (max-width: 40rem) {
+  .console-body {
+    padding: 1rem 0.875rem 0.5rem;
+    gap: 0.75rem;
+  }
+
+  .console .cs-perm,
+  .console .cs-branch {
+    display: none;
+  }
+}
+
+/* Inside the console the preview is not a second window: only its address stays in its bar. */
+.console-show .browser-bar .chat-lights,
+.console-show .browser-bar::after {
+  display: none;
+}
+
+.console-show .browser-bar {
+  min-block-size: 2.25rem;
+}
+
+/* The foundation's card under the mark needs room above the reply box. */
+.console .fd-hub {
+  inline-size: 100%;
+  padding-block-end: 7.5rem;
+}
+
+/* The six small windows of "how it works" are the same console drawn small: the same title in the bar. */
+.path-picture.pp.pp::before {
+  content: '✻ Claude';
+  display: grid;
+  place-items: center;
+  color: var(--faint, #77736c);
+  font: 500 0.625rem / 1 var(--latin, sans-serif);
+}

@@ -1,4 +1,5 @@
 ---
+import Console from './Console.astro'
 // "A foundation you can build on" (design 8, chosen by the owner 2026-11-28): the kit's mark in the middle and its four
 // sides around it, each tied to one block of the mark - the top bar to the tools, the orange block to the structure,
 // the tall turquoise column to the checks, the bottom bar to safety. hub.ts walks 1-2-3-4 while the part is on screen;
@@ -32,64 +33,68 @@ const tree = ['src/features/orders/', 'src/features/customers/', 'src/shared/ui 
     <p class="fd-lead">{f.lead[locale]}</p>
   </div>
 
-  <div class="column fd-hub" data-hub data-alive data-aim="hub">
-    {
-      f.tabs.map(({ name, text }, i) => (
-        <article class:list={['fd-card', `is-${i + 1}`]} data-n={i + 1} tabindex="0">
-          <span class="fd-line" aria-hidden="true"></span>
-          <p class="fd-card-head">
-            <b dir="ltr">{i + 1}</b>
-            <strong>{name[locale]}</strong>
-          </p>
-          <p class="fd-card-text">{text[locale]}</p>
-          {i === 0 && (
-            <ul class="fd-chips" dir="ltr">
-              {f.stack.map(({ name: tool }) => (
-                <li>{tool}</li>
-              ))}
-            </ul>
-          )}
-          {i === 1 && (
-            <ul class="fd-tree" dir="ltr">
-              {tree.map((line, k) => (
-                <li class:list={{ 'is-hot': k === 0, 'is-map': k === tree.length - 1 }}>{line}</li>
-              ))}
-            </ul>
-          )}
-          {i === 2 && (
-            <ul class="fd-oks">
-              {f.checks.map(({ what }) => (
-                <li>
-                  <i aria-hidden="true">✓</i>
-                  {what[locale]}
-                </li>
-              ))}
-            </ul>
-          )}
-          {i === 3 && (
-            <ul class="fd-oks is-safe">
-              {f.safety.map(({ name: guard }) => (
-                <li>
-                  <i aria-hidden="true">◆</i>
-                  {guard[locale]}
-                </li>
-              ))}
-            </ul>
-          )}
-        </article>
-      ))
-    }
-
-    <div class="fd-core" aria-hidden="true">
-      <div class="float-card is-next">
-        <p class="fc-head"><i>+</i>{fl.next.head[locale]}</p>
-        <code dir="ltr">{fl.next.path}</code>
-        <ul>{fl.next.rows.map((row) => <li><span>{row[locale]}</span><b>✓</b></li>)}</ul>
+  <div class="column fd-console">
+    <Console locale={locale} ask={locale === 'ar' ? '«على ماذا يقوم مشروعي؟»' : '“What is my project built on?”'}>
+    <div class="column fd-hub" data-hub data-alive data-aim="hub">
+      {
+        f.tabs.map(({ name, text }, i) => (
+          <article class:list={['fd-card', `is-${i + 1}`]} data-n={i + 1} tabindex="0">
+            <span class="fd-line" aria-hidden="true"></span>
+            <p class="fd-card-head">
+              <b dir="ltr">{i + 1}</b>
+              <strong>{name[locale]}</strong>
+            </p>
+            <p class="fd-card-text">{text[locale]}</p>
+            {i === 0 && (
+              <ul class="fd-chips" dir="ltr">
+                {f.stack.map(({ name: tool }) => (
+                  <li>{tool}</li>
+                ))}
+              </ul>
+            )}
+            {i === 1 && (
+              <ul class="fd-tree" dir="ltr">
+                {tree.map((line, k) => (
+                  <li class:list={{ 'is-hot': k === 0, 'is-map': k === tree.length - 1 }}>{line}</li>
+                ))}
+              </ul>
+            )}
+            {i === 2 && (
+              <ul class="fd-oks">
+                {f.checks.map(({ what }) => (
+                  <li>
+                    <i aria-hidden="true">✓</i>
+                    {what[locale]}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {i === 3 && (
+              <ul class="fd-oks is-safe">
+                {f.safety.map(({ name: guard }) => (
+                  <li>
+                    <i aria-hidden="true">◆</i>
+                    {guard[locale]}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))
+      }
+  
+      <div class="fd-core" aria-hidden="true">
+        <div class="float-card is-next">
+          <p class="fc-head"><i>+</i>{fl.next.head[locale]}</p>
+          <code dir="ltr">{fl.next.path}</code>
+          <ul>{fl.next.rows.map((row) => <li><span>{row[locale]}</span><b>✓</b></li>)}</ul>
+        </div>
+        <svg class="fd-mark" viewBox="0 0 64 64">
+          {blocks.map((b, i) => <rect class={`b${i + 1}`} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />)}
+        </svg>
+        <p dir="ltr">npm run check <span>✓</span></p>
       </div>
-      <svg class="fd-mark" viewBox="0 0 64 64">
-        {blocks.map((b, i) => <rect class={`b${i + 1}`} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />)}
-      </svg>
-      <p dir="ltr">npm run check <span>✓</span></p>
     </div>
+  </Console>
   </div>
 </section>

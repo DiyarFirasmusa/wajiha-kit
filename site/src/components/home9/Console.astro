@@ -1,0 +1,48 @@
+---
+// THE ONE CONSOLE (2026-11-28, owner: "use the hero console in every part"). The same Claude window as the opening
+// chat - bar with lights and the kit's stamp, the Code/Chat row with folder and branch, your message, what Claude shows,
+// and the reply box - so every part of the home page is drawn in one window. The part's own picture goes in the slot.
+import '../../styles/home9/console.css'
+import { chatWords, visualWords as v } from '../../content/home9/chat.ts'
+import type { Locale } from '../../content/types.ts'
+
+interface Props {
+  locale: Locale
+  /** Your message at the top of the conversation. */
+  ask?: string
+  /** A short line Claude says above what it shows. */
+  say?: string
+  class?: string
+}
+
+const { locale, ask, say, class: extra } = Astro.props
+---
+
+<div class:list={['chat', 'console', extra]} aria-hidden="true">
+  <div class="chat-bar">
+    <span class="chat-lights"><i></i><i></i><i></i></span>
+    <span class="chat-title"><i>✻</i> Claude · <bdi>{chatWords.title[locale]}</bdi></span>
+  </div>
+  <p class="chat-sub">
+    <span class="cs-tabs">{v.modes.map((mode, i) => <span class:list={{ 'is-on': i === 1 }}>{mode[locale]}</span>)}</span>
+    <span class="cs-folder" dir="ltr">▣ {v.folder}</span>
+    <span class="cs-branch" dir="ltr">⑂ {v.branch}</span>
+  </p>
+  <div class="console-body">
+    {ask && <p class="ce-user console-ask" dir="auto">{ask}</p>}
+    {say && <p class="console-say"><i>✻</i><span>{say}</span></p>}
+    <div class="console-show"><slot /></div>
+  </div>
+  <div class="chat-input">
+    <p class="chat-field">
+      <span class="chat-placeholder">{chatWords.reply[locale]}</span>
+      <b class="caret"></b>
+    </p>
+    <p class="chat-tools">
+      <i class="chat-plus">+</i>
+      <span class="cs-perm">◔ {v.permission[locale]}</span>
+      <span class="chat-model" dir="ltr">{chatWords.model} ▾</span>
+      <i class="chat-send">↑</i>
+    </p>
+  </div>
+</div>
