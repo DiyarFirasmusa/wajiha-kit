@@ -10,13 +10,15 @@ entities, fields, filters, permissions, auth and mock data. The website foundati
 | --- | --- |
 | A file already at `docs/api/openapi.json` | Use it. |
 | Another JSON file path | `mkdir -p docs/api` and copy it there. Say so. |
-| A URL to JSON | `curl -fsSL --max-time 30 -o docs/api/openapi.json "<url>"`. Say so. |
+| A URL to JSON | `mkdir -p docs/api && curl -fsSL --max-time 30 -o docs/api/openapi.json "<url>"`, straight into the project (never a temp folder first: a download outside the project can be refused, and the spec belongs here anyway). Say so. |
 | A Swagger UI page (`.../swagger-ui/...`) | Try, in order, next to its host: `/v3/api-docs`, `/openapi.json`, `/swagger.json`, `/api-docs`. Use the first that answers JSON; say which. |
 | A YAML file or URL | Fetch it to a temp file, then after `npm install`: `node -e "const Y=require('yaml'),f=require('fs');f.writeFileSync('docs/api/openapi.json',JSON.stringify(Y.parse(f.readFileSync(process.argv[1],'utf8')),null,2)+'\n')" <file.yaml>` (`yaml` is already in the lockfile of every foundation). Say it was converted. |
 | A URL that needs a login or a token | Do not ask for the token. Ask the user to download the file and drop it in `docs/api/openapi.json`. |
 
 Check it parses and has the right kind: `jq -e '.openapi // .swagger' docs/api/openapi.json`. If not, tell the user what came back
-and ask for another link. Nothing else is installed for this (no `openapi-typescript`) unless the user says yes: write the DTOs by hand
+and ask for another link. When the user gave a link or a file and it cannot be read (the download was refused or failed, or it is not
+OpenAPI), never write a draft spec in its place: the user has a real backend, and a guessed one would build the wrong screens. Stop
+and ask for the file (dropped in `docs/api/openapi.json`) or another link. A draft is only for the user who said there is no spec yet. Nothing else is installed for this (no `openapi-typescript`) unless the user says yes: write the DTOs by hand
 from the schemas, as the foundation's recipe does.
 A big spec: do not read it whole. `jq -r '.paths | keys[]'` lists the resources, `jq '.components.schemas.<Name>'` (Swagger 2.0: `.definitions.<Name>`) reads one.
 
