@@ -51,6 +51,7 @@ const pkg = [
             <p class="fd-card-head">
               <b dir="ltr">{i + 1}</b>
               <strong>{name[locale]}</strong>
+              <span class="fd-live" aria-hidden="true"><i></i><span class="is-run">{locale === 'ar' ? 'يعمل' : 'running'}</span><span class="is-done">{locale === 'ar' ? 'جاهز' : 'ready'}</span></span>
             </p>
             <p class="fd-card-text">{text[locale]}</p>
             {i === 0 && (
