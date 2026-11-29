@@ -177,7 +177,6 @@ export const compare = {
     ask: t('“I want a dashboard to manage my shop orders”', '«أريد لوحة تحكم لإدارة طلبات متجري»'),
     drag: t('Move the line between the two results', 'حرّك الخط بين النتيجتين'),
     cue: t('Drag to compare', 'اسحب لتقارن'),
-    inCode: t('In your project', 'في مشروعك'),
     orders: t('Orders', 'الطلبات'),
     customers: t('Customers', 'العملاء'),
     products: t('Products', 'المنتجات'),
