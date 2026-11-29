@@ -18,7 +18,7 @@ const scripts = pkg.scripts ?? {};
 // 1. Hooks: the config files, the hook files and the install step all exist together.
 need(existsSync('.husky/pre-commit'), '.husky/pre-commit is missing');
 need(existsSync('.husky/commit-msg'), '.husky/commit-msg is missing');
-need(existsSync('.lintstagedrc.json'), '.lintstagedrc.json is missing');
+need(existsSync('.lintstagedrc.mjs'), '.lintstagedrc.mjs is missing');
 need(existsSync('commitlint.config.ts'), 'commitlint.config.ts is missing');
 need(
   scripts.prepare !== undefined,
@@ -98,6 +98,12 @@ need(
 
 // 5. Every "npm run <script>" written in the docs, comments and messages exists. A guide that sends people
 // to a missing script (it happened with "npm run tokens") fails here, not in front of a beginner.
+// The list comes from git (tracked plus untracked files that are not ignored), so content generated into an
+// ignored folder at build time is never read as if it were the project's own docs. Outside a git repository it
+// falls back to walking the folders on disk.
+const SCANNED = /\.(md|ts|tsx|mjs|css|json|yml|example)$/;
+const documented = ['src', 'scripts', 'e2e', '.claude', '.github'];
+const rootFiles = ['STRUCTURE.md', 'CLAUDE.md', '.env.example', 'oxfmt.config.ts'];
 function* filesUnder(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = `${dir}/${entry.name}`;
@@ -105,23 +111,31 @@ function* filesUnder(dir: string): Generator<string> {
       if (entry.name !== 'node_modules' && entry.name !== '.output' && entry.name !== 'coverage') {
         yield* filesUnder(path);
       }
-    } else if (/\.(md|ts|tsx|mjs|css|json|yml|example)$/.test(entry.name)) {
+    } else if (SCANNED.test(entry.name)) {
       yield path;
     }
   }
 }
-const documented = ['src', 'scripts', 'e2e', '.claude', '.github'].filter((dir) => existsSync(dir));
-const rootFiles = ['STRUCTURE.md', 'CLAUDE.md', '.env.example', 'oxfmt.config.ts'].filter((file) =>
-  existsSync(file),
-);
+function projectFiles(): string[] {
+  const listed = spawnSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', '--', ...rootFiles, ...documented],
+    { encoding: 'utf8' },
+  );
+  if (listed.status === 0) {
+    return listed.stdout
+      .split(/\r?\n/)
+      .filter((file) => file !== '' && SCANNED.test(file) && existsSync(file));
+  }
+  const files = rootFiles.filter((file) => existsSync(file));
+  for (const dir of documented.filter((name) => existsSync(name))) {
+    files.push(...filesUnder(dir));
+  }
+  return files;
+}
 const NPM_RUN = /npm run ([a-z][a-z0-9:-]*)/g;
 const reported = new Set<string>();
-const filesToScan = [...rootFiles];
-for (const dir of documented) {
-  for (const file of filesUnder(dir)) {
-    filesToScan.push(file);
-  }
-}
+const filesToScan = projectFiles();
 for (const file of filesToScan) {
   if (file.endsWith('scripts/check-tooling.ts')) {
     continue;

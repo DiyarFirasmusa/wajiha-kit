@@ -18,5 +18,9 @@ export default defineConfig({
     // Written as a documented config with comments that a formatter would reflow.
     'deploy/**',
     'STRUCTURE.md',
+    // Files that are not the app: hand-made identity, design exports, notes. A folder like this belongs here so
+    // `npm run fmt` never rewrites it; add your own next to these.
+    'brand/**',
+    'design/**',
   ],
 });
