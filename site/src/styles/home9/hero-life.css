@@ -222,3 +222,89 @@
 .ce-tool:hover .ce-chevron {
   rotate: -90deg;
 }
+
+/* ---------- CARDS ON THE OPENING CONSOLE (owner, 2026-11-29: "things that appear and move") ----------
+   Like the cards on the other parts' windows, they hang on the window's edge that faces the words, never over
+   the conversation, and they come with the run (life.ts keeps what was seen on .hero-side):
+   the top card is your computer's tools after the install, then the project tree once the plan is drawn;
+   the bottom card is what the kit checked, when the dashboard is ready.
+   Without the run (less motion, or before it starts) the tree and the checks simply stand there. */
+@media (min-width: 1180px) {
+  main.home .hero-side .hero-proof {
+    display: grid;
+    inline-size: 12rem;
+    transition:
+      opacity 0.45s ease,
+      translate 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15),
+      border-color 0.3s;
+  }
+
+  main.home .hero-side .hero-proof:is(.is-tools, .is-tree) {
+    inset-block: 3.5rem auto;
+    inset-inline: -11rem auto;
+  }
+
+  main.home .hero-side .hero-proof.is-checks {
+    inset-block: auto 1.5rem;
+    inset-inline: -11rem auto;
+  }
+
+  main.home .hero-side .hero-proof.is-tools {
+    opacity: 0;
+    translate: 0 0.75rem;
+    pointer-events: none;
+    border-color: rgb(241 237 231 / 0.22);
+  }
+
+  main.home .hero-side .is-tools li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.45rem;
+    background: rgb(25 171 171 / 0.07);
+    font: 500 0.8125rem var(--code, monospace);
+  }
+
+  main.home .hero-side .is-tools li b {
+    color: #19abab;
+  }
+
+  /* While it runs, each card waits for its moment. */
+  main.home .hero-side.is-run .hero-proof {
+    opacity: 0;
+    translate: 0 0.75rem;
+    pointer-events: none;
+  }
+
+  main.home .hero-side.is-run.saw-tool:not(.saw-plan) .hero-proof.is-tools,
+  main.home .hero-side.is-run.saw-plan .hero-proof.is-tree,
+  main.home .hero-side.is-run.saw-ready .hero-proof.is-checks {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+
+  /* Its lines tick in one after another as it arrives. */
+  main.home .hero-side.is-run .hero-proof li {
+    opacity: 0;
+    translate: 0.5rem 0;
+    transition:
+      opacity 0.3s,
+      translate 0.35s;
+  }
+
+  main.home .hero-side.is-run.saw-tool:not(.saw-plan) .is-tools li,
+  main.home .hero-side.is-run.saw-plan .is-tree li,
+  main.home .hero-side.is-run.saw-ready .is-checks li {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: calc(0.25s + var(--i, 0) * 0.18s);
+  }
+}
+
+@media (min-width: 1180px) and (prefers-reduced-motion: reduce) {
+  main.home .hero-side .hero-proof,
+  main.home .hero-side .hero-proof li {
+    transition: none;
+  }
+}

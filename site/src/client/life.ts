@@ -86,6 +86,10 @@ function playChat(signal: AbortSignal): void {
       // Wajiha's header follows the work: working with a line that fills, then ready at the end.
       chat.classList.add('is-working')
       chat.style.setProperty('--wj-p', '0')
+      // The cards hanging on the window come with the run: what has been seen so far is kept on the side.
+      const side = chat.closest<HTMLElement>('.hero-side')
+      side?.classList.add('is-run')
+      side?.classList.remove('saw-tool', 'saw-plan', 'saw-build', 'saw-ready')
       // Which step of how many, and how long it has been working: the plan ticks off in the header.
       const step = chat.querySelector<HTMLElement>('[data-wj-step]')
       const time = chat.querySelector<HTMLElement>('[data-wj-time]')
@@ -125,6 +129,8 @@ function playChat(signal: AbortSignal): void {
         chat.style.setProperty('--wj-p', String((events.indexOf(event) + 1) / events.length))
         if (step) step.textContent = `${events.indexOf(event) + 1}/${events.length}`
         if (kind === 'ready') chat.classList.remove('is-working')
+        const seen = kind === 'visual' ? (event.classList.contains('is-plan') ? 'plan' : event.classList.contains('is-build') ? 'build' : '') : kind
+        if (seen) side?.classList.add(`saw-${seen}`)
         follow(body)
         if (kind === 'ask') {
           // The question waits a moment, then your answer is picked.

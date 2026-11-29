@@ -69,24 +69,4 @@ main.home .chat.live .chat-body {
   mask-image: linear-gradient(transparent, #000 2.5rem);
 }
 
-/* 2. The two cards hang outside the window, only touching its edge, and only where the page is wide enough
-      for that; on narrower screens they step aside rather than cover the words. */
-@media (min-width: 1180px) {
-  main.home .hero-proof.hero-proof {
-    display: none;
-  }
-}
-
-@media (min-width: 1520px) {
-  main.home .hero-proof.hero-proof {
-    display: grid;
-  }
-
-  main.home .hero-proof.is-checks {
-    inset-inline-start: calc(-14.5rem + 1rem);
-  }
-
-  main.home .hero-proof.is-tree {
-    inset-inline-end: calc(-14.5rem + 1rem);
-  }
-}
+/* 2. The hero cards: see hero-life.css (they hang on the window's inner edge and come with the run). */
