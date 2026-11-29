@@ -34,6 +34,14 @@ const { locale } = Astro.props
     </ul>
   </div>
   <div class="hero-side">
+    <div class="hero-proof is-checks" aria-hidden="true">
+      <p class="hp-head"><i>✓</i>{home.proof.checked[locale]}</p>
+      <ul>{home.proof.rows.map(({ name, value }) => <li><span>{name[locale]}</span><b dir="ltr">{value}</b></li>)}</ul>
+    </div>
+    <div class="hero-proof is-tree" aria-hidden="true">
+      <p class="hp-head"><i>▣</i>{home.proof.project[locale]}</p>
+      <ul dir="ltr">{home.proof.tree.map((line, i) => <li class:list={{ 'is-map': i === home.proof.tree.length - 1 }}>{line}</li>)}</ul>
+    </div>
     <ChatWindow locale={locale} label={home.example[locale]} live>
       {firstRun.map((event) => <ChatEvent locale={locale} event={event} />)}
     </ChatWindow>

@@ -24,6 +24,17 @@ export const home = {
     },
   ],
   start: t('Start building', 'ابدأ البناء'),
+  // The two small cards beside the opening chat: what you are left with when it finishes.
+  proof: {
+    checked: t('Checked by Wajiha Kit', 'فحصته واجهة'),
+    rows: [
+      { name: t('Types', 'الأنواع'), value: '0 errors' },
+      { name: t('Tests', 'الاختبارات'), value: '38/38' },
+      { name: t('Reviewer', 'المراجِع'), value: '✓' },
+    ],
+    project: t('Your project', 'مشروعك'),
+    tree: ['features/orders/', 'features/customers/', 'shared/ui/', 'STRUCTURE.md'],
+  },
   trust: t('The kit is free · The Code tab comes with some Claude plans, so check yours · Needs a computer · Nothing is saved or published without your yes', 'الإضافة مجانية · تبويب ⁦Code⁩ جزء من بعض خطط ⁦Claude⁩، فتحقّق من خطتك · تحتاج حاسوبا · ولا يُحفظ ولا يُنشر شيء دون موافقتك'),
   caption: t('Illustration of the chat. At the end you get a project folder on your computer, a short report of what Claude checked, and a page that opens in your browser.', 'رسم توضيحي للمحادثة. في النهاية تحصل على مجلد مشروع على حاسوبك، وتقريرا قصيرا بما فحصه ⁦Claude⁩، وصفحة تُفتح في المتصفح.'),
   madeUp: t('Made-up sample, to show the idea.', 'نموذج متخيَّل لتوضيح الفكرة.'),
