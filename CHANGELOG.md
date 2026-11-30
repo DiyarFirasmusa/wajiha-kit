@@ -3,6 +3,21 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.19.0
+Two skills and a steadier accessibility test, from rebuilding the kit's own website.
+
+- **`layout-shift`.** Find and fix what jumps: a header that changes shape on scroll, content pushed by late images,
+  fonts or banners, a logo at another edge on another page. Rules (a fixed bar only changes colour on scroll, reserve
+  space, animate only transform and opacity), how to measure (the `layout-shift` observer and the rects of the header
+  and logo on scroll and across pages) and how to fix it.
+- **`one-layout`.** One shell, one `--edge` and one maximum width for the whole site, one header height and logo
+  place: no page restyles the header or footer for itself.
+- **`steady-frame` e2e** in the website starter: the header keeps its box on scroll and the logo starts at the same
+  edge on every page, in every language.
+- **The axe tests wait for the animations that end.** A text that is still fading in was measured half transparent and
+  failed now and then (contrast); the website and fullstack starters' axe specs wait until every finite animation has
+  finished before they analyse.
+
 ## 1.18.0
 Every finding from rebuilding the kit's own website on the website foundation (40 items) is handled in the plugin.
 
