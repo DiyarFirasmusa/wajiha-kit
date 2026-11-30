@@ -758,6 +758,8 @@ commit-push|ارفع الشغل عالبرانج
 sync-main|اني على يا برانج؟
 dev|شغلي الموقع
 dev|البورت مشغول اطفيه
+layout-shift|اكو لياوت شفت بالصفحة وقت التحميل
+one-layout|اريد الموقع كله لياوت وحده
 CASES
 
 # English written in Arabic letters, and English inside Arabic
