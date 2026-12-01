@@ -86,11 +86,14 @@ for the names you must not publish, list them one per line in `.private-names` (
 | `gitExtras` | git work-loss and tag rules, programs git is told to run (never the branch, push and PR rules) |
 | `pipedCode` | the refusal of code piped or downloaded into a shell or interpreter |
 | `packageManager` | the refusal of another package manager's install |
+| `egress` | the allowlist for network tools (curl, wget, nc, scp, Invoke-WebRequest, ping ...): this machine, private networks, `uatHost`, the package registry, GitHub and `egressHosts` |
 | `remoteWrites` | the refusal of publish, deploy, database reset and gh writes |
 | `secretsInCode` | the credential scan on writes |
 | `promptSecrets` | the warning about a pasted key |
 | `codeChecks` | the notes after an edit |
 | `subagentContext` | the rules handed to a subagent |
+
+`egressHosts` (optional list, `*.example.com` covers subdomains): hosts a network tool may reach besides the defaults above.
 
 `protectedPaths` may be a list or one string; any other type makes the Bash and URL guards refuse. `server/**` stays in it
 only where that folder is deploy config, not application code (Nuxt, Nitro, SolidStart, Analog).

@@ -124,6 +124,7 @@ It already denies the other app's skills (dashboard denies `web-*`, website deni
 dashboard `routes tokens fix lint:probe` (its template already has `fmt` and `lint`), website `fmt lint check:env check:css check:tooling check:bundle`, fullstack `fmt lint tokens check:boundaries check:env check:css check:tooling check:bundle`
 (each as `Bash(npm run <name>)`; skip one the template already lists);
 add `Edit(./src/style/theme.css)` and `Edit(./src/style/preset.css)` to `deny` for dashboard and fullstack. The `lsof` allow rules stay (useless on Windows, harmless).
+The template's secure defaults (`defaultMode`, `disableBypassPermissionsMode`, the env scrub, the credential-store deny rules) are written as they are: a new project starts closed, never in bypass or auto mode.
 
 `.claude/wajiha-kit.json` (one Write call): start from `templates/<profile>/wajiha-kit.json` and set
 `mode` `new`, `foundation` (`dashboard`, `website` or `fullstack`: switches on the plugin's rules), `projectName`, `projectDescription` (the user's, one line), `liveHosts` `[]`, `uatHost` `""`, `githubRepo` `""` (until a remote exists), `defaultBranch` `main`,
