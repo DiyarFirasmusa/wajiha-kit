@@ -334,8 +334,12 @@ export default defineConfig({
       },
     },
     {
-      // Vendored chart primitive: it writes a <style> block from its own config, never user HTML.
-      files: ['src/components/ui/chart.tsx'],
+      // The chart primitive writes a <style> block from its own config, never user HTML; SafeHtml is the one
+      // component that sanitises a string of HTML before it reaches the page.
+      files: [
+        'src/components/ui/chart.tsx',
+        'src/components/shared/safe-html.tsx',
+      ],
       rules: { 'react/no-danger': 'off' },
     },
     {

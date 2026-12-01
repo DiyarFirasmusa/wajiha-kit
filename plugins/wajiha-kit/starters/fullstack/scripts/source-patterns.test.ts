@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { internalAnchors, ungatedLoops } from './source-patterns.ts';
+import { internalAnchors, unguardedServerFns, ungatedLoops } from './source-patterns.ts';
 
 const SRC = join(process.cwd(), 'src');
 const files = (extension: RegExp): string[] =>
@@ -62,6 +62,43 @@ describe('looping animations are gated', () => {
     const found = files(/\.css$/).flatMap((file) =>
       ungatedLoops(readFileSync(join(SRC, file), 'utf8')).map(
         (finding) => `src/${file}:${finding.line} "${finding.text}" loops forever with no gate`,
+      ),
+    );
+    expect(found).toEqual([]);
+  });
+});
+
+describe('server functions run auth or say they are public', () => {
+  it('finds a server function with no middleware and no excuse', () => {
+    const bare = "export const a = createServerFn({ method: 'GET' })\n  .handler(async () => 1);";
+    expect(unguardedServerFns(bare)).toEqual([
+      { line: 1, text: "export const a = createServerFn({ method: 'GET' })" },
+    ]);
+  });
+
+  it('accepts one with middleware, however the chain is split across lines', () => {
+    const guarded =
+      "export const a = createServerFn({ method: 'POST' })\n  .middleware([requireUser])\n  .validator(check)\n  .handler(async () => 1);";
+    expect(unguardedServerFns(guarded)).toEqual([]);
+  });
+
+  it('does not take a middleware that belongs to the next function', () => {
+    const two =
+      'const a = createServerFn()\n  .handler(async () => 1);\nconst b = createServerFn()\n  .middleware([requireUser])\n  .handler(async () => 2);';
+    expect(unguardedServerFns(two)).toHaveLength(1);
+  });
+
+  it('accepts a function that says why it is open to everyone', () => {
+    const open =
+      "// public-ok: the contact form, anyone may send\nexport const a = createServerFn({ method: 'POST' })\n  .handler(async () => 1);";
+    expect(unguardedServerFns(open)).toEqual([]);
+  });
+
+  it('src has none', () => {
+    const found = files(/\.tsx?$/).flatMap((file) =>
+      unguardedServerFns(readFileSync(join(SRC, file), 'utf8')).map(
+        (finding) =>
+          `src/${file}:${finding.line} ${finding.text}: add auth middleware or a "public-ok: why" line before it`,
       ),
     );
     expect(found).toEqual([]);

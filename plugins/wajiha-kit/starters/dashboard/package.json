@@ -52,6 +52,7 @@
     "@tanstack/router-core": "^1.171.30",
     "axios": "^1.16.1",
     "clsx": "^2.1.1",
+    "dompurify": "3.5.0",
     "i18next": "^26.4.2",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
