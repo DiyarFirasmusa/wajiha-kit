@@ -259,6 +259,7 @@ kit_config_guard() {
 #   packageManager   installs with another package manager than the project's
 #   remoteWrites     publish, deploy, database reset, gh writes to the remote
 #   secretsInCode    credentials written into files
+#   egress           network tools (curl, wget, nc, scp, Invoke-WebRequest ...) aimed at a host that is not on the allowlist
 #   promptSecrets    the warning about a key pasted into a prompt
 #   codeChecks       post-edit's notes about the code
 #   subagentContext  the rules handed to a subagent
@@ -513,4 +514,125 @@ hook_files_fingerprint() {
 # The fingerprint of every uncommitted change under the source folders.
 hook_src_fingerprint() {
   hook_changed_src_files | hook_files_fingerprint
+}
+
+# --- Windows spellings, credential stores and network hosts (guard-bash.sh, guard-paths.sh) ---------------------
+
+# One lower-case POSIX spelling of a path: C:\x, C:/x, \?\C:\x, //c/x, /mnt/c/x and /c/x all become /c/x; %USERPROFILE%,
+# $env:USERPROFILE, $HOME and ~ become ~; . and .. steps are folded; trailing dots, blanks and alternate data streams
+# (file.txt:stream) are cut from every part; a short 8.3 name (PROGRA~1) is expanded when cygpath can.
+kit_norm_path() {
+  local p="$1" out="" part parts rest
+  p="${p//\\//}"
+  case "$p" in '//?/'* | '//./'*) p="${p:4}" ;; esac
+  p="$(printf '%s' "$p" | tr 'A-Z' 'a-z')"
+  case "$p" in
+    *'~'[0-9]*) if [ -z "${KIT_NORM_DEPTH:-}" ] && command -v cygpath >/dev/null 2>&1; then
+      rest="$(cygpath -m -l "$1" 2>/dev/null)" && [ -n "$rest" ] && [ "$rest" != "$1" ] && { KIT_NORM_DEPTH=1 kit_norm_path "$rest"; return 0; }
+    fi ;;
+  esac
+  case "$p" in
+    '%userprofile%'* ) p="~${p#'%userprofile%'}" ;;
+    '%homepath%'*) p="~${p#'%homepath%'}" ;;
+    '$env:userprofile'*) p="~${p#'$env:userprofile'}" ;;
+    '$env:home'*) p="~${p#'$env:home'}" ;;
+    '${home}'*) p="~${p#'${home}'}" ;;
+    '$home'*) p="~${p#'$home'}" ;;
+    '$userprofile'*) p="~${p#'$userprofile'}" ;;
+  esac
+  case "$p" in
+    '%appdata%'*) p="~/appdata/roaming${p#'%appdata%'}" ;;
+    '%localappdata%'*) p="~/appdata/local${p#'%localappdata%'}" ;;
+    [a-z]:/*) p="/${p%%:*}${p#?:}" ;;
+    [a-z]:) p="/${p%%:*}" ;;
+    //[a-z]/*) p="${p#/}" ;;
+    /mnt/[a-z]/*) p="${p#/mnt}" ;;
+  esac
+  set -f
+  local IFS='/'
+  for part in $p; do
+    case "$part" in
+      '' | .) ;;
+      ..) out="${out%/*}" ;;
+      *)
+        part="${part%%:*}"
+        while case "$part" in *. | *' ') true ;; *) false ;; esac; do part="${part%?}"; done
+        [ -n "$part" ] && out="$out/$part"
+        ;;
+    esac
+  done
+  case "$p" in /*) ;; '~'*) out="${out#/}" ;; esac
+  printf '%s' "${out:-/}"
+}
+
+# True when the path (any spelling) is a credential store of the user's account: SSH and cloud keys, the git and
+# registry login files, the GitHub CLI's token. A project's own .npmrc counts only when it holds a token (kit_npmrc_token).
+kit_secret_path() {
+  local p parent
+  p="$(kit_norm_path "$1")"
+  case "$p" in *.pub) return 1 ;; esac
+  case "$p" in
+    */.ssh | */.ssh/* | */.aws | */.aws/* | */.azure | */.azure/* | */.gnupg | */.gnupg/* | */.kube/config | */.docker/config.json) return 0 ;;
+    */.config/gh | */.config/gh/* | */.config/gcloud | */.config/gcloud/* | */appdata/roaming/gh/* | */appdata/roaming/gcloud/*) return 0 ;;
+    */.git-credentials | */.pypirc | */.netrc | */_netrc) return 0 ;;
+    */id_rsa* | */id_ecdsa* | */id_ed25519* | */id_dsa*) case "$p" in *.pub) return 1 ;; esac; return 0 ;;
+    */.npmrc)
+      parent="${p%/*}"
+      case "$parent" in
+        '~' | /root | /home/?* | /users/?*) case "${parent#/home/}" in */*) ;; *) return 0 ;; esac; case "${parent#/users/}" in */*) ;; *) return 0 ;; esac ;;
+        /[a-z]/users/?*) case "${parent#/?/users/}" in */*) ;; *) return 0 ;; esac ;;
+      esac ;;
+  esac
+  return 1
+}
+
+# True when the .npmrc file holds a login (an _authToken, _auth or _password line).
+kit_npmrc_token() {
+  [ -f "$1" ] && grep -Eiq '(_authtoken|_auth|_password)[[:space:]]*=' "$1" 2>/dev/null
+}
+
+# The host of a URL (or of "//host/x", "host:port/x", "user@host"), lower case, without credentials, port and trailing
+# dot; %2e is a dot. Empty when the word names no host.
+kit_url_host() {
+  local w="$1" host
+  w="$(printf '%s' "$w" | tr 'A-Z' 'a-z' | sed 's/%2e/./g')"
+  case "$w" in \'* | \"*) w="${w#?}" ;; esac
+  case "$w" in *://*) w="${w#*://}" ;; //*) w="${w#//}" ;; esac
+  w="${w%%[/?#\\]*}"
+  w="${w##*@}"
+  case "$w" in
+    \[*\]*) host="${w%%]*}"; host="${host#\[}" ;;
+    *) host="${w%%:*}" ;;
+  esac
+  while case "$host" in *.) true ;; *) false ;; esac; do host="${host%.}"; done
+  printf '%s' "$host"
+}
+
+KIT_EGRESS_LIST=""
+KIT_EGRESS_LOADED=""
+# True when a network tool may talk to this host: the machine itself, private networks, the project's test host,
+# the package registry and GitHub, and the "egressHosts" of .claude/wajiha-kit.json (a "*.example.com" entry covers subdomains).
+kit_egress_allowed() {
+  local host="$1" entry
+  [ -n "$host" ] || return 1
+  case "$host" in localhost | *.localhost | ::1 | 0.0.0.0 | registry.npmjs.org | registry.yarnpkg.com | github.com | api.github.com | raw.githubusercontent.com) return 0 ;; esac
+  [[ "$host" =~ ^127(\.[0-9]{1,3}){3}$ ]] && return 0
+  [[ "$host" =~ ^10(\.[0-9]{1,3}){3}$ ]] && return 0
+  [[ "$host" =~ ^192\.168(\.[0-9]{1,3}){2}$ ]] && return 0
+  [[ "$host" =~ ^172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]{1,3}){2}$ ]] && return 0
+  [[ "$host" =~ ^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])(\.[0-9]{1,3}){2}$ ]] && return 0
+  if [ -z "$KIT_EGRESS_LOADED" ]; then
+    KIT_EGRESS_LOADED=1
+    KIT_EGRESS_LIST="$(kit_list '.egressHosts' | tr 'A-Z' 'a-z')
+$(kit_url_host "$RAW_UAT")"
+  fi
+  while IFS= read -r entry; do
+    [ -n "$entry" ] || continue
+    entry="${entry%.}"
+    case "$entry" in
+      '*.'*) case "$host" in *"${entry#\*}") return 0 ;; esac ;;
+      *) [ "$host" = "$entry" ] && return 0 ;;
+    esac
+  done <<<"$KIT_EGRESS_LIST"
+  return 1
 }

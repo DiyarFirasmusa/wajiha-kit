@@ -89,6 +89,9 @@ INTEGRITY=""
 kit_switch integrity && INTEGRITY=1
 REMOTE_WRITES=""
 kit_switch remoteWrites && REMOTE_WRITES=1
+EGRESS=""
+kit_switch egress && EGRESS=1
+WIN_DIALECT="" # ps or cmd while the words of a PowerShell or cmd.exe command line are judged
 ROOT_REAL="$(cd -P -- "$HOOK_ROOT" 2>/dev/null && pwd)" || ROOT_REAL=""
 [ -n "$ROOT_REAL" ] || ROOT_REAL="$HOOK_ROOT"
 # Git Bash: cygpath may spell the project through a mount (/tmp/proj for C:\Users\me\AppData\Local\Temp\proj); a
@@ -265,6 +268,7 @@ check_env_word() {
       ;;
   esac
   base="${word##*/}"
+  base="${base##*\\}"
   base="${base##*=}"
   base="${base##*:}"
   base="${base#@}"
@@ -301,17 +305,29 @@ deny_secret_read() {
 
 # The other credential files (.envrc, .netrc, *.key …), where a command reads them: as plain words they are common.
 check_secret_read() { # <command> <args…>
-  local name="$1" arg base keys="" pattern=""
+  local name="$1" arg base keys="" pattern="" paths=""
   shift
   case "$name" in
-    cat | head | tail | less | more | bat | batcat | source | . | base64 | xxd | od | strings | nl | tac | '<') keys=1 ;;
-    cp | scp) ;;
-    grep | egrep | fgrep | rg) pattern=1 ;;
+    cat | head | tail | less | more | bat | batcat | source | . | base64 | xxd | od | strings | nl | tac | '<') keys=1; paths=1 ;;
+    type | gc | get-content | select-string | sls | copy | xcopy | robocopy | copy-item | cpi | cp | scp | rsync | tar | zip | 7z | 7za | compress-archive | certutil | install | ln | mv | move | move-item | mi) paths=1 ;;
+    grep | egrep | fgrep | ggrep | rg) pattern=1; paths=1 ;;
     *) return 0 ;;
   esac
   for arg in "$@"; do
     case "$arg" in -*) continue ;; esac
     if [ -n "$pattern" ]; then pattern=""; continue; fi
+    if [ -n "$paths" ]; then
+      kit_secret_path "$arg" &&
+        hook_deny "Blocked: $arg is a credential store (SSH and cloud keys, git and registry logins, the GitHub CLI token) and stays out of Claude's context, in the shell too. Ask the user for what you need."
+      shopt -s nocasematch
+      case "${arg##*/}" in
+        .npmrc)
+          known_dir "$CWD"
+          resolve_path "$KNOWN" "$arg"
+          kit_npmrc_token "$RESOLVED" && hook_deny "Blocked: .npmrc holds a registry login (_authToken) and stays out of Claude's context. Ask the user for what you need." ;;
+      esac
+      shopt -u nocasematch
+    fi
     base="${arg##*/}"
     base="${base#@}"
     case "$base" in *' '*) continue ;; esac
@@ -824,6 +840,9 @@ git_push() {
   done
 
   local count=${#positionals[@]} k destination
+  if [ -n "$GIT_EXTRAS" ] && [ -n "$deleting" ]; then
+    hook_deny "Blocked: \`git push --delete\` removes a branch on the remote. Ask the user to delete it."
+  fi
   if [ "$count" -le 1 ]; then
     # No refspec: git pushes the current branch.
     find_branch "$dir"
@@ -842,6 +861,9 @@ git_push() {
         '|:refs/tags/'* | '1|refs/tags/'* | '1|tag' | '1|v'[0-9]*)
           hook_deny "Blocked: deleting a tag on the remote changes what a release points at. Ask the user." ;;
       esac
+    fi
+    if [ -n "$GIT_EXTRAS" ]; then
+      case "$destination" in :?*) hook_deny "Blocked: a ':<branch>' refspec removes that branch on the remote. Ask the user to delete it." ;; esac
     fi
     destination="${destination##*:}"
     case "$destination" in
@@ -1118,6 +1140,15 @@ git_branch() {
     esac
   done
   [ ${#positionals[@]} -gt 0 ] || return 0
+  if [ -n "$GIT_EXTRAS" ] && [ -n "$deleting" ]; then
+    for arg in "$@"; do
+      case "$arg" in
+        -D | --force) hook_deny "Blocked: \`git branch -D\` deletes a branch even when it holds unmerged work. Use \`git branch -d\` (it refuses when the work is not merged), or ask the user." ;;
+        -[a-zA-Z]*) case "$arg" in -*d*f* | -*f*d*) hook_deny "Blocked: a forced \`git branch\` delete throws away unmerged work. Use \`git branch -d\`, or ask the user." ;; esac ;;
+      esac
+    done
+    [ -z "$forcing" ] || hook_deny "Blocked: a forced \`git branch\` delete throws away unmerged work. Use \`git branch -d\`, or ask the user."
+  fi
   if [ -n "$deleting$moving" ]; then
     for arg in "${positionals[@]}"; do
       is_protected_branch "$arg" && hook_deny "Blocked: never delete or overwrite a protected branch ($KIT_PROTECTED_BRANCHES)."
@@ -1861,9 +1892,11 @@ run_words() {
       continue
     fi
     name="${1##*/}"
+    name="${name##*\\}"
     name="${name#\\}"
     name="${name#=}" # zsh: =git
     case "$name" in *[A-Z]*) name="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')" ;; esac
+    case "$name" in *.exe | *.cmd | *.bat | *.com) name="${name%.*}" ;; esac
     case "$name" in
       if | then | elif | else | fi | do | 'done' | while | until | '!' | '{' | '}' | esac | coproc) shift ;;
       for | select | case | in) return 0 ;;
@@ -2131,14 +2164,30 @@ run_words() {
 
   check_secret_read "$name" "$@"
   if [ ${#SEG_INPUTS[@]} -gt 0 ]; then check_secret_read '<' "${SEG_INPUTS[@]}"; fi
+  check_egress "$name" "$@"
+  check_win_admin "$name" "$@"
 
   case "$name" in
     git) check_git "$@" ;;
     git-*) known_dir "$CWD"; run_git "$KNOWN" "${name#git-}" "$@" ;;
     gh) check_gh "$@" ;;
     curl | wget | xh | http | https) check_github_request "$@" ;;
-    rm) check_rm "$@" ;;
-    rimraf | del | trash)
+    rm) if [ -n "$WIN_DIALECT" ]; then check_win_delete rm "$@"; else check_rm "$@"; fi ;;
+    rd | rmdir | erase | ri | del | remove-item) check_win_delete "$name" "$@" ;;
+    start-process | saps)
+      local started=() word
+      set -f
+      for word in "$@"; do
+        if ps_param "$word" -filepath 2 || ps_param "$word" -argumentlist 1 || ps_param "$word" -wait 1 || ps_param "$word" -nonewwindow 2 || ps_param "$word" -passthru 2; then continue; fi
+        started+=($word)
+      done
+      [ ${#started[@]} -gt 0 ] && run_words "${started[@]}" ;;
+    cmd) run_cmd_shell "$@" ;;
+    powershell | pwsh) run_ps_shell "$@" ;;
+    wsl) run_wsl "$@" ;;
+    iex | invoke-expression)
+      [ -n "$PIPED_CODE" ] && hook_deny "Blocked: \`$name\` runs a text as code, which can't be checked. Write the command out." ;;
+    rimraf | trash)
       for word in "$@"; do
         case "$word" in -*) ;; *) check_delete "$name" "$word"; check_write_target "$word" delete ;; esac
       done ;;
@@ -2163,6 +2212,7 @@ run_words() {
       esac
       check_package_manager "$name" "$@"
       check_publish "$name" "$@"
+      check_registry_change "$name" "$@"
       ;;
     vercel | netlify | wrangler | firebase | surge | gh-pages | changeset | lerna | semantic-release | release-it) check_publish "$name" "$@" ;;
     prisma | supabase) check_database "$name" "$@" ;;
@@ -2170,6 +2220,7 @@ run_words() {
     node | python | python3 | perl | ruby | php | deno | tsx)
       [ "$name" = perl ] && check_inplace "$name" "$@"
       check_interpreter "$name" "$@"
+      check_inline_code "$name" "$@"
       ;;
     find | gfind) check_find "$@" ;;
     grep | egrep | fgrep | ggrep) check_search grep "$@" ;;
@@ -2192,6 +2243,352 @@ run_words() {
       ;;
   esac
   return 0
+}
+
+# --- Windows shells, deletes, network tools and credential stores ---------------------------------------------
+
+# Case-insensitive match of a PowerShell parameter or its abbreviation: ps_param <arg> <full name> <shortest abbreviation length>
+ps_param() {
+  local given="${1#-}" ok=1
+  given="${given%%:*}"
+  [ "${#given}" -ge "$3" ] || return 1
+  shopt -s nocasematch
+  case "${2#-}" in "$given"*) ok=0 ;; esac
+  shopt -u nocasematch
+  return $ok
+}
+
+# rd, rmdir, del, erase, ri, Remove-Item (and rm inside PowerShell or cmd): the same family with three flag styles
+# (/s, -Recurse, -r). A recursive one is judged like rm -r; any of them like a write that deletes. Targets come in
+# Windows spelling, so backslashes are folded first.
+check_win_delete() { # <verb> <args…>
+  local verb="$1" arg recursive="" want="" targets=() target
+  shift
+  for arg in "$@"; do
+    if [ -n "$want" ]; then
+      [ "$want" = path ] && targets+=("$arg")
+      want=""
+      continue
+    fi
+    case "$verb:$arg" in
+      rd:/[sSqQ] | rmdir:/[sSqQ] | del:/[sSqQfFaApP] | del:/[aA]:* | erase:/[sSqQfFaApP] | erase:/[aA]:*)
+        case "$arg" in /[sS]) recursive=1 ;; esac ;;
+      *:-*)
+        if ps_param "$arg" -recurse 1; then recursive=1
+        elif ps_param "$arg" -path 1 || ps_param "$arg" -literalpath 1; then
+          case "$arg" in *:?*) targets+=("${arg#*:}") ;; *) want=path ;; esac
+        elif ps_param "$arg" -include 1 || ps_param "$arg" -exclude 2 || ps_param "$arg" -filter 2 || ps_param "$arg" -credential 2 ||
+          ps_param "$arg" -stream 2 || ps_param "$arg" -erroraction 2 || ps_param "$arg" -errorvariable 2 || ps_param "$arg" -outvariable 2; then
+          case "$arg" in *:?*) ;; *) want=skip ;; esac
+        elif [ "$verb" = rm ]; then
+          case "$arg" in -[a-zA-Z]*) case "${arg#-}" in *[rR]*) recursive=1 ;; esac ;; esac
+        fi ;;
+      *) targets+=("$arg") ;;
+    esac
+  done
+  if [ -n "$recursive" ] && [ ${#targets[@]} -eq 0 ]; then
+    hook_deny "Blocked: \`$verb\` of a whole tree with no path named takes its targets from input, so they can't be checked. Name the folder: a literal path inside the project or the scratchpad."
+  fi
+  for target in ${targets[@]+"${targets[@]}"}; do
+    target="${target//\\//}"
+    case "$target" in *'%'*'%'*) hook_deny "Blocked: \`$verb $target\` names a folder through an environment variable, which can't be checked. Use a literal path inside the project or the scratchpad." ;; esac
+    if [ -n "$recursive" ] || [ "$verb" = del ]; then check_delete "$verb" "$target"; fi
+    check_write_target "$target" delete
+  done
+}
+
+# Registry, scheduled tasks, firewall, execution policy, setx: the machine's settings are the user's.
+check_win_admin() { # <name> <args…>
+  local name="$1" arg what=""
+  shift
+  case "$name" in
+    set-executionpolicy | register-scheduledtask | new-scheduledtask | new-service | set-service | remove-service | setx | setx.exe) what="$name" ;;
+    reg)
+      case "${1:-}" in [aA][dD][dD] | [dD][eE][lL][eE][tT][eE] | [iI][mM][pP][oO][rR][tT] | [lL][oO][aA][dD] | [rR][eE][sS][tT][oO][rR][eE] | [cC][oO][pP][yY] | [sS][aA][vV][eE]) what="reg $1" ;; esac ;;
+    schtasks)
+      for arg in "$@"; do
+        case "$arg" in /[cC][rR][eE][aA][tT][eE] | /[cC][hH][aA][nN][gG][eE] | /[dD][eE][lL][eE][tT][eE] | /[rR][uU][nN] | /[eE][nN][dD]) what="schtasks $arg" ;; esac
+      done ;;
+    netsh)
+      what="netsh"
+      for arg in "$@"; do case "$arg" in show | [sS][hH][oO][wW]) what="" ;; esac; done ;;
+    set-itemproperty | new-itemproperty | remove-itemproperty | sp | rp)
+      for arg in "$@"; do
+        case "$arg" in [hH][kK][lL][mM]:* | [hH][kK][cC][uU]:* | [hH][kK][eE][yY]_*|[rR][eE][gG][iI][sS][tT][rR][yY]::*) what="$name on the registry" ;; esac
+      done ;;
+  esac
+  [ -n "$what" ] &&
+    hook_deny "Blocked: \`$what\` changes the machine's settings (execution policy, registry, scheduled tasks, services, firewall, environment). Ask the user to run it."
+  return 0
+}
+
+# Code handed to another interpreter in a word (node -e, python -c): process, delete and network primitives are refused,
+# and every URL in it has to be on the allowlist, as for curl.
+check_inline_code() { # <name> <args…>
+  local name="$1" arg code="" take="" url host
+  shift
+  [ -n "$PIPED_CODE" ] || return 0
+  for arg in "$@"; do
+    if [ -n "$take" ]; then code="$arg"; break; fi
+    case "$arg" in
+      -e | -c | -p | --eval | --print | -pe | -ep | --command) take=1 ;;
+      -e* | --eval=* | --print=*) code="${arg#-e}"; code="${code#*=}"; break ;;
+    esac
+  done
+  [ -n "$code" ] || return 0
+  case "$code" in
+    *child_process* | *execSync* | *spawnSync* | *execFile* | *rmSync* | *rmdirSync* | *unlinkSync* | *rimraf* | *shutil* | *os.system* | *os.remove* | *os.unlink* | *subprocess* | *rmtree* | *os.popen* | *Runtime.getRuntime* | *Deno.run* | *Deno.Command* | *Deno.remove*)
+      hook_deny "Blocked: \`$name\` with code that runs programs or deletes files can't be checked here. Write the code to a file in the project, read it, then run the file." ;;
+  esac
+  if [ -n "$EGRESS" ]; then
+    while IFS= read -r url; do
+      [ -n "$url" ] || continue
+      host="$(kit_url_host "$url")"
+      case "$host" in *'$'* | *'`'* | *'%'*) deny_egress "$name" "$host" ;; esac
+      kit_egress_allowed "$host" || deny_egress "$name" "$host"
+    done <<<"$(printf '%s\n' "$code" | grep -Eio "(https?|wss?|ftp)://[^\"' )]+" 2>/dev/null)"
+  fi
+  return 0
+}
+
+deny_egress() { # <tool> <host>
+  hook_deny "Blocked: \`$1\` would reach $2, which is not on the allowlist (this machine, private networks, ${KIT_UAT_HOST:-the test host}, the package registry, GitHub and \"egressHosts\" in .claude/wajiha-kit.json). Ask the user, or have them add the host."
+}
+
+EGRESS_TOOLS=' curl wget xh http https nc ncat netcat telnet socat scp sftp rsync ftp invoke-webrequest iwr invoke-restmethod irm start-bitstransfer certutil bitsadmin ping nslookup dig host resolve-dnsname test-netconnection tnc '
+# The hosts a network tool is aimed at must be on the allowlist (lib.sh: kit_egress_allowed). A URL, a bare host, a
+# user@host:path, or the first word of nc/ping. A host that is computed (a variable, a substitution) can't be checked.
+check_egress() { # <name> <args…>
+  local name="$1" arg prev="" host="" kind="" downloader="" seen=""
+  shift
+  [ -n "$EGRESS" ] || return 0
+  case "$name" in
+    new-object | add-type)
+      shopt -s nocasematch
+      for arg in "$@"; do
+        case "$arg" in
+          *webclient* | *httpclient* | *downloadstring* | *downloadfile* | *net.sockets* | *tcpclient*)
+            shopt -u nocasematch
+            hook_deny "Blocked: \`$name $arg\` opens a network connection that can't be checked against the allowlist. Ask the user." ;;
+        esac
+      done
+      shopt -u nocasematch ;;
+  esac
+  case "$EGRESS_TOOLS" in *" $name "*) ;; *) return 0 ;; esac
+  case "$name" in
+    certutil)
+      for arg in "$@"; do case "$arg" in -[uU][rR][lL][cC][aA][cC][hH][eE] | -[vV][eE][rR][iI][fF][yY][cC][tT][lL] | -[pP][iI][nN][gG]) downloader=1 ;; esac; done
+      [ -n "$downloader" ] || return 0 ;;
+    bitsadmin)
+      for arg in "$@"; do case "$arg" in /[tT][rR][aA][nN][sS][fF][eE][rR] | /[aA][dD][dD][fF][iI][lL][eE]) downloader=1 ;; esac; done
+      [ -n "$downloader" ] || return 0 ;;
+  esac
+  case "$name" in
+    nc | ncat | netcat | telnet | ftp | ping | nslookup | dig | host | resolve-dnsname | test-netconnection | tnc | socat) kind=first ;;
+    scp | sftp | rsync) kind=remote ;;
+    *) kind=url ;;
+  esac
+  for arg in "$@"; do
+    if [ -n "$prev" ]; then prev=""; continue; fi
+    case "$arg" in
+      @*) continue ;;
+      -*)
+        if [ "$kind" = url ]; then
+          case "$arg" in
+            --output | --header | --data | --data-raw | --data-binary | --data-urlencode | --request | --user | --user-agent | --form | --upload-file | --cookie | --cookie-jar | --write-out | --max-time | --retry | --connect-timeout | --referer | --range | --cacert | --cert | --key)
+              prev=1; continue ;;
+          esac
+          if [ "$name" = wget ]; then
+            case "$arg" in -[OPiaUetwQoT]) prev=1; continue ;; esac
+          else
+            case "$arg" in -[oHdXuAeFTbcwmzDrK]) prev=1; continue ;; esac
+          fi
+          if [ -z "$WIN_DIALECT" ] && [ "${#arg}" -le 7 ]; then
+            if [ "$name" = wget ]; then
+              case "$arg" in -[A-Za-z]*[OPiaUetwQoT]) prev=1; continue ;; esac
+            elif [ "$name" = curl ]; then
+              case "$arg" in -[A-Za-z]*[oHdXuAeFTbcwmzDrK]) prev=1; continue ;; esac
+            fi
+          fi
+          shopt -s nocasematch
+          case "$arg" in -outfile | -headers | -body | -method | -contenttype | -infile | -useragent | -credential | -websession | -erroraction | -timeoutsec | -ea | -ev | -pv | -maximumredirection) prev=1 ;; esac
+          shopt -u nocasematch
+          [ -n "$prev" ] && continue
+        fi
+        case "$arg" in
+          --*=*) arg="${arg#*=}" ;;
+          -[A-Za-z]*:*) arg="${arg#*:}" ;;
+          *) continue ;;
+        esac ;;
+    esac
+    case "$arg" in '') continue ;; esac
+    case "$arg" in
+      [fF][iI][lL][eE]://* | [gG][oO][pP][hH][eE][rR]://* | [dD][iI][cC][tT]://* | [lL][dD][aA][pP]*://* | [tT][fF][tT][pP]://* | [sS][mM][bB]://* | [fF][iI][lL][eE]:/*)
+        hook_deny "Blocked: \`$name\` with a ${arg%%:*}: address reads a local file or a share. Use a plain path with a file tool." ;;
+    esac
+    host=""
+    case "$kind" in
+      url)
+        case "$arg" in
+          *://* | //*) host="$(kit_url_host "$arg")" ;;
+          '$'* | *'`'* | *'$('*) host="$arg" ;;
+          0[xX][0-9a-fA-F]* | [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]*) [[ "$arg" =~ ^[0-9a-zA-Z]+$ ]] && host="$arg" ;;
+          *.*) [[ "$arg" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+(:[0-9]+)?([/?#].*)?$ ]] && host="$(kit_url_host "$arg")" ;;
+        esac ;;
+      first)
+        case "$arg" in -*) continue ;; @*) continue ;; esac
+        case "$arg" in *[!0-9]*) ;; *) continue ;; esac
+        case "$name" in
+          socat)
+            case "$arg" in [tT][cC][pP]*:* | [uU][dD][pP]*:* | [sS][sS][lL]*:* | [oO][pP][eE][nN][sS][sS][lL]*:*) arg="${arg#*:}" ;; *) continue ;; esac ;;
+          dig) case "$arg" in A | AAAA | MX | TXT | NS | SOA | CNAME | ANY | PTR | a | aaaa | mx | txt | ns | soa | cname | any | ptr) continue ;; esac ;;
+        esac
+        host="$(kit_url_host "$arg")" ;;
+      remote)
+        case "$arg" in
+          *://*) host="$(kit_url_host "$arg")" ;;
+          -*) continue ;;
+          [A-Za-z]:[\\/]* | [A-Za-z]:) continue ;;
+          *:*) case "${arg%%:*}" in */* | *'\'*) continue ;; esac
+            host="${arg%%:*}"; host="$(kit_url_host "${host##*@}")" ;;
+          *) continue ;;
+        esac ;;
+    esac
+    [ -n "$host" ] || continue
+    seen=1
+    case "$host" in *'$'* | *'`'* | *'%'*) deny_egress "$name" "$host" ;; esac
+    kit_egress_allowed "$host" || deny_egress "$name" "$host"
+  done
+  if [ -n "$downloader" ] && [ -z "$seen" ]; then
+    hook_deny "Blocked: \`$name\` downloads from the network and no address in it can be checked. Ask the user."
+  fi
+  return 0
+}
+
+# cmd /c: the words after /c are a cmd.exe command line.
+run_cmd_shell() { # <args of cmd>
+  local arg
+  while [ $# -gt 0 ]; do
+    arg="$1"
+    shift
+    shopt -s nocasematch
+    case "$arg" in
+      /c | /k | /r) shopt -u nocasematch; [ $# -gt 0 ] && scan_win_text cmd "$*"; return 0 ;;
+      /c* | /k* | /r*) shopt -u nocasematch; scan_win_text cmd "${arg#??} $*"; return 0 ;;
+    esac
+    shopt -u nocasematch
+  done
+  return 0
+}
+
+# powershell / pwsh: -Command text is a PowerShell command line; an encoded command can't be read and is refused.
+run_ps_shell() { # <args of powershell>
+  local arg
+  while [ $# -gt 0 ]; do
+    arg="$1"
+    shift
+    case "$arg" in
+      -*)
+        if ps_param "$arg" -encodedcommand 1 || ps_param "$arg" -encodedarguments 3; then
+          hook_deny "Blocked: an encoded PowerShell command (-EncodedCommand) can't be read by the guard. Write the command out."
+        fi
+        if ps_param "$arg" -command 1 || ps_param "$arg" -commandwithargs 8; then
+          case "$arg" in *:?*) scan_win_text ps "${arg#*:} $*" ;; *) [ $# -gt 0 ] && [ "$1" != - ] && scan_win_text ps "$*" ;; esac
+          return 0
+        fi
+        if ps_param "$arg" -file 1; then return 0; fi
+        if ps_param "$arg" -executionpolicy 2 || ps_param "$arg" -windowstyle 1 || ps_param "$arg" -workingdirectory 2 || ps_param "$arg" -version 1 ||
+          ps_param "$arg" -inputformat 2 || ps_param "$arg" -outputformat 2 || ps_param "$arg" -psconsolefile 3 || ps_param "$arg" -configurationname 3 ||
+          ps_param "$arg" -settingsfile 3 || ps_param "$arg" -custompipename 3; then
+          case "$arg" in *:?*) ;; *) [ $# -gt 0 ] && shift ;; esac
+        fi
+        ;;
+      *)
+        scan_win_text ps "$arg $*"
+        return 0 ;;
+    esac
+  done
+  return 0
+}
+
+# wsl runs a Linux command line: read it as shell text.
+run_wsl() { # <args of wsl>
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --) shift; break ;;
+      -d | --distribution | -u | --user | --cd) shift; [ $# -gt 0 ] && shift ;;
+      -*) shift ;;
+      *) break ;;
+    esac
+  done
+  [ $# -gt 0 ] && scan_text "$*"
+  return 0
+}
+
+# Text in PowerShell or cmd.exe syntax (a Bash tool command "powershell -Command …", the PowerShell tool's own command
+# line): read into simple commands by win-words.awk and judged like any other, with backslashes kept in the paths.
+scan_win_text() { # <ps | cmd> <text>
+  local dialect="$1" output record words=() records=()
+  NESTING=$((NESTING + 1))
+  [ "$NESTING" -le "$MAX_NESTING" ] ||
+    hook_deny "Blocked: this command nests shells too deeply to check. Run the inner command directly."
+  [ "${#2}" -le "$MAX_COMMAND" ] || deny_too_long
+  output="$(printf '%s\n' "$2" | awk -v dialect="$dialect" -f "$HOOK_DIR/win-words.awk")" ||
+    hook_deny "Blocked: this $dialect command can't be read by the guard. Split it into simpler commands."
+  if [ -z "$output" ]; then NESTING=$((NESTING - 1)); return 0; fi
+  local CWD="$CWD" CHAINED_BRANCH="$CHAINED_BRANCH" CHAINED_DIR="$CHAINED_DIR" JOINED_BY="" FOLLOWED_BY=""
+  local SEG_WORDS=() SEG_TARGETS=() SEG_WRITES=() SEG_INPUTS=() SEG_STDIN=() SEG_EXPAND=() PIPED=() PIPED_FILE="" PIPED_UNKNOWN=""
+  local KNOWN_BASE="$KNOWN_BASE" PIPE_IN="$PIPE_IN" IN_ARRAY="" HOOKS_SKIPPED="$HOOKS_SKIPPED" SKIP_EXPORTED=""
+  local WIN_DIALECT="$dialect"
+  while IFS= read -r record; do
+    records+=("$record")
+    [ "$SECONDS" -lt "$TIME_LIMIT" ] || deny_too_long
+  done <<<"$output"
+  for record in "${records[@]}"; do
+    case "$record" in
+      W*)
+        record="${record:1}"
+        case "$record" in *"$ENCODED_NEWLINE"*) record="$(printf '%s' "$record" | tr '\036' '\n')" ;; esac
+        words+=("$record") ;;
+      E*)
+        if [ ${#words[@]} -gt 0 ]; then
+          [ ${#words[@]} -le "$MAX_WORDS" ] || deny_too_long
+          for record in "${words[@]}"; do check_env_word "${record//\\//}"; done
+          run_words "${words[@]}"
+        fi
+        words=() ;;
+    esac
+  done
+  NESTING=$((NESTING - 1))
+}
+
+# A registry or login change, or an install from another registry: the package source is the user's decision.
+check_registry_change() { # <tool> <args…>
+  local tool="$1" arg prev=""
+  shift
+  [ -n "$REMOTE_WRITES" ] || return 0
+  for arg in "$@"; do
+    case "$arg" in
+      --registry=*) case "${arg#--registry=}" in *registry.npmjs.org* | *registry.yarnpkg.com*) ;; *) deny_registry "$tool" ;; esac ;;
+    esac
+    if [ "$prev" = --registry ]; then
+      case "$arg" in *registry.npmjs.org* | *registry.yarnpkg.com*) ;; *) deny_registry "$tool" ;; esac
+    fi
+    prev="$arg"
+  done
+  case "${1:-}" in
+    config | c)
+      case "${2:-}" in
+        set | delete | edit | fix | rm) hook_deny "Blocked: \`$tool config ${2}\` changes the package manager's settings (registry, login, scripts policy). Ask the user, or edit the project's .npmrc through a file tool." ;;
+        get) case "${3:-}" in *[Aa]uth* | *_password* | *_token*) hook_deny "Blocked: \`$tool config get ${3:-}\` prints a registry login. Ask the user." ;; esac ;;
+      esac ;;
+    login | adduser | logout | token) hook_deny "Blocked: \`$tool ${1}\` changes the registry login. Ask the user." ;;
+  esac
+  return 0
+}
+
+deny_registry() {
+  hook_deny "Blocked: \`--registry\` points \`$1\` at another package source, which can run its code. Ask the user."
 }
 
 # --- Integrity, package manager, publishing -----------------------------------------------------
@@ -2520,4 +2917,5 @@ if [ "$(hook_field '.tool_name')" = mcp__terminal__run_in_terminal ]; then
 fi
 [ "${#COMMAND}" -le "$MAX_COMMAND" ] || deny_too_long
 scan_text "$COMMAND"
+case "$(hook_field '.tool_name')" in PowerShell) scan_win_text ps "$COMMAND" ;; esac
 hook_finish

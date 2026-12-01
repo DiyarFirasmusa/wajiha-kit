@@ -58,6 +58,19 @@ WARNING: you are on the protected branch $BRANCH. Never edit or commit here — 
 fi
 LIVE="${KIT_LIVE_HOSTS:-the live site}"
 
+# A hook script that is gone is only a quiet error for the Stop, SubagentStop and TaskCompleted hooks (the work goes
+# on unchecked), so the session says so out loud.
+HOOKS_WARNING=""
+PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -f "$PLUGIN_DIR/hooks/hooks.json" ]; then
+  MISSING="$(jq -r '.. | .command? // empty' "$PLUGIN_DIR/hooks/hooks.json" 2>/dev/null | sed -n 's#.*/scripts/\([A-Za-z0-9._-]*\).*#\1#p' | sort -u |
+    while IFS= read -r script; do [ -f "$PLUGIN_DIR/scripts/$script" ] || printf '%s ' "$script"; done)"
+  if [ -n "$MISSING" ]; then
+    HOOKS_WARNING="
+WARNING: wajiha-kit hook script(s) missing: ${MISSING}- a missing Stop or TaskCompleted hook fails quietly, so the quality gate does not run. Tell the user to reinstall the plugin, and say so in your report."
+  fi
+fi
+
 APPS_BLOCK=""
 APPS_LINE="$([ -f "$KIT_CONFIG" ] && jq -r '[.apps[]? | "\(.name) (\(.profile // "react")) under \(.path)"] | join(", ")' "$KIT_CONFIG" 2>/dev/null)"
 [ -n "$APPS_LINE" ] && APPS_BLOCK="
@@ -88,7 +101,7 @@ $KIT_PROJECT_NAME — session context
 branch: $BRANCH · $BASE_LINE · $UPSTREAM_LINE
 working tree: $DIRTY changed file(s) · dev server $PORT_LINE · $GATE_LINE
 last commits:
-$(git_ log --oneline -3 | sed 's/^/  /')$WARNING
+$(git_ log --oneline -3 | sed 's/^/  /')$WARNING$HOOKS_WARNING
 Hard rules (hooks and deny rules enforce them):
 1. One branch per task from $BASE. Never commit, push or merge on $KIT_PROTECTED_BRANCHES.
 2. Ask before every commit and push ("commit" from the user is that yes). Never --no-verify, never force push.

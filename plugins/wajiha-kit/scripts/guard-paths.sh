@@ -55,13 +55,21 @@ deny_secret() {
   hook_deny "Blocked: $1 holds secrets and stays out of Claude's context. Use .env.example for names and defaults, and ask the user for any value you need."
 }
 
+deny_credential() {
+  hook_deny "Blocked: $1 is a credential store (SSH and cloud keys, git and registry logins, the GitHub CLI token) and stays out of Claude's context. Ask the user for what you need."
+}
+
 check_secret() {
   local given real path base
   given="$(hook_normalise_path "$1")"
   real="$(hook_physical_path "$given")"
+  for path in "$given" "$real" "$1"; do
+    kit_secret_path "$path" && deny_credential "${path##*/}"
+  done
   for path in "$given" "$real"; do
     base="$(clean_name "${path##*/}")"
     if kit_secret_name "$base" || kit_key_file "$base"; then deny_secret "${path##*/}"; fi
+    [ "$base" = .npmrc ] && kit_npmrc_token "$path" && deny_secret ".npmrc"
     [ "$real" != "$given" ] || break
   done
 }
@@ -69,6 +77,11 @@ check_secret() {
 while IFS= read -r named; do
   [ -n "$named" ] && check_secret "$named"
 done <<<"$(printf '%s' "$HOOK_INPUT" | jq -r '.tool_input | [.file_path?, .notebook_path?, .path?, .filePath?, (.filePaths? | arrays | .[]), (.paths? | arrays | .[])] | .[] | strings' 2>/dev/null)"
+
+if [ "$TOOL" = Glob ]; then
+  PATTERN="$(hook_field '.tool_input.pattern')"
+  [ -n "$PATTERN" ] && kit_secret_path "$PATTERN" && deny_credential "$PATTERN"
+fi
 
 if [ "$TOOL" = Grep ]; then
   GLOB="$(hook_field '.tool_input.glob')"

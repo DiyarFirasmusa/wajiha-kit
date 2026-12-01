@@ -1061,6 +1061,31 @@ check_segment() {
   done
   [ ${#words[@]} -gt 0 ] || return 0
   name="${words[0]##*/}"
+  # Windows spellings: .exe names, Remove-Item, ri, del, Set-Content, cmd /c, powershell -Command.
+  name="${name##*\\}"
+  case "$name" in *[A-Z]*) name="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')" ;; esac
+  case "$name" in *.exe | *.cmd | *.bat | *.com) name="${name%.*}" ;; esac
+  case "$name" in
+    remove-item | ri | del | erase | rd | rmdir) name=rm ;;
+    set-content | add-content | out-file | sc | ac | new-item | ni) name=tee ;;
+    copy-item | cpi | copy) name=cp ;;
+    move-item | mi | move) name=mv ;;
+    cmd | powershell | pwsh | wsl)
+      value=""
+      flag=""
+      for arg in "${words[@]:1}"; do
+        if [ -n "$flag" ]; then value="${value:+$value }$arg"; continue; fi
+        shopt -s nocasematch
+        case "$name:$arg" in
+          cmd:/c | cmd:/k | cmd:/r | powershell:-c | powershell:-command | pwsh:-c | pwsh:-command) flag=1 ;;
+          wsl:-*) ;;
+          wsl:*) flag=1; value="$arg" ;;
+        esac
+        shopt -u nocasematch
+      done
+      [ -z "$value" ] || scan_nested "$value"
+      return 0 ;;
+  esac
 
   if is_switch_script "${words[0]}"; then
     deny "$MODE_NAMES" "the mode switch run by a tool." "Only the user switches modes. "
