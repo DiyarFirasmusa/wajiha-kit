@@ -3,6 +3,25 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.23.0
+The first skill audit (`docs/SKILL-AUDIT.md`): six skills with side effects or "only when asked" use became slash-only,
+and `one-layout` merged into `layout-shift`.
+
+**Breaking:**
+- **`one-layout` is deprecated.** Its content moved to `layout-shift` (`references/one-layout.md`); the old skill stays
+  as a slash-only stub for this release and the next, and is removed after that. Use `/wajiha-kit:layout-shift`. Deny
+  rules for `one-layout` in an already set-up project stay harmless; add one for `layout-shift` if you denied the old one.
+- **Slash-only now:** `dev`, `live-check`, `task`, `backend-request`, `frontend-design`, `ui-ux-pro-max` carry
+  `disable-model-invocation: true`. Claude no longer starts them by itself; type `/wajiha-kit:<name>`. The prompt hook
+  still names the matching skill and tells Claude to ask you to type the command.
+
+**Also:**
+- `skill-suggest.sh` reads `disable-model-invocation` from each skill's frontmatter instead of a fixed list of three names.
+- `layout-shift`'s trigger lines (English and Arabic) now include the old `one-layout` phrases.
+- The eval cases of the slash-only skills check that the model does not call them; `evals/audit/` adds 17 cases for
+  activation and overlap (not run: no login in the audit session).
+- Not changed: `commit-push`, `web-create-route`, `performance` and `review` stay; no skill became a rule.
+
 ## 1.22.0
 Guardrails, phase 0: the guards understand native Windows, refuse what leaks or destroys, and fail closed; a new
 project starts with secure settings; the repo check reads the text that steers the model.
