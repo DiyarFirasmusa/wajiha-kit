@@ -109,7 +109,9 @@ describe('FormDialog', () => {
     renderWithProviders(<FormDialogHarness />);
     const cancel = screen.getByRole('button', { name: tt('ui.cancel') });
     const save = screen.getByRole('button', { name: tt('ui.save') });
-    expect(save.compareDocumentPosition(cancel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(save.compareDocumentPosition(cancel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeGreaterThan(
+      0,
+    );
     expect(screen.queryByRole('button', { name: tt('ui.close') })).not.toBeInTheDocument();
   });
 });

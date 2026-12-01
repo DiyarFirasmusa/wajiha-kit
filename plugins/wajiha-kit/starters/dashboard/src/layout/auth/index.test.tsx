@@ -67,7 +67,7 @@ describe('AuthLayout', () => {
     expect(
       brandHeading.compareDocumentPosition(formNode) &
         Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    ).toBeGreaterThan(0);
   });
 
   it('renders exactly one language switcher and one theme toggle', () => {

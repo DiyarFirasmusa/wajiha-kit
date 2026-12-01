@@ -59,26 +59,22 @@ describe('permission names', () => {
   });
 
   it('are the only permissions a menu entry may ask for', () => {
-    for (const item of ADMIN_NAV) {
-      if (item.permission !== undefined) {
-        expect(ALL_PERMISSIONS).toContain(item.permission);
-      }
-    }
+    const asked = ADMIN_NAV.flatMap((item) =>
+      item.permission === undefined ? [] : [item.permission],
+    );
+    expect(ALL_PERMISSIONS).toEqual(expect.arrayContaining(asked));
   });
 });
 
 describe('menu and route guard agree', () => {
   for (const item of ADMIN_NAV) {
-    describe(item.to, () => {
+    describe(`${item.to}`, () => {
       for (const user of USERS) {
         it(`${user.label}: the menu shows the entry exactly when the route lets them in`, async () => {
           const shown = item.permission === undefined || isGrantedFor(user, item.permission);
           const landed = await landingPath(item.to, user);
           const expected = item.to.replace('$locale', 'en');
-          expect(landed === expected, `landed on ${landed}`).toBe(shown);
-          if (!shown) {
-            expect(landed).toBe('/en/admin/forbidden');
-          }
+          expect(landed, `landed on ${landed}`).toBe(shown ? expected : '/en/admin/forbidden');
         });
       }
     });

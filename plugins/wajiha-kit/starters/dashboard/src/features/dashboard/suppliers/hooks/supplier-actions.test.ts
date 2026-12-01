@@ -38,6 +38,6 @@ describe('getSupplierRowActions', () => {
 
   it('keeps delete for a supplier on documents, with the reason', () => {
     const { actions } = actionsFor([PERMS.supplier.delete], true);
-    expect(actions[0]?.disabledReason).toBeTruthy();
+    expect(actions[0]?.disabledReason).toBeTypeOf('string');
   });
 });

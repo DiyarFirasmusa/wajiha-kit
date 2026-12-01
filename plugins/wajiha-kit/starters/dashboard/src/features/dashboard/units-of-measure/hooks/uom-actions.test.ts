@@ -38,6 +38,6 @@ describe('getUnitOfMeasureRowActions', () => {
 
   it('keeps delete for a unit used by items, with the reason', () => {
     const { actions } = actionsFor([PERMS.unitOfMeasure.delete], true);
-    expect(actions[0]?.disabledReason).toBeTruthy();
+    expect(actions[0]?.disabledReason).toBeTypeOf('string');
   });
 });

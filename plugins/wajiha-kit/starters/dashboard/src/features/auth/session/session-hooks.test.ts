@@ -51,7 +51,7 @@ describe('installSessionHooks', () => {
       ),
     );
 
-    await expect(privateApi.get('/v1/secure')).rejects.toBeDefined();
+    await expect(privateApi.get('/v1/secure')).rejects.toBeInstanceOf(Error);
 
     await vi.waitFor(() => {
       expect(router.state.location.pathname).toBe('/login');
@@ -86,8 +86,12 @@ describe('installSessionHooks', () => {
       }),
     );
 
-    await expect(privateApi.delete('/v1/suppliers/1')).rejects.toBeDefined();
-    await expect(privateApi.delete('/v1/suppliers/1')).rejects.toBeDefined();
+    await expect(privateApi.delete('/v1/suppliers/1')).rejects.toBeInstanceOf(
+      Error,
+    );
+    await expect(privateApi.delete('/v1/suppliers/1')).rejects.toBeInstanceOf(
+      Error,
+    );
 
     await vi.waitFor(() => {
       expect(invalidate).toHaveBeenCalledTimes(1);

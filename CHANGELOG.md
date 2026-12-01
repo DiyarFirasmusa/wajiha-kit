@@ -3,6 +3,63 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.24.0
+Guardrails, phase 1 part A: the checks that cost nothing to run now live in the starters and in `validate-repo`, so a
+mistake fails in lint, a script or CI instead of depending on a sentence in a rule. Nothing here changes what a
+running site or dashboard does; every formatter keeps its old output (the tests pin it).
+
+**What fails now in the three starters (dashboard, website, fullstack):**
+- **Test-quality lint** (oxlint `vitest` plugin): a test with no assertion, `.only`, `.skip`, a commented-out test, an
+  `expect` inside an `if`, and the weak matchers `toBeTruthy`, `toBeFalsy` and `toBeDefined` are errors. About 40 existing
+  tests were rewritten to assert the exact value. Playwright gets `failOnFlakyTests` on CI (with the existing
+  `forbidOnly`): a test that passes only on retry fails the run.
+- **`react/no-danger`** is an error. The dashboard's one exception is the new `SafeHtml` component (below) and the vendored
+  chart primitive.
+- **`npm run lint:probe`** (now in `check` everywhere) writes ten bad files and fails unless every one of these rules still
+  fires (`not.toBeUndefined()` counts as a weak matcher too). A renamed rule or a wrong glob can no longer switch a check off silently.
+- **Size budgets.** `check:images` fails a picture over 100 KB (a `hero` file 150 KB, anything over 300 KB; GIF, BMP and
+  TIFF are refused). The dashboard gets `check:bundle` (first-load gzip total 334,000 B and entry 9,000 B, measured plus
+  4%; the chart library must stay out of the first load), run after the build in `check:full`. **These numbers are
+  proposals, not standards** (the report marks the image limits "proposed, unsourced"); raise one in the commit that
+  needs it and say why.
+- **One locale format module** (`src/lib/i18n/format.ts`, in the website and fullstack `src/shared/lib/i18n/format.ts`):
+  `formatNumber`, `formatPercent`, `formatCurrency`, `formatDate`, `normalizeDigits` (Arabic-Indic and Persian digits to
+  0-9 for inputs) and `stripDirectionMarks` (for exports). Digits are an explicit `'latn'` or `'arab'` argument; leaving it
+  out keeps what the locale prints. A test fails on a bare `new Intl.NumberFormat`, `new Intl.DateTimeFormat` or
+  `toLocale*String()` anywhere else in `src/` (`format-ok: why` on the line before excuses one). The existing formatters
+  were moved onto the module; which digit style a project uses stays the owner's call.
+- **Server functions** (website, fullstack): a `createServerFn` chain with no `.middleware(...)` and no `public-ok: why`
+  line before it fails `npm test`. The contact form is marked public.
+- **Licences.** `npm run check:licenses` reads `package-lock.json` and fails on GPL, AGPL, LGPL, SSPL, BUSL, a package with
+  no licence, a licence not on its list, and a functional-source (FSL) package that ships. The three current lockfiles pass.
+
+**Dashboard only:**
+- **`npm run permissions:tree`** prints menu group, item, route and permission as one tree and fails when a route has no
+  guard, a menu item shows for a permission its route does not accept (or has none), a raw permission string sits outside
+  `constants/permissions.ts`, the mock backend and the test fixtures, or a `PERMS` key is used nowhere. It runs in `check`.
+- **`SafeHtml`** (`src/components/shared/safe-html.tsx`): the one component that puts a string of HTML on the page,
+  sanitised with DOMPurify (new dependency, pinned; html profile, no svg, style, iframe or form, links limited to http,
+  https, mailto, tel, fragment and site paths). Ten XSS payloads are in its tests. Store the source and render React
+  elements where you can; use it only when HTML is unavoidable.
+
+**In this repository (`validate-repo.sh`, section 12):** every skill that carries a licence file has a row in
+`THIRD_PARTY_NOTICES.md`; every row names an existing skill and an existing licence file; the plugin `LICENSE` is a copy
+of the root one and `plugin.json` names the same licence. `scripts/test-validate-licences.sh` covers each rule with a bad
+and a clean tree.
+
+**Not done, on purpose:**
+- `SafeHtml` is only in the dashboard. Neither the website nor the fullstack starter renders HTML from outside today, and
+  both choices cost dependencies they do not need yet (DOMPurify needs a DOM on the server; the DOM-free route is
+  `rehype-sanitize` and a hast-to-JSX renderer). `react/no-danger` is already an error there, so the first page that needs
+  an HTML sink has to add a sanitising component and one override for its file, on purpose.
+- The server-function check accepts any `.middleware(...)`, not specifically an auth one: the starters have no auth
+  middleware yet. The dashboard has no CI workflow in its template, so `check:bundle` runs only in `check:full`.
+- The permission tree is not written for the fullstack admin. No Playwright suite was run in this change (no browser
+  session here), so `failOnFlakyTests` is untested.
+
+**CI:** the website and fullstack `ci.yml` run `lint:probe`, `check:images` and `check:licenses`, and `check:tooling`
+fails when one of them is missing from `ci.yml` (it already did this for the other gates).
+
 ## 1.23.0
 The first skill audit (`docs/SKILL-AUDIT.md`): six skills with side effects or "only when asked" use became slash-only,
 and `one-layout` merged into `layout-shift`.

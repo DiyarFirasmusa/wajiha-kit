@@ -68,12 +68,12 @@ describe('securityHeaders', () => {
     expect(headers['Permissions-Policy']).toContain('camera=()');
     expect(headers['Cross-Origin-Opener-Policy']).toBe('same-origin');
     expect(headers['Strict-Transport-Security']).toMatch(/^max-age=\d+; includeSubDomains/);
-    expect(headers['Content-Security-Policy']).toBeDefined();
+    expect(headers['Content-Security-Policy']).toContain('default-src');
   });
 
   it('report-only mode uses the report-only header name and not the enforcing one', () => {
     const reportOnly = securityHeaders({ ...prod, mode: 'report-only', isProd: true });
-    expect(reportOnly['Content-Security-Policy-Report-Only']).toBeDefined();
+    expect(reportOnly['Content-Security-Policy-Report-Only']).toContain('default-src');
     expect(reportOnly['Content-Security-Policy']).toBeUndefined();
   });
 

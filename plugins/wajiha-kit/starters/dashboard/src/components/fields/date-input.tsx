@@ -1,6 +1,7 @@
 import { Popover } from '@base-ui/react/popover';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
+import { dateFormatter } from '@/lib/i18n/format';
 import { Calendar, ChevronLeft, ChevronRight } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
@@ -83,7 +84,7 @@ function DateInput({
     }
   };
 
-  const monthTitle = new Intl.DateTimeFormat(locale, {
+  const monthTitle = dateFormatter(locale, {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
@@ -91,7 +92,7 @@ function DateInput({
 
   const weekdays = Array.from({ length: 7 }, (_, index) => {
     const dayIndex = (weekStart + index) % 7;
-    return new Intl.DateTimeFormat(locale, {
+    return dateFormatter(locale, {
       weekday: 'short',
       timeZone: 'UTC',
     }).format(new Date(Date.UTC(2023, 0, 1 + dayIndex)));

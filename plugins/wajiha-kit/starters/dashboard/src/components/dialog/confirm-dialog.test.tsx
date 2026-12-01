@@ -92,7 +92,7 @@ describe('ConfirmDialog', () => {
     expect(
       confirm.compareDocumentPosition(cancel) &
         Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    ).toBeGreaterThan(0);
   });
 
   it('uses the destructive style for the confirm button', () => {

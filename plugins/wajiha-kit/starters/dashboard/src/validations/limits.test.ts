@@ -9,10 +9,8 @@ describe('limited', () => {
   it('rejects longer text with a translatable key', () => {
     const result = limited(10).safeParse('abcdefghijk');
     expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0].message).toBe(
-        'common.validation.maxLength10',
-      );
-    }
+    expect(result.error?.issues[0]?.message).toBe(
+      'common.validation.maxLength10',
+    );
   });
 });

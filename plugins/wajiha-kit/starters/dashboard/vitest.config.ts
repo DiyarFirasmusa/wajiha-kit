@@ -32,7 +32,9 @@ export default defineConfig({
        MSW handlers and the mock database after every test, and no test uses
        vi.mock (a module mock would leak across files here). */
     isolate: ISOLATED,
-    include: ISOLATED ? RESETS_MODULES : ['src/**/*.test.{ts,tsx}'],
+    include: ISOLATED
+      ? RESETS_MODULES
+      : ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     exclude: ISOLATED
       ? configDefaults.exclude
       : [...configDefaults.exclude, ...RESETS_MODULES],

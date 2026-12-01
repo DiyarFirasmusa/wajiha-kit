@@ -1,3 +1,4 @@
+import { formatNumber } from '@/lib/i18n/format';
 import type { HomeWidgetState } from '../types/types';
 
 export type HomeGreetingKey =
@@ -97,7 +98,7 @@ export function formatKpiValue(value: number | null | undefined): string {
   if (value === null || value === undefined) {
     return '—';
   }
-  return new Intl.NumberFormat('en-US').format(value);
+  return formatNumber(value, 'en-US');
 }
 
 /** Heights (0..height) for the last `count` trend values, scaled to the largest. */

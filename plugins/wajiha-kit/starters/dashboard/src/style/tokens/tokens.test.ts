@@ -42,7 +42,7 @@ describe('design tokens: presets', () => {
     for (const mode of ['light', 'dark'] as const) {
       for (const name of PRESET_TOKEN_NAMES) {
         const value = preset[mode][name];
-        expect(value, `${preset.id} ${mode} --${name}`).toBeTruthy();
+        expect(value, `${preset.id} ${mode} --${name}`).toMatch(/\S/u);
         expect(value).toMatch(/^(#[0-9a-f]{6}|rgb\([\d. /]+\))$/iu);
       }
     }
@@ -149,7 +149,7 @@ describe('design tokens: foundation', () => {
   it('only grows the type in Arabic, never shrinks it', () => {
     for (const [name, arabic] of Object.entries(TYPE_RAMP_ARABIC)) {
       const base = TYPE_RAMP[name];
-      expect(base, name).toBeDefined();
+      expect(Object.keys(TYPE_RAMP), name).toContain(name);
       expect(arabic.size, name).toBeGreaterThanOrEqual(base?.size ?? 0);
       expect(arabic.line, name).toBeGreaterThanOrEqual(base?.line ?? 0);
     }

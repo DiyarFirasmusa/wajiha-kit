@@ -9,20 +9,16 @@ describe('loginSchema', () => {
     const result = loginSchema.safeParse({ username: '', password: 'x' });
 
     expect(result.success).toBe(false);
-    if (!result.success) {
-      const issue = result.error.issues.find((i) => i.path[0] === 'username');
-      expect(issue?.message).toBe('login.usernameRequired');
-    }
+    const issue = result.error?.issues.find((i) => i.path[0] === 'username');
+    expect(issue?.message).toBe('login.usernameRequired');
   });
 
   it('rejects a whitespace-only username with the usernameRequired key', () => {
     const result = loginSchema.safeParse({ username: '   ', password: 'x' });
 
     expect(result.success).toBe(false);
-    if (!result.success) {
-      const issue = result.error.issues.find((i) => i.path[0] === 'username');
-      expect(issue?.message).toBe('login.usernameRequired');
-    }
+    const issue = result.error?.issues.find((i) => i.path[0] === 'username');
+    expect(issue?.message).toBe('login.usernameRequired');
   });
 
   it('trims a padded username so the parsed value is what gets posted', () => {
@@ -32,19 +28,15 @@ describe('loginSchema', () => {
     });
 
     expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.username).toBe('admin');
-    }
+    expect(result.data?.username).toBe('admin');
   });
 
   it('rejects an empty password with the passwordRequired key', () => {
     const result = loginSchema.safeParse({ username: 'admin', password: '' });
 
     expect(result.success).toBe(false);
-    if (!result.success) {
-      const issue = result.error.issues.find((i) => i.path[0] === 'password');
-      expect(issue?.message).toBe('login.passwordRequired');
-    }
+    const issue = result.error?.issues.find((i) => i.path[0] === 'password');
+    expect(issue?.message).toBe('login.passwordRequired');
   });
 
   it('accepts a filled-in username and password', () => {

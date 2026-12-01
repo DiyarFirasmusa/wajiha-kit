@@ -259,4 +259,41 @@ SAFETY="$(bash scripts/test-temp-safety.sh 2>&1)" || { bad "temp-folder safety (
 
 CHECKS="$(bash scripts/test-validate-checks.sh 2>&1)" || { bad "checks of section 11 (scripts/test-validate-checks.sh):"; printf '%s\n' "$CHECKS"; }
 
+# 12. licences: third-party content is listed, and the licence files it points at exist; the kit's own licence is one.
+NOTICES="$KIT/THIRD_PARTY_NOTICES.md"
+if [ ! -f "$NOTICES" ]; then
+  bad "$NOTICES is missing"
+else
+  for dir in "$KIT"/skills/*/; do
+    [ -d "$dir" ] || continue
+    name="${dir%/}"
+    name="${name##*/}"
+    if ls "$dir"LICEN[SC]E* >/dev/null 2>&1 && ! grep -q "\`$name\`" "$NOTICES"; then
+      bad "skill $name carries a licence file but has no row in THIRD_PARTY_NOTICES.md"
+    fi
+  done
+  ROWS="$(grep -oE '^\| `[a-z0-9-]+`' "$NOTICES" | tr -d '| `')"
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    [ -d "$KIT/skills/$name" ] || bad "THIRD_PARTY_NOTICES.md lists skill $name, which does not exist"
+  done <<<"$ROWS"
+  LICENCE_PATHS="$(grep -oE 'skills/[a-z0-9-]+/[A-Za-z0-9._-]*LICEN[SC]E[A-Za-z0-9._-]*' "$NOTICES" | sort -u)"
+  while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    [ -f "$KIT/$path" ] || bad "THIRD_PARTY_NOTICES.md points at $path, which does not exist"
+  done <<<"$LICENCE_PATHS"
+fi
+if [ -f LICENSE ] && [ -f "$KIT/LICENSE" ]; then
+  # The plugin copy may add a notice after the licence text; the licence text itself must be the root file, word for word.
+  ROOT_LINES="$(wc -l <LICENSE | tr -d ' ')"
+  [ "$(sed -e 's/[[:space:]]*$//' LICENSE)" = "$(head -n "$ROOT_LINES" "$KIT/LICENSE" | sed -e 's/[[:space:]]*$//')" ] ||
+    bad "$KIT/LICENSE does not start with the text of the LICENSE at the repository root (it must be a copy)"
+else
+  bad "LICENSE is missing at the repository root or in $KIT"
+fi
+KIT_LICENSE="$(jq -r '.license // empty' "$KIT/.claude-plugin/plugin.json" 2>/dev/null)"
+[ -n "$KIT_LICENSE" ] && grep -qi "$KIT_LICENSE" LICENSE 2>/dev/null || bad "plugin.json license ($KIT_LICENSE) is not the licence named in LICENSE"
+
+CHECKS12="$(bash scripts/test-validate-licences.sh 2>&1)" || { bad "checks of section 12 (scripts/test-validate-licences.sh):"; printf '%s\n' "$CHECKS12"; }
+
 [ "$FAIL" -eq 0 ] && echo "repo checks passed" || { echo "$FAIL problem(s)"; exit 1; }

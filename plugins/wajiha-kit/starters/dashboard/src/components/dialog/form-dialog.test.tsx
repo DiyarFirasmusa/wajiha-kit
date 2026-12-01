@@ -137,7 +137,7 @@ describe('FormDialog', () => {
     const save = screen.getByRole('button', { name: tt('common.save') });
     expect(
       save.compareDocumentPosition(cancel) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    ).toBeGreaterThan(0);
     expect(
       screen.queryByRole('button', { name: tt('common.close') }),
     ).not.toBeInTheDocument();

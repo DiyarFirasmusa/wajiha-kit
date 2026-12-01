@@ -9,6 +9,7 @@ export type SubmitResult = { ok: boolean };
  * is not trusted. Invalid input gets a plain { ok: false }, never the validation details: the browser form
  * already explains every field, so details here would only help someone probing the endpoint.
  */
+// public-ok: the contact form is open to every visitor; it is protected by the CSRF and body-size checks in src/start.ts
 export const submitContact = createServerFn({ method: 'POST' })
   .validator((input: ContactInput): ContactInput | null => {
     const parsed = contactSchema.safeParse(input);

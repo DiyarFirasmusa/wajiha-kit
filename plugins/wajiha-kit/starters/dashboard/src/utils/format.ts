@@ -1,3 +1,8 @@
+import {
+  dateFormatter,
+  formatNumber as formatLocaleNumber,
+} from '@/lib/i18n/format';
+
 function pad(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
 }
@@ -55,7 +60,7 @@ export function formatNumber(value?: number): string {
     return '—';
   }
 
-  return new Intl.NumberFormat('en-US').format(value);
+  return formatLocaleNumber(value, 'en-US');
 }
 
 export function formatShortId(id: string | null | undefined): string {
@@ -72,9 +77,9 @@ export function formatMoney(
   if (value === undefined || value === null) {
     return '—';
   }
-  const amount = new Intl.NumberFormat('en-US', {
+  const amount = formatLocaleNumber(value, 'en-US', {
     maximumFractionDigits: 2,
-  }).format(value);
+  });
   return `${amount} ${currency || 'د.ع'}`;
 }
 
@@ -85,9 +90,9 @@ export function formatQuantity(
   if (value === undefined || value === null) {
     return '—';
   }
-  const amount = new Intl.NumberFormat('en-US', {
+  const amount = formatLocaleNumber(value, 'en-US', {
     maximumFractionDigits: 3,
-  }).format(value);
+  });
   return uomCode ? `${amount} ${uomCode}` : amount;
 }
 
@@ -135,7 +140,7 @@ function dateParts(
   language: string,
   options: Intl.DateTimeFormatOptions,
 ): Partial<Record<DatePart, string>> {
-  const parts = new Intl.DateTimeFormat(longDateLocale(language), {
+  const parts = dateFormatter(longDateLocale(language), {
     ...options,
     numberingSystem: 'latn',
   }).formatToParts(date);

@@ -74,11 +74,10 @@ describe('public/theme-init.js (runs before first paint)', () => {
   it('knows every right-to-left language from the language config', () => {
     const rtlLine = /var RTL = \[([^\]]*)\]/u.exec(initScript)?.[1] ?? '';
     const listed = [...rtlLine.matchAll(/'([a-z]+)'/gu)].map((m) => m[1]);
-    for (const [code, config] of Object.entries(LANGUAGES)) {
-      if (config.dir === 'rtl') {
-        expect(listed, `${code} missing in theme-init.js`).toContain(code);
-      }
-    }
+    const rtlCodes = Object.entries(LANGUAGES)
+      .filter(([, config]) => config.dir === 'rtl')
+      .map(([code]) => code);
+    expect(listed).toEqual(expect.arrayContaining(rtlCodes));
   });
 
   it('sets class, preset, density, lang and dir', () => {

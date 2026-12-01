@@ -47,7 +47,7 @@ Rules come from the wajiha-kit plugin (no files in this project) and load by pat
 npm run setup:env         # once: copies .env.example to .env.local (build and dev read it)
 npm run dev               # http://localhost:5190 (fixed port: strictPort). A server: it never exits, so do not run it in the foreground of a script
 npm run routes            # regenerates src/routeTree.gen.ts from src/routes and exits (1-2 s): run it after adding a route file
-npm run typecheck | lint:check | fmt (writes) | fmt:check | i18n:validate | check:env | check:css | check:tooling | test
+npm run typecheck | lint:check | fmt (writes) | fmt:check | i18n:validate | check:env | check:css | check:tooling | check:images | check:licenses | lint:probe | test
 npm run check             # all of the above in one run
 VITE_SITE_URL=https://example.com npm run build   # then: npm run check:bundle (page size budget, form libs only on /contact)
 npm run test:e2e          # builds, serves the production build on :5191 (E2E_PORT=5461 to change), Playwright

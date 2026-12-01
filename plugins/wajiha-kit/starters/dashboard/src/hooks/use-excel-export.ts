@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { formatNumber } from '@/lib/i18n/format';
 import { directionOf } from '@/lib/i18n/languages';
 import { resolveExportNames } from '@/services/export-names.service';
 import type { ExportColumn, ExportRows } from '@/types/export';
@@ -62,8 +63,8 @@ export function useExcelExport<T>({
       if (isTruncated) {
         toast.warning(
           t('common.exportTruncated', {
-            limit: (limit ?? rows.length).toLocaleString('en-US'),
-            total: total.toLocaleString('en-US'),
+            limit: formatNumber(limit ?? rows.length, 'en-US'),
+            total: formatNumber(total, 'en-US'),
           }),
         );
       }

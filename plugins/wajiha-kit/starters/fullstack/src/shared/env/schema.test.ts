@@ -11,12 +11,10 @@ describe('validateEnv', () => {
   it('accepts an empty environment and fills safe defaults', () => {
     const result = validateEnv({});
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.value.VITE_SITE_URL).toBe('http://localhost:5190');
-      expect(result.value.VITE_ALLOW_INDEXING).toBe(false);
-      expect(result.value.CSP_MODE).toBe('enforce');
-      expect(result.value.CONTACT_WEBHOOK_URL).toBeUndefined();
-    }
+    expect(result.ok && result.value.VITE_SITE_URL).toBe('http://localhost:5190');
+    expect(result.ok && result.value.VITE_ALLOW_INDEXING).toBe(false);
+    expect(result.ok && result.value.CSP_MODE).toBe('enforce');
+    expect(result.ok && result.value.CONTACT_WEBHOOK_URL).toBeUndefined();
   });
 
   it('treats empty strings (as written in .env.example) as unset', () => {
@@ -43,9 +41,7 @@ describe('validateEnv', () => {
       CSP_MODE: 'off',
     });
     expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.problems).toHaveLength(3);
-    }
+    expect(result.ok ? [] : result.problems).toHaveLength(3);
   });
 
   it('rejects an unknown CSP mode', () => {

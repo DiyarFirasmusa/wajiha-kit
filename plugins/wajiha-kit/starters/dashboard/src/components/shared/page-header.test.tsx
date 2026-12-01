@@ -44,7 +44,7 @@ it('renders the breadcrumb trail above the title', async () => {
   expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
   expect(
     nav.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
+  ).toBeGreaterThan(0);
 });
 
 it('renders no accent bar beside the title', () => {

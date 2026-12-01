@@ -26,6 +26,7 @@ export default defineConfig<AppOptions>({
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: IS_CI,
+  failOnFlakyTests: IS_CI,
   retries: IS_CI ? 2 : 0,
   workers: IS_CI ? 2 : undefined,
   reporter: IS_CI ? [['github'], ['html', { open: 'never' }]] : 'list',

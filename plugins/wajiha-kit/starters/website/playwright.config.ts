@@ -49,6 +49,7 @@ export default defineConfig<AppOptions>({
   outputDir: process.env.E2E_OUTPUT_DIR ?? './test-results',
   fullyParallel: true,
   forbidOnly: CI,
+  failOnFlakyTests: CI,
   retries: CI ? 2 : 0,
   workers: CI ? 2 : undefined,
   timeout: 30_000,

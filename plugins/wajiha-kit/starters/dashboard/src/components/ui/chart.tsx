@@ -1,11 +1,12 @@
 import * as React from 'react';
 import { ResponsiveContainer as RechartsResponsiveContainer } from 'recharts';
+import { numberFormatter } from '@/lib/i18n/format';
 import { cn } from '@/lib/utils';
 
 const THEMES = { light: '', dark: '.dark' } as const;
 
 /** Western digits and grouping in both languages, independent of the browser locale. */
-const CHART_NUMBER_FORMAT = new Intl.NumberFormat('en-US');
+const CHART_NUMBER_FORMAT = numberFormatter('en-US');
 
 /** Non-numeric or empty values render as the em dash, the repo-wide empty display value. */
 export function formatChartValue(value: number | string): string {

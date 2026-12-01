@@ -47,7 +47,7 @@ npm run dev               # :5190, admin on the MOCK API (any login; see "Mock A
 npm run dev:api           # :5190, admin on the real API from .env.local (VITE_ADMIN_API_MOCK=false)
 npm run typecheck | lint:check | fmt (writes) | fmt:check | i18n:validate | test
 npm run tokens            # regenerate src/style/theme.css and preset.css from src/style/tokens
-npm run check             # everything above plus env, css, tooling, boundaries, unit tests
+npm run check             # everything above plus env, css, tooling, boundaries, lint probe, image sizes, licences, unit tests (which include the format, server-function and link patterns)
 npm run build             # production build in .output (no source maps; Docker runs this)
 npm run build:proof       # the same plus hidden source maps, MOVED OUT of .output into .proof-maps/ (never served);
                           # then run check:bundle: every public page (sitemap, both languages, not-found) stays in

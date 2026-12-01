@@ -71,7 +71,7 @@ describe.each([
   it('shows the generic fallback on network failure', async () => {
     const errorToast = vi.spyOn(toast, 'error');
     server.use(http.post(api('/probe'), () => HttpResponse.error()));
-    await expect(client.post('/probe')).rejects.toBeDefined();
+    await expect(client.post('/probe')).rejects.toBeInstanceOf(Error);
     expect(errorToast).toHaveBeenCalledExactlyOnceWith(
       tt('common.errors.generic'),
       { id: tt('common.errors.generic') },
