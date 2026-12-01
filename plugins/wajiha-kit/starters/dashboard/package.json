@@ -12,6 +12,7 @@
     "routes": "node scripts/generate-routes.ts",
     "tokens": "node scripts/generate-tokens.ts",
     "typecheck": "tsc --noEmit",
+    "permissions:tree": "node scripts/permission-tree.ts",
     "check:images": "node scripts/check-images.ts",
     "check:bundle": "node scripts/check-bundle-size.mjs",
     "fmt": "oxfmt",
@@ -30,7 +31,7 @@
     "icons": "node scripts/generate-icons.ts",
     "i18n:extract": "i18next-cli extract",
     "i18n:validate": "node scripts/validate-i18n.ts",
-    "check": "npm run typecheck && npm run lint:check && npm run lint:probe && npm run fmt:check && npm run check:images && npm run test",
+    "check": "npm run typecheck && npm run lint:check && npm run lint:probe && npm run fmt:check && npm run check:images && npm run permissions:tree && npm run test",
     "check:full": "npm run check && npm run build && npm run check:bundle && npm run test:e2e",
     "prepare": "husky",
     "fix": "npm run routes && npm run lint && npm run fmt"
