@@ -69,8 +69,12 @@ printf 'MIT License\n\nCopyright (c) Somebody else\n' >plugins/wajiha-kit/LICENS
 expect_bad "the plugin licence differs from the root one" "must be a copy"
 
 fresh
-printf 'MIT License\n\nCopyright (c) Someone\n\n\n' >plugins/wajiha-kit/LICENSE
-expect_ok "a copy with trailing blank lines"
+printf 'MIT License\n\nCopyright (c) Someone\n\nSome skills come from other projects.\n' >plugins/wajiha-kit/LICENSE
+expect_ok "a copy that adds a notice after the licence text"
+
+fresh
+printf 'MIT License\n\nCopyright (c) Someone   \n\n\n' >plugins/wajiha-kit/LICENSE
+expect_ok "a copy with trailing spaces and blank lines"
 
 fresh
 printf '{"name": "wajiha-kit", "version": "1.0.0", "license": "GPL-3.0"}\n' >plugins/wajiha-kit/.claude-plugin/plugin.json

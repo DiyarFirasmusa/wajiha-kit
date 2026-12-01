@@ -284,8 +284,10 @@ else
   done <<<"$LICENCE_PATHS"
 fi
 if [ -f LICENSE ] && [ -f "$KIT/LICENSE" ]; then
-  [ "$(sed -e 's/[[:space:]]*$//' LICENSE | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')" = "$(sed -e 's/[[:space:]]*$//' "$KIT/LICENSE" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')" ] ||
-    bad "$KIT/LICENSE differs from the LICENSE at the repository root (it must be a copy)"
+  # The plugin copy may add a notice after the licence text; the licence text itself must be the root file, word for word.
+  ROOT_LINES="$(wc -l <LICENSE | tr -d ' ')"
+  [ "$(sed -e 's/[[:space:]]*$//' LICENSE)" = "$(head -n "$ROOT_LINES" "$KIT/LICENSE" | sed -e 's/[[:space:]]*$//')" ] ||
+    bad "$KIT/LICENSE does not start with the text of the LICENSE at the repository root (it must be a copy)"
 else
   bad "LICENSE is missing at the repository root or in $KIT"
 fi

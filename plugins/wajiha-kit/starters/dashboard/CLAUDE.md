@@ -44,6 +44,7 @@ edit a matching file.
 - No hardcoded user-facing strings: every string goes in both `ar` and `en`.
 - Logical CSS only (`ms-`, `pe-`, `start-`, `text-start`); no hex colours in
   components; `text-primary-text` for text, `primary` is a fill.
+- Raw HTML only through `src/components/shared/safe-html.tsx` (`react/no-danger` fails anywhere else); numbers and dates only through `src/lib/i18n/format.ts` (`scripts/format-patterns.test.ts`).
 - Tests never use `vi.mock` (modules are shared between files). The mock backend
   in `src/mocks` serves the browser, unit tests and Playwright.
 - Public repo: no real company, client, host or person names in code, data or docs.
@@ -199,7 +200,11 @@ only fields with the same name, so map a 422 on the backend field to the form fi
 npm run dev               # Vite on :3000, mock data on (any user and password)
 npm run typecheck         # tsc --noEmit
 npm run lint:check        # oxlint --deny-warnings (npm run lint fixes)
-npm run lint:probe        # proves the layer-boundary rule fires (also in check)
+npm run lint:probe        # proves the layer-boundary and baseline lint rules fire (also in check)
+npm run permissions:tree  # route guards, menu items and PERMS agree (also in check)
+npm run check:images      # picture size budget (also in check)
+npm run check:licenses    # package-lock licences (also in check)
+npm run check:bundle      # first-load size budget, after npm run build (in check:full)
 npm run fmt:check         # oxfmt (npm run fmt writes)
 npm run test              # vitest run + the isolated pass (resetModules files); one file: npx vitest run <path>
 npm run test:e2e          # Playwright, 4 projects (ar/en x light/dark) + axe
