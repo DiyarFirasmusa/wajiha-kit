@@ -3,6 +3,16 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.25.0
+Guardrails, phase 1 part B: hook context can no longer grow past what Claude Code keeps.
+- **Context cap.** Claude Code keeps 10,000 characters of hook context and replaces the rest with a file path and the
+  first 2,000 characters, which could drop the hard rules of a long block. `session-context.sh` and every hook that
+  adds context now cut at about 9,500 characters and cut the tail first (modes, rules text), so the hard rules stay at
+  the head. A normal block is far below the cap, so nothing changes for it.
+- Already in place and unchanged: the `compact` restore, the `SubagentStart` rules, the hidden-Unicode and
+  instruction-text checks, and the slash-only skills (1.23.0).
+- Tests: two `hook_cap` cases in `test-hooks.sh`. No skill changed, so no activation evals were added.
+
 ## 1.24.0
 Guardrails, phase 1 part A: the checks that cost nothing to run now live in the starters and in `validate-repo`, so a
 mistake fails in lint, a script or CI instead of depending on a sentence in a rule. Nothing here changes what a
