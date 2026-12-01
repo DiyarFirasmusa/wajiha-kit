@@ -45,7 +45,8 @@ export default defineConfig({
     'typescript/ban-ts-comment': 'error',
     'typescript/no-non-null-assertion': 'error',
     'import/no-cycle': 'error',
-    // Raw HTML goes through the one SafeHtml component, nowhere else (its file is the only exception below).
+    // Raw HTML is refused everywhere: neither starter renders HTML from outside today. The first page that must (an
+    // article body from a CMS) adds one sanitising component and one override for its file; see the dashboard's SafeHtml.
     'react/no-danger': 'error',
     'vitest/require-mock-type-parameters': 'off',
     'vitest/no-conditional-in-test': 'off',
@@ -63,6 +64,7 @@ export default defineConfig({
         toBeTruthy:
           'Assert the exact value (toBe, toEqual, toBeInTheDocument), not just that it is truthy.',
         toBeFalsy: 'Assert the exact value, not just that it is falsy.',
+        'not.toBeUndefined': 'Assert the value itself, not just that it exists.',
         toBeDefined: 'Assert the value itself, not just that it is not undefined.',
       },
     ],

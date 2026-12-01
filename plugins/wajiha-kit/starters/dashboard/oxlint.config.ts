@@ -234,6 +234,8 @@ export default defineConfig({
         toBeTruthy:
           'Assert the exact value (toBe, toEqual, toBeInTheDocument), not just that it is truthy.',
         toBeFalsy: 'Assert the exact value, not just that it is falsy.',
+        'not.toBeUndefined':
+          'Assert the value itself, not just that it exists.',
         toBeDefined:
           'Assert the value itself, not just that it is not undefined.',
       },

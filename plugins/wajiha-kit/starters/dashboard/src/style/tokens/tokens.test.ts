@@ -149,7 +149,7 @@ describe('design tokens: foundation', () => {
   it('only grows the type in Arabic, never shrinks it', () => {
     for (const [name, arabic] of Object.entries(TYPE_RAMP_ARABIC)) {
       const base = TYPE_RAMP[name];
-      expect(base, name).not.toBeUndefined();
+      expect(Object.keys(TYPE_RAMP), name).toContain(name);
       expect(arabic.size, name).toBeGreaterThanOrEqual(base?.size ?? 0);
       expect(arabic.line, name).toBeGreaterThanOrEqual(base?.line ?? 0);
     }

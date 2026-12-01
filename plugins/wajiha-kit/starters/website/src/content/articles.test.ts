@@ -56,7 +56,7 @@ describe('article data', () => {
 describe('getArticle', () => {
   it('returns the article in the asked language, with the language-free fields', async () => {
     const meta = ARTICLE_META[0];
-    expect(meta).not.toBeUndefined();
+    expect(ARTICLE_META.length).toBeGreaterThan(0);
     if (meta === undefined) {
       return;
     }
@@ -106,7 +106,7 @@ describe('resolveArticleSlug', () => {
   it('agrees with getArticle: a resolved slug always has an article to show', async () => {
     for (const { slug } of ARTICLE_META) {
       const stored = await resolveArticleSlug(slug.toUpperCase());
-      expect(await getArticle(stored ?? '', 'en')).not.toBeUndefined();
+      expect(await getArticle(stored ?? '', 'en')).toMatchObject({ slug });
     }
   });
 });

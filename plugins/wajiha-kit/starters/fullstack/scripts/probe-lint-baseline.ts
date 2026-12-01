@@ -47,6 +47,14 @@ const CASES: [string, string, string | null][] = [
     'no-restricted-matchers',
   ],
   [
+    'not-undefined.test.ts',
+    `${TEST_HEAD}it('is weak', () => {
+  expect('a').not.toBeUndefined();
+});
+`,
+    'no-restricted-matchers',
+  ],
+  [
     'conditional.test.ts',
     `${TEST_HEAD}it('is conditional', () => {\n  const a = Math.random();\n  if (a > 2) {\n    expect(a).toBe(3);\n  }\n  expect(1).toBe(1);\n});\n`,
     'no-conditional-expect',

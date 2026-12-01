@@ -34,11 +34,14 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint:check
+      - run: npm run lint:probe
       - run: npm run fmt:check
       - run: npm run i18n:validate
       - run: npm run check:env
       - run: npm run check:css
       - run: npm run check:tooling
+      - run: npm run check:images
+      - run: npm run check:licenses
       # Unit and component tests with the coverage thresholds from vitest.config.ts.
       - run: npm run test:coverage
       - run: npm run build

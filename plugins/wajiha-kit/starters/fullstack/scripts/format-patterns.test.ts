@@ -10,6 +10,7 @@ describe('numbers and dates go through the locale module', () => {
     expect(bareFormatting("const f = new Intl.NumberFormat('en-US');")).toHaveLength(1);
     expect(bareFormatting('new Intl.DateTimeFormat(locale, { month: "long" })')).toHaveLength(1);
     expect(bareFormatting('total.toLocaleString()')).toHaveLength(1);
+    expect(bareFormatting("const f = Intl.NumberFormat('en-US');")).toHaveLength(1);
     expect(bareFormatting("date.toLocaleDateString('ar')")).toHaveLength(1);
     expect(bareFormatting('d.toLocaleTimeString()')).toHaveLength(1);
   });

@@ -15,8 +15,8 @@ running site or dashboard does; every formatter keeps its old output (the tests 
   `forbidOnly`): a test that passes only on retry fails the run.
 - **`react/no-danger`** is an error. The dashboard's one exception is the new `SafeHtml` component (below) and the vendored
   chart primitive.
-- **`npm run lint:probe`** (now in `check` everywhere) writes bad files and fails unless every one of these rules still
-  fires. A renamed rule or a wrong glob can no longer switch a check off silently.
+- **`npm run lint:probe`** (now in `check` everywhere) writes ten bad files and fails unless every one of these rules still
+  fires (`not.toBeUndefined()` counts as a weak matcher too). A renamed rule or a wrong glob can no longer switch a check off silently.
 - **Size budgets.** `check:images` fails a picture over 100 KB (a `hero` file 150 KB, anything over 300 KB; GIF, BMP and
   TIFF are refused). The dashboard gets `check:bundle` (first-load gzip total 334,000 B and entry 9,000 B, measured plus
   4%; the chart library must stay out of the first load), run after the build in `check:full`. **These numbers are
@@ -47,10 +47,18 @@ running site or dashboard does; every formatter keeps its old output (the tests 
 of the root one and `plugin.json` names the same licence. `scripts/test-validate-licences.sh` covers each rule with a bad
 and a clean tree.
 
-**Not done, on purpose:** `SafeHtml` is not in the website and fullstack starters (a server-rendered sanitiser needs a
-DOM; the choice is open, and neither starter renders HTML from outside today), and the website's `react/no-danger` ban
-has no exception file yet for the same reason. The permission tree is not written for the fullstack admin. Playwright
-suites were not run in this change (no browser session here).
+**Not done, on purpose:**
+- `SafeHtml` is only in the dashboard. Neither the website nor the fullstack starter renders HTML from outside today, and
+  both choices cost dependencies they do not need yet (DOMPurify needs a DOM on the server; the DOM-free route is
+  `rehype-sanitize` and a hast-to-JSX renderer). `react/no-danger` is already an error there, so the first page that needs
+  an HTML sink has to add a sanitising component and one override for its file, on purpose.
+- The server-function check accepts any `.middleware(...)`, not specifically an auth one: the starters have no auth
+  middleware yet. The dashboard has no CI workflow in its template, so `check:bundle` runs only in `check:full`.
+- The permission tree is not written for the fullstack admin. No Playwright suite was run in this change (no browser
+  session here), so `failOnFlakyTests` is untested.
+
+**CI:** the website and fullstack `ci.yml` run `lint:probe`, `check:images` and `check:licenses`, and `check:tooling`
+fails when one of them is missing from `ci.yml` (it already did this for the other gates).
 
 ## 1.23.0
 The first skill audit (`docs/SKILL-AUDIT.md`): six skills with side effects or "only when asked" use became slash-only,

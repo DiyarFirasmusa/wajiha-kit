@@ -62,8 +62,8 @@ describe('token contrast', () => {
         it(`${foreground} on ${background} (${theme}) is at least ${minimum}:1`, () => {
           const fg = all.get(foreground)?.[theme];
           const bg = all.get(background)?.[theme];
-          expect(fg, `--${foreground} is missing from tokens.css`).not.toBeUndefined();
-          expect(bg, `--${background} is missing from tokens.css`).not.toBeUndefined();
+          expect(fg, `--${foreground} is missing from tokens.css`).toBeTypeOf('string');
+          expect(bg, `--${background} is missing from tokens.css`).toBeTypeOf('string');
           expect(contrast(fg ?? '', bg ?? '')).toBeGreaterThanOrEqual(minimum);
         });
       }

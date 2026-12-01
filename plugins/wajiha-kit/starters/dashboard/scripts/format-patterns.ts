@@ -8,7 +8,7 @@
 export type Finding = { line: number; text: string };
 
 const BARE =
-  /new\s+Intl\.(?:NumberFormat|DateTimeFormat)\s*\(|\.toLocale(?:Date|Time)?String\s*\(/g;
+  /(?:new\s+)?Intl\.(?:NumberFormat|DateTimeFormat)\s*\(|\.toLocale(?:Date|Time)?String\s*\(/g;
 
 const lineOf = (source: string, index: number): number =>
   source.slice(0, index).split('\n').length;
