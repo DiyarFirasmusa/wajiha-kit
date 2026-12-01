@@ -1,6 +1,6 @@
 // The one registry of languages: the language switcher, the sitemap alternates, the validator, the e2e
 // projects and the translation loader all read it. Adding a language starts here (see "Add a language" in
-// .claude/rules/i18n-rtl.md); `npm run typecheck` then lists every other place that needs the new code.
+// the kit rule i18n-rtl); `npm run typecheck` then lists every other place that needs the new code.
 export const LOCALES = ['ar', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 export type Direction = 'rtl' | 'ltr';

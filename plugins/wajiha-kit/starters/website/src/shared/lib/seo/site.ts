@@ -14,7 +14,7 @@ export type SeoEnv = { siteUrl: string; allowIndexing: boolean };
  * The one spelling of a URL path for canonical, alternate and sitemap URLs: no query, no hash, no trailing
  * slash ("/" stays "/"), and each segment percent-encoded with uppercase hex, the form a browser sends and
  * canonicalRedirectIfExists accepts. A slug keeps the spelling it is given, which must be its stored one (the
- * server redirects any other case to it, see .claude/rules/content.md).
+ * server redirects any other case to it, see the kit rule content).
  */
 export function normalizePath(path: string): string {
   const withoutQuery = path.split(/[?#]/)[0] ?? '';

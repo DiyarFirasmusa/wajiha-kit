@@ -2,7 +2,7 @@
 
 The three folders under `${CLAUDE_PLUGIN_ROOT}/starters/` are verified projects (typecheck, lint, tests and build pass).
 Stack, structure and tooling are fixed. Only the content changes: pages, entities, copy, languages, colours, name.
-Every one ships its own `CLAUDE.md`, `.claude/rules/*.md` and an Arabic `STRUCTURE.md` with the recipes. Read the
+Every one ships its own `CLAUDE.md` and an Arabic `STRUCTURE.md` with the recipes; its area rules live in the plugin (`rules/foundation/<name>/*.md`), not in the project. Read the
 foundation's `CLAUDE.md` and `STRUCTURE.md` before editing: they are the authority; this file only maps them.
 Everything below was checked against the folders (paths, scripts, ports). A path that is missing in the copy means the
 foundation changed: trust the copy, tell the user.
@@ -79,7 +79,7 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
   Keep the mappings in the command itself (or a temporary file at the project root, deleted after): never under `.claude/`, which the
   kit's guard protects, so a script or list written there is refused.
   Not a plain replace: `src/router.test.ts` (asserts that two warehouse routes exist: assert two routes of the user's), the sidebar tests that need two nav groups (`nav.groups`), tests that need two different entities.
-- Shared words in docs: `CLAUDE.md`, `STRUCTURE.md`, `.claude/rules/*.md`, `README.md`, `src/features/dashboard/README.md` (rewrite or delete).
+- Shared words in docs: `CLAUDE.md`, `STRUCTURE.md`, `README.md`, `src/features/dashboard/README.md` (rewrite or delete).
 
 **Name and brand:** `package.json` `name` and `description`, `index.html` `<title>`, `vite/pwa.ts` (`name`, `short_name`, `description`), `src/locales/{ar,en}.json`:
 `authBrand.{logoMark,tagline,body}` (`logoMark` is one letter, "D" in the demo: the first letter of the user's name in each language), `shell.brand.{title,subtitle}`, `shell.sidebar.title`,
@@ -126,7 +126,7 @@ dashboard `routes tokens fix lint:probe` (its template already has `fmt` and `li
 add `Edit(./src/style/theme.css)` and `Edit(./src/style/preset.css)` to `deny` for dashboard and fullstack. The `lsof` allow rules stay (useless on Windows, harmless).
 
 `.claude/wajiha-kit.json` (one Write call): start from `templates/<profile>/wajiha-kit.json` and set
-`mode` `new`, `projectName`, `projectDescription` (the user's, one line), `liveHosts` `[]`, `uatHost` `""`, `githubRepo` `""` (until a remote exists), `defaultBranch` `main`,
+`mode` `new`, `foundation` (`dashboard`, `website` or `fullstack`: switches on the plugin's rules), `projectName`, `projectDescription` (the user's, one line), `liveHosts` `[]`, `uatHost` `""`, `githubRepo` `""` (until a remote exists), `defaultBranch` `main`,
 `protectedBranches` `["main","master"]`, `devPort` and `e2ePort` as JSON strings (`"3000"`, `"3100"`, like the template; the hooks compare strings) and `apiBaseEnv` from the table, `protectedPaths` `[".env",".env.*",".github/**","deploy/**","package-lock.json"]`
 (no `server/**`: the starters have no root `server/` folder), `generatedPaths` from the table, `srcDirs` `["src"]`, `srcDir` `"src"`, and
 `commands` `{"typecheck":"npm run typecheck","lint":"npm run lint:check","test":"npm run test","build":"npm run build","dev":"npm run dev","relatedTests":"npx vitest related --run --passWithNoTests","i18nValidate":"npm run i18n:validate"}`,
@@ -135,8 +135,7 @@ and `stack` `{"packageManager":"npm","framework":"Vite" | "TanStack Start","rout
 Fullstack also keeps the template's `apps`: site `{"name":"site","profile":"website","path":"src","routes":"src/routes/$locale"}`, admin
 `{"name":"admin","profile":"dashboard","path":"src/features/admin","routes":"src/routes/$locale_/admin","apiBaseEnv":"VITE_ADMIN_API_URL"}`;
 leave both apps' `commands` out (one `npm run i18n:validate` and one test run cover both; the project commands are used).
-The foundation's own `CLAUDE.md` and `.claude/rules/` stay as copied: the kit's template rules are not copied on top (they overlap). Only `templates/shared/rules/git.md`
-is added to `.claude/rules/` (placeholders: `{{DEFAULT_BRANCH}}` `main`, `{{PROTECTED_BRANCHES}}` `main, master`, `{{GITHUB_REPO}}` empty: write the compare-link line exactly as `https://github.com/<owner>/<repo>/compare/main...<branch>?expand=1` until a remote exists, and say in the report that `<owner>/<repo>` is for the user to fill in).
+The foundation's own `CLAUDE.md` stays as copied. No rule file is written into the project: the foundation's rules (`rules/foundation/<name>/`) and the git rule (`templates/shared/rules/git.md`, placeholders filled from `wajiha-kit.json`) are given to Claude by the `rule-context.sh` and `session-context.sh` hooks. Set `"foundation"` in `wajiha-kit.json` to `dashboard`, `website` or `fullstack`: it is what switches them on. When the repository is not known yet the git rule shows `<owner>/<repo>` in the compare link; say in the report that it is for the user to fill in (`githubRepo` in `wajiha-kit.json`).
 
 Format of `.claude/wajiha-kit.json`: write it the way `npm run fmt` would (oxfmt with the project's `printWidth: 80`): 2 spaces, a final newline, an array that fits in 80 columns on one line (`"protectedBranches": ["main", "master"]`),
 a longer one (`protectedPaths`, `generatedPaths`) one item per line. `npm run fix` / `npm run fmt` rewrite the file if the layout differs (whitespace only, no key changes: harmless; do not edit it again to "fix" that, and do not

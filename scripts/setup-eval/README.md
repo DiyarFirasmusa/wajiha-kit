@@ -43,7 +43,7 @@ Git Bash, PowerShell, Linux and macOS.
 | Check | Passes when |
 | --- | --- |
 | `kitConfig` | `.claude/wajiha-kit.json` parses, `mode` `new`, the right `profile`, commands, stack, string ports |
-| `claudeFiles` | `CLAUDE.md`, `.claude/rules/` (with `git.md`), a valid `.claude/settings.json`, no `{{PLACEHOLDER}}` left |
+| `claudeFiles` | `CLAUDE.md`, no rule files in the project (they come from the plugin), a valid `.claude/settings.json`, no `{{PLACEHOLDER}}` left |
 | `gitignore` | `.claude/state/` and `.claude/settings.local.json` are ignored |
 | `renamed` | `package.json` and the lockfile carry the new kebab-case name |
 | `noCommits` | the project has no commit (the kit never commits) |

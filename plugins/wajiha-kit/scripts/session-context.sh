@@ -69,6 +69,25 @@ MODE_BLOCK="$(mode_blocks)"
 $MODE_BLOCK
 Mode as of now: $(mode_label) (replaces any earlier mode line) · status: /wajiha-kit:mode status · modes: /wajiha-kit:mode list"
 
+RULES_BLOCK=""
+FOUNDATION="$(kit_get '.foundation' '')"
+rm -f "$HOOK_STATE_DIR/rules-seen/${SESSION_ID:-unknown}.txt"
+case "$FOUNDATION" in *[!a-z-]* | "") FOUNDATION="" ;; esac
+RULES_DIR="$(dirname "$0")/../rules/foundation/$FOUNDATION"
+if [ -n "$FOUNDATION" ] && [ -d "$RULES_DIR" ]; then
+  RULES_LIST="$(cd "$RULES_DIR" && for f in *.md; do printf '%s, ' "${f%.md}"; done)"
+  RULES_LIST="${RULES_LIST%, }"
+  GIT_RULE="$(dirname "$0")/../templates/shared/rules/git.md"
+  GIT_TEXT=""
+  if [ -f "$GIT_RULE" ] && [ ! -f "$HOOK_ROOT/.claude/rules/git.md" ]; then
+    GIT_REPO="$(kit_github_repo)"
+    GIT_TEXT="$(sed -e "s#{{DEFAULT_BRANCH}}#$KIT_DEFAULT_BRANCH#g" -e "s#{{PROTECTED_BRANCHES}}#${KIT_PROTECTED_BRANCHES//\//, }#g" -e "s#{{GITHUB_REPO}}#${GIT_REPO:-<owner>/<repo>}#g" "$GIT_RULE")"
+  fi
+  RULES_BLOCK="
+Project rules come from the wajiha-kit plugin (foundation: $FOUNDATION), not from files in this project. They reach you by file: the first time you read or edit a file they cover, their text arrives with the result. Rules: $RULES_LIST.
+$GIT_TEXT"
+fi
+
 cat <<EOF
 $KIT_PROJECT_NAME — session context
 branch: $BRANCH · $BASE_LINE · $UPSTREAM_LINE
@@ -81,5 +100,5 @@ Hard rules (hooks and deny rules enforce them):
 3. Never open or merge a PR. After a push, print $(kit_compare_link)
 4. Never test against $LIVE — local (:$KIT_DEV_PORT) or $KIT_UAT_HOST only.
 5. Never touch deploy config, the build script, .env* or generated files (protectedPaths / generatedPaths in .claude/wajiha-kit.json).
-6. Every change ships with tests, strings in each shipped language, and passes the project checks.$APPS_BLOCK$MODE_BLOCK
+6. Every change ships with tests, strings in each shipped language, and passes the project checks.$APPS_BLOCK$MODE_BLOCK$RULES_BLOCK
 EOF

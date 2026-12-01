@@ -2809,6 +2809,42 @@ run_hook stop-gate.sh "$(stop_input s-read-only false)"
 run_hook skill-suggest.sh "$(jq -n '{prompt: "please start a code freeze until the release"}')"
 printf '%s' "$OUT" | grep -q 'wajiha-kit:mode (user-only' && ok || ko "the mode skill is hinted as user-only" "$OUT"
 
+# --- rule-context.sh: the rules of a foundation come from the plugin, by file, once per session ------------------
+
+RC="$WORK/rule-context"
+make_repo "$RC" feature/x
+mkdir -p "$RC/.claude" "$RC/src/routes"
+printf '{"foundation":"website","profile":"website"}' >"$RC/.claude/wajiha-kit.json"
+export CLAUDE_PROJECT_DIR="$RC"
+rule_input() { jq -n --arg s "$1" --arg f "$2" '{hook_event_name: "PostToolUse", session_id: $s, tool_name: "Read", tool_input: {file_path: $f}}'; }
+run_hook rule-context.sh "$(rule_input rc-1 "$RC/src/routes/index.tsx")"
+printf '%s' "$OUT" | jq -r '.hookSpecificOutput.additionalContext' | grep -q '=== Rule: routing-seo' && ok || ko "rule-context gives the routing rule for a route file" "$OUT"
+run_hook rule-context.sh "$(rule_input rc-1 "$RC/src/routes/about.tsx")"
+[ "$CODE" -eq 0 ] && [ -z "$OUT" ] && ok || ko "rule-context gives a rule once per session" "exit $CODE: $OUT"
+run_hook rule-context.sh "$(rule_input rc-2 "$RC/src/routes/about.tsx")"
+printf '%s' "$OUT" | grep -q 'routing-seo' && ok || ko "rule-context gives it again in a new session" "$OUT"
+run_hook rule-context.sh "$(rule_input rc-3 "$RC/README.md")"
+[ "$CODE" -eq 0 ] && [ -z "$OUT" ] && ok || ko "rule-context stays silent for a file no rule covers" "exit $CODE: $OUT"
+mkdir -p "$RC/.claude/rules"
+printf -- '---\npaths:\n  - "src/routes/**"\n---\nown rule\n' >"$RC/.claude/rules/routing-seo.md"
+run_hook rule-context.sh "$(rule_input rc-4 "$RC/src/routes/index.tsx")"
+printf '%s' "$OUT" | grep -q 'routing-seo' && ko "a rule file of the project wins over the plugin's" "$OUT" || ok
+rm -rf "$RC/.claude/rules"
+printf '{"profile":"website"}' >"$RC/.claude/wajiha-kit.json"
+run_hook rule-context.sh "$(rule_input rc-5 "$RC/src/routes/index.tsx")"
+[ "$CODE" -eq 0 ] && [ -z "$OUT" ] && ok || ko "rule-context does nothing without a foundation in wajiha-kit.json" "exit $CODE: $OUT"
+printf '{"foundation":"website","profile":"website"}' >"$RC/.claude/wajiha-kit.json"
+run_hook session-context.sh '{"hook_event_name":"SessionStart","session_id":"rc-6","source":"startup"}'
+printf '%s' "$OUT" | grep -q 'Project rules come from the wajiha-kit plugin (foundation: website)' && ok || ko "session-context names the plugin's rules" "$OUT"
+printf '%s' "$OUT" | grep -q 'compare/main\.\.\.<branch>' && ok || ko "session-context carries the git rule with its placeholders filled" "$OUT"
+printf '%s' "$OUT" | grep -q '{{' && ko "session-context leaves no {{placeholder}}" "$OUT" || ok
+for f in dashboard website fullstack; do
+  for rule in "$PLUGIN/rules/foundation/$f"/*.md; do
+    head -1 "$rule" | grep -qx -- '---' && grep -q '^paths:' "$rule" && ok || ko "rule has front matter with paths: $f/$(basename "$rule")"
+  done
+  [ ! -d "$PLUGIN/starters/$f/.claude/rules" ] && ok || ko "the $f starter holds no .claude/rules: its rules live in rules/foundation/$f"
+done
+
 echo "hook tests: $PASS passed, $FAIL failed"
 if [ "$FAIL" -gt 0 ]; then
   printf '%s\n' "$FAILED_NAMES"

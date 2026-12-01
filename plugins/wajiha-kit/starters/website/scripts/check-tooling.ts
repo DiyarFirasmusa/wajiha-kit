@@ -102,7 +102,7 @@ need(
 // ignored folder at build time is never read as if it were the project's own docs. Outside a git repository it
 // falls back to walking the folders on disk.
 const SCANNED = /\.(md|ts|tsx|mjs|css|json|yml|example)$/;
-const documented = ['src', 'scripts', 'e2e', '.claude', '.github'];
+const documented = ['src', 'scripts', 'e2e', '.github'];
 const rootFiles = ['STRUCTURE.md', 'CLAUDE.md', '.env.example', 'oxfmt.config.ts'];
 function* filesUnder(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

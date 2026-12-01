@@ -6,7 +6,7 @@ import { getArticle, listArticleEntries, listArticles, resolveArticleSlug } from
 import { ARTICLE_META } from './articles.data';
 
 describe('article data', () => {
-  it('slugs are unique lowercase ASCII kebab-case (the slug policy in .claude/rules/content.md)', () => {
+  it('slugs are unique lowercase ASCII kebab-case (the slug policy in the kit rule content)', () => {
     const slugs = ARTICLE_META.map((article) => article.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const slug of slugs) {

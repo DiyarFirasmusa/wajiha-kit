@@ -115,7 +115,7 @@ export function navItemFor(to: PageRoute): NavItem {
 
 /**
  * The static path segments of NAV ('about', 'news', ...). canonicalRedirectIfExists lowercases these and the
- * language prefix; every other segment is a slug, matched by the content layer (.claude/rules/content.md).
+ * language prefix; every other segment is a slug, matched by the content layer (the kit rule content).
  */
 export const PAGE_SEGMENTS: ReadonlySet<string> = new Set(
   NAV.flatMap((item) => item.path.split('/').filter((segment) => segment !== '')),

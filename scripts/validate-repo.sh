@@ -198,6 +198,21 @@ for agent in "$KIT"/agents/*.md; do
   done
 done
 
+# The area rules of each foundation live in the plugin (rules/foundation/<name>), not in the starter: each one has
+# frontmatter paths: with quoted globs, and every `npm run <script>` it names exists in that starter's package.json.
+for dir in plugins/*/rules/foundation/*/; do
+  name="$(basename "$dir")"
+  starter="$(dirname "$dir")/../../starters/$name"
+  [ -f "$starter/package.json" ] || { bad "$dir: no starter $name"; continue; }
+  [ -d "$starter/.claude/rules" ] && bad "$starter/.claude/rules: the rules of a foundation live in $dir"
+  for rule in "$dir"*.md; do
+    head -1 "$rule" | grep -qx -- '---' && grep -q '^paths:' "$rule" || bad "$rule: needs frontmatter with paths:"
+    for script in $(grep -oE 'npm run [a-z][a-z0-9:-]*' "$rule" | awk '{print $3}' | sort -u); do
+      jq -e --arg s "$script" '.scripts[$s] != null' "$starter/package.json" >/dev/null 2>&1 || bad "$rule: npm run $script is not a script of starters/$name"
+    done
+  done
+done
+
 # A script that deletes its temp folder must never delete the caller's (it once could).
 SAFETY="$(bash scripts/test-temp-safety.sh 2>&1)" || { bad "temp-folder safety (scripts/test-temp-safety.sh):"; printf '%s\n' "$SAFETY"; }
 

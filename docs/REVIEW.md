@@ -48,7 +48,7 @@ Sizes are tracked files and lines at `v1.17.2`. "Look for" is where a review pay
 | Part | Where | What it does |
 | --- | --- | --- |
 | New-project path | `plugins/wajiha-kit/skills/setup/references/new-project-flow.md` | Five questions: what to build, "tell me about your project" (one free answer), design, the OpenAPI link or file, languages. Then a summary and "shall I start?". The name is proposed from the second answer. |
-| Three foundations | `plugins/wajiha-kit/starters/{dashboard,website,fullstack}/` | Real projects, not templates: each has its own `CLAUDE.md`, `.claude/rules/`, `STRUCTURE.md`, tests and checks. Setup copies one and replaces the demo content. Stack and tooling are fixed; the content is the user's. |
+| Three foundations | `plugins/wajiha-kit/starters/{dashboard,website,fullstack}/` | Real projects, not templates: each has its own `CLAUDE.md`, `STRUCTURE.md`, tests and checks. Setup copies one and replaces the demo content; its area rules stay in the plugin (`rules/foundation/<name>/`, given to Claude by the `rule-context.sh` hook). Stack and tooling are fixed; the content is the user's. |
 | Foundation facts | `skills/setup/references/foundations.md` | Per foundation: what to copy, the demo paths to delete, the demo words, ports, the config it writes. |
 | OpenAPI → screens | `skills/setup/references/openapi-to-entities.md` | Reads the spec (file or link), builds an entity per resource: list, form, detail, mocks, permissions. |
 | Design intake | `skills/setup/references/design-intake.md` | Figma link, images, or a site the user likes → the foundation's colour and font tokens. |
@@ -62,7 +62,7 @@ Sizes are tracked files and lines at `v1.17.2`. "Look for" is where a review pay
 1. **The user's side first.** Read `new-project-flow.md` top to bottom as the person answering: are the five questions
    plain, is the summary clear, is the end report something a non-developer understands?
 2. **One foundation, deeply.** Start with `starters/dashboard/`: `CLAUDE.md`, then `STRUCTURE.md`, then one feature
-   (`src/features/dashboard/suppliers/`, the reference entity every new entity copies), then `.claude/rules/`. Ask: would
+   (`src/features/dashboard/suppliers/`, the reference entity every new entity copies), then `rules/foundation/<name>/`. Ask: would
    you be happy to maintain this code for a year?
 3. **The other two foundations**, looking only at what differs: `starters/website/` (TanStack Start SSR, `/ar` and `/en`
    in the URL, CSP nonce, bundle budget) and `starters/fullstack/` (one app, the admin under `/{lang}/admin` with

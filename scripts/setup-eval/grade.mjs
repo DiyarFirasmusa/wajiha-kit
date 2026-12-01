@@ -315,6 +315,7 @@ export function grade({ project, scenarioDir, transcript, logs, skipCommands = f
     else {
       if (cfg.mode !== 'new') why.push(`mode is ${JSON.stringify(cfg.mode)}`);
       if (cfg.profile !== f) why.push(`profile is ${JSON.stringify(cfg.profile)}`);
+      if (cfg.foundation !== f) why.push(`foundation is ${JSON.stringify(cfg.foundation)}`);
       if (typeof cfg.devPort !== 'string') why.push('devPort is not a string');
       for (const k of ['typecheck', 'lint', 'test', 'build']) if (!cfg.commands?.[k]) why.push(`commands.${k} missing`);
       if (typeof cfg.stack !== 'object' || !cfg.stack) why.push('stack missing');
@@ -327,8 +328,7 @@ export function grade({ project, scenarioDir, transcript, logs, skipCommands = f
     const why = [];
     if (!exists(p('CLAUDE.md'))) why.push('no CLAUDE.md');
     const rules = list(p('.claude/rules')).filter((e) => e.endsWith('.md'));
-    if (rules.length < 3) why.push(`${rules.length} rules in .claude/rules`);
-    if (!rules.includes('git.md')) why.push('no .claude/rules/git.md');
+    if (rules.length > 0) why.push(`rule files in the project, they come from the plugin: ${rules.join(', ')}`);
     const s = readJson(p('.claude/settings.json'));
     if (s.error) why.push(`settings.json ${s.error}`);
     const placeholders = [];

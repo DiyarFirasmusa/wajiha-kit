@@ -1,12 +1,23 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
  * A comment or doc that says "(data-tables.md)" must point at a file that
- * exists: the rules in `.claude/rules/` are what Claude is told to follow, so
- * a dangling name is a rule nobody can read.
+ * exists, so a dangling name is a document nobody can read. The area rules
+ * ship with the wajiha-kit plugin, not as files here, so their names are listed.
  */
+
+const KIT_RULES = [
+  'api-layer-mocks.md',
+  'data-tables.md',
+  'forms-crud.md',
+  'i18n-rtl.md',
+  'permissions.md',
+  'routing-url-state.md',
+  'styles-tokens.md',
+  'testing.md',
+];
 
 const ROOT = join(__dirname, '..', '..');
 const SKIP = new Set(['node_modules', 'dist', 'dev-dist', 'coverage']);
@@ -29,15 +40,15 @@ function walk(dir: string, found: string[] = []): string[] {
 
 const files = [
   ...walk(join(ROOT, 'src')),
-  ...walk(join(ROOT, '.claude')),
   ...readdirSync(ROOT).map((name) => join(ROOT, name)),
 ].filter((full) => statSync(full).isFile());
 
-const documents = new Set(
-  files
+const documents = new Set([
+  ...KIT_RULES,
+  ...files
     .filter((full) => full.endsWith('.md'))
     .map((full) => full.split(sep).pop() ?? ''),
-);
+]);
 
 const mentions = files
   .filter((full) => /\.(ts|tsx|md)$/u.test(full))
@@ -53,7 +64,6 @@ const mentions = files
 
 describe('doc references', () => {
   it('finds the documents it checks against', () => {
-    expect(existsSync(join(ROOT, '.claude', 'rules'))).toBe(true);
     expect(documents.has('CLAUDE.md')).toBe(true);
     expect(mentions.length).toBeGreaterThan(5);
   });

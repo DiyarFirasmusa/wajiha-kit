@@ -3,6 +3,23 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.20.0
+The rules of a new project stay in the plugin: nothing of them is written into the project.
+
+- **A project made from a foundation has no `.claude/rules/` files.** The area rules (dashboard 8, website 7, fullstack 6)
+  moved from `starters/<name>/.claude/rules/` to `rules/foundation/<name>/`. Claude Code cannot load rules from a
+  plugin, so a hook gives them: `rule-context.sh` (PostToolUse on Read, Edit, Write) sends a rule the first time in a
+  session that Claude touches a file its `paths:` cover, once per rule. The git rule is sent at session start with the
+  project's branch values filled in. A rule file of the same name in the project's own `.claude/rules/` wins.
+- **`"foundation"` in `.claude/wajiha-kit.json`** (`dashboard`, `website` or `fullstack`) switches it on. The setup
+  writes it. Projects without it, and every existing-project setup, keep their copied rules as before.
+- **A plugin update reaches these projects at once**: the rules are not copies.
+- The starters' tests and the tooling check no longer read `.claude/`. The repo check (`scripts/validate-repo.sh`)
+  now verifies each foundation's rule files: front matter with `paths:`, and every `npm run` they name exists in that
+  starter's `package.json`. The setup eval grades "foundation set, no rule files in the project".
+- `CLAUDE.md`, `.claude/settings.json` and `.claude/wajiha-kit.json` are still written into the project: Claude Code
+  reads them only from there.
+
 ## 1.19.0
 Two skills and a steadier accessibility test, from rebuilding the kit's own website.
 

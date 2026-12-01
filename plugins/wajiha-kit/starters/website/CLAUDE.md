@@ -11,7 +11,7 @@ only). No state library: the theme is the `data-theme` attribute, the phone menu
 Testing Library, Playwright + axe. oxlint, oxfmt, husky, commitlint. Package manager: npm. Node 24+ (`.nvmrc`, `engines`, `engine-strict`).
 No TanStack Query, axios, MSW or Base UI: the content is static and the form is one server function.
 
-Rules live in `.claude/rules/` and load by path: `routing-seo`, `i18n-rtl`, `content`, `styles-tokens`,
+Rules come from the wajiha-kit plugin (no files in this project) and load by path: `routing-seo`, `i18n-rtl`, `content`, `styles-tokens`,
 `contact-form`, `security-headers`, `testing`.
 
 ## Hard rules
@@ -118,7 +118,7 @@ Then `npm run check` and `npm run test:e2e`.
 ## Add a language
 
 One registry, `src/shared/lib/i18n/languages.ts`. Every file an added language touches (the full steps are in
-`.claude/rules/i18n-rtl.md`); no test file is on this list, because tests are built from `LOCALES`:
+the kit rule `i18n-rtl`); no test file is on this list, because tests are built from `LOCALES`:
 
 1. `languages.ts`: the code in `LOCALES` and an entry in `LANGUAGES`. Then `npm run typecheck` lists the rest:
 2. `src/config/site.config.ts` (`SITE.names`), `src/shared/style/fonts.ts` (`PRELOAD_FONTS`),

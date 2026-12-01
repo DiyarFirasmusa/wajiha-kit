@@ -4,7 +4,7 @@
 //   - Needs a secret (API token)? Do the fetch inside a createServerFn handler, never in this file's client
 //     path. Note that deploy/nginx/site.conf rate-limits /_serverFn/ for the contact form: give a read
 //     function its own location or a higher limit before you rely on it for navigation.
-//   - Slugs: lowercase ASCII kebab-case (see .claude/rules/content.md). getArticle matches a slug exactly;
+//   - Slugs: lowercase ASCII kebab-case (see the kit rule content). getArticle matches a slug exactly;
 //     resolveArticleSlug finds its stored spelling ignoring case, so a link typed in another case is
 //     redirected (one hop) to the real page, and a slug that names nothing is a direct 404.
 // The demo keeps the small part (titles, dates) in articles.data.ts and each body in bodies/<slug>.ts, which

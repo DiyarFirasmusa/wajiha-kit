@@ -10,7 +10,7 @@ Base UI, TanStack Query 5 (admin only), Zustand, react-hook-form + zod 4, i18nex
 context), axios (admin API only), MSW (the mock API). Tests: Vitest + Testing Library, Playwright + axe.
 oxlint, oxfmt, husky, commitlint. Package manager: npm. Node 24+.
 
-Rules live in `.claude/rules/` and load by path: `routing`, `api-layer`, `i18n-rtl`, `styles-tokens`,
+Rules come from the wajiha-kit plugin (no files in this project) and load by path: `routing`, `api-layer`, `i18n-rtl`, `styles-tokens`,
 `permissions`, `testing`.
 
 ## Hard rules

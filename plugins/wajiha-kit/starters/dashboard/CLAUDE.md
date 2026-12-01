@@ -12,7 +12,7 @@ Tests: Vitest + Testing Library + MSW, Playwright + axe. oxlint, oxfmt, husky +
 lint-staged + commitlint. Package manager: **npm**. Node 22.18 or newer.
 
 `STRUCTURE.md` (Arabic) explains every folder and why. `PERMISSIONS.md` lists who
-sees and does what. Area rules live in `.claude/rules/` and load when you read or
+sees and does what. Area rules come from the wajiha-kit plugin (no files in this project) and load when you read or
 edit a matching file.
 
 ## Hard rules
