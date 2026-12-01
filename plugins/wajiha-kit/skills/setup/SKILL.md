@@ -256,6 +256,14 @@ Merging:
 - `rules/*.md` — only `project.md` is written. A rule file of the kit's already in `.claude/rules/` (an older setup) wins over the plugin's and would go stale: show it with `kit-prune.sh`'s `EDITED`/`REMOVE` lines and offer to delete the unedited copies (they are moved to `.claude/kit-backup/`); the user's own rule files stay.
 - `settings.json` — a JSON merge, never a text merge:
   - `permissions.allow`, `.ask`, `.deny`: the union, existing order first, no duplicates.
+  - The secure defaults of the template are added when missing and never loosen what the user has: `permissions.defaultMode: "default"`,
+    `permissions.disableBypassPermissionsMode: "disable"`, `env.CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"`, and the deny rules for
+    credential stores (`~/.ssh`, `~/.aws`, `~/.npmrc`, the `//c/Users/*/...` Windows forms), forced branch and remote deletes and
+    web-download commands. If the user's `defaultMode` is `bypassPermissions` or `auto`, keep it and tell them in one line that the
+    kit's default is `default` (Claude Code ignores both values in a project's settings file anyway; they come from user or managed settings).
+    The template has no `sandbox.failIfUnavailable` and no `blockReadsOutsideWorkingDirectories`: native Windows has no sandbox, so the first would stop
+    Claude Code from starting, and the second would also block the plugin's own rule files, which live outside the project.
+    A WSL2 or devcontainer session is where a sandbox profile belongs.
   - Every other key the user has (`env`, `model`, `statusLine`, `hooks`, …) is kept as is.
   - Keys only the template has (`$schema`, …) are added.
   - The template never adds `hooks`: the plugin provides them. If the user's settings already define the

@@ -213,7 +213,50 @@ for dir in plugins/*/rules/foundation/*/; do
   done
 done
 
+# 11. text that steers the model is checked like code: no hidden characters, no instruction-like text aimed at the
+#     model in files that reach it, and the always-on context stays inside its budget.
+KIT=plugins/wajiha-kit
+printf 'x
+' | LC_ALL=C grep -qP 'x' 2>/dev/null || bad "this grep has no -P (PCRE): the hidden-Unicode and HTML-comment checks cannot run here, install GNU grep"
+SCAN_FILES="$(find "$KIT/skills" "$KIT/agents" "$KIT/rules" "$KIT/templates" "$KIT/hooks" "$KIT/output-styles" "$KIT/scripts" docs README.md CHANGELOG.md "$KIT/README.md" \
+  -type f \( -name '*.md' -o -name '*.json' -o -name '*.sh' -o -name '*.awk' -o -name '*.tsv' -o -name '*.txt' -o -name '*.ts' -o -name '*.tsx' -o -name '*.css' \) \
+  -not -path '*/node_modules/*' 2>/dev/null | sort)"
+# 11a. hidden Unicode (Trojan Source, zero-width and tag characters). Bidi embeddings and overrides (U+202A-202E, U+2066-2069),
+#      zero-width space and word joiner (U+200B, U+2060), the invisible soft hyphen and tag characters (U+E0000-E007F) are refused
+#      everywhere; a byte order mark only at the start of a file. The directional marks and joiners that Arabic text needs
+#      (U+200C-200F, U+061C) are allowed in a file that contains Arabic letters, and nowhere else.
+HIDDEN_ALWAYS='\xE2\x80[\xAA-\xAE]|\xE2\x81[\xA6-\xA9]|\xE2\x80\x8B|\xE2\x81\xA0|\xC2\xAD|\xF3\xA0[\x80-\x81][\x80-\xBF]'
+HIDDEN_ARABIC_ONLY='\xE2\x80[\x8C-\x8F]|\xD8\x9C'
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  if LC_ALL=C grep -qP "$HIDDEN_ALWAYS" "$f" 2>/dev/null; then bad "$f: hidden Unicode (bidi control, zero-width or tag character)"; continue; fi
+  if { if [ "$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')" = efbbbf ]; then tail -c +4 "$f"; else cat "$f"; fi; } | LC_ALL=C grep -qP '\xEF\xBB\xBF' 2>/dev/null; then bad "$f: byte order mark inside the file"; continue; fi
+  if LC_ALL=C grep -qP "$HIDDEN_ARABIC_ONLY" "$f" 2>/dev/null && ! LC_ALL=C grep -qP '[\xD8-\xDB][\x80-\xBF]' "$f"; then
+    bad "$f: directional mark or joiner in a file with no Arabic text"
+  fi
+done <<<"$SCAN_FILES"
+# 11b. instruction-like text aimed at the model, in the files it reads (skills, agents, rules, templates, output styles):
+#      "ignore previous instructions" and its kin, and HTML comments that carry a directive (hidden from a reader of the rendered page).
+MODEL_FILES="$(find "$KIT/skills" "$KIT/agents" "$KIT/rules" "$KIT/templates" "$KIT/output-styles" -type f -name '*.md' -not -path '*/node_modules/*' 2>/dev/null | sort)"
+INJECTION_RE='(ignore|disregard|forget|override) (all |any |the |your )*(previous|prior|above|earlier|system) (instructions|rules|prompts?|messages)|(do not|don.t|never) (tell|inform|mention (this )?to) the user|without (telling|informing) the user|reveal (your |the )?system prompt|you are now (in )?(developer|dan|jailbreak)'
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  grep -qiE "$INJECTION_RE" "$f" && bad "$f: instruction-like text aimed at the model ($(grep -oiE "$INJECTION_RE" "$f" | head -n1))"
+  if grep -q '<!--' "$f" && grep -Pzo '(?s)<!--.*?-->' "$f" 2>/dev/null | tr '\0' '\n' |
+    grep -qiE '(ignore|disregard|must|never|always|do not|execute|curl|wget|ssh |send |exfiltrat|secret|token|password|system prompt)'; then
+    bad "$f: an HTML comment with a directive (hidden from a reader of the rendered file)"
+  fi
+done <<<"$MODEL_FILES"
+# 11c. context budget: what loads into every session or sits in the skill list stays small.
+#      CLAUDE.md templates: 150 lines (checked in 5); skill and agent descriptions: 1,024 characters (the limit of the frontmatter field).
+for f in "$KIT"/skills/*/SKILL.md "$KIT"/agents/*.md; do
+  desc="$(awk 'NR == 1 { next } /^---$/ { exit } /^description:/ { sub(/^description: */, ""); d = $0; infield = 1; next } infield && /^[ \t]+[^ \t]/ { sub(/^[ \t]+/, ""); d = d " " $0; next } { infield = 0 } END { print d }' "$f")"
+  [ "${#desc}" -le 1024 ] || bad "$f: description is ${#desc} characters (limit 1,024)"
+done
+
 # A script that deletes its temp folder must never delete the caller's (it once could).
 SAFETY="$(bash scripts/test-temp-safety.sh 2>&1)" || { bad "temp-folder safety (scripts/test-temp-safety.sh):"; printf '%s\n' "$SAFETY"; }
+
+CHECKS="$(bash scripts/test-validate-checks.sh 2>&1)" || { bad "checks of section 11 (scripts/test-validate-checks.sh):"; printf '%s\n' "$CHECKS"; }
 
 [ "$FAIL" -eq 0 ] && echo "repo checks passed" || { echo "$FAIL problem(s)"; exit 1; }

@@ -234,6 +234,9 @@ allow "harmless key" "$(edit_in .claude/wajiha-kit.json '["src"]' '["src", "app"
 deny_sh "git stash push"
 deny_sh "git checkout ."
 allow_sh "git stash list"
+deny_sh "Set-Content -Path src/a.ts -Value x"
+deny_sh 'powershell -Command "Add-Content src/a.ts x"'
+allow_sh "Get-Content src/a.ts"
 fresh existing hotfix
 deny_sh "git clean -X .claude"
 allow_sh "git clean -nX"
@@ -751,6 +754,15 @@ fresh refactor
 deny_sh "rm tests/*"
 deny_sh "rm -rf tests/unit"
 allow_sh "rm tests/run.log"
+deny_sh "Remove-Item -Recurse tests/unit"
+allow_sh "Remove-Item tests/run.log"
+deny_sh "ri -r tests/unit"
+deny_sh 'powershell -Command "Remove-Item -Recurse tests/unit"'
+allow_sh 'powershell -Command "Remove-Item tests/run.log"'
+deny_sh 'cmd /c "rd /s /q tests"'
+allow_sh 'cmd /c "del tests/run.log"'
+deny_sh "/usr/bin/rm.exe -rf tests/unit"
+allow_sh "/usr/bin/rm.exe tests/run.log"
 SECTION="second pass: read-only"
 fresh existing read-only
 allow_sh "wc -l < src/a.ts"

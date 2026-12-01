@@ -14,11 +14,29 @@ hook_read_input
 kit_config_guard
 printf '%s' "$HOOK_INPUT" | jq -e '.tool_input | type == "object"' >/dev/null 2>&1 ||
   hook_deny "Blocked: this call has no input the guard can read, so it is refused."
-[ -n "$RAW_LIVE" ] || exit 0
 URLS="$(printf '%s' "$HOOK_INPUT" | jq -r '[.tool_input | .url?, .ws?.url?, .installUrlOrBundleUrl?, .upstream?, (.actions? | arrays | .[] | .input?.url?)]
   | map(strings | gsub("[\t\r\n]"; "") | select(. != "")) | unique | .[]' 2>/dev/null)" ||
   hook_deny "Blocked: the URLs of this call can't be read, so it is refused."
 [ -n "$URLS" ] || exit 0
+
+# file: addresses and network shares (UNC) read the local disk or ask a server for credentials: a file: page of the
+# project's own build is fine, a credential store or .env is not, and a share is never.
+while IFS= read -r url; do
+  case "$url" in
+    '\\'* | '//'[!/]*) hook_deny "Blocked: $url is a network share address; opening it sends a request, with the user's Windows login, to another machine. Use a plain https or localhost address." ;;
+  esac
+  case "$(printf '%s' "$url" | tr 'A-Z' 'a-z')" in
+    file:*)
+      target="${url#*:}"
+      target="${target#//localhost}"
+      target="${target#//}"
+      kit_secret_path "$target" && hook_deny "Blocked: $url is a credential store and stays out of Claude's context."
+      case "$(printf '%s' "${target##*[/\\]}" | tr 'A-Z' 'a-z')" in
+        .env | .env.* | .envrc | .netrc | .git-credentials) kit_env_template "${target##*[/\\]}" || hook_deny "Blocked: $url holds secrets and stays out of Claude's context." ;;
+      esac ;;
+  esac
+done <<<"$URLS"
+[ -n "$RAW_LIVE" ] || exit 0
 
 # The host as the browser reads it. The authority is cut out first and only that is percent-decoded: a %0A or %2F
 # decoded earlier would move where the host ends. Then a leading blank or control, credentials, a port, a trailing
