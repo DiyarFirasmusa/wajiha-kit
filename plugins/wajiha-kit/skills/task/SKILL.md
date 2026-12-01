@@ -1,6 +1,7 @@
 ---
 name: task
 description: Start a new task on its own branch from origin/<defaultBranch>, implement, verify, then ask before commit/push. Use only for 'task', 'this is the task', 'new task', a ticket link (Jira, GitHub, Trello) or /task. Not for a plain component, form, hook, page or route. Never opens a PR.
+disable-model-invocation: true
 argument-hint: "[ticket-url or task description]"
 ---
 

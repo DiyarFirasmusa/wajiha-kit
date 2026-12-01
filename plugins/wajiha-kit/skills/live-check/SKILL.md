@@ -1,6 +1,7 @@
 ---
 name: live-check
 description: Check a change in the user's own logged-in Chrome through the Chrome MCP, against the local dev server or UAT, never the live site. Use for 'live check', 'check in Chrome', 'open chrome mcp', 'test it as a real user', or a flow needing a real login (OTP, SSO, a payment or third-party flow on UAT).
+disable-model-invocation: true
 ---
 
 # Live check (UAT / local only)

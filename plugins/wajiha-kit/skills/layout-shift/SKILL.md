@@ -1,6 +1,6 @@
 ---
 name: layout-shift
-description: Find and fix anything on a page that jumps, resizes or moves when it should not - a header that changes shape on scroll, content pushed down by late images, fonts, banners or skeletons, a scrollbar that shifts the page, a logo or sidebar that sits at another edge on another page. Use for layout shift, CLS, jumping layout, visual stability, "the header changes", "the page moves", "not smooth", "قفز التخطيط", "الهدر يتغير شكله".
+description: Find and fix anything on a page that jumps, resizes or moves when it should not - a header that changes shape on scroll, content pushed down by late images, fonts, banners or skeletons, a scrollbar that shifts the page, a logo or sidebar that sits at another edge on another page. Use for layout shift, CLS, jumping layout, visual stability, "the header changes", "the page moves", "not smooth", "قفز التخطيط", "الهدر يتغير شكله". Also for keeping a whole website on one layout (one header, footer, container width and edge for every page type), for "one layout", "same max-w", "الموقع كله لياوت وحده".
 ---
 
 # Layout shift
@@ -18,7 +18,7 @@ page, a menu that slides when the page loads). Fix both.
    border colour. It must not change `height`, `padding`, `inset`, `margin`, `width`, `border-radius`, `top`, or the
    size of its logo and links. A "floating bar" that lifts and shrinks on scroll is a jump, not a transition.
 2. **The same part sits at the same place on every page.** Header, logo, footer and the page's side edges use the
-   one `--edge` token (see `one-layout`). A page may not give the logo its own padding to line it up with its own
+   one `--edge` token (see `references/one-layout.md`). A page may not give the logo its own padding to line it up with its own
    sidebar.
 3. **Reserve the space before the thing arrives.** Images and video: `width` and `height` (or `aspect-ratio`).
    Embeds, banners, cookie notices: a fixed `min-height` box. Lists loading from the API: a skeleton with the rows'
@@ -67,6 +67,11 @@ change from the scrolled state, or give the box a reserved size), and measure ag
 
 Keep it fixed with a test: the website starter has `e2e/ui/layout-shift.spec.ts` (the score) and
 `e2e/ui/steady-frame.spec.ts` (the header's box on scroll, the logo's place on every page).
+
+## One layout for the whole site
+
+When pages of different types do not share the header, width, edge or logo position, follow
+`references/one-layout.md` (one shell, one width token, one header, and the check that compares the boxes on every page).
 
 ## Report
 

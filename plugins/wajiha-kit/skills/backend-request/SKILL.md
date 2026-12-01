@@ -1,6 +1,7 @@
 ---
 name: backend-request
 description: Write or update docs/backend-requests.md, the plain-language list of endpoints, fields and behaviour the frontend needs from the backend team. Use when the user asks to note a missing endpoint, field or parameter, a wrong response, or to prepare something to send to the backend.
+disable-model-invocation: true
 ---
 
 # Backend requests

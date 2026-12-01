@@ -1,6 +1,7 @@
 ---
 name: frontend-design
 description: "Original visual direction for a brand-new page or section that has NO Figma frame and where the user explicitly asks for a new look (a landing or marketing page, a campaign banner). Not for building or fixing product UI: use create-component, or figma-match when there is a Figma link."
+disable-model-invocation: true
 license: Complete terms in LICENSE.txt
 ---
 

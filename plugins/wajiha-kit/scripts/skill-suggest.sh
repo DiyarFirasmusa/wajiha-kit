@@ -44,9 +44,10 @@ COUNT=0
 
 add() {
   local note=""
-  case "$1" in wajiha-kit:mode | wajiha-kit:refactor-mode | wajiha-kit:upgrade-mode)
-    note=" (user-only: tell the user to type /$1; do not invoke it)" ;;
-  esac
+  local file="$SCRIPTS/../skills/${1#wajiha-kit:}/SKILL.md"
+  if [ -f "$file" ] && grep -q '^disable-model-invocation: *true' "$file"; then
+    note=" (user-only: tell the user to type /$1; do not invoke it)"
+  fi
   FOUND="${FOUND:+$FOUND
 }- $1$note"
   COUNT=$((COUNT + 1))

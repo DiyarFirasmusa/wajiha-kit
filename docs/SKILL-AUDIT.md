@@ -263,3 +263,19 @@ Plan for any skill that is merged or removed (`one-layout` first):
 5. Is one plugin per profile (shared, dashboard, website) acceptable as a breaking change, so a project stops paying 440 to 480 tokens for the other profile? Or leave it as it is?
 6. What context window do your sessions use (200K or 1M)? It decides whether the listing overflows at all.
 7. Once you are logged in, may the next session run the 16 audit cases and `/context` to settle the open numbers?
+
+## 10. Decisions applied on this branch
+
+The owner delegated the seven questions in section 9; the conservative answer was taken for each. Sections 2 to 7 describe the state **before** these changes.
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Which skills are really used | Unknown (real use not measured), so nothing is deleted and no skill is converted into a rule: no skill met the bar in section 4b |
+| 2 | Slash-only | `dev`, `live-check`, `task`, `backend-request`, `frontend-design`, `ui-ux-pro-max` now have `disable-model-invocation: true`. `commit-push` stays model-invocable: a daily one-word trigger whose body already requires a fresh yes |
+| 3 | Merges | `one-layout` is merged into `layout-shift` (content in `skills/layout-shift/references/one-layout.md`, triggers folded into the `layout-shift` lines). `one-layout` stays as a deprecated slash-only stub for the alias period. `web-create-route` is not merged (weak evidence) |
+| 4 | `performance` and `review` | Both kept until the audit cases are run |
+| 5 | One plugin per profile | Not done (breaking packaging change); the cost stays at 440 to 480 tokens per project |
+| 6 | Context window | Unknown; no action |
+| 7 | Run the audit cases and `/context` | Not possible without a login; still open |
+
+Side changes: `skill-suggest.sh` now reads `disable-model-invocation` from each skill's frontmatter instead of a fixed list of three names. The `dev-fires-*` and `audit-*` eval cases of the six slash-only skills became `no-autofire` cases (the skill must not be called by the model); `audit-one-layout-merged` checks that the merged request reaches `layout-shift`. Other skills that say "run the `dev` skill" still work by reading its instructions, but the model cannot call it through the Skill tool (not tested). Removal of the `one-layout` stub follows the plan in section 7.

@@ -1,6 +1,7 @@
 ---
 name: ui-ux-pro-max
 description: "Design ideas and UX alternatives from a searchable catalogue of styles, palettes, font pairings and UX guidelines. Use only when the user asks for ideas or a better UX/UI (\"any better idea\", \"better ux\", \"how should this look\"). Not for implementing a Figma frame or routine component work."
+disable-model-invocation: true
 ---
 
 # UI/UX Pro Max - Design Intelligence

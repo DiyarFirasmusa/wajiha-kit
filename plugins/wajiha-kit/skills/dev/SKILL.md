@@ -1,6 +1,7 @@
 ---
 name: dev
 description: Start, restart or free the project's dev server on port <devPort> and wait until it answers. Use when the user says run the website, run the dashboard, run on port <devPort>, kill/stop the port, restart the server, or the app serves a stale module (then clear the dev server's cache).
+disable-model-invocation: true
 argument-hint: "[restart | stop | clear-cache]"
 ---
 
