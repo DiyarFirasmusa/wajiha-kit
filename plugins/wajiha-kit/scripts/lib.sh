@@ -390,9 +390,15 @@ hook_physical_path() {
   printf '%s%s' "${parent%/}" "$rest"
 }
 
+# Claude Code keeps 10,000 characters of hook context and swaps the rest for a file path plus the first 2,000
+# characters, which would drop the hard rules of a long block. The tail (modes, rules text) is cut first instead.
+hook_cap() {
+  jq -Rjs 'if length > 9500 then .[0:9380] + "\n[cut: the hook context limit is 10,000 characters; list the rest with kit-rules.sh list]" else . end'
+}
+
 # Adds context for Claude on events that accept it (UserPromptSubmit, PostToolUse, SessionStart).
 hook_context() {
-  printf '%s' "$2" | jq -Rs --arg event "$1" \
+  printf '%s' "$2" | hook_cap | jq -Rs --arg event "$1" \
     '{hookSpecificOutput: {hookEventName: $event, additionalContext: .}}'
 }
 

@@ -96,7 +96,7 @@ Project rules come from the wajiha-kit plugin, not from copies in this project. 
 $GIT_TEXT"
 fi
 
-cat <<EOF
+hook_cap <<EOF
 $KIT_PROJECT_NAME — session context
 branch: $BRANCH · $BASE_LINE · $UPSTREAM_LINE
 working tree: $DIRTY changed file(s) · dev server $PORT_LINE · $GATE_LINE

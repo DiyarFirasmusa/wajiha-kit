@@ -1968,6 +1968,12 @@ jq '. + {guards: {subagentContext: false}}' "$SUB/.claude/wajiha-kit.json" >"$WO
 CLAUDE_PROJECT_DIR="$SUB" run_hook subagent-context.sh '{"hook_event_name":"SubagentStart","agent_type":"frontend-dev"}'
 [ -z "$OUT" ] && ok || ko "subagent-context is off with guards.subagentContext false" "$OUT"
 
+# Hook context stays under Claude Code's 10,000-character limit: the tail is cut, the head (the hard rules) is kept.
+CAPPED="$( (printf 'HARD-RULES '; awk 'BEGIN { for (i = 0; i < 1500; i++) printf "rule-text "; }') | bash -c ". '$HOOKS/lib.sh' </dev/null 2>/dev/null; hook_cap" 2>/dev/null)"
+if [ "${#CAPPED}" -le 10000 ] && [ "${#CAPPED}" -gt 9000 ] && [ "${CAPPED#HARD-RULES }" != "$CAPPED" ] && printf '%s' "$CAPPED" | grep -q 'hook context limit'; then ok; else ko "hook_cap cuts long context under 10,000 characters and keeps the head" "${#CAPPED} chars"; fi
+SHORT="$(printf 'a short rule list' | bash -c ". '$HOOKS/lib.sh' </dev/null 2>/dev/null; hook_cap" 2>/dev/null)"
+[ "$SHORT" = "a short rule list" ] && ok || ko "hook_cap leaves short context unchanged" "$SHORT"
+
 # A guard switched off in the project's config stays off, and the others stay on.
 jq '. + {guards: {packageManager: false}}' "$PMX/.claude/wajiha-kit.json" >"$WORK/pm.json" && mv "$WORK/pm.json" "$PMX/.claude/wajiha-kit.json"
 touch "$PMX/pnpm-lock.yaml"
