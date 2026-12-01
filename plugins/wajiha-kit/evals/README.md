@@ -16,5 +16,6 @@ bash scripts/eval.sh heldout    # ONLY at the end, once
 - Cases are `prompt.md` + `graders/*.md`. Code graders (`regex`) first; an `llm` grader only where no pattern fits (clean snippets).
 - The child session loads only this plugin in an empty folder: the project's `.claude/rules` are not there, so the cases
   test what the skills and the model do on their own.
+- `audit/` cases come from the skill audit (`docs/SKILL-AUDIT.md`): activation and overlap prompts, English and Arabic, plus negatives. `scripts/eval.sh` does not run them; use `claude plugin eval plugins/wajiha-kit --case "audit-*" --no-publish --max-cost-usd 2`.
 - Results go to `evals/results/` (git-ignored).
 - To add a case: `claude plugin eval init --bare <name>`, move it under `dev/`, name it `dev-...`.
