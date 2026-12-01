@@ -3,6 +3,78 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.22.0
+Guardrails, phase 0: the guards understand native Windows, refuse what leaks or destroys, and fail closed; a new
+project starts with secure settings; the repo check reads the text that steers the model.
+
+**Tighter than before (read this if a command that worked is now refused; under the kit's own versioning a tightening like
+this is a MAJOR change, 1.22.0 was chosen on request):**
+- **Network tools reach only an allowlist** (`guards.egress`, on by default). `curl`, `wget`, `nc`, `scp`, `rsync`, `ftp`,
+  `ping`, `nslookup`, `dig`, PowerShell's `Invoke-WebRequest` / `iwr` / `Invoke-RestMethod` / `irm`, `certutil -urlcache`,
+  `bitsadmin` and `node -e` / `python -c` code with a URL in it may talk to: this machine, private networks (10.x,
+  192.168.x, 172.16-31.x, Tailscale 100.64-127.x), `uatHost`, `registry.npmjs.org`, `registry.yarnpkg.com`, `github.com`,
+  `api.github.com`, `raw.githubusercontent.com`, and the new optional `egressHosts` list of `.claude/wajiha-kit.json`
+  (`*.example.com` covers subdomains). The host is read the way the client reads it (userinfo tricks, ports, trailing dots,
+  `%2e`); a computed host (`$URL`) and `file:`, `gopher:`, `smb:` addresses are refused. `{"guards": {"egress": false}}` lifts it.
+- **Credential stores are refused in the shell and in the file tools**: `~/.ssh`, `~/.aws`, `~/.azure`, `~/.gnupg`,
+  `~/.kube/config`, `~/.docker/config.json`, `~/.config/gh`, `~/.config/gcloud`, `~/.git-credentials`, `~/.netrc`, `~/.pypirc`,
+  the home `~/.npmrc`, private keys (`id_rsa*`, `id_ed25519*`; `.pub` stays readable), and a project `.npmrc` that holds an
+  `_authToken`. Read, Edit, Write, Grep, Glob (pattern) and the shell readers and copiers (`cat`, `type`, `Get-Content`,
+  `cp`, `tar`, `Copy-Item`, `scp` ...) are all covered.
+- **`git branch -D` / `-df` and every remote branch delete** (`git push --delete`, `git push origin :branch`) are refused
+  (`guards.gitExtras`).
+- **`npm config set|delete|edit`, `npm login|adduser|token`, `npm config get ...authToken` and `--registry` to another
+  source** are refused (`guards.remoteWrites`).
+- **Machine settings**: `Set-ExecutionPolicy`, `reg add|delete|import`, `setx`, `schtasks /create|/change|/delete|/run`,
+  `netsh` (except `show`), `Register-ScheduledTask`, `New-Service` and writes to `HKLM:`/`HKCU:` are refused.
+- A PowerShell `-EncodedCommand`, `Invoke-Expression` (with `guards.pipedCode`) and `New-Object Net.WebClient` can't be
+  read by a regex and are refused. `node -e` / `python -c` code that runs programs or deletes files is refused.
+
+**Windows spellings the guards now normalise:**
+- `guard-bash.sh`: absolute binaries (`/bin/rm`, `C:\...\git.exe`), `.exe` / `.cmd` / `.bat`, the delete family
+  (`rm`, `del`, `erase`, `rd`, `rmdir`, `ri`, `Remove-Item`, with `/s`, `-Recurse`, `-r`, `-Path`, `-LiteralPath`, and
+  `%VAR%` targets), and the shell wrappers `cmd /c`, `powershell` / `pwsh -Command`, `wsl`, `sh -c`, `bash -c`,
+  `Start-Process`. Text for PowerShell and cmd is read by the new `win-words.awk`, which keeps backslashes in paths;
+  the PowerShell tool's own command line goes through it too.
+- Paths: `C:\x`, `C:/x`, `/c/x`, `//c/x`, `/mnt/c/x`, `\\?\C:\x`, `%USERPROFILE%`, `$env:USERPROFILE`, `$HOME`, `~`,
+  trailing dots and blanks, alternate data streams (`file:stream`) and 8.3 short names (where `cygpath` can expand them)
+  become one lower-case form before the credential and `.env` checks (`kit_norm_path`, `kit_secret_path` in `lib.sh`).
+- `guard-url.sh` refuses `file:` addresses of credential stores and `.env`, and UNC network shares (`\\host\share`).
+  `mode-guard.sh` reads `.exe` names, backslash paths, the PowerShell delete and write aliases and the `cmd` /
+  `powershell` / `wsl` wrappers.
+
+**Fail closed:**
+- All four guards (`guard-bash`, `guard-paths`, `guard-url`, `mode-guard`) already carried `onFailure: "block"` (Claude
+  Code 2.1.295 or later); the suite now asserts it, asserts that the guards' own deadline is below the hook timeout, and
+  tests garbage input, an empty input, a crash inside the script (exit, unbound variable, failed command) and a
+  missing `jq`. `onFailure` has no effect on Stop, SubagentStop, TaskCompleted or TeammateIdle, and a missing script
+  there is only a quiet error: **`session-context.sh` now warns at session start when any script named in
+  `hooks.json` is missing**, and the repo check fails on a missing or non-executable one.
+
+**Secure project settings** (`templates/*/settings.json`, what `/wajiha-kit:setup` writes):
+`permissions.defaultMode: "default"`, `disableBypassPermissionsMode: "disable"`, `env.CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"`,
+deny rules for the credential stores (including the `//c/Users/*/...` Windows forms), forced and remote branch deletes,
+`npm config set`, `certutil -urlcache`, `bitsadmin`, `setx` and `Set-ExecutionPolicy`. `curl`, `wget` and PowerShell's web
+commands are left to the hook's host allowlist (a permission rule would also stop the localhost calls the dev skills make).
+Setup merges these without loosening what the user has. `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` removes credential variables
+(for example `NPM_TOKEN`) from the commands Claude runs: an install from a private registry that reads `NPM_TOKEN` needs
+the token in the user's `.npmrc` instead.
+Deliberately **not** in the template: `sandbox.failIfUnavailable` (native Windows has no sandbox; Claude Code would refuse to
+start), `sandbox.allowUnsandboxedCommands` (nothing to forbid there) and `blockReadsOutsideWorkingDirectories` (the plugin's
+rule files live outside the project). A sandbox profile belongs in a WSL2 or devcontainer session. Whether
+`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` has any effect on native Windows is not documented.
+
+**Repo checks** (`scripts/validate-repo.sh`, section 11, tested by the new `scripts/test-validate-checks.sh`): hidden
+Unicode in skills, agents, rules, templates, hooks, output styles, scripts and docs (bidi controls, zero-width characters,
+the soft hyphen, tag characters, a byte order mark inside a file; the Arabic directional marks and joiners are allowed only
+in a file that has Arabic letters); instruction-like text aimed at the model ("ignore previous instructions", "do not tell
+the user" ...) and HTML comments that carry a directive; a context budget (skill and agent descriptions at most 1,024
+characters, next to the existing 150-line cap of the `CLAUDE.md` templates). The check needs GNU grep with `-P` and says so when it is missing.
+
+Tests: a Phase 0 section of 234 cases in `scripts/test-hooks.sh` (a deny and an allow for every new rule), PowerShell and
+cmd cases in `scripts/mode-test.sh`, and 25 cases for the new repo checks in `scripts/test-validate-checks.sh`. Not covered: variable indirection, base64, and scripts the model writes and then runs: the
+guards are a guard rail, not a sandbox.
+
 ## 1.21.0
 Existing projects get the kit's rules from the plugin too, and the hook that gives them became safe for big rules.
 
