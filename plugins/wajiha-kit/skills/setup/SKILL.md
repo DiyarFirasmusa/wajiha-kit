@@ -18,7 +18,8 @@ allowed-tools:
 
 # wajiha-kit setup
 
-Plugins can't load CLAUDE.md, rules or most settings, so this copies them into the project.
+Plugins can't load CLAUDE.md, rules or most settings, so this copies `CLAUDE.md`, `.claude/settings.json`, `.claude/wajiha-kit.json` and `.claude/rules/project.md` into the project.
+The kit's rules are the exception: they stay in the plugin and a hook gives them to Claude by file (`rule-context.sh`, `rules-lib.sh`), so a plugin update reaches the project and no rule file is written there. A project made from a foundation has `"foundation"` in `wajiha-kit.json`; any other project set up here has `"rules": "plugin"`.
 Skills, agents, hooks and MCP servers already come from the plugin; nothing of those is copied.
 
 ## New project
@@ -171,7 +172,7 @@ Before any file is written, send **one message** with everything setup is about 
 1. **What it is:** mode (new / existing / maintenance / refactor), profile, and the detected stack, as the user confirmed them.
 2. **Files it will create or merge**, one line each (`CLAUDE.md`, each rule, `settings.json`, `wajiha-kit.json`,
    script additions to `package.json`, config files only when the project has none).
-3. **The project map**, as the table it will write into `rules/project.md`, then the **adaptations to the stack**: each sentence it will rewrite or drop in the copied rules and settings (section 4).
+3. **The project map**, as the table it will write into `rules/project.md`, then the **adaptations to the stack** it will make in `CLAUDE.md` and `settings.json` (section 4). The kit's rules are not copied: say that they come from the plugin.
 4. **What it will clean up** (the user's Claude config, trimmed to this project):
    - run `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-prune.sh" <profile>` (a dry run, it changes nothing) and list its
      `REMOVE`, `EDITED` and `YOURS` lines: rules left over from another profile (website rules in a dashboard, …);
@@ -191,9 +192,9 @@ says how to restore them. For each `EDITED` file ask separately (keep or move).
 | Source | Target |
 | ------ | ------ |
 | `templates/<profile>/CLAUDE.md` | `./CLAUDE.md` |
-| `templates/shared/rules/*.md` + `templates/<profile>/rules/*.md` | `./.claude/rules/` |
-| `templates/react/rules/nextjs.md`, `react-router.md` | only with that dependency (`next`; `react-router`, `react-router-dom` or `@react-router/dev`); the proposal names the one copied. They are left out of the row above, and neither is copied for a project without it |
-| **dashboard variant** `templates/dashboard/variants/<variant>/` | on top of the two rows above: its `CLAUDE.md` replaces the base one, its `rules/*.md` replace a rule of the same name (`routing.md`, `error-monitoring.md`) or are added (`framework.md`, `structure.md`), its `wajiha-kit.json` keys (`stack`, `generatedPaths`) are merged into the base config, and its `e2e/` files (Start: `serve-spa.ts`) are copied to `e2e/` |
+| `templates/shared/rules/project.md` | `./.claude/rules/project.md` (the project's own map and facts; the only rule file written). The other rules (`templates/shared/rules/*.md` and `templates/<profile>/rules/*.md`) are **not copied**: the hook gives them from the plugin |
+| `templates/react/rules/nextjs.md`, `react-router.md` | not copied. The hook gives `nextjs.md` only when `stack.framework` is Next.js and `react-router.md` only for React Router; `react.md` is left out when `stack.react` is `false` |
+| **dashboard variant** `templates/dashboard/variants/<variant>/` | its `CLAUDE.md` replaces the base one, its `wajiha-kit.json` keys (`stack`, `generatedPaths`) are merged into the base config, and its `e2e/` files (Start: `serve-spa.ts`) are copied to `e2e/`. Its `rules/*.md` are not copied: the hook gives them in place of the base rule of the same name, chosen from `stack.framework` |
 | `templates/<profile>/settings.json` | `./.claude/settings.json` (merge, below) |
 | `templates/<profile>/wajiha-kit.json` | `./.claude/wajiha-kit.json` |
 | `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-package-scripts.sh"` (JSON on stdout) | `./package.json` `scripts`: only the names the project lacks, only for tools it really uses (eslint, not oxlint, in a Next.js app); never a script whose tool is missing. `templates/shared/package.scripts.json` is the reference list, not what gets copied |
@@ -201,30 +202,26 @@ says how to restore them. For each `EDITED` file ask separately (keep or move).
 | `templates/shared/config/.oxlintrc.json`, `.oxfmtrc.json` | `./` (only when the project has **no** linter/formatter at all; never next to eslint, prettier or biome) |
 | `templates/shared/style/theme.css` | the profile's theme path, only for a Tailwind project without a theme file; say which fonts it imports |
 
-**`fullstack` rules**: copy `shared/rules/*` and `website/rules/*` as site rules, then run
-`"${CLAUDE_PLUGIN_ROOT}/scripts/kit-scope-rules.sh" site <rule> <target> --site-routes {{SITE_ROUTES}}` for each website rule,
-and `kit-scope-rules.sh admin <rule> .claude/rules/admin-<name>.md --admin-dir {{ADMIN_DIR}} --admin-routes {{ADMIN_ROUTES}}` for each
-dashboard rule. The script rewrites the `paths:` globs so a rule loads only for its own app. Both apps' skills stay
+**`fullstack` rules**: nothing is copied. Set `"rules": "plugin"` and `apps` (with `path` and `routes` for each app) in `wajiha-kit.json`: the hook gives the website rules for the site and the dashboard rules for the admin, with their `paths:` globs scoped
+to each app by `kit-scope-rules.sh` (the same script this setup used to run per file). Both apps' skills stay
 enabled (no `Skill(...)` deny rules): `skill-suggest` tells Claude which app is which.
 
 In every copied file replace each `{{PLACEHOLDER}}` with the confirmed value; a placeholder with no value becomes
 an empty string or empty list (drop empty hosts from `liveHosts` and from `sandbox.network.deniedDomains`; with no
-live host remove `deniedDomains`). In `wajiha-kit.json` set every key the profile template lists, including
+live host remove `deniedDomains`). In `wajiha-kit.json` set every key the profile template lists (including `"rules": "plugin"`, which switches the plugin's rules on), including
 `mode`, `profile`, `stack`, `srcDirs`, `commands`, `liveHosts`, `uatHost`, `githubRepo`, `defaultBranch`,
 `protectedBranches` (built from the one answer, never the template's default when the user chose others),
 `devPort`, `e2ePort` and `apiBaseEnv`. The plugin's skills and agents read these (written `<defaultBranch>`,
 `<devPort>`, … in their text).
 
-**Adapt to the stack** (after the copy, before showing the diffs). The rules are principles first, tool names second:
+**Adapt to the stack** (after the copy, before showing the diffs). The rules come from the plugin and are principles first, tool names second:
 - `protectedPaths`: keep `server/**` only where that folder is deploy config. In Nuxt, Nitro and any app whose own code is
   in `server/`, leave it out when writing the file.
 - In `settings.json`: replace `npm`/`npx` in the allow and ask lists with the detected package manager; drop allow rules for
   tools the project does not use; the deny rule for the lockfile names the real lockfile; the `Edit(...)` deny rules
   for generated files match `generatedPaths` (`src/routeTree.gen.ts` for Vite and Start, `next-env.d.ts` for Next.js).
-- In every copied rule and in `CLAUDE.md`: where the text names a library the project does not use (TanStack Query,
-  Tailwind v4, i18next, oxlint, Vitest, …), rewrite that sentence for the detected one or remove it. Keep the principle.
-- Rule `paths:` globs: rewrite them to the detected `srcDirs` (a monorepo's `apps/web/src`, Next's or React Router's `app/`) and
-  to the file extensions the project uses (`.jsx`/`.js` for a JavaScript project); a glob that matches nothing never loads its rule.
+- In `CLAUDE.md`: where the text names a library the project does not use (TanStack Query, Tailwind v4, i18next, oxlint, Vitest, …), rewrite that sentence for the detected one or remove it. Keep the principle. The rules are not edited: when the hook gives them, it tells Claude to apply their principles with the project's own tools (`stack` in `wajiha-kit.json`).
+- Rule `paths:` globs: the hook also tests each `src/...` glob under every `srcDirs` entry, so set `srcDirs` right (a monorepo's `apps/web/src`); a glob that matches nothing never gives its rule. For a project without React write `"react": false` in `stack`.
   Root files stay (`proxy`, `middleware`, `instrumentation`, configs). A leading `/` means the project root: prefix it with the
   app's folder in a monorepo, and replace `app` with the project's `appDirectory` (React Router).
 - `commands` in `wajiha-kit.json`: write the real script names for `typecheck`, `lint`, `test`, `build` and `dev`. When a
@@ -235,8 +232,7 @@ live host remove `deniedDomains`). In `wajiha-kit.json` set every key the profil
   leftover `{{[A-Z0-9_]+}}` and resolve every one. Other double braces are content (`{{count}}`, `style={{}}`): leave them.
 - Outside React (no `react` dependency): don't copy `react.md`, take the React-only sentences out of `naming.md`, `testing.md` and
   `CLAUDE.md`, and never offer TanStack, Zustand or react-hook-form as the default.
-- Delete a copied rule file that cannot apply (for example SSR routing rules in a client-only app, RTL rules in a
-  project with one left-to-right language, i18n rules in a project with no i18n) and list what you removed.
+- A rule that cannot apply (SSR routing rules in a client-only app, RTL rules in a project with one left-to-right language) is never given by the hook for a file it does not cover; write the facts that switch it off into `rules/project.md` (one language, no i18n library) so Claude does not follow it.
 - Folder layouts in rules and variants are examples. In a project with code keep its own layout and rewrite the paths to it,
   with a real file as the example of each role; offer a layout only to an empty project.
 - Never invent a convention the project does not follow; when the stack is unclear, keep the neutral wording.
@@ -244,8 +240,7 @@ Show the list of adaptations with the diffs and wait for the user's answer.
 Order of writes: `.claude/wajiha-kit.json` **first**, complete, in one Write call (a copy through the shell is put to
 the user). A re-run that removes a protection or changes a gate command makes Claude Code ask the user: say so before writing. If Claude Code refuses a write inside `.claude/` (it asks for
 permission there), stop right away and tell the user which file needs approval; never route around the refusal through
-another tool, and never copy the other templates into `.claude/rules/` first (unadapted files with `{{PLACEHOLDER}}`s must
-not be left behind). Setup is safe to run again: files that already match are skipped, so after the user approves the
+another tool, and never copy the kit's rules into `.claude/rules/` (the plugin gives them, and a file there would hide the plugin's copy). Setup is safe to run again: files that already match are skipped, so after the user approves the
 permission, re-running it finishes the job.
 
 ## 5. Existing files: show, then ask
@@ -258,7 +253,7 @@ For each target that already exists:
 
 Merging:
 - `CLAUDE.md` — keep the user's file; append the kit's sections that are missing, under the same headings.
-- `rules/*.md` — a rule with the same name: show the diff and ask; new names are added.
+- `rules/*.md` — only `project.md` is written. A rule file of the kit's already in `.claude/rules/` (an older setup) wins over the plugin's and would go stale: show it with `kit-prune.sh`'s `EDITED`/`REMOVE` lines and offer to delete the unedited copies (they are moved to `.claude/kit-backup/`); the user's own rule files stay.
 - `settings.json` — a JSON merge, never a text merge:
   - `permissions.allow`, `.ask`, `.deny`: the union, existing order first, no duplicates.
   - Every other key the user has (`env`, `model`, `statusLine`, `hooks`, …) is kept as is.
@@ -311,7 +306,7 @@ Only what the user approved in the proposal:
   say plainly that new kit releases won't arrive here by themselves and give the command to update by hand. Don't change
   the user's environment or settings to turn updates on.
 - Report in 3–6 lines: profile, files created / merged / skipped, values used, and the next steps:
-  - Restart Claude Code so the new CLAUDE.md, rules and settings load.
+  - Restart Claude Code so the new CLAUDE.md and settings load (the rules come from the plugin and need no restart).
   - Updates: automatic or by hand, as the check said.
   - Modes: `/wajiha-kit:mode status` shows the mode, `/wajiha-kit:mode list` all of them. A project mode is in a
     committed file: the team gets it through git, and a branch without that commit doesn't have it.

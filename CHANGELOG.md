@@ -3,6 +3,26 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.21.0
+Existing projects get the kit's rules from the plugin too, and the hook that gives them became safe for big rules.
+
+- **`"rules": "plugin"` in `.claude/wajiha-kit.json`** (the setup writes it for every profile). The shared rules, the
+  profile's rules, a dashboard's Next.js or TanStack Start variant rules and, for a fullstack project, the website rules
+  of the site and the dashboard rules of the admin (their `paths:` scoped by `kit-scope-rules.sh`) reach Claude by file,
+  once per session. Setup no longer copies them: it writes `CLAUDE.md`, `settings.json`, `wajiha-kit.json` and
+  `rules/project.md` (the project's own map). A rule file of the same name in the project's `.claude/rules/` wins; setup
+  offers to remove unedited kit copies from an older setup.
+- **Which rules a project gets:** `nextjs.md` only for Next.js, `react-router.md` only for React Router, `react.md` unless
+  `stack.react` is `false`; each `src/...` glob is also tried under every `srcDirs` entry; the placeholders (default
+  branch, API env, ports, hosts) are filled in when the rule is given. The tool names in a plugin rule are examples:
+  the hook tells Claude to apply the principle with the project's own tools.
+- **The 10,000-character cap of a hook's context is respected.** A rule is given with the others while they fit; a rule
+  too long to paste (testing, routing-ssr) is given as the file to read, and the rest follow on the next file Claude
+  touches. `hook_context` now sends the text through stdin, so a long text no longer hits the Windows argument limit.
+- **Agents and subagents.** A subagent has its own seen list, so it gets the rules it needs; at its start it is told to run
+  `scripts/kit-rules.sh list` (new: `list` and `show <name>`). `guard-paths.sh` lets Claude read the plugin's rule files
+  without a prompt. Wherever a skill or agent says `.claude/rules/<name>.md`, the session banner says it is this rule.
+
 ## 1.20.0
 The rules of a new project stay in the plugin: nothing of them is written into the project.
 

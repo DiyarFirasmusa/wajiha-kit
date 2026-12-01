@@ -104,8 +104,13 @@ allow_own_skill_file() {
   skills="$(cd "$(dirname "$0")/../skills" 2>/dev/null && pwd -P)" || return 0
   case "$skills" in /?*/skills) ;; *) return 0 ;; esac
   real="$(hook_physical_path "$given")"
-  case "$real" in "$skills"/?*) ;; *) return 0 ;; esac
-  case "/${real#"$skills"/}/" in */.*) return 0 ;; esac
+  plugin="${skills%/skills}"
+  case "$real" in
+    "$skills"/?*) case "/${real#"$skills"/}/" in */.*) return 0 ;; esac ;;
+    "$plugin"/rules/*.md | "$plugin"/rules/*/*.md | "$plugin"/templates/*/rules/*.md | "$plugin"/templates/dashboard/variants/*/rules/*.md)
+      case "/${real#"$plugin"/}/" in */.*) return 0 ;; esac ;;
+    *) return 0 ;;
+  esac
   [ -f "$real" ] || return 0
   jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: "wajiha-kit: a supporting file of the plugin\u0027s own skill"}}' 2>/dev/null
   return 0

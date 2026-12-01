@@ -391,8 +391,8 @@ hook_physical_path() {
 
 # Adds context for Claude on events that accept it (UserPromptSubmit, PostToolUse, SessionStart).
 hook_context() {
-  jq -n --arg event "$1" --arg context "$2" \
-    '{hookSpecificOutput: {hookEventName: $event, additionalContext: $context}}'
+  printf '%s' "$2" | jq -Rs --arg event "$1" \
+    '{hookSpecificOutput: {hookEventName: $event, additionalContext: .}}'
 }
 
 # The project-relative form of an absolute path, or empty when it lies outside the project.

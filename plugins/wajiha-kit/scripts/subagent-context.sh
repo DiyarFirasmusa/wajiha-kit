@@ -15,5 +15,8 @@ MODE_LINE=""
 LANGUAGES=""
 case "$(kit_get '.stack.i18n' '')" in '' | none | *'{{'*) ;; *) LANGUAGES=", user-facing text in every language the project has" ;; esac
 LIVE="${KIT_LIVE_HOSTS:-any production host}"
-hook_context SubagentStart "$KIT_PROJECT_NAME rules for this agent: work on a task branch, never commit, push or merge on $KIT_PROTECTED_BRANCHES and never commit or push without the user's yes; never open or merge a pull request; never test against the live site ($LIVE), use localhost:$KIT_DEV_PORT or $KIT_UAT_HOST; never read .env files or edit deploy config, lockfiles or generated files (protectedPaths and generatedPaths in .claude/wajiha-kit.json); no test skipped without the user's yes and no silenced checks$LANGUAGES. Follow CLAUDE.md and this project's type, test and language rules in .claude/rules/.$MODE_LINE"
+. "$(dirname "$0")/rules-lib.sh"
+RULES_LINE=""
+[ -n "$(rules_mode)" ] && RULES_LINE=" This project's rules come from the plugin, not from .claude/rules/ files: run \"$RULES_PLUGIN/scripts/kit-rules.sh\" list to see them and read those that cover the files you change (they also arrive by file when you read or edit one)."
+hook_context SubagentStart "$KIT_PROJECT_NAME rules for this agent: work on a task branch, never commit, push or merge on $KIT_PROTECTED_BRANCHES and never commit or push without the user's yes; never open or merge a pull request; never test against the live site ($LIVE), use localhost:$KIT_DEV_PORT or $KIT_UAT_HOST; never read .env files or edit deploy config, lockfiles or generated files (protectedPaths and generatedPaths in .claude/wajiha-kit.json); no test skipped without the user's yes and no silenced checks$LANGUAGES. Follow CLAUDE.md and this project's type, test and language rules in .claude/rules/.$MODE_LINE$RULES_LINE"
 exit 0

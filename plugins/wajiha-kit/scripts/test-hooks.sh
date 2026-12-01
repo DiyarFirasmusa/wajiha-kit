@@ -2835,7 +2835,7 @@ run_hook rule-context.sh "$(rule_input rc-5 "$RC/src/routes/index.tsx")"
 [ "$CODE" -eq 0 ] && [ -z "$OUT" ] && ok || ko "rule-context does nothing without a foundation in wajiha-kit.json" "exit $CODE: $OUT"
 printf '{"foundation":"website","profile":"website"}' >"$RC/.claude/wajiha-kit.json"
 run_hook session-context.sh '{"hook_event_name":"SessionStart","session_id":"rc-6","source":"startup"}'
-printf '%s' "$OUT" | grep -q 'Project rules come from the wajiha-kit plugin (foundation: website)' && ok || ko "session-context names the plugin's rules" "$OUT"
+printf '%s' "$OUT" | grep -q 'Project rules come from the wajiha-kit plugin, not from copies' && ok || ko "session-context names the plugin's rules" "$OUT"
 printf '%s' "$OUT" | grep -q 'compare/main\.\.\.<branch>' && ok || ko "session-context carries the git rule with its placeholders filled" "$OUT"
 printf '%s' "$OUT" | grep -q '{{' && ko "session-context leaves no {{placeholder}}" "$OUT" || ok
 for f in dashboard website fullstack; do
@@ -2844,6 +2844,38 @@ for f in dashboard website fullstack; do
   done
   [ ! -d "$PLUGIN/starters/$f/.claude/rules" ] && ok || ko "the $f starter holds no .claude/rules: its rules live in rules/foundation/$f"
 done
+
+# --- rules from the plugin for an existing project ("rules": "plugin"): profile, variant, app scope, stack ------------
+
+RP="$WORK/rules-plugin"
+make_repo "$RP" feature/x
+mkdir -p "$RP/.claude" "$RP/src/routes" "$RP/src/features/x/components" "$RP/apps/web/src/components"
+export CLAUDE_PROJECT_DIR="$RP"
+rp_names() { printf '%s' "$OUT" | jq -r '.hookSpecificOutput.additionalContext // ""' | grep -o '^=== Rule: [a-z0-9-]*' | sed 's/=== Rule: //' | paste -sd' ' -; }
+rp_first() { # <config json> <relative file>: the rules given for one read in a new session
+  printf '%s' "$1" >"$RP/.claude/wajiha-kit.json"
+  run_hook rule-context.sh "$(rule_input "rp-$RANDOM" "$RP/$2")"
+  rp_names
+}
+printf '%s' "$(rp_first '{"rules":"plugin","profile":"website"}' src/routes/index.tsx)" | grep -q 'data-loading' && ok || ko "website rules reach an existing website project" "$OUT"
+printf '%s' "$(rp_first '{"rules":"plugin","profile":"dashboard","stack":{"framework":"Next.js"}}' app/page.tsx)" | grep -q 'routing' && ok || ko "dashboard variant rules reach a Next.js dashboard" "$OUT"
+printf '%s' "$(rp_first '{"rules":"plugin","profile":"react","stack":{"framework":"Vite"}}' src/features/x/components/a.tsx)" | grep -qE 'nextjs|react-router' && ko "nextjs and react-router rules stay out of a Vite project" "$OUT" || ok
+printf '%s' "$(rp_first '{"rules":"plugin","profile":"react","stack":{"framework":"Next.js"},"srcDirs":["src"]}' app/page.tsx)" | grep -q 'nextjs' && ok || ko "the nextjs rule reaches a Next.js project" "$OUT"
+printf '%s' "$(rp_first '{"rules":"plugin","profile":"react","srcDirs":["apps/web/src"]}' apps/web/src/components/a.tsx)" | grep -q . && ok || ko "a glob under src/ is also tried under srcDirs (apps/web/src)" "$OUT"
+printf '%s' "$(rp_first '{"rules":"plugin","profile":"fullstack","apps":[{"name":"site","path":"src","routes":"src/routes/_site"},{"name":"admin","path":"src/admin","routes":"src/routes/admin"}]}' src/routes/admin/x.tsx)" | grep -q 'admin-' && ok || ko "fullstack: an admin file gets the admin-scoped dashboard rules" "$OUT"
+printf '%s' "$(rp_first '{"profile":"website"}' src/routes/index.tsx)" | grep -q . && ko "no rules key and no foundation: the hook gives nothing" "$OUT" || ok
+printf '{"rules":"plugin","profile":"website"}' >"$RP/.claude/wajiha-kit.json"
+run_hook rule-context.sh "$(rule_input rp-long "$RP/src/routes/index.tsx")"
+[ "$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.additionalContext' | wc -c)" -le 10000 ] && ok || ko "rule-context stays under the 10,000-character cap of a hook's context" "$(printf '%s' "$OUT" | wc -c)"
+run_hook subagent-context.sh '{"hook_event_name":"SubagentStart","agent_type":"frontend-dev"}'
+printf '%s' "$OUT" | grep -q 'kit-rules.sh' && ok || ko "subagent-context points an agent at the plugin's rules" "$OUT"
+"$HOOKS/kit-rules.sh" list | grep -q 'data-loading' && ok || ko "kit-rules.sh list names the rules" "$("$HOOKS/kit-rules.sh" list)"
+"$HOOKS/kit-rules.sh" show data-loading | grep -q '^# ' && ok || ko "kit-rules.sh show prints a rule"
+RULE_FILE="$("$HOOKS/kit-rules.sh" list | awk -F'\t' '$1 == "data-loading" {print $3}')"
+run_hook guard-paths.sh "$(jq -n --arg f "$RULE_FILE" '{hook_event_name: "PreToolUse", tool_name: "Read", tool_input: {file_path: $f}}')"
+printf '%s' "$OUT" | grep -q '"permissionDecision": *"allow"' && ok || ko "guard-paths lets Claude read a rule file of the plugin" "$OUT"
+run_hook guard-paths.sh "$(jq -n --arg f "$PLUGIN/scripts/lib.sh" '{hook_event_name: "PreToolUse", tool_name: "Read", tool_input: {file_path: $f}}')"
+printf '%s' "$OUT" | grep -q 'allow' && ko "guard-paths does not open the plugin's other files" "$OUT" || ok
 
 echo "hook tests: $PASS passed, $FAIL failed"
 if [ "$FAIL" -gt 0 ]; then

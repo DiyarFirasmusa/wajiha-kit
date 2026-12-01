@@ -3,6 +3,7 @@
   "projectDescription": "{{PROJECT_DESCRIPTION}}",
   "profile": "react",
   "mode": "existing",
+  "rules": "plugin",
   "liveHosts": [
     "{{LIVE_HOST}}"
   ],
@@ -24,7 +25,11 @@
     "server/**",
     "package-lock.json"
   ],
-  "generatedPaths": [".next/**", "next-env.d.ts", ".react-router/**"],
+  "generatedPaths": [
+    ".next/**",
+    "next-env.d.ts",
+    ".react-router/**"
+  ],
   "srcDirs": [
     "{{SRC_DIR}}"
   ],

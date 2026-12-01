@@ -70,21 +70,16 @@ $MODE_BLOCK
 Mode as of now: $(mode_label) (replaces any earlier mode line) · status: /wajiha-kit:mode status · modes: /wajiha-kit:mode list"
 
 RULES_BLOCK=""
-FOUNDATION="$(kit_get '.foundation' '')"
+. "$(dirname "$0")/rules-lib.sh"
 rm -f "$HOOK_STATE_DIR/rules-seen/${SESSION_ID:-unknown}.txt"
-case "$FOUNDATION" in *[!a-z-]* | "") FOUNDATION="" ;; esac
-RULES_DIR="$(dirname "$0")/../rules/foundation/$FOUNDATION"
-if [ -n "$FOUNDATION" ] && [ -d "$RULES_DIR" ]; then
-  RULES_LIST="$(cd "$RULES_DIR" && for f in *.md; do printf '%s, ' "${f%.md}"; done)"
-  RULES_LIST="${RULES_LIST%, }"
-  GIT_RULE="$(dirname "$0")/../templates/shared/rules/git.md"
+RULES_MODE="$(rules_mode)"
+if [ -n "$RULES_MODE" ]; then
+  RULES_LIST="$(rules_sources | cut -d'|' -f1 | sed 's/\.md$//' | paste -sd, - | sed 's/,/, /g')"
+  GIT_RULE="$RULES_PLUGIN/templates/shared/rules/git.md"
   GIT_TEXT=""
-  if [ -f "$GIT_RULE" ] && [ ! -f "$HOOK_ROOT/.claude/rules/git.md" ]; then
-    GIT_REPO="$(kit_github_repo)"
-    GIT_TEXT="$(sed -e "s#{{DEFAULT_BRANCH}}#$KIT_DEFAULT_BRANCH#g" -e "s#{{PROTECTED_BRANCHES}}#${KIT_PROTECTED_BRANCHES//\//, }#g" -e "s#{{GITHUB_REPO}}#${GIT_REPO:-<owner>/<repo>}#g" "$GIT_RULE")"
-  fi
+  [ -f "$GIT_RULE" ] && [ ! -f "$HOOK_ROOT/.claude/rules/git.md" ] && GIT_TEXT="$(rule_fill "$GIT_RULE")"
   RULES_BLOCK="
-Project rules come from the wajiha-kit plugin (foundation: $FOUNDATION), not from files in this project. They reach you by file: the first time you read or edit a file they cover, their text arrives with the result. Rules: $RULES_LIST.
+Project rules come from the wajiha-kit plugin, not from copies in this project. They reach you by file: the first time you read or edit a file they cover, their text arrives with the result. Wherever a skill or agent says \`.claude/rules/<name>.md\`, that is this rule (the list: \`\"\${CLAUDE_PLUGIN_ROOT}/scripts/kit-rules.sh\" list\`). Rules: $RULES_LIST.
 $GIT_TEXT"
 fi
 
