@@ -79,7 +79,7 @@ describe('privateApi', () => {
       ),
     );
 
-    await expect(privateApi.get('/v1/secure')).rejects.toBeDefined();
+    await expect(privateApi.get('/v1/secure')).rejects.toBeInstanceOf(Error);
     expect(useAuthStore.getState().accessToken).toBeNull();
     expect(useAuthStore.getState().user).toBeNull();
     expect(errorToast).not.toHaveBeenCalled();
@@ -104,7 +104,7 @@ describe('privateApi', () => {
 
     await expect(
       privateApi.get('/v1/logout-like', { skipAuthHandling: true }),
-    ).rejects.toBeDefined();
+    ).rejects.toBeInstanceOf(Error);
 
     expect(refreshCalls).toBe(0);
     expect(useAuthStore.getState().accessToken).toBe(token);
@@ -119,7 +119,7 @@ describe('privateApi', () => {
       ),
     );
 
-    await expect(privateApi.get('/v1/data')).rejects.toBeTruthy();
+    await expect(privateApi.get('/v1/data')).rejects.toBeInstanceOf(Error);
 
     expect(errorToast).toHaveBeenCalled();
   });
@@ -212,7 +212,7 @@ describe('privateApi', () => {
       ),
     );
 
-    await expect(privateApi.post('/v1/secure')).rejects.toBeDefined();
+    await expect(privateApi.post('/v1/secure')).rejects.toBeInstanceOf(Error);
 
     expect(onSessionExpired).not.toHaveBeenCalled();
     expect(useAuthStore.getState().accessToken).not.toBeNull();
@@ -287,7 +287,7 @@ describe('privateApi', () => {
       ),
     );
 
-    await expect(privateApi.get('/v1/data')).rejects.toBeTruthy();
+    await expect(privateApi.get('/v1/data')).rejects.toBeInstanceOf(Error);
 
     expect(onForbidden).toHaveBeenCalledTimes(1);
     expect(onSessionExpired).not.toHaveBeenCalled();

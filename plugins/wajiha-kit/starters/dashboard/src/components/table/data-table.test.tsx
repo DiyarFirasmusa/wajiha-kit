@@ -70,16 +70,16 @@ describe('DataTable', () => {
     });
   });
 
-  it.each<[TableStatus, string]>([
-    ['error', 'Try again'],
-    ['loading', ''],
-  ])('renders the %s body and hides the pagination', (status, text) => {
-    renderTable({ status });
-    expect(screen.queryByRole('navigation')).toBeNull();
-    if (text) {
-      expect(screen.getByRole('button', { name: /try again/i })).toBeVisible();
-    }
-  });
+  it.each<[TableStatus]>([['error'], ['loading']])(
+    'renders the %s body and hides the pagination',
+    (status) => {
+      renderTable({ status });
+      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: /try again/i }) !== null,
+      ).toBe(status === 'error');
+    },
+  );
 
   it('shows the empty message with its action and no pagination', () => {
     renderTable({

@@ -90,7 +90,7 @@ describe('categories.service', () => {
       { signal: controller.signal },
     );
     controller.abort();
-    await expect(request).rejects.toBeTruthy();
+    await expect(request).rejects.toBeInstanceOf(Error);
   });
 
   it('fetchItemCategory GETs one record by id', async () => {

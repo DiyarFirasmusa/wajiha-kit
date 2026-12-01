@@ -16,7 +16,7 @@
     "fmt:check": "oxfmt --check",
     "lint": "oxlint --fix",
     "lint:check": "oxlint --deny-warnings",
-    "lint:probe": "node scripts/probe-lint-boundaries.ts",
+    "lint:probe": "node scripts/probe-lint-boundaries.ts && node scripts/probe-lint-baseline.ts",
     "test": "vitest run && npm run test:isolated",
     "test:isolated": "node scripts/test-isolated.ts",
     "test:watch": "vitest",

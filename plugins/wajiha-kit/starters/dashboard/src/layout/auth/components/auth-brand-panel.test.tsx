@@ -32,7 +32,7 @@ describe('AuthBrandPanel', () => {
     expect(
       logoTile.compareDocumentPosition(heading) &
         Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    ).toBeGreaterThan(0);
   });
 
   it('renders the brand copy in Arabic', async () => {

@@ -100,7 +100,7 @@ describe('SidebarAccordion', () => {
     });
     expect(header).toHaveAttribute('aria-expanded', 'false');
     const panelId = header.getAttribute('aria-controls');
-    expect(panelId).toBeTruthy();
+    expect(panelId).toBeTypeOf('string');
     expect(document.querySelector(`[id="${panelId}"]`)).not.toBeNull();
     await user.click(header);
     expect(header).toHaveAttribute('aria-expanded', 'true');

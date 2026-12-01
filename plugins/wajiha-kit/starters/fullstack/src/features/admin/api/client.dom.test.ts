@@ -42,7 +42,7 @@ describe('admin API client', () => {
       expired = true;
     });
     server.use(http.get(api(endpoints.overview), () => HttpResponse.json({}, { status: 401 })));
-    await expect(privateApi.get(endpoints.overview)).rejects.toThrow();
+    await expect(privateApi.get(endpoints.overview)).rejects.toBeInstanceOf(Error);
     stop();
     expect(expired).toBe(true);
     expect(useAuthStore.getState().accessToken).toBeNull();
@@ -58,7 +58,7 @@ describe('admin API client', () => {
     const pending = privateApi.get(endpoints.overview);
     // The user signs out (or in again) before the answer arrives.
     useAuthStore.getState().clear();
-    await expect(pending).rejects.toThrow();
+    await expect(pending).rejects.toBeInstanceOf(Error);
     stop();
     expect(expired).toBe(0);
   });
@@ -88,7 +88,7 @@ describe('admin API client', () => {
         HttpResponse.json({ message: 'Server is busy' }, { status: 503 }),
       ),
     );
-    await expect(privateApi.get(endpoints.overview)).rejects.toThrow();
+    await expect(privateApi.get(endpoints.overview)).rejects.toBeInstanceOf(Error);
     await privateApi.put(endpoints.profile, { name: 'A' }, { successMessage: 'settings.saved' });
     expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual([
       { text: 'Server is busy' },
@@ -99,7 +99,9 @@ describe('admin API client', () => {
   it('stays quiet when the caller handles the error itself', async () => {
     signIn();
     server.use(http.get(api(endpoints.overview), () => HttpResponse.json({}, { status: 500 })));
-    await expect(privateApi.get(endpoints.overview, { silentError: true })).rejects.toThrow();
+    await expect(privateApi.get(endpoints.overview, { silentError: true })).rejects.toBeInstanceOf(
+      Error,
+    );
     expect(useToastStore.getState().toasts).toEqual([]);
   });
 });

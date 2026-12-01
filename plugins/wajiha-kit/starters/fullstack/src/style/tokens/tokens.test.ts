@@ -36,7 +36,7 @@ describe('design tokens: presets', () => {
     for (const mode of ['light', 'dark'] as const) {
       for (const name of PRESET_TOKEN_NAMES) {
         const value = preset[mode][name];
-        expect(value, `${preset.id} ${mode} --${name}`).toBeTruthy();
+        expect(value, `${preset.id} ${mode} --${name}`).toMatch(/\S/u);
         expect(value).toMatch(/^(#[0-9a-f]{6}|rgb\([\d. /]+\))$/iu);
       }
     }

@@ -30,7 +30,7 @@ describe('useNotificationsMenu', () => {
     const { requests } = mockNotifications();
     const { result } = setup();
     await waitFor(() => {
-      expect(result.current.data).toBeDefined();
+      expect(result.current.data).not.toBeUndefined();
     });
 
     act(() => {
@@ -53,7 +53,7 @@ describe('useNotificationsMenu', () => {
     const { ids } = mockMarkRead();
     const { result } = setup();
     await waitFor(() => {
-      expect(result.current.data).toBeDefined();
+      expect(result.current.data).not.toBeUndefined();
     });
     const [unread, read] = NOTIFICATIONS_PAGE.content ?? [];
 

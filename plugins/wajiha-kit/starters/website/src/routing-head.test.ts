@@ -75,15 +75,16 @@ describe('every public route declares its head', () => {
   };
 
   it('a route with a slug has a resolver in CANONICAL_SITE (src/config/canonical-site.ts)', () => {
-    for (const template of templates) {
+    const slugged = templates.flatMap((template) => {
       const match = /^\/\$locale\/([^/$]+)(?:\/\$\w+)+$/.exec(template);
-      if (match !== null) {
-        expect(
-          Object.hasOwn(CANONICAL_SITE.slugRoutes, match[1] ?? '') &&
-            slugDepth(match[1] ?? '') === (template.match(/\/\$\w+/g) ?? []).length - 1,
-          `${template}: add "${match[1]}" to slugRoutes in src/config/canonical-site.ts (with segments: N for a deeper slug), or other-case variants of its URLs are not redirected`,
-        ).toBe(true);
-      }
+      return match === null ? [] : [{ template, parent: match[1] ?? '' }];
+    });
+    for (const { template, parent } of slugged) {
+      expect(
+        Object.hasOwn(CANONICAL_SITE.slugRoutes, parent) &&
+          slugDepth(parent) === (template.match(/\/\$\w+/g) ?? []).length - 1,
+        `${template}: add "${parent}" to slugRoutes in src/config/canonical-site.ts (with segments: N for a deeper slug), or other-case variants of its URLs are not redirected`,
+      ).toBe(true);
     }
   });
 

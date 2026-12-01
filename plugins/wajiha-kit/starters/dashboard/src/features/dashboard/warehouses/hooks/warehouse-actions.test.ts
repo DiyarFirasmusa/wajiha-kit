@@ -43,6 +43,6 @@ describe('getWarehouseRowActions', () => {
 
   it('keeps delete for a warehouse with locations, with the reason', () => {
     const { actions } = actionsFor([PERMS.warehouse.delete], 4);
-    expect(actions[1]?.disabledReason).toBeTruthy();
+    expect(actions[1]?.disabledReason).toBeTypeOf('string');
   });
 });

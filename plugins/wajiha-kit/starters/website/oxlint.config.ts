@@ -24,7 +24,7 @@ export default defineConfig({
     'test-results/**',
   ],
 
-  plugins: ['react', 'typescript', 'oxc', 'jsx-a11y', 'import', 'unicorn'],
+  plugins: ['react', 'typescript', 'oxc', 'jsx-a11y', 'import', 'unicorn', 'vitest'],
 
   categories: {
     correctness: 'error',
@@ -45,6 +45,27 @@ export default defineConfig({
     'typescript/ban-ts-comment': 'error',
     'typescript/no-non-null-assertion': 'error',
     'import/no-cycle': 'error',
+    // Raw HTML goes through the one SafeHtml component, nowhere else (its file is the only exception below).
+    'react/no-danger': 'error',
+    'vitest/require-mock-type-parameters': 'off',
+    'vitest/no-conditional-in-test': 'off',
+    // Tests must prove something: an assertion in every test, nothing focused or skipped, no weak matchers.
+    'vitest/expect-expect': 'error',
+    'vitest/no-focused-tests': 'error',
+    'vitest/no-disabled-tests': 'error',
+    'vitest/no-commented-out-tests': 'error',
+    'vitest/valid-expect': ['error', { maxArgs: 2 }],
+    'vitest/no-conditional-expect': 'error',
+    'vitest/no-standalone-expect': 'error',
+    'vitest/no-restricted-matchers': [
+      'error',
+      {
+        toBeTruthy:
+          'Assert the exact value (toBe, toEqual, toBeInTheDocument), not just that it is truthy.',
+        toBeFalsy: 'Assert the exact value, not just that it is falsy.',
+        toBeDefined: 'Assert the value itself, not just that it is not undefined.',
+      },
+    ],
     'eslint/no-console': ['error', { allow: ['warn', 'error'] }],
     'eslint/max-lines': ['error', { max: 400 }],
     'no-restricted-imports': ['error', { paths: [I18NEXT_DEFAULT, ZOD_DIRECT] }],

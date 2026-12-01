@@ -25,10 +25,10 @@ describe('audit log labels', () => {
   it('has an English and Arabic label for every entity and action in the spec', () => {
     for (const bundle of [en, ar]) {
       for (const entity of AuditEntityValues) {
-        expect(bundle.auditLog.entities[entity]).toBeTruthy();
+        expect(bundle.auditLog.entities[entity]).toMatch(/\S/u);
       }
       for (const action of AuditActionValues) {
-        expect(bundle.auditLog.actions[action]).toBeTruthy();
+        expect(bundle.auditLog.actions[action]).toMatch(/\S/u);
       }
     }
   });

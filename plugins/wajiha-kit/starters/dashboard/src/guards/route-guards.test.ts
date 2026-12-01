@@ -53,14 +53,15 @@ describe('route guards', () => {
   });
 
   it('requireAuth sends the current location along as ?redirect', () => {
+    let thrown: unknown;
     try {
       requireAuth({ href: '/suppliers?q=steel' });
-      expect.unreachable();
     } catch (error) {
-      expect(error).toMatchObject({
-        options: { to: '/login', search: { redirect: '/suppliers?q=steel' } },
-      });
+      thrown = error;
     }
+    expect(thrown).toMatchObject({
+      options: { to: '/login', search: { redirect: '/suppliers?q=steel' } },
+    });
   });
 });
 

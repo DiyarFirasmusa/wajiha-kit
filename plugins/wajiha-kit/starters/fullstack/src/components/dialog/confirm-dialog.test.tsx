@@ -74,7 +74,9 @@ describe('ConfirmDialog', () => {
 
     const confirm = screen.getByRole('button', { name: tt('ui.confirm') });
     const cancel = screen.getByRole('button', { name: tt('ui.cancel') });
-    expect(confirm.compareDocumentPosition(cancel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      confirm.compareDocumentPosition(cancel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeGreaterThan(0);
   });
 
   it('uses the destructive style for the confirm button', () => {

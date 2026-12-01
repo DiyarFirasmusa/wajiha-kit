@@ -158,6 +158,7 @@ export default defineConfig({
     'public/mockServiceWorker.js',
   ],
 
+  plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'react', 'vitest'],
   categories: {
     correctness: 'warn',
     suspicious: 'warn',
@@ -199,6 +200,44 @@ export default defineConfig({
     // session sync) takes no target origin, so every call would be flagged.
     'unicorn/require-post-message-target-origin': 'off',
     'eslint/require-await': 'off',
+
+    // Plugins added for the baseline (react, vitest). Their category defaults are mostly noise here
+    // (automatic JSX runtime, React Compiler heuristics, test style), so the rules that are kept are named below.
+    'react/react-in-jsx-scope': 'off',
+    'react/jsx-no-useless-fragment': 'off',
+    'react/no-array-index-key': 'off',
+    'react/jsx-no-constructed-context-values': 'off',
+    'react/no-object-type-as-default-prop': 'off',
+    'react/memo-dependencies': 'off',
+    'react/incompatible-library': 'off',
+    'react/purity': 'off',
+    'react/set-state-in-effect': 'off',
+    'react/immutability': 'off',
+    'react/refs': 'off',
+    'vitest/require-mock-type-parameters': 'off',
+    'vitest/no-conditional-in-test': 'off',
+
+    // Raw HTML goes through the one SafeHtml component (src/components/shared/safe-html.tsx), nowhere else.
+    'react/no-danger': 'error',
+
+    // Tests must prove something: an assertion in every test, nothing focused or skipped, no weak matchers.
+    'vitest/expect-expect': 'error',
+    'vitest/no-focused-tests': 'error',
+    'vitest/no-disabled-tests': 'error',
+    'vitest/no-commented-out-tests': 'error',
+    'vitest/valid-expect': ['error', { maxArgs: 2 }],
+    'vitest/no-conditional-expect': 'error',
+    'vitest/no-standalone-expect': 'error',
+    'vitest/no-restricted-matchers': [
+      'error',
+      {
+        toBeTruthy:
+          'Assert the exact value (toBe, toEqual, toBeInTheDocument), not just that it is truthy.',
+        toBeFalsy: 'Assert the exact value, not just that it is falsy.',
+        toBeDefined:
+          'Assert the value itself, not just that it is not undefined.',
+      },
+    ],
 
     // Files stay under 400 lines (blank lines and comments do not count).
     'eslint/max-lines': [
@@ -274,6 +313,30 @@ export default defineConfig({
         'scripts/**',
       ],
       rules: { 'typescript/consistent-type-assertions': 'off' },
+    },
+    {
+      // Intentional: the sidebar re-computes on a permissions snapshot its callback reads from the store, and the
+      // combobox effect re-runs when the list grows. Playwright fixtures call `use`, which is not a hook.
+      files: [
+        'src/layout/dashboard/sidebar/hooks/use-sidebar.ts',
+        'src/components/fields/combobox.tsx',
+      ],
+      rules: {
+        'react/exhaustive-deps': 'off',
+        'react/exhaustive-effect-dependencies': 'off',
+      },
+    },
+    {
+      files: ['e2e/**', 'src/test/**'],
+      rules: {
+        'react/rules-of-hooks': 'off',
+        'react/no-children-prop': 'off',
+      },
+    },
+    {
+      // Vendored chart primitive: it writes a <style> block from its own config, never user HTML.
+      files: ['src/components/ui/chart.tsx'],
+      rules: { 'react/no-danger': 'off' },
     },
     {
       // The mock backend's one typed boundary: a request body is read as the
