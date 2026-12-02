@@ -151,6 +151,13 @@ function inspect(url) {
   }
   const bytes = readFileSync(file);
   result.size = gzipSync(bytes, { level: 9 }).length;
+  if (url.endsWith('.css')) {
+    for (const face of bytes.toString('utf8').matchAll(/@font-face\s*\{[^}]*\}/g)) {
+      if (!face[0].includes('font-display')) {
+        result.issues.push(`${url}: @font-face without font-display`);
+      }
+    }
+  }
   if (!url.endsWith('.js')) {
     return result;
   }

@@ -1,8 +1,9 @@
 ---
 paths:
-  - 'src/features/site/**/*.tsx'
-  - 'src/components/common/**'
   - 'src/routes/**'
+  - 'src/components/common/picture.tsx'
+  - 'src/**/*.lazy.tsx'
+  - 'vite.config.ts'
   - 'web-vitals.budgets.json'
   - 'scripts/check-bundle-size.mjs'
 ---

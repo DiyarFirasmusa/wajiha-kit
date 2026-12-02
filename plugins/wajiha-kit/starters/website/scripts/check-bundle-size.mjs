@@ -139,6 +139,13 @@ try {
       const bytes = readFileSync(file);
       const size = gzipSync(bytes, { level: 9 }).length;
       total += size;
+      if (url.endsWith('.css')) {
+        for (const face of bytes.toString('utf8').matchAll(/@font-face\s*\{[^}]*\}/g)) {
+          if (!face[0].includes('font-display')) {
+            problems.push(`${url}: @font-face without font-display`);
+          }
+        }
+      }
       css += url.endsWith('.css') ? size : 0;
       if (process.env.CHECK_BUNDLE_VERBOSE === '1') {
         console.log(`  ${path} ${String(size).padStart(7)}  ${url}`);

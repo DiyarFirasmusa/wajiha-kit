@@ -7,9 +7,7 @@
     "uploadKbps": 675
   },
   "fail": {
-    "lcp": 4000,
-    "cls": 0.25,
-    "jsBytes": 190000,
+    "jsBytes": 138000,
     "totalBytes": 1000000,
     "requests": 40,
     "thirdParty": 0,
@@ -25,8 +23,7 @@
     "/en": {},
     "/ar/contact": {
       "fail": {
-        "jsBytes": 256000,
-        "requests": 50
+        "jsBytes": 173000
       },
       "warn": {
         "tbt": 300

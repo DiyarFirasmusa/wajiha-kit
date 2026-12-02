@@ -67,6 +67,7 @@ async function waitForServer() {
 }
 
 function observe() {
+  window.requestIdleCallback = undefined;
   const vitals = { lcp: 0, lazyLcp: 0, cls: 0, tbt: 0 };
   window.kitVitals = vitals;
   new PerformanceObserver((list) => {

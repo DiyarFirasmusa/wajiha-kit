@@ -12,12 +12,12 @@ parallel with this one.
   outside a `*.lazy` file, `moment` or all of `lodash`, 3D without `frameloop`, `dpr` or `dispose`, per-frame state,
   listeners, intervals, observers, sockets and object URLs never released, `gcTime: Infinity`, fast or background
   polling, `useInfiniteQuery` without `maxPages`, growing module caches, unsized or lazy-and-priority images, fonts
-  without `font-display`, `transition-all` and layout animations, letter-spacing, removed focus rings, tiny targets.
+  without `font-display` (also checked on the built CSS by `check:bundle`), `transition-all` and layout animations, letter-spacing, removed focus rings, tiny targets.
   Each rule has a probe. A real exception goes in the test's `ALLOWED` list. The rules match text, not syntax trees.
 - **Budgets:** CSS at most 50 KB gzip; the dashboard's lazy chunks at most 50 KB (recharts 119,000 B); the website also
   budgets `/ar/about` and `/ar/services`.
 - **`npm run check:vitals`:** the production build under a throttled phone (website, fullstack) or office laptop
-  (dashboard) profile, median of 5, limits in `web-vitals.budgets.json`. LCP, CLS, bytes and requests fail; TBT warns.
+  (dashboard) profile, median of 5, limits in `web-vitals.budgets.json`. Bytes, requests, third-party requests and a lazy LCP image fail; LCP, CLS and TBT warn. Idle prefetch is switched off while it measures.
   It runs in the website and fullstack CI and in `check:full`. The profiles and limits are starting numbers, not
   measurements from Iraq.
 - **Design:** website token contrast in light and dark, no one-mode colour token; control heights of at least 24 px.

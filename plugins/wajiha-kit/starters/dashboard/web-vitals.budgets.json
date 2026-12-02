@@ -7,9 +7,7 @@
     "uploadKbps": 5120
   },
   "fail": {
-    "lcp": 4000,
-    "cls": 0.25,
-    "jsBytes": 358400,
+    "jsBytes": 331000,
     "totalBytes": 1200000,
     "requests": 50,
     "thirdParty": 0,

@@ -68,10 +68,15 @@ for (const name of readdirSync(join(DIST, 'assets'))) {
   if (!/\.(js|css)$/.test(name)) {
     continue;
   }
-  const size = gzipSync(readFileSync(join(DIST, 'assets', name)), {
-    level: 9,
-  }).length;
+  const bytes = readFileSync(join(DIST, 'assets', name));
+  const size = gzipSync(bytes, { level: 9 }).length;
   if (name.endsWith('.css')) {
+    const text = bytes.toString('utf8');
+    for (const face of text.matchAll(/@font-face\s*\{[^}]*\}/g)) {
+      if (!face[0].includes('font-display')) {
+        problems.push(`${name}: @font-face without font-display`);
+      }
+    }
     css += size;
   } else if (!assets.has(`/assets/${name}`)) {
     lazy += 1;

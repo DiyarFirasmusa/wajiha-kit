@@ -4,6 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { perfFindings } from './perf-patterns.ts';
 
 const ALLOWED: Record<string, string[]> = {
+  'src/components/ui/chart-legend.tsx': ['heavy-import'],
+  'src/components/ui/chart-tooltip.tsx': ['heavy-import'],
+  'src/components/ui/chart.tsx': ['heavy-import'],
+  'src/features/dashboard/home/components/home-activity-chart.tsx': [
+    'heavy-import',
+  ],
   'src/api/auth/session-sync.ts': ['leak-listener'],
   'src/components/ui/switch.tsx': ['transition-all'],
   'src/hooks/use-audit-log.ts': ['infinite-pages'],
@@ -166,9 +172,6 @@ describe('performance and design patterns', () => {
     const found = files.flatMap((file) =>
       perfFindings(file, readFileSync(join(root, file), 'utf8'))
         .filter((item) => ALLOWED[file]?.includes(item.rule) !== true)
-        .filter(
-          (item) => item.rule !== 'heavy-import' || item.text !== 'recharts',
-        )
         .map((item) => `${file}:${item.line} ${item.rule}: ${item.text}`),
     );
     expect(found).toEqual([]);

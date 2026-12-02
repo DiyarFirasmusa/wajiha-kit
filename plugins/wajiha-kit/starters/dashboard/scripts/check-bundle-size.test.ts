@@ -101,4 +101,15 @@ describe('check:bundle', () => {
     expect(out).toContain('budget of');
     expect(code).toBe(1);
   });
+
+  it('fails when a built font face has no font-display', () => {
+    const dist = fakeBuild({ 'index-aaaaaaaa.js': 5_000 });
+    writeFileSync(
+      join(dist, 'assets', 'fonts-aaaaaaaa.css'),
+      "@font-face{font-family:'A'}",
+    );
+    const { code, out } = run(dist);
+    expect(out).toContain('without font-display');
+    expect(code).toBe(1);
+  });
 });
