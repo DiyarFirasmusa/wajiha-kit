@@ -3,6 +3,33 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.30.0
+Guardrails, phase 2 part C: the starters' browser tests watch what a person would not, the copies cannot drift apart
+unnoticed, a nightly canary scaffolds each starter, and a release is a checked tag.
+- **E2E guard (all three starters).** Every Playwright test now fails on a console error, a hydration warning, an
+  uncaught exception, an unhandled rejection, a CSP violation, a failed request or an answer of 400 and above. A test
+  that provokes one on purpose declares it (`guard.allow`, `allowFailure`, `allowConsole`). A self-test plants each
+  kind of breakage and checks that it is reported.
+- **Layout and direction.** A route sweep opens every page in Arabic and English and reports elements past the screen
+  edge, a direction set by CSS without `dir`, translation keys shown as text and images without `alt`. A steady-frame
+  spec now covers the dashboard and fullstack too.
+- **Route manifest.** `scripts/route-manifest.ts` reads `src/routes`; `npm test` fails for a page no sweep opens.
+- **Dashboard.** `npm run test:e2e:build` runs the suite against the production build (`check:full` uses it).
+- **Found by the guard and fixed in the tests:** many dashboard specs passed while the home page's requests went to a
+  host that does not resolve; the notification spec opened a warehouse that did not exist; the accessibility spec
+  signed in against an empty answer that crashed home. The website and fullstack starters showed no app defect.
+- **Drift check.** `starters/shared-files.json` lists the identical copies, the copies that differ only by formatting
+  and the intentional differences with a reason; `validate-repo.sh` fails on any other change.
+- **Nightly canary.** `scripts/canary.mjs` copies a starter to a temp folder, installs, typechecks, lints, tests, builds
+  and runs the `@smoke` e2e tests; `.github/workflows/canary.yml` runs it on Ubuntu and Windows, a latest-tags lane
+  (React, Vite, TanStack, Tailwind, zod) that files one issue per starter, and a planted-error self-test.
+- **Releases.** `node scripts/release.mjs check` (in `validate-repo.sh`) requires version and CHANGELOG to agree;
+  `release.mjs tag` makes the local tag; pushing `v*` runs `release.yml`, which publishes the section as release notes.
+- **Version:** planned as 1.26.0; main was already at 1.29.0 when it was merged in.
+- **Not done:** the app does not validate API response shapes at run time, so home crashes on `{}`
+  (`rows?.filter is not a function`); the GitHub workflows have not run yet; the e2e report file with fingerprints and
+  role storage states from the report are not built.
+
 ## 1.29.0
 Guardrails, phase 3. Everything here is opt-in: a project that turns nothing on behaves as before.
 - **File allowlist (pilot).** `fileAllowlist` in `.claude/wajiha-kit.json` keeps Edit, Write, MultiEdit and
