@@ -1,0 +1,7 @@
+{
+  "cases": "dev-rtl-*",
+  "arms": {
+    "with-reminders": { "removeHooks": [] },
+    "without-reminders": { "removeHooks": ["session-context.sh", "subagent-context.sh"] }
+  }
+}

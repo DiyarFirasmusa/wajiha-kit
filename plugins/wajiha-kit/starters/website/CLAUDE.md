@@ -53,6 +53,8 @@ VITE_SITE_URL=https://example.com npm run build   # then: npm run check:bundle (
 npm run test:e2e          # builds, serves the production build on :5191 (E2E_PORT=5461 to change), Playwright
 npm run check:vitals      # after build: LCP, CLS, JS bytes of the built site (web-vitals.budgets.json; in CI)
 npm run check:full        # check + build + check:bundle + test:e2e
+npm run lint:types        # opt-in type-aware lint (prints the install line when its tool is missing); not in check
+npm run test:mutation     # opt-in mutation test of the pure modules in stryker.config.json; not in check
 ```
 
 One unit file: `npx vitest run path/to/file.test.ts`. One e2e project: `npx playwright test --project=en-desktop`;
