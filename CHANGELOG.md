@@ -3,6 +3,13 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.30.0
+Three review skills that run only when you type them, with a read-only scan.
+
+- `/frontend-security`, `/data-layer-and-state` and `/i18n-rtl-build` (`disable-model-invocation`).
+- `scripts/kit-audit.sh security|data|i18n`: lists places to read, not verdicts; some hits are noise.
+- English and Arabic trigger lines that tell the user which command to type, with eval cases (not run) and hook tests.
+
 ## 1.29.0
 Guardrails, phase 3. Everything here is opt-in: a project that turns nothing on behaves as before.
 - **File allowlist (pilot).** `fileAllowlist` in `.claude/wajiha-kit.json` keeps Edit, Write, MultiEdit and
