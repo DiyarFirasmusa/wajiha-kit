@@ -64,7 +64,10 @@ test.describe('login', () => {
   test('rejects wrong credentials and stays on /login', async ({
     page,
     mockApi,
+    guard,
   }) => {
+    guard.allow(400, /\/api\/auth\/login/u);
+
     await mockApi.login();
     await page.goto('/login');
     await page.getByLabel(EMAIL_LABEL).fill('admin');

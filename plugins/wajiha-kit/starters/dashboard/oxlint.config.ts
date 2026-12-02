@@ -151,6 +151,7 @@ function featureOverrides(): OxlintOverride[] {
 export default defineConfig({
   ignorePatterns: [
     'dist/**',
+    'dist-e2e/**',
     'coverage/**',
     'playwright-report/**',
     'test-results/**',
@@ -262,6 +263,11 @@ export default defineConfig({
   },
 
   overrides: [
+    {
+      // The page function runs in the browser: its helpers must live inside it.
+      files: ['e2e/harness/measure.ts'],
+      rules: { 'unicorn/consistent-function-scoping': 'off' },
+    },
     {
       // The API layer talks to stores and services only, never to hooks or UI.
       files: ['src/api/**'],

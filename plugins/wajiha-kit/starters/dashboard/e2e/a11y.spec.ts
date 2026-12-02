@@ -5,6 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import type { A11yPage } from './a11y-pages/types';
 import { expect, loginAs, test } from './fixtures/app';
+import { homeMocks } from './fixtures/home';
 
 /**
  * Automated accessibility gate (axe-core, WCAG 2.1 A/AA). Runs in every
@@ -78,16 +79,28 @@ for (const { name, path, guarded, mocks } of PAGES) {
   test(`${name} page has no serious accessibility violations`, async ({
     page,
     mockApi,
+    guard,
   }) => {
+    // Two of these pages are the app's own error states.;
+    if (/not found|server error/u.test(name)) {
+      guard.allow(404, /\/api\/warehouses\//u);
+      guard.allow(500, /\/api\/units-of-measure/u);
+    }
+
     const unmocked = await stubUnmockedApi(page);
     if (guarded) {
+      /* Signing in lands on home: it needs real data, not this spec's empty catch-all. */
+      await homeMocks(mockApi);
       await loginAs(page, mockApi);
     }
     if (mocks) {
       await mocks(mockApi);
     }
     /* Requests fired while logging in belong to the landing page, not to the
-       page under test. */
+       page under test; wait for home to finish before forgetting them. */
+    await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0, {
+      timeout: 15_000,
+    });
     unmocked.length = 0;
     await page.goto(path);
     /* A ready page, not "network idle" (polling and slow dev-server

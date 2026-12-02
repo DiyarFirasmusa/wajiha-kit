@@ -112,7 +112,12 @@ test.describe('categories', () => {
     await expect(page.getByText('Gloves').first()).toBeVisible();
   });
 
-  test('a backend field error shows under the input', async ({ page }) => {
+  test('a backend field error shows under the input', async ({
+    page,
+    guard,
+  }) => {
+    guard.allow(422, /\/api\//u);
+
     await page.goto(`/categories?category=${idOf('OFF')}`);
     await page
       .getByRole('button', { name: /^(Add category|إضافة تصنيف)$/ })
@@ -259,7 +264,12 @@ test.describe('attributes', () => {
     await expect(edited).toHaveCount(0);
   });
 
-  test('a backend field error shows under the input', async ({ page }) => {
+  test('a backend field error shows under the input', async ({
+    page,
+    guard,
+  }) => {
+    guard.allow(422, /\/api\//u);
+
     await page.goto('/attributes');
     await page
       .getByRole('button', { name: /^(Add attribute|إضافة خاصية)$/ })

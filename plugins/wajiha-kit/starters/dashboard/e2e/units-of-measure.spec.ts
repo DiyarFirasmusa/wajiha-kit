@@ -88,7 +88,12 @@ test.describe('units of measure', () => {
     await expect(row).toHaveCount(0);
   });
 
-  test('a backend field error shows under the input', async ({ page }) => {
+  test('a backend field error shows under the input', async ({
+    page,
+    guard,
+  }) => {
+    guard.allow(422, /\/api\//u);
+
     await page.goto('/units-of-measure');
     await page
       .getByRole('button', { name: /^(Create unit|إنشاء وحدة)$/ })

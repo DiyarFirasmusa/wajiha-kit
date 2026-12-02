@@ -9,7 +9,8 @@ const NOTIFICATIONS: NotificationPageResponse = {
       type: 'INFO',
       title: 'Warehouse BGD-01 was added',
       message: 'Review its details and members',
-      entityId: '22222222-2222-4222-8222-222222222222',
+      // A warehouse of the demo data: the page it opens must exist.
+      entityId: '000000a0-0000-4000-8000-000000000001',
       entityType: 'WAREHOUSE',
       createdAt: '2026-03-01T09:30:00',
       read: false,
@@ -77,7 +78,7 @@ test.describe('notifications', () => {
       .click();
 
     await expect(page).toHaveURL(
-      /\/warehouses\/22222222-2222-4222-8222-222222222222/,
+      /\/warehouses\/000000a0-0000-4000-8000-000000000001/,
     );
     await expect.poll(() => marked.length).toBe(1);
     expect(marked[0]).toContain(

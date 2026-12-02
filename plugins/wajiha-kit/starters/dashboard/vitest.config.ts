@@ -34,7 +34,11 @@ export default defineConfig({
     isolate: ISOLATED,
     include: ISOLATED
       ? RESETS_MODULES
-      : ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+      : [
+          'src/**/*.test.{ts,tsx}',
+          'scripts/**/*.test.ts',
+          'e2e/harness/**/*.test.ts',
+        ],
     exclude: ISOLATED
       ? configDefaults.exclude
       : [...configDefaults.exclude, ...RESETS_MODULES],

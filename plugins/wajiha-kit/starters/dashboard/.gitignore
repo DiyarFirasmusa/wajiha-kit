@@ -9,6 +9,7 @@ node_modules
 
 # build & test output
 dist
+dist-e2e
 coverage
 playwright-report
 test-results

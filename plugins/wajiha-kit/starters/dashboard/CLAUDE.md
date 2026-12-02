@@ -208,6 +208,9 @@ npm run check:bundle      # first-load size budget, after npm run build (in chec
 npm run fmt:check         # oxfmt (npm run fmt writes)
 npm run test              # vitest run + the isolated pass (resetModules files); one file: npx vitest run <path>
 npm run test:e2e          # Playwright, 4 projects (ar/en x light/dark) + axe
+npm run test:e2e:build    # the same against the production build (in check:full)
+npm run routes:manifest   # a new page also goes into PAGES in e2e/pages.ts (npm test fails otherwise)
+# Every e2e test fails on a console error, failed request or 4xx/5xx unless it called guard.allow first.
 npm run routes            # regenerate src/routeTree.gen.ts without Vite
 npm run fix               # routes + lint fix + format
 npm run tokens            # regenerate theme.css / preset.css from src/style/tokens

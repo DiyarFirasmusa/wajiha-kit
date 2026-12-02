@@ -90,7 +90,12 @@ test.describe('suppliers', () => {
     await expect(row).toHaveCount(0);
   });
 
-  test('a backend field error shows under the input', async ({ page }) => {
+  test('a backend field error shows under the input', async ({
+    page,
+    guard,
+  }) => {
+    guard.allow(422, /\/api\//u);
+
     await page.goto('/suppliers');
     await page
       .getByRole('button', { name: /^(Add supplier|إضافة مورد)$/ })

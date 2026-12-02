@@ -21,6 +21,8 @@ interface AppOptions {
 
 export default defineConfig<AppOptions>({
   testDir: './e2e',
+  /* e2e/harness/*.test.ts are Vitest tests of the harness, not browser specs. */
+  testIgnore: '**/*.test.ts',
   /* Loads the app once before the workers start, so the first wave of tests
      does not time out while Vite transforms every module on a cold start. */
   globalSetup: './e2e/global-setup.ts',
@@ -31,6 +33,7 @@ export default defineConfig<AppOptions>({
   workers: IS_CI ? 2 : undefined,
   reporter: IS_CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   timeout: 30_000,
+  globalTimeout: IS_CI ? 25 * 60_000 : 0,
   expect: { timeout: 5_000 },
   outputDir: 'test-results',
 

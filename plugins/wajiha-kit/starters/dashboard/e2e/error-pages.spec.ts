@@ -14,7 +14,11 @@ test.describe('error pages', () => {
 
   test('a request that cannot reach the server shows the network error page', async ({
     page,
+    guard,
   }) => {
+    guard.allowFailure(/\/api\/units-of-measure/u);
+    guard.allowConsole(/ERR_INTERNET_DISCONNECTED/u);
+
     await page.route('**/api/units-of-measure*', (route) =>
       route.abort('internetdisconnected'),
     );
@@ -30,7 +34,12 @@ test.describe('error pages', () => {
     page,
     context,
     mockApi,
+    guard,
   }) => {
+    // The browser is offline on purpose: fonts and data fail alike.;
+    guard.allowFailure(/./u);
+    guard.allowConsole(/ERR_INTERNET_DISCONNECTED/u);
+
     await mockApi.json('**/api/units-of-measure*', []);
     await page.goto('/units-of-measure');
     await expect(

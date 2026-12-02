@@ -1,9 +1,13 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test as base, expect, type Page, type Route } from '@playwright/test';
 import { getResponse } from 'msw';
 import { endpoints } from '../../src/constants/api';
 import { PERMS } from '../../src/constants/permissions';
 import { mockHandlers } from '../../src/mocks';
 import { resetMockDb } from '../../src/mocks/seed/base';
+import { installGuard, type Guard } from '../harness/guard';
 
 export type Language = 'ar' | 'en';
 export type Theme = 'light' | 'dark';
@@ -20,7 +24,36 @@ interface AppFixtures {
   mockApi: MockApi;
   /** Expected text direction for the current project. */
   dir: 'rtl' | 'ltr';
+  /**
+   * Always on: the test fails on a console error, an uncaught exception, a failed request or an answer of 400
+   * and above. A test that provokes one on purpose calls guard.allow, allowFailure or allowConsole first.
+   */
+  guard: Guard;
+  /** The locale files of the project's language, as one object. */
+  strings: Strings;
 }
+
+type Strings = Record<string, Record<string, string>>;
+
+// Every locale file of one language (any "locales/<language>.json" under src). Read from disk, not imported.
+function readStrings(language: Language): Strings {
+  const source = fileURLToPath(new URL('../../src', import.meta.url));
+  const strings: Strings = {};
+  for (const file of readdirSync(source, {
+    recursive: true,
+    encoding: 'utf8',
+  })) {
+    if (file.replaceAll('\\', '/').endsWith(`locales/${language}.json`)) {
+      Object.assign(
+        strings,
+        JSON.parse(readFileSync(join(source, file), 'utf8')) as Strings,
+      );
+    }
+  }
+  return strings;
+}
+
+export { OPEN_PAGES, PAGES } from '../pages';
 
 /** API origin (VITE_API_BASE_URL in playwright.config.ts). */
 export const API_BASE_URL = 'http://api.e2e.test';
@@ -212,8 +245,31 @@ export const test = base.extend<AppOptions & AppFixtures>({
     await use(context);
   },
 
+  strings: async ({ language }, use) => {
+    await use(readStrings(language));
+  },
+
+  guard: [
+    async ({ page }, use) => {
+      const guard = await installGuard(page);
+      /* The dev build logs every failed API call. The answer itself is already guarded, so the echo is not a
+         second problem (a production build logs nothing here). */
+      guard.allowConsole(/\[api\] ✗/u);
+      await use(guard);
+      expect(
+        guard.problems(),
+        'no console errors, failed or 4xx/5xx requests',
+      ).toEqual([]);
+    },
+    { auto: true },
+  ],
+
   mockApi: async ({ page }, use) => {
-    await use(new MockApi(page));
+    /* The demo backend answers whatever a spec does not mock itself (routes it adds later take precedence):
+       the guard fails a test on any request that reaches no server. */
+    const api = new MockApi(page);
+    await api.backend();
+    await use(api);
   },
 
   dir: async ({ language }, use) => {

@@ -119,7 +119,12 @@ test.describe('warehouses', () => {
     await expect(row).toHaveCount(0);
   });
 
-  test('a backend field error shows under the input', async ({ page }) => {
+  test('a backend field error shows under the input', async ({
+    page,
+    guard,
+  }) => {
+    guard.allow(422, /\/api\//u);
+
     await page.goto('/warehouses');
     await page.getByRole('button', { name: ADD_BUTTON }).click();
     const dialog = page.getByRole('dialog');
@@ -217,7 +222,10 @@ test.describe('warehouses', () => {
 
   test('shows the not-found card when the warehouse does not exist', async ({
     page,
+    guard,
   }) => {
+    guard.allow(404, /\/api\/warehouses\/wh-404/u);
+
     await page.goto('/warehouses/wh-404');
     await expect(
       page.getByRole('heading', {

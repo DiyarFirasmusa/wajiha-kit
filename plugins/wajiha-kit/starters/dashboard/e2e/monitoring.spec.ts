@@ -3,7 +3,14 @@ import { expect, test } from './fixtures/app';
 test('loads Sentry only after a component error and sends the exception', async ({
   page,
   baseURL,
+  guard,
 }) => {
+  // The component error this test plants.
+  guard.allowConsole(/Deferred Sentry browser probe/u);
+  test.skip(
+    process.env.E2E_BUILD === '1',
+    'imports source modules, which only the dev server serves',
+  );
   const sdkRequests: string[] = [];
   page.on('request', (request) => {
     if (/@sentry|vendor-sentry/.test(request.url())) {

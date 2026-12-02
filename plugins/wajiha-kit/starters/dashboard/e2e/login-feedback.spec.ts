@@ -4,7 +4,10 @@ import { expect, test, authUrl } from './fixtures/app';
 test('login shows the shared fallback for an empty server error', async ({
   page,
   language,
+  guard,
 }) => {
+  guard.allow(500, /\/api\/auth\/login/u);
+
   await page.route(`${authUrl(endpoints.auth.login)}`, (route) =>
     route.fulfill({ status: 500, body: '' }),
   );
