@@ -55,6 +55,8 @@ const ADMIN_MARKERS = [
 /** Chunks the bundler generates itself (preload helper, runtime): no source file, no source map. */
 const VIRTUAL_CHUNK = /\/(?:preload-helper|rolldown-runtime)-[^/]+\.js$/;
 
+const CSS_BUDGET = 50_000;
+
 const OUTPUT = '.output';
 if (!existsSync(join(OUTPUT, 'server', 'index.mjs'))) {
   console.error('check:bundle: no build found. Run "npm run build:proof" first.');
@@ -252,9 +254,11 @@ try {
     const budget = BUDGETS[pagePath(path)] ?? DEFAULT_BUDGET;
     let total = 0;
     let entry = 0;
+    let css = 0;
     for (const url of assetsOf(html)) {
       const info = inspect(url);
       total += info.size;
+      css += url.endsWith('.css') ? info.size : 0;
       if (info.entry) {
         entry = Math.max(entry, info.size);
       }
@@ -264,11 +268,14 @@ try {
     }
     if (verbose || BUDGETS[pagePath(path)] !== undefined) {
       console.log(
-        `check:bundle ${path.padEnd(22)} total ${total} B = ${kb(total)} (budget ${budget.total}), entry ${entry} B = ${kb(entry)} (budget ${budget.entry})`,
+        `check:bundle ${path.padEnd(22)} total ${total} B = ${kb(total)} (budget ${budget.total}), entry ${entry} B = ${kb(entry)} (budget ${budget.entry}), css ${kb(css)}`,
       );
       console.log(
         `             measured + ${HEADROOM * 100}% would be { total: ${suggestBudget(total)}, entry: ${suggestBudget(entry)} }: set a budget from this, with the reason`,
       );
+    }
+    if (css === 0 || css > CSS_BUDGET) {
+      problems.push(`${path}: css ${kb(css)} gzip, expected above 0 and at most ${kb(CSS_BUDGET)}`);
     }
     if (total > budget.total) {
       problems.push(`${path}: ${kb(total)} gzip is over the budget of ${kb(budget.total)}`);

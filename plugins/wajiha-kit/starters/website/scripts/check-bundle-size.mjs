@@ -24,16 +24,20 @@ import { HEADROOM, suggestBudget } from './budget.ts';
 const BUDGETS = {
   '/ar': { total: 169_000, entry: 98_000 },
   '/ar/news': { total: 169_000, entry: 98_000 },
+  '/ar/about': { total: 169_000, entry: 98_000 },
+  '/ar/services': { total: 169_000, entry: 98_000 },
   '/ar/contact': { total: 208_000, entry: 98_000 },
 };
 
 /** Pages that have no form: the form libraries must not be in anything they load. */
-const NO_FORM_PAGES = new Set(['/ar', '/ar/news']);
+const NO_FORM_PAGES = new Set(['/ar', '/ar/news', '/ar/about', '/ar/services']);
 /**
  * Text that only the form libraries contain (the string constants of react-hook-form, the names of zod's
  * error classes). Found in a file a form-less page loads = the contact form leaked into every page.
  */
 const FORM_MARKERS = ['onTouched', 'ZodError'];
+
+const CSS_BUDGET = 50_000;
 
 const OUTPUT = '.output';
 if (!existsSync(join(OUTPUT, 'server', 'index.mjs'))) {
@@ -125,6 +129,7 @@ try {
     const html = await fetchHtml(path);
     let total = 0;
     let entry = 0;
+    let css = 0;
     for (const url of assetsOf(html)) {
       const file = join(OUTPUT, 'public', url);
       if (!existsSync(file)) {
@@ -134,6 +139,7 @@ try {
       const bytes = readFileSync(file);
       const size = gzipSync(bytes, { level: 9 }).length;
       total += size;
+      css += url.endsWith('.css') ? size : 0;
       if (process.env.CHECK_BUNDLE_VERBOSE === '1') {
         console.log(`  ${path} ${String(size).padStart(7)}  ${url}`);
       }
@@ -157,6 +163,10 @@ try {
     console.log(
       `             measured + ${HEADROOM * 100}% would be { total: ${suggestBudget(total)}, entry: ${suggestBudget(entry)} }: set a budget from this, in the commit that changes the size, with the reason`,
     );
+    console.log(`             css ${css} B = ${kb(css)} (budget ${CSS_BUDGET})`);
+    if (css === 0 || css > CSS_BUDGET) {
+      problems.push(`${path}: css ${kb(css)} gzip, expected above 0 and at most ${kb(CSS_BUDGET)}`);
+    }
     if (total > budget.total) {
       problems.push(`${path}: ${kb(total)} gzip is over the budget of ${kb(budget.total)}`);
     }
