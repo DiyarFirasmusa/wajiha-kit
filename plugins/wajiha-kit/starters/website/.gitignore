@@ -16,3 +16,6 @@ blob-report/
 
 .DS_Store
 Thumbs.db
+
+# mutation testing (npm run test:mutation)
+.stryker-tmp/

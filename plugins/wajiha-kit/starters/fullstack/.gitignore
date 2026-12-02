@@ -22,3 +22,6 @@ Thumbs.db
 
 # Source maps of npm run build:proof (never served; see scripts/proof-maps.ts)
 .proof-maps/
+
+# mutation testing (npm run test:mutation)
+.stryker-tmp/

@@ -55,6 +55,8 @@ npm run build:proof       # the same plus hidden source maps, MOVED OUT of .outp
 npm run check:maps        # fails when .output holds a source map (the Dockerfile runs it after its build)
 npm run test:e2e          # builds, serves the production build on :5191 (E2E_PORT=5441 to change), Playwright
 npm run check:full        # check + build:proof + check:bundle + test:e2e
+npm run lint:types        # opt-in type-aware lint (prints the install line when its tool is missing); not in check
+npm run test:mutation     # opt-in mutation test of the pure modules in stryker.config.json; not in check
 ```
 
 One test file: `npx vitest run path/to/file.test.tsx`. One e2e project: `npx playwright test --project=en-desktop`.

@@ -208,6 +208,9 @@ npm run check:bundle      # first-load size budget, after npm run build (in chec
 npm run fmt:check         # oxfmt (npm run fmt writes)
 npm run test              # vitest run + the isolated pass (resetModules files); one file: npx vitest run <path>
 npm run test:e2e          # Playwright, 4 projects (ar/en x light/dark) + axe
+npm run test:soak         # opt-in: dev server running, repeats navigation, fails on node/listener/heap growth (SOAK_* env)
+npm run lint:types        # opt-in type-aware lint (prints the install line when its tool is missing); not in check
+npm run test:mutation     # opt-in mutation test of the pure modules in stryker.config.json; not in check
 npm run routes            # regenerate src/routeTree.gen.ts without Vite
 npm run fix               # routes + lint fix + format
 npm run tokens            # regenerate theme.css / preset.css from src/style/tokens
