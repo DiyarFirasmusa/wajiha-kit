@@ -1,0 +1,61 @@
+name: Release
+
+# A release is a version tag that a person pushed: `node scripts/release.mjs tag` makes it locally, then
+# `git push origin vX.Y.Z`. Nothing here creates a tag, and nothing needs a secret: the job's own token only
+# writes the GitHub release. The tag must be vX.Y.Z of plugin.json, and the checks must pass on the tagged commit.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: The tag matches the version and the repo checks pass
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The tag is v plus the plugin version
+        run: node scripts/release.mjs verify-tag "$GITHUB_REF_NAME"
+      - name: Version, marketplace and CHANGELOG agree
+        run: node scripts/release.mjs check
+      - name: Release notes exist
+        run: node scripts/release.mjs notes > release-notes.md && test -s release-notes.md
+      - name: Static checks
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck jq
+          bash scripts/validate-repo.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+          retention-days: 7
+
+  publish:
+    name: GitHub release with the CHANGELOG section
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "wajiha-kit ${GITHUB_REF_NAME#v}" --notes-file release-notes.md
