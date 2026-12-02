@@ -3,6 +3,26 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.28.0
+Phase 2: performance and design mistakes now fail in a test or a script. 1.26.0 and 1.27.0 belong to releases made in
+parallel with this one.
+
+- **Fixed:** the fullstack starter was missing `page-text.ts` and `use-idle-prefetch.ts`, so it did not typecheck.
+- **`scripts/perf-patterns.test.ts`** (all three starters, part of `npm run test`): a static import of a heavy library
+  outside a `*.lazy` file, `moment` or all of `lodash`, 3D without `frameloop`, `dpr` or `dispose`, per-frame state,
+  listeners, intervals, observers, sockets and object URLs never released, `gcTime: Infinity`, fast or background
+  polling, `useInfiniteQuery` without `maxPages`, growing module caches, unsized or lazy-and-priority images, fonts
+  without `font-display`, `transition-all` and layout animations, letter-spacing, removed focus rings, tiny targets.
+  Each rule has a probe. A real exception goes in the test's `ALLOWED` list. The rules match text, not syntax trees.
+- **Budgets:** CSS at most 50 KB gzip; the dashboard's lazy chunks at most 50 KB (recharts 119,000 B); the website also
+  budgets `/ar/about` and `/ar/services`.
+- **`npm run check:vitals`:** the production build under a throttled phone (website, fullstack) or office laptop
+  (dashboard) profile, median of 5, limits in `web-vitals.budgets.json`. LCP, CLS, bytes and requests fail; TBT warns.
+  It runs in the website and fullstack CI and in `check:full`. The profiles and limits are starting numbers, not
+  measurements from Iraq.
+- **Design:** website token contrast in light and dark, no one-mode colour token; control heights of at least 24 px.
+- **Rules:** performance, 3D and memory (website, fullstack) and long sessions (dashboard, fullstack).
+
 ## 1.25.0
 Guardrails, phase 1 part B: hook context can no longer grow past what Claude Code keeps.
 - **Context cap.** Claude Code keeps 10,000 characters of hook context and replaces the rest with a file path and the
