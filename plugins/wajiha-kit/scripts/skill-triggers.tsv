@@ -34,3 +34,6 @@ sync-main	(which branch|branch status|is it pushed|unpushed|left to commit|sync 
 live-check	(live check|check in chrome|chrome mcp|in the browser|real browser)
 dev	(dev server|run (the )?(website|dashboard|app|project)|restart (the )?server|kill (the )?port|port ?[0-9]{4}|stale module|vite cache)
 task	(\btask\b|ticket|trello\.com|atlassian\.net/browse|github\.com/[^ ]+/issues/)
+frontend-security	(xss|security (review|audit|check)|csp|dangerouslysetinnerhtml|open redirect|csrf)
+data-layer-and-state	(stale data|double fetch|refetch|query ?key|staletime|state ownership|too many requests)
+i18n-rtl-build	(plural forms?|hijri|arabic.indic|arabic digits|hreflang|bidi|mirror(ed|ing)? icons?)
