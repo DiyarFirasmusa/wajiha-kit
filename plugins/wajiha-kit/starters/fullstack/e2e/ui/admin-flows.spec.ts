@@ -41,7 +41,9 @@ test.describe('admin: unknown URLs', () => {
     page,
     open,
     t,
+    guard,
   }) => {
+    guard.allow(404, /\/admin\/does-not-exist$/u);
     const response = await open('/admin/does-not-exist');
     expect(response?.status()).toBe(404);
     const main = page.locator('main');
@@ -57,7 +59,11 @@ test.describe('admin: unknown URLs', () => {
     await expect(page.getByRole('heading', { level: 1, name: t('login.title') })).toBeVisible();
   });
 
-  test('a wrong language in front of admin is a 404 page, not an empty admin', async ({ page }) => {
+  test('a wrong language in front of admin is a 404 page, not an empty admin', async ({
+    page,
+    guard,
+  }) => {
+    guard.allow(404, /\/(?:fr|xx)\/admin(?:\/login)?$/u);
     for (const path of ['/fr/admin', '/xx/admin/login']) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(404);
@@ -78,7 +84,10 @@ test.describe('admin: session and access', () => {
     open,
     localized,
     t,
+    guard,
   }) => {
+    // The mock answers 401 to every request of this user.
+    guard.allow(401, /\/api\//u);
     await open('/admin/suppliers?page=2');
     await expect(page).toHaveURL(new RegExp(`${localized('/admin/login')}\\?redirect=`));
     // "expired" signs in fine, then the API answers 401 to everything.
@@ -101,7 +110,9 @@ test.describe('admin: session and access', () => {
     open,
     localized,
     t,
+    guard,
   }) => {
+    guard.allow(401, /\/api\/auth\/login$/u);
     await open('/admin/login');
     await signIn(page, t, 'blocked');
     await expect(page.getByRole('alert').filter({ hasText: /\S/u })).toBeVisible();
@@ -163,7 +174,9 @@ test.describe('admin: session and access', () => {
     open,
     localized,
     t,
+    guard,
   }) => {
+    guard.allow(403, /\/api\/suppliers$/u);
     await open('/admin/login');
     await signInAndWait(page, t, 'viewer');
     // Hiding buttons is cosmetic: give the screen the administrator's rights and try a change anyway.

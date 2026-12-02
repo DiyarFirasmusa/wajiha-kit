@@ -37,7 +37,9 @@ test.describe('admin: a cold load with a session the server no longer accepts', 
       page,
       localized,
       t,
+      guard,
     }) => {
+      guard.allow(401, /\/api\//u);
       await seedSession(page, { version: 1 });
       await page.goto(localized(path));
 

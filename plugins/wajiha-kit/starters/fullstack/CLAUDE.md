@@ -55,6 +55,8 @@ npm run build:proof       # the same plus hidden source maps, MOVED OUT of .outp
 npm run check:maps        # fails when .output holds a source map (the Dockerfile runs it after its build)
 npm run test:e2e          # builds, serves the production build on :5191 (E2E_PORT=5441 to change), Playwright
 npm run check:full        # check + build:proof + check:bundle + test:e2e
+npm run routes:manifest   # every route of src/routes with its kind and params
+# Every e2e test fails on a console error, hydration warning or 4xx/5xx unless it called guard.allow first.
 ```
 
 One test file: `npx vitest run path/to/file.test.tsx`. One e2e project: `npx playwright test --project=en-desktop`.
@@ -84,7 +86,8 @@ src/test/              setup, MSW server, render helpers     e2e/  raw/ (server 
 add `src/routes/$locale/<page>.tsx` with `beforeLoad: ({ params, context }) => loadPageText('<page>', toLocale(params.locale), context.i18n)`
 (the page's text loads with its route, `src/features/site/i18n/page-text.ts`; no registration); run
 `npm run dev` once; for the menu, footer and sitemap add one `navItem` line in `nav.config.ts` and a `nav.<page>`
-key in `src/shared/locales/`; add the page to `PAGES` in `e2e/fixtures/app.ts`. A simple page is flat (copy `about/`);
+key in `src/shared/locales/`; add the page to `PAGES` (or `ADMIN_PAGES`) in
+`e2e/fixtures/app.ts` with its `route` (`npm run routes:manifest`; `npm test` fails for a page no sweep opens). A simple page is flat (copy `about/`);
 a page with a form or a server function splits into `components/`, `hooks/`, `server/`, `validations/` (copy `contact/`);
 a page with a detail route nests it (`news/pages/article/`). Admin entities are always flat (copy `suppliers/`).
 

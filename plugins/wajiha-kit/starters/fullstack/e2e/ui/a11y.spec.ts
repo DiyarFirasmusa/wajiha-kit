@@ -21,7 +21,10 @@ const TARGETS = [
 
 test.describe('accessibility (axe, WCAG 2.2 AA)', () => {
   for (const target of TARGETS) {
-    test(`${target.name}`, async ({ page, open }) => {
+    test(`${target.name}`, async ({ page, open, guard }) => {
+      if (target.path === NOT_FOUND_PATH) {
+        guard.allow(404, /does-not-exist$/u);
+      }
       await open(target.path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 

@@ -53,6 +53,7 @@ export default defineConfig<AppOptions>({
   retries: CI ? 2 : 0,
   workers: CI ? 2 : undefined,
   timeout: 30_000,
+  globalTimeout: CI ? 25 * 60_000 : 0,
   expect: { timeout: 10_000 },
   reporter: CI
     ? [['github'], ['html', { open: 'never' }]]

@@ -26,7 +26,9 @@ test.describe('every page renders in the project language and fits the screen', 
     open,
     language,
     t,
+    guard,
   }) => {
+    guard.allow(404, /does-not-exist$/u);
     const response = await open(NOT_FOUND_PATH);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('banner')).toBeVisible();
@@ -35,7 +37,12 @@ test.describe('every page renders in the project language and fits the screen', 
     await expect(page).toHaveURL(new RegExp(`/${language}$`));
   });
 
-  test('an unknown article is a 404 page, not an empty article', async ({ page, localized }) => {
+  test('an unknown article is a 404 page, not an empty article', async ({
+    page,
+    localized,
+    guard,
+  }) => {
+    guard.allow(404, /no-such-article$/u);
     const response = await page.goto(localized('/news/no-such-article'));
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('banner')).toBeVisible();

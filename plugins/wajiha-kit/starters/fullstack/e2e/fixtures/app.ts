@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test as base, type Response } from '@playwright/test';
 import { ARTICLES } from '../../src/features/site/news/data/articles';
+import { installGuard, type Guard } from '../harness/guard';
 
 export type Language = 'ar' | 'en';
 
@@ -24,8 +25,13 @@ type AppFixtures = {
    * <html data-hydrated="true">). Click only after this: a click on server HTML is a plain browser action.
    */
   open: (path: string) => Promise<Response | null>;
-  /** Fails the test on any console error or uncaught exception (hydration problems, CSP violations). */
-  guardConsole: void;
+  /**
+   * Always on: the test fails on a console error, a hydration warning, an uncaught exception or an answer of
+   * 400 and above. A test that provokes one on purpose calls guard.allow(status, urlPattern) first.
+   */
+  guard: Guard;
+  /** The locale files of the project's language, as one object. */
+  strings: Strings;
 };
 
 type Strings = Record<string, Record<string, string>>;
@@ -71,41 +77,18 @@ export const test = base.extend<AppOptions & AppFixtures>({
     });
   },
 
-  guardConsole: [
+  strings: async ({ language }, provide) => {
+    await provide(readStrings(language));
+  },
+
+  guard: [
     async ({ page }, provide) => {
-      const problems: string[] = [];
-      // Report every Content-Security-Policy violation as a console error. Chrome's own console line for a
-      // blocked inline style or eval is not always an error, but a violation is always a bug here.
-      await page.addInitScript(() => {
-        document.addEventListener('securitypolicyviolation', (event) => {
-          console.error(
-            `CSP violation: ${event.violatedDirective} blocked ${event.blockedURI || 'inline'}`,
-          );
-        });
-      });
-      // Chrome logs a page that answers 404 as a console error. A test that opens a 404 page on purpose
-      // expects that one line; any other failed request is still a problem.
-      const expectedNotFound = new Set<string>();
-      page.on('response', (response) => {
-        const request = response.request();
-        const isApiCall = ['fetch', 'xhr'].includes(request.resourceType());
-        // A page that answers 404, or an API call the test provoked on purpose (a 401, 403 or 409 from the
-        // mock API): Chrome logs the same "Failed to load resource" line for it.
-        if (
-          (response.status() === 404 && request.isNavigationRequest()) ||
-          (isApiCall && response.status() >= 400 && response.status() < 500)
-        ) {
-          expectedNotFound.add(response.url());
-        }
-      });
-      page.on('console', (message) => {
-        if (message.type() === 'error' && !expectedNotFound.has(message.location().url)) {
-          problems.push(`console: ${message.text()}`);
-        }
-      });
-      page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-      await provide();
-      expect(problems, 'no console errors or uncaught exceptions').toEqual([]);
+      const guard = await installGuard(page);
+      await provide(guard);
+      expect(
+        guard.problems(),
+        'no console errors, hydration warnings, failed or 4xx/5xx requests',
+      ).toEqual([]);
     },
     { auto: true },
   ],
@@ -125,13 +108,45 @@ export const ARTICLE = { slug: firstArticle.slug, date: firstArticle.date };
 
 /** Every public page, language-free. Add a new page here and every spec that loops over it covers it. */
 export const PAGES = [
-  { name: 'home', path: '' },
-  { name: 'about', path: '/about' },
-  { name: 'services', path: '/services' },
-  { name: 'news', path: '/news' },
-  { name: 'article', path: `/news/${ARTICLE.slug}` },
-  { name: 'contact', path: '/contact' },
+  { name: 'home', path: '', route: '/:locale' },
+  { name: 'about', path: '/about', route: '/:locale/about' },
+  { name: 'services', path: '/services', route: '/:locale/services' },
+  { name: 'news', path: '/news', route: '/:locale/news' },
+  { name: 'article', path: `/news/${ARTICLE.slug}`, route: '/:locale/news/:slug' },
+  { name: 'contact', path: '/contact', route: '/:locale/contact' },
 ] as const;
+
+/**
+ * The admin pages, opened by admin-sweep.spec.ts after signing in. `title` is the page heading's text key.
+ */
+export const ADMIN_PAGES = [
+  { name: 'overview', path: '/admin', route: '/:locale/admin', title: 'overview.title' },
+  {
+    name: 'suppliers',
+    path: '/admin/suppliers',
+    route: '/:locale/admin/suppliers',
+    title: 'suppliers.title',
+  },
+  {
+    name: 'settings',
+    path: '/admin/settings',
+    route: '/:locale/admin/settings',
+    title: 'settings.title',
+  },
+] as const;
+
+/** Every route the sweeps open. */
+export const SWEPT_ROUTES: string[] = [...PAGES, ...ADMIN_PAGES].map((page) => page.route);
+
+/**
+ * Page routes the sweeps do not open, each with the spec that does. scripts/route-coverage.test.ts fails for
+ * a page route that is in neither list.
+ */
+export const COVERED_ELSEWHERE: Record<string, string> = {
+  '/': 'e2e/raw/status-codes.spec.ts',
+  '/:locale/admin/login': 'e2e/ui/admin-sweep.spec.ts',
+  '/:locale/admin/forbidden': 'e2e/ui/admin-flows.spec.ts',
+};
 
 /** A 404 page that still has the site header (unknown page under a valid language). */
 export const NOT_FOUND_PATH = '/does-not-exist';

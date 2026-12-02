@@ -52,11 +52,15 @@ npm run check             # all of the above in one run
 VITE_SITE_URL=https://example.com npm run build   # then: npm run check:bundle (page size budget, form libs only on /contact)
 npm run test:e2e          # builds, serves the production build on :5191 (E2E_PORT=5461 to change), Playwright
 npm run check:full        # check + build + check:bundle + test:e2e
+npm run routes:manifest   # every route of src/routes with its kind and params
 ```
 
 One unit file: `npx vitest run path/to/file.test.ts`. One e2e project: `npx playwright test --project=en-desktop`;
 `E2E_SKIP_BUILD=1` reuses the last build. After adding a route file run `npm run routes` (it exits; `npm run dev` would
 not). After adding, renaming or copying files run `npm run fmt`.
+
+Every e2e test is watched: a console error, a hydration warning, an uncaught exception or an answer of 400 and above
+fails it. A test that provokes one on purpose calls `guard.allow(404, /pattern/)` first (`e2e/harness/`).
 
 ## Folder map
 
@@ -98,7 +102,8 @@ Every file an added page touches, in order (nothing else: the tests read NAV, th
    `metaDescriptionKey`), and the `nav.<page>` key in `src/shared/locales/<language>.json`. Without it the page
    would ship with no title, description or canonical, so `npm run typecheck` fails (the error names the route) and
    `src/routing-head.test.ts` fails too.
-6. `e2e/fixtures/app.ts`: add the page to `PAGES` (SEO, axe, layout-shift and smoke loops).
+6. `e2e/fixtures/app.ts`: add the page to `PAGES` (SEO, axe, layout-shift, smoke and route sweep loops), with its
+   `route` as `npm run routes:manifest` prints it. `npm test` fails for a page route that no sweep opens.
 7. Only if the page is a new kind (a form, a heavy widget): give it a line in `BUDGETS` in
    `scripts/check-bundle-size.mjs`. A page removed or renamed leaves that list in the same commit (it answers 404).
 
