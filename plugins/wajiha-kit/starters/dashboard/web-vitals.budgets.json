@@ -1,0 +1,24 @@
+{
+  "runs": 5,
+  "cpuSlowdown": 2,
+  "network": {
+    "latencyMs": 60,
+    "downloadKbps": 10240,
+    "uploadKbps": 5120
+  },
+  "fail": {
+    "jsBytes": 331000,
+    "totalBytes": 1200000,
+    "requests": 50,
+    "thirdParty": 0,
+    "lazyLcp": 0
+  },
+  "warn": {
+    "lcp": 2500,
+    "cls": 0.1,
+    "tbt": 300
+  },
+  "routes": {
+    "/login": {}
+  }
+}

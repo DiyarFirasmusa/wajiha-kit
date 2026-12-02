@@ -296,6 +296,8 @@ KIT_LICENSE="$(jq -r '.license // empty' "$KIT/.claude-plugin/plugin.json" 2>/de
 
 CHECKS12="$(bash scripts/test-validate-licences.sh 2>&1)" || { bad "checks of section 12 (scripts/test-validate-licences.sh):"; printf '%s\n' "$CHECKS12"; }
 
+ALLOWLIST="$(bash scripts/test-file-allowlist.sh 2>&1)" || { bad "file allowlist (scripts/test-file-allowlist.sh):"; printf '%s\n' "$ALLOWLIST"; }
+NODETESTS="$(node --test scripts/test-wsl2-profile.test.mjs scripts/ab/ab-eval.test.mjs 2>&1)" || { bad "node tests (WSL2 profile, A/B harness):"; printf '%s\n' "$NODETESTS"; }
 # 13. releases and the starters' shared files: version, marketplace and CHANGELOG agree; copies have not drifted apart.
 RELEASE="$(node scripts/release.mjs check 2>&1)" || { bad "release (node scripts/release.mjs check):"; printf '%s\n' "$RELEASE"; }
 DRIFT="$(node scripts/starter-drift.mjs 2>&1)" || { bad "starter drift (node scripts/starter-drift.mjs):"; printf '%s\n' "$DRIFT"; }

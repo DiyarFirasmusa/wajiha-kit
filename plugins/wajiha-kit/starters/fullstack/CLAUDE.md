@@ -54,7 +54,10 @@ npm run build:proof       # the same plus hidden source maps, MOVED OUT of .outp
                           # budget and loads no admin module, and no .map is in .output or served
 npm run check:maps        # fails when .output holds a source map (the Dockerfile runs it after its build)
 npm run test:e2e          # builds, serves the production build on :5191 (E2E_PORT=5441 to change), Playwright
+npm run check:vitals      # after build: LCP, CLS, JS bytes of the built site (web-vitals.budgets.json; in CI)
 npm run check:full        # check + build:proof + check:bundle + test:e2e
+npm run lint:types        # opt-in type-aware lint (prints the install line when its tool is missing); not in check
+npm run test:mutation     # opt-in mutation test of the pure modules in stryker.config.json; not in check
 npm run routes:manifest   # every route of src/routes with its kind and params
 # Every e2e test fails on a console error, hydration warning or 4xx/5xx unless it called guard.allow first.
 ```

@@ -3,6 +3,39 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.29.0
+Guardrails, phase 3. Everything here is opt-in: a project that turns nothing on behaves as before.
+- **File allowlist (pilot).** `fileAllowlist` in `.claude/wajiha-kit.json` keeps Edit, Write, MultiEdit and
+  NotebookEdit to the listed paths, warn or block, with a hit log. A new hook entry runs `file-allowlist.sh`; without
+  the key it exits at once. Shell commands are not seen. See `docs/FILE-ALLOWLIST.md`.
+- **WSL2 sandbox profile** for government repositories: `templates/shared/settings.wsl2-sandbox.json` and
+  `skills/setup/references/wsl2-sandbox.md`. Native Windows has no Claude Code sandbox.
+- **A/B harness** for reminder hooks and gates over `claude plugin eval`: `scripts/ab/ab-eval.mjs`, plan-only unless
+  `--execute` with a cost ceiling. See `docs/AB-EVAL.md`. No experiment has been run.
+- **Starters:** opt-in `npm run test:mutation` and `npm run lint:types` (tools installed on demand), and
+  `npm run test:soak` in the dashboard. See `docs/STARTER-DEPTH-CHECKS.md`.
+- **Re-audit checklist** for each model upgrade and quarter: `docs/MODEL-UPGRADE-AUDIT.md`.
+
+## 1.28.0
+Phase 2: performance and design mistakes now fail in a test or a script. 1.26.0 and 1.27.0 belong to releases made in
+parallel with this one.
+
+- **Fixed:** the fullstack starter was missing `page-text.ts` and `use-idle-prefetch.ts`, so it did not typecheck.
+- **`scripts/perf-patterns.test.ts`** (all three starters, part of `npm run test`): a static import of a heavy library
+  outside a `*.lazy` file, `moment` or all of `lodash`, 3D without `frameloop`, `dpr` or `dispose`, per-frame state,
+  listeners, intervals, observers, sockets and object URLs never released, `gcTime: Infinity`, fast or background
+  polling, `useInfiniteQuery` without `maxPages`, growing module caches, unsized or lazy-and-priority images, fonts
+  without `font-display` (also checked on the built CSS by `check:bundle`), `transition-all` and layout animations, letter-spacing, removed focus rings, tiny targets.
+  Each rule has a probe. A real exception goes in the test's `ALLOWED` list. The rules match text, not syntax trees.
+- **Budgets:** CSS at most 50 KB gzip; the dashboard's lazy chunks at most 50 KB (recharts 119,000 B); the website also
+  budgets `/ar/about` and `/ar/services`.
+- **`npm run check:vitals`:** the production build under a throttled phone (website, fullstack) or office laptop
+  (dashboard) profile, median of 5, limits in `web-vitals.budgets.json`. Bytes, requests, third-party requests and a lazy LCP image fail; LCP, CLS and TBT warn. Idle prefetch is switched off while it measures.
+  It runs in the website and fullstack CI and in `check:full`. The profiles and limits are starting numbers, not
+  measurements from Iraq.
+- **Design:** website token contrast in light and dark, no one-mode colour token; control heights of at least 24 px.
+- **Rules:** performance, 3D and memory (website, fullstack) and long sessions (dashboard, fullstack).
+
 ## 1.25.0
 Guardrails, phase 1 part B: hook context can no longer grow past what Claude Code keeps.
 - **Context cap.** Claude Code keeps 10,000 characters of hook context and replaces the rest with a file path and the

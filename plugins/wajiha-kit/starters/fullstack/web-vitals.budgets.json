@@ -1,0 +1,33 @@
+{
+  "runs": 5,
+  "cpuSlowdown": 4,
+  "network": {
+    "latencyMs": 562.5,
+    "downloadKbps": 1474.56,
+    "uploadKbps": 675
+  },
+  "fail": {
+    "jsBytes": 151000,
+    "totalBytes": 1000000,
+    "requests": 40,
+    "thirdParty": 0,
+    "lazyLcp": 0
+  },
+  "warn": {
+    "lcp": 2500,
+    "cls": 0.05,
+    "tbt": 200
+  },
+  "routes": {
+    "/ar": {},
+    "/en": {},
+    "/ar/contact": {
+      "fail": {
+        "jsBytes": 186000
+      },
+      "warn": {
+        "tbt": 300
+      }
+    }
+  }
+}

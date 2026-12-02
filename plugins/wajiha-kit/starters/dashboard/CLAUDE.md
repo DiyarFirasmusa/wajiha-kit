@@ -204,10 +204,14 @@ npm run lint:probe        # proves the layer-boundary and baseline lint rules fi
 npm run permissions:tree  # route guards, menu items and PERMS agree (also in check)
 npm run check:images      # picture size budget (also in check)
 npm run check:licenses    # package-lock licences (also in check)
+npm run check:vitals      # after build: LCP, CLS, JS bytes of /login (web-vitals.budgets.json; in check:full)
 npm run check:bundle      # first-load size budget, after npm run build (in check:full)
 npm run fmt:check         # oxfmt (npm run fmt writes)
 npm run test              # vitest run + the isolated pass (resetModules files); one file: npx vitest run <path>
 npm run test:e2e          # Playwright, 4 projects (ar/en x light/dark) + axe
+npm run test:soak         # opt-in: dev server running, repeats navigation, fails on node/listener/heap growth (SOAK_* env)
+npm run lint:types        # opt-in type-aware lint (prints the install line when its tool is missing); not in check
+npm run test:mutation     # opt-in mutation test of the pure modules in stryker.config.json; not in check
 npm run test:e2e:build    # the same against the production build (in check:full)
 npm run routes:manifest   # a new page also goes into PAGES in e2e/pages.ts (npm test fails otherwise)
 # Every e2e test fails on a console error, failed request or 4xx/5xx unless it called guard.allow first.

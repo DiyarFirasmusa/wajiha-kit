@@ -22,7 +22,7 @@ jobs:
   quality:
     name: Typecheck, lint, format, unit tests, build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,6 +49,8 @@ jobs:
       - run: npm run build:proof
       # Every public page must stay small and load no admin module (budget and allow-list: scripts/check-bundle-size.mjs).
       - run: npm run check:bundle
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check:vitals
 
   audit:
     name: Dependency audit

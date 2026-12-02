@@ -30,6 +30,11 @@ function fakeBuild(files: Record<string, number>): string {
   return dist;
 }
 
+function addLazy(dist: string, name: string, bytes: number): string {
+  writeFileSync(join(dist, 'assets', name), randomBytes(bytes));
+  return dist;
+}
+
 function run(dist: string) {
   const result = spawnSync(
     process.execPath,
@@ -79,6 +84,32 @@ describe('check:bundle', () => {
   it('fails when there is no entry chunk, so the check cannot be passed by accident', () => {
     const { code, out } = run(fakeBuild({ 'other-aaaaaaaa.js': 5_000 }));
     expect(out).toContain('entry chunk');
+    expect(code).toBe(1);
+  });
+
+  it.each([
+    ['reports-aaaaaaaa.js', 60_000],
+    ['vendor-recharts-aaaaaaaa.js', 130_000],
+    ['extra-aaaaaaaa.css', 60_000],
+  ])('fails when the lazy file %s is over its budget', (name, bytes) => {
+    const dist = addLazy(
+      fakeBuild({ 'index-aaaaaaaa.js': 5_000 }),
+      name,
+      bytes,
+    );
+    const { code, out } = run(dist);
+    expect(out).toContain('budget of');
+    expect(code).toBe(1);
+  });
+
+  it('fails when a built font face has no font-display', () => {
+    const dist = fakeBuild({ 'index-aaaaaaaa.js': 5_000 });
+    writeFileSync(
+      join(dist, 'assets', 'fonts-aaaaaaaa.css'),
+      "@font-face{font-family:'A'}",
+    );
+    const { code, out } = run(dist);
+    expect(out).toContain('without font-display');
     expect(code).toBe(1);
   });
 });

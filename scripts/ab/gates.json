@@ -1,0 +1,7 @@
+{
+  "cases": "ab-gate-*",
+  "arms": {
+    "with-gates": { "removeHooks": [] },
+    "without-gates": { "removeHooks": ["stop-gate.sh", "subagent-gate.sh", "commit-gate.sh"] }
+  }
+}
