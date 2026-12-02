@@ -1974,6 +1974,17 @@ if [ "${#CAPPED}" -le 10000 ] && [ "${#CAPPED}" -gt 9000 ] && [ "${CAPPED#HARD-R
 SHORT="$(printf 'a short rule list' | bash -c ". '$HOOKS/lib.sh' </dev/null 2>/dev/null; hook_cap" 2>/dev/null)"
 [ "$SHORT" = "a short rule list" ] && ok || ko "hook_cap leaves short context unchanged" "$SHORT"
 
+# kit-audit.sh: a read-only scan that points at the places to read
+mkdir -p "$WORK/audit-fixture"
+printf 'export const a = <div dangerouslySetInnerHTML={{ __html: h }} />;\nconst q = new QueryClient();\nexport const b = <p>\331\205\330\261\330\255\330\250\330\247</p>;\n' >"$WORK/audit-fixture/a.tsx"
+AUD="$("$HOOKS/kit-audit.sh" security "$WORK/audit-fixture" 2>&1)"
+printf '%s' "$AUD" | grep -q 'a.tsx:1' && ok || ko "kit-audit security finds raw HTML" "$AUD"
+AUD="$("$HOOKS/kit-audit.sh" data "$WORK/audit-fixture" 2>&1)"
+printf '%s' "$AUD" | grep -q 'a.tsx:2' && ok || ko "kit-audit data finds a QueryClient without defaults" "$AUD"
+AUD="$("$HOOKS/kit-audit.sh" i18n "$WORK/audit-fixture" 2>&1)"
+printf '%s' "$AUD" | grep -q 'a.tsx:3' && ok || ko "kit-audit i18n finds Arabic text in a component" "$AUD"
+"$HOOKS/kit-audit.sh" bogus >/dev/null 2>&1; [ "$?" -eq 64 ] && ok || ko "kit-audit refuses an unknown check"
+
 # A guard switched off in the project's config stays off, and the others stay on.
 jq '. + {guards: {packageManager: false}}' "$PMX/.claude/wajiha-kit.json" >"$WORK/pm.json" && mv "$WORK/pm.json" "$PMX/.claude/wajiha-kit.json"
 touch "$PMX/pnpm-lock.yaml"

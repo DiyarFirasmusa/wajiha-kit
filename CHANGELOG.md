@@ -3,7 +3,7 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
-## 1.30.0
+## 1.31.0
 Guardrails, phase 2 part C: the starters' browser tests watch what a person would not, the copies cannot drift apart
 unnoticed, a nightly canary scaffolds each starter, and a release is a checked tag.
 - **E2E guard (all three starters).** Every Playwright test now fails on a console error, a hydration warning, an
@@ -25,10 +25,17 @@ unnoticed, a nightly canary scaffolds each starter, and a release is a checked t
   (React, Vite, TanStack, Tailwind, zod) that files one issue per starter, and a planted-error self-test.
 - **Releases.** `node scripts/release.mjs check` (in `validate-repo.sh`) requires version and CHANGELOG to agree;
   `release.mjs tag` makes the local tag; pushing `v*` runs `release.yml`, which publishes the section as release notes.
-- **Version:** planned as 1.26.0; main was already at 1.29.0 when it was merged in.
+- **Version:** planned as 1.26.0; main had reached 1.30.0 when it was merged in.
 - **Not done:** the app does not validate API response shapes at run time, so home crashes on `{}`
   (`rows?.filter is not a function`); the GitHub workflows have not run yet; the e2e report file with fingerprints and
   role storage states from the report are not built.
+
+## 1.30.0
+Three review skills that run only when you type them, with a read-only scan.
+
+- `/frontend-security`, `/data-layer-and-state` and `/i18n-rtl-build` (`disable-model-invocation`).
+- `scripts/kit-audit.sh security|data|i18n`: lists places to read, not verdicts; some hits are noise.
+- English and Arabic trigger lines that tell the user which command to type, with eval cases (not run) and hook tests.
 
 ## 1.29.0
 Guardrails, phase 3. Everything here is opt-in: a project that turns nothing on behaves as before.
