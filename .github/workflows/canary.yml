@@ -34,14 +34,17 @@ jobs:
     name: Locked ${{ matrix.starter }}, ${{ matrix.os }}, Node ${{ matrix.node }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
-    # The starters declare "node >=24", so the Node 22 lanes report what breaks there without failing the run.
-    continue-on-error: ${{ matrix.node == 22 }}
     strategy:
       fail-fast: false
       matrix:
         starter: [dashboard, website, fullstack]
         os: [ubuntu-latest, windows-latest]
         node: [22, 24]
+        # website and fullstack declare "node >=24" with engine-strict: on Node 22 their install must refuse,
+        # which the engines job below checks. The dashboard declares ">=22.18", so it runs on both.
+        exclude:
+          - { starter: website, node: 22 }
+          - { starter: fullstack, node: 22 }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +53,29 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node scripts/canary.mjs ${{ matrix.starter }} --lane locked
+
+  engines:
+    name: Node 22 is refused by ${{ matrix.starter }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        starter: [website, fullstack]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm ci stops with EBADENGINE
+        working-directory: plugins/wajiha-kit/starters/${{ matrix.starter }}
+        run: |
+          if npm ci --ignore-scripts >install.log 2>&1; then
+            echo "npm ci accepted Node 22 although engines say >=24"; exit 1
+          fi
+          grep -q EBADENGINE install.log || { cat install.log; exit 1; }
 
   latest:
     name: Latest tags, ${{ matrix.starter }}
