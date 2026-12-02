@@ -84,6 +84,18 @@ Values come from the project's `.claude/wajiha-kit.json` (written by setup):
 
 Self-test, from a clone of the repository: `KIT_TEST_PROJECT=/path/to/project bash plugins/wajiha-kit/scripts/test-hooks.sh`.
 
+## Opt-in hardening
+
+Nothing here changes a project until it is turned on.
+
+- **File allowlist (pilot).** `"fileAllowlist": {"enabled": true, "mode": "warn", "paths": [...]}` in
+  `.claude/wajiha-kit.json` keeps Edit and Write to the listed paths (`mode: "block"` refuses the rest). Shell commands
+  are not seen.
+- **WSL2 sandbox profile**, for government or untrusted repositories:
+  [`skills/setup/references/wsl2-sandbox.md`](skills/setup/references/wsl2-sandbox.md). Native Windows has no Claude
+  Code sandbox, and no setting changes that.
+- **Starter checks:** `npm run test:soak` (dashboard), `npm run test:mutation`, `npm run lint:types`.
+
 ## Update
 
 By hand, in the project's folder. Both commands: the first alone refreshes the list and leaves the installed version.

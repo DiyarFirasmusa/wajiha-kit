@@ -3,6 +3,19 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.29.0
+Guardrails, phase 3. Everything here is opt-in: a project that turns nothing on behaves as before.
+- **File allowlist (pilot).** `fileAllowlist` in `.claude/wajiha-kit.json` keeps Edit, Write, MultiEdit and
+  NotebookEdit to the listed paths, warn or block, with a hit log. A new hook entry runs `file-allowlist.sh`; without
+  the key it exits at once. Shell commands are not seen. See `docs/FILE-ALLOWLIST.md`.
+- **WSL2 sandbox profile** for government repositories: `templates/shared/settings.wsl2-sandbox.json` and
+  `skills/setup/references/wsl2-sandbox.md`. Native Windows has no Claude Code sandbox.
+- **A/B harness** for reminder hooks and gates over `claude plugin eval`: `scripts/ab/ab-eval.mjs`, plan-only unless
+  `--execute` with a cost ceiling. See `docs/AB-EVAL.md`. No experiment has been run.
+- **Starters:** opt-in `npm run test:mutation` and `npm run lint:types` (tools installed on demand), and
+  `npm run test:soak` in the dashboard. See `docs/STARTER-DEPTH-CHECKS.md`.
+- **Re-audit checklist** for each model upgrade and quarter: `docs/MODEL-UPGRADE-AUDIT.md`.
+
 ## 1.25.0
 Guardrails, phase 1 part B: hook context can no longer grow past what Claude Code keeps.
 - **Context cap.** Claude Code keeps 10,000 characters of hook context and replaces the rest with a file path and the
