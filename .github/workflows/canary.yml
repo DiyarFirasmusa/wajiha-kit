@@ -1,0 +1,106 @@
+name: Canary
+
+# Every night each starter is scaffolded from scratch and must still install, typecheck, lint, test, build and
+# pass a Playwright smoke run. The logic is scripts/canary.mjs; this file only says where it runs.
+# GitHub runs schedules on the default branch only, may delay them, and disables them in a public repository
+# after 60 days without activity. No secret is needed: only the job's own token, to file the issue.
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canary
+  cancel-in-progress: false
+
+jobs:
+  self-test:
+    name: The canary can fail (planted type error)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/canary.mjs website --e2e none --break
+
+  locked:
+    name: Locked ${{ matrix.starter }}, ${{ matrix.os }}, Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    # The starters declare "node >=24", so the Node 22 lanes report what breaks there without failing the run.
+    continue-on-error: ${{ matrix.node == 22 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        starter: [dashboard, website, fullstack]
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node scripts/canary.mjs ${{ matrix.starter }} --lane locked
+
+  latest:
+    name: Latest tags, ${{ matrix.starter }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        starter: [dashboard, website, fullstack]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/canary.mjs ${{ matrix.starter }} --lane latest --report canary-report.md
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: canary-report-${{ matrix.starter }}
+          path: canary-report.md
+          if-no-files-found: ignore
+          retention-days: 14
+
+  report:
+    name: One open issue per failing starter
+    needs: latest
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: canary-report-*
+          path: reports
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for dir in reports/canary-report-*; do
+            [ -f "$dir/canary-report.md" ] || continue
+            starter="${dir##*canary-report-}"
+            title="Canary: $starter fails on the latest dependency tags"
+            number="$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --body-file "$dir/canary-report.md"
+            else
+              gh issue create --title "$title" --body-file "$dir/canary-report.md"
+            fi
+          done
