@@ -28,6 +28,9 @@ SOAK_PASSWORD=<any test value> npm run test:soak     # second terminal; the mock
 The limits (0.5 node or listener per cycle, 5 KB of heap) are starting guesses from the performance research, to tune on
 the project. The report is `test-results/soak/report.json`.
 
+The heap verdict is the weak one: clean runs on a dev server gave r2 up to 0.67 against the 0.7 threshold, with slopes far
+over the limit, so a noisy run can fail a clean app. Read a heap-only failure as "run it again, longer".
+
 What it does not do: open dialogs, apply filters, scroll or export, so a leak behind those is not seen. A dev server
 holds development-only memory, so the heap line is noisy there; judge nodes and listeners first, and use 300 or more
 cycles before trusting the heap line.
@@ -38,7 +41,14 @@ cycles before trusting the heap line.
 `stryker.config.json` lists them; `vitest.mutation.config.ts` lists their tests. Add a module to both. It fails under a
 score of 50. Not for components.
 
+Baselines (Windows, 2026-12-01): website 89.26, fullstack 90.00, dashboard 75.77. The dashboard run took 21 minutes.
+
+In the website and fullstack starters, `tsconfigFile` in `stryker.config.json` names a file that does not exist, on
+purpose: Stryker 10.1.1 calls a TypeScript API that TypeScript 7 removed, and a missing file skips that step.
+
 ## Type-aware lint
 
-`npm run lint:types` runs oxlint with `--type-aware`, adding `no-floating-promises`, `no-misused-promises` and
-`await-thenable` to the project's own rules (`oxlint.type-aware.config.ts`).
+`npm run lint:types` runs oxlint with `--type-aware`, checking `no-floating-promises`, `no-misused-promises` and
+`await-thenable`, and nothing else (`oxlint.type-aware.config.ts`). The website and fullstack starters pass.
+The dashboard starter fails on a fresh copy with 4 `no-floating-promises` findings, one of them outside tests
+(`src/lib/i18n/i18n.ts`). They are real findings left unfixed, not a broken tool.

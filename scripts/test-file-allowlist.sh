@@ -94,6 +94,11 @@ if command -v cygpath >/dev/null 2>&1; then
   denied "a Windows path is judged"
   call Edit "$(cygpath -w "$PROJECT/src/features/units/a.ts")"
   silent "a listed Windows path is allowed"
+  unix_project="$PROJECT"
+  PROJECT="$(cygpath -w "$unix_project")"
+  call Edit "$(cygpath -w "$unix_project/src/other.ts")"
+  denied "a Windows project dir keeps the list on"
+  PROJECT="$unix_project"
 fi
 call Edit "$PROJECT/.claude/wajiha-kit.json"
 asked "widening the list asks the user"
