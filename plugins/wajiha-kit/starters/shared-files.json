@@ -136,6 +136,13 @@
       ]
     },
     {
+      "path": "oxlint.type-aware.config.ts",
+      "starters": [
+        "website",
+        "fullstack"
+      ]
+    },
+    {
       "path": "scripts/budget.test.ts",
       "starters": [
         "dashboard",
@@ -166,6 +173,13 @@
     },
     {
       "path": "scripts/check-licenses.ts",
+      "starters": [
+        "website",
+        "fullstack"
+      ]
+    },
+    {
+      "path": "scripts/check-web-vitals.mjs",
       "starters": [
         "website",
         "fullstack"
@@ -203,6 +217,21 @@
       "path": "scripts/image-budget.ts",
       "starters": [
         "dashboard",
+        "website",
+        "fullstack"
+      ]
+    },
+    {
+      "path": "scripts/optional-tool.ts",
+      "starters": [
+        "dashboard",
+        "website",
+        "fullstack"
+      ]
+    },
+    {
+      "path": "scripts/perf-patterns.ts",
+      "starters": [
         "website",
         "fullstack"
       ]
@@ -264,6 +293,20 @@
       ]
     },
     {
+      "path": "scripts/web-vitals.test.ts",
+      "starters": [
+        "website",
+        "fullstack"
+      ]
+    },
+    {
+      "path": "scripts/web-vitals.ts",
+      "starters": [
+        "website",
+        "fullstack"
+      ]
+    },
+    {
       "path": "src/shared/lib/i18n/format.test.ts",
       "starters": [
         "website",
@@ -311,6 +354,14 @@
       ]
     },
     {
+      "path": "oxlint.type-aware.config.ts",
+      "starters": [
+        "dashboard",
+        "website",
+        "fullstack"
+      ]
+    },
+    {
       "path": "scripts/budget.ts",
       "starters": [
         "dashboard",
@@ -339,6 +390,21 @@
       "starters": [
         "dashboard",
         "website",
+        "fullstack"
+      ]
+    },
+    {
+      "path": "scripts/check-web-vitals.mjs",
+      "starters": [
+        "dashboard",
+        "website",
+        "fullstack"
+      ]
+    },
+    {
+      "path": "scripts/control-size.test.ts",
+      "starters": [
+        "dashboard",
         "fullstack"
       ]
     },
@@ -374,6 +440,14 @@
       ]
     },
     {
+      "path": "scripts/perf-patterns.ts",
+      "starters": [
+        "dashboard",
+        "website",
+        "fullstack"
+      ]
+    },
+    {
       "path": "scripts/probe-lint-baseline.ts",
       "starters": [
         "dashboard",
@@ -391,6 +465,22 @@
     },
     {
       "path": "scripts/route-manifest.ts",
+      "starters": [
+        "dashboard",
+        "website",
+        "fullstack"
+      ]
+    },
+    {
+      "path": "scripts/web-vitals.test.ts",
+      "starters": [
+        "dashboard",
+        "website",
+        "fullstack"
+      ]
+    },
+    {
+      "path": "scripts/web-vitals.ts",
       "starters": [
         "dashboard",
         "website",
@@ -422,6 +512,7 @@
     "e2e/ui/smoke.spec.ts": "fullstack adds the admin and its mock API to the website",
     "oxfmt.config.ts": "import order and ignores differ per layout",
     "oxlint.config.ts": "import boundaries differ per layout",
+    "oxlint.type-aware.config.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "package-lock.json": "each starter has its own dependencies",
     "package.json": "each starter has its own dependencies and scripts",
     "playwright.config.ts": "the dashboard runs a mocked SPA; website and fullstack run the built server",
@@ -433,18 +524,27 @@
     "scripts/check-licenses.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "scripts/check-logical-css.ts": "fullstack adds the admin and its mock API to the website",
     "scripts/check-tooling.ts": "fullstack adds the admin and its mock API to the website",
+    "scripts/check-web-vitals.mjs": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
+    "scripts/control-size.test.ts": "each starter has its own control sizes and source folders; same code where listed in sameCode",
     "scripts/e2e-server.mjs": "fullstack adds the admin and its mock API to the website",
     "scripts/format-patterns.test.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "scripts/format-patterns.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "scripts/generate-tokens.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "scripts/image-budget.test.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
+    "scripts/perf-patterns.test.ts": "each starter lists its own exceptions and source folders",
+    "scripts/perf-patterns.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "scripts/probe-lint-baseline.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "scripts/route-coverage.test.ts": "the dashboard keeps its page lists in e2e/pages.ts",
     "scripts/route-manifest.test.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "scripts/route-manifest.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "scripts/validate-i18n.ts": "each starter keeps its locale files elsewhere",
+    "scripts/web-vitals.test.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
+    "scripts/web-vitals.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
+    "stryker.config.json": "each starter mutates its own pure modules",
     "tsconfig.json": "the dashboard is a client-only SPA with its own layout",
     "vite.config.ts": "each stack has its own build",
-    "vitest.config.ts": "each stack has its own test folders and thresholds"
+    "vitest.config.ts": "each stack has its own test folders and thresholds",
+    "vitest.mutation.config.ts": "each starter has its own test folders",
+    "web-vitals.budgets.json": "each starter has its own pages and limits"
   }
 }
