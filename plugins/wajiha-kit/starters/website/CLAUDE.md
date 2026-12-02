@@ -51,6 +51,7 @@ npm run typecheck | lint:check | fmt (writes) | fmt:check | i18n:validate | chec
 npm run check             # all of the above in one run
 VITE_SITE_URL=https://example.com npm run build   # then: npm run check:bundle (page size budget, form libs only on /contact)
 npm run test:e2e          # builds, serves the production build on :5191 (E2E_PORT=5461 to change), Playwright
+npm run check:vitals      # after build: LCP, CLS, JS bytes of the built site (web-vitals.budgets.json; in CI)
 npm run check:full        # check + build + check:bundle + test:e2e
 ```
 

@@ -54,6 +54,7 @@ npm run build:proof       # the same plus hidden source maps, MOVED OUT of .outp
                           # budget and loads no admin module, and no .map is in .output or served
 npm run check:maps        # fails when .output holds a source map (the Dockerfile runs it after its build)
 npm run test:e2e          # builds, serves the production build on :5191 (E2E_PORT=5441 to change), Playwright
+npm run check:vitals      # after build: LCP, CLS, JS bytes of the built site (web-vitals.budgets.json; in CI)
 npm run check:full        # check + build:proof + check:bundle + test:e2e
 ```
 

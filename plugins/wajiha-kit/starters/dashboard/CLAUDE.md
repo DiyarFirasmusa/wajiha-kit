@@ -204,6 +204,7 @@ npm run lint:probe        # proves the layer-boundary and baseline lint rules fi
 npm run permissions:tree  # route guards, menu items and PERMS agree (also in check)
 npm run check:images      # picture size budget (also in check)
 npm run check:licenses    # package-lock licences (also in check)
+npm run check:vitals      # after build: LCP, CLS, JS bytes of /login (web-vitals.budgets.json; in check:full)
 npm run check:bundle      # first-load size budget, after npm run build (in check:full)
 npm run fmt:check         # oxfmt (npm run fmt writes)
 npm run test              # vitest run + the isolated pass (resetModules files); one file: npx vitest run <path>
