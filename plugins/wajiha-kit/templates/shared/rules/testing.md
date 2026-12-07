@@ -112,6 +112,16 @@ The project's test helpers (`project.md` names the folder) provide:
 - A flaky or hard e2e case (auth, clock, network, mobile): load the
   `playwright-best-practices` skill for the pattern, then keep this file's rules.
 
+- Where `vite --help` lists `--bypass-lock`, Vite refuses a second dev server of one project: an e2e `webServer` that runs
+  the dev server passes the flag and keeps its own port.
+- A controlled or optimistic checkbox can fail Playwright's `.check()`: use `.click()` and poll the mocked request count.
+- MSW under jsdom can fail to read a multipart body ("Premature close"): an upload unit test asserts the content type, and
+  the file itself is checked in e2e.
+- A timer delay over 2^31-1 ms (about 24.8 days) fires at once: clamp a scheduled token refresh, and give test tokens an
+  expiry about an hour ahead, never a far year.
+- A query for data behind its own permission gets `enabled: can(...)`, and its loading and error branches are gated the
+  same way: no request, no 403 error page. The view-only test asserts that no request goes to that endpoint.
+
 ## Router and browser APIs in tests
 
 - **React Router:** build the table with a `createRoutes()` factory and render `createMemoryRouter(createRoutes(), { initialEntries })`

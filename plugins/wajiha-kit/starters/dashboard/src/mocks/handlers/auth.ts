@@ -36,7 +36,7 @@ function makeJwt(): string {
     roles: ROLES,
     permissions: ALL_PERMISSIONS,
     iat: now,
-    exp: now + 30 * 24 * 3600,
+    exp: now + 24 * 3600,
     jti: newId(),
   };
   const header = base64Url(JSON.stringify({ alg: 'none', typ: 'JWT' }));

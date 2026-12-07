@@ -95,6 +95,10 @@ search validation, `beforeLoad` guards, the `loader` and (website) `head()`.
 - Single-flight actions (submit, OTP send, pay) guard on `isPending` **and**
   a ref, so a second tap during the request does nothing.
 
+- A field's value is never the query cache (`setQueryData` in `onChange`): Query notifies on a later tick, React puts the
+  old value back first, so fast typing drops characters and the cursor jumps. Keep form or draft state and write the cache
+  when the save succeeds.
+
 ## Navigation
 
 - `Link` / `useNavigate` from `@tanstack/react-router`, with typed `to` and

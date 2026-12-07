@@ -3,6 +3,16 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.32.0
+Lessons from a real project's test pass, written into the rules.
+- **Forms.** An input's value is never the query cache: typing drops characters.
+- **Styles and names.** Resets and element selectors go inside `@layer base`; a control that shows text keeps that
+  text in its accessible name; text on soft tints is checked by a test.
+- **Permissions.** A query behind its own permission is not sent without it, and shows no error page.
+- **Timers and tokens.** A delay over about 24.8 days fires at once: clamp it. The dashboard mock token now expires
+  in one day instead of thirty.
+- **Testing.** Notes on `.check()` with controlled checkboxes, multipart bodies under jsdom and Vite's dev server lock.
+
 ## 1.31.0
 Guardrails, phase 2 part C: the starters' browser tests watch what a person would not, the copies cannot drift apart
 unnoticed, a nightly canary scaffolds each starter, and a release is a checked tag.

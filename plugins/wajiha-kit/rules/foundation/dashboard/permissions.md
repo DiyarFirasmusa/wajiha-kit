@@ -46,3 +46,5 @@ the actions, add a row to the table in `PERMISSIONS.md` (`route-guards.test.ts` 
 without it). If the backend does not issue a permission yet, say so in
 `PERMISSIONS.md` instead of inventing a name. Test the "view only" case for every
 list: no create, edit or delete is rendered.
+- A query for data behind its own permission gets `enabled: can(...)`, and its loading and error branches are gated the
+  same way: no request, no 403 error page. The view-only test asserts that no request goes to that endpoint.

@@ -38,3 +38,7 @@ paths:
   added to the contrast test.
 - Dark-first or light-first: set `SITE.defaultTheme` (`'system' | 'dark' | 'light'`) in `src/config/site.config.ts`. The
   init script applies it before the first paint when the visitor has saved no choice.
+- Every reset and element selector goes inside `@layer base`: unlayered CSS beats every utility, so
+  `[data-x] a { color: inherit }` silently kills `text-*` on links.
+- A control that shows text keeps that text in its accessible name (WCAG 2.5.3): add extra words as `sr-only` text inside
+  it, not an `aria-label` that says something else. `aria-hidden` text inside the control still counts as visible.

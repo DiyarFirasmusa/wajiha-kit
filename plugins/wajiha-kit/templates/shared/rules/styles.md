@@ -73,6 +73,13 @@ component styling goes where the project keeps it (the UI kit's variants, `cva`,
 or one CSS file per component family such as `button.css`); one-off layout stays
 in utilities.
 
+- Every reset and element selector goes inside `@layer base`: unlayered CSS beats every utility, so
+  `[data-x] a { color: inherit }` silently kills `text-*` on links.
+- A control that shows text keeps that text in its accessible name (WCAG 2.5.3): add extra words as `sr-only` text inside
+  it, not an `aria-label` that says something else. `aria-hidden` text inside the control still counts as visible.
+- Status and brand text on each `-soft` tint is checked at 4.5:1 in both themes by a test, from setup and after every colour
+  change, not only by axe on the pages that happen to show it.
+
 ## Icons and images
 
 - One icon family (as `project.md` names, e.g. `lucide-react`). Decorative

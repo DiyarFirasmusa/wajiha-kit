@@ -20,3 +20,5 @@ A dashboard stays open all day. What grows or repeats slowly breaks it.
 - A heavy library (chart, spreadsheet, PDF) is never in the first load.
 - Say "faster" or "no leak" only with a measured number before and after.
 - `npm run test` runs `scripts/perf-patterns.test.ts`; a real exception goes in its `ALLOWED` list, per file and rule.
+- A timer delay over 2^31-1 ms (about 24.8 days) fires at once: clamp a scheduled token refresh, and give test tokens an
+  expiry about an hour ahead, never a far year.

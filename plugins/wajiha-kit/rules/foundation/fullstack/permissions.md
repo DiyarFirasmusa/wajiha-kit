@@ -38,3 +38,5 @@ paths:
   toast with the backend's message; a 403 on a list shows the "no access" text instead of a retry button.
 - Add a resource: a group in `PERMS`, the guard in the route, `permission` on the nav item, `<Can>` on the buttons,
   and the same checks in `mocks/handlers.ts`.
+- A query for data behind its own permission gets `enabled: can(...)`, and its loading and error branches are gated the
+  same way: no request, no 403 error page. The view-only test asserts that no request goes to that endpoint.

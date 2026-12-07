@@ -38,3 +38,8 @@ modules (`isolate: false`); that shapes how tests are written.
   Pick a free port with `E2E_PORT` (default 3100); Playwright starts and stops its
   own dev server. Add an a11y page in `e2e/a11y-pages/<x>.ts` (axe runs on every one).
 - Tests are held to the same boundary lint as source and stay under 600 lines.
+- Where `vite --help` lists `--bypass-lock`, Vite refuses a second dev server of one project: an e2e `webServer` that runs
+  the dev server passes the flag and keeps its own port.
+- A controlled or optimistic checkbox can fail Playwright's `.check()`: use `.click()` and poll the mocked request count.
+- MSW under jsdom can fail to read a multipart body ("Premature close"): an upload unit test asserts the content type, and
+  the file itself is checked in e2e.

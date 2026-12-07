@@ -56,3 +56,6 @@ FIELDS)` and keeps the user's input. A form never toasts.
 
 Not in the starter: a dirty-form discard prompt, optimistic locking and field
 arrays. Add them when a real form needs them, and note it here.
+- A field's value is never the query cache (`setQueryData` in `onChange`): Query notifies on a later tick, React puts the
+  old value back first, so fast typing drops characters and the cursor jumps. Keep form or draft state and write the cache
+  when the save succeeds.

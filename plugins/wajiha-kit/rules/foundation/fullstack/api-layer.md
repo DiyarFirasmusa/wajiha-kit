@@ -54,3 +54,6 @@ the same flow: service, queries file, page hook.
   list, create, update, delete, search, paging, and the 401/403 checks (`denied(request, PERMS.<resource>.<action>)`
   inside it); hand-write a handler in `handlers.ts` only for something that is not a plain list (login, profile,
   overview) and start it with `denied(...)`. The overview handler counts suppliers only.
+- A field's value is never the query cache (`setQueryData` in `onChange`): Query notifies on a later tick, React puts the
+  old value back first, so fast typing drops characters and the cursor jumps. Keep form or draft state and write the cache
+  when the save succeeds.

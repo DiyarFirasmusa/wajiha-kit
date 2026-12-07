@@ -45,3 +45,6 @@ paths:
   ungated `infinite` CSS animation (gate it with `animation-play-state: var(--play, running)` or a `[data-alive]` selector).
   `check:bundle` prints "measured + 4%" per page (`scripts/budget.ts`): set budgets from it. `useIdlePrefetch`
   (`features/site/layout/`) preloads the `NAV` pages when the browser is idle, never on data-saving or 2G connections.
+- A controlled or optimistic checkbox can fail Playwright's `.check()`: use `.click()` and poll the mocked request count.
+- MSW under jsdom can fail to read a multipart body ("Premature close"): an upload unit test asserts the content type, and
+  the file itself is checked in e2e.
