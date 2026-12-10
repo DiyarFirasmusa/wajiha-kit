@@ -3,6 +3,10 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.32.1
+The naming and React rules now match the dashboard starter: a page container is the `index.tsx` of its folder and
+default-exports `<Entity><Page>Container`. Every other component stays a named export, and re-export barrels stay banned.
+
 ## 1.32.0
 Lessons from a real project's test pass, written into the rules.
 - **Forms.** An input's value is never the query cache: typing drops characters.

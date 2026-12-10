@@ -39,7 +39,7 @@ The class names above are examples; use the project's own semantic tokens
 
 ## Rules
 
-- kebab-case file, PascalCase named export, one exported component per file, no barrels.
+- kebab-case file, PascalCase named export, one exported component per file, no barrels. A page container is the folder's `index.tsx` with a default export named `<Entity><Page>Container`.
 - Presentational: props in, callbacks out (`onAdd`, `onRemove`). No fetching,
   no mutations, no `useNavigate` for plain navigation (use `<Link>` with a
   typed `to` + `params`).

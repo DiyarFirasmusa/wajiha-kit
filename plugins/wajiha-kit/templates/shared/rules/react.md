@@ -31,7 +31,8 @@ Website and dashboard (except the Next.js variant): no Server Components, no `'u
 - Function components (the one error boundary excepted), props typed with an interface above the component.
 - React 19: `ref` is a prop (no new `forwardRef`), callback refs use a block body, `useRef` takes an argument, and
   `ref.current` is never touched during render.
-- Every component is a **named** export, one exported component per file.
+- Every component is a **named** export, one exported component per file. The one exception is a container: the
+  `index.tsx` of a page folder default-exports `<Entity><Page>Container`.
   Route files export `Route` (TanStack Router) and nothing else that renders.
 - Markup used once stays inline in its page as a local, non-exported function.
   Create a `components/` file only when it is reused or the page grows past
@@ -140,8 +141,8 @@ The HTTP library is imported only inside the API client.
 
 ## Never
 
-- Class components, except one reusable error boundary (React has no hook for that). Default exports, except where a tool
-  requires one.
+- Class components, except one reusable error boundary (React has no hook for that). Default exports, except a container
+  or where a tool requires one.
 - `console.log`, `debugger`, commented-out code.
 - Inline `style={{}}` except for truly dynamic values (a computed width,
   a CSS variable); never `!important`.

@@ -45,7 +45,8 @@ and type names in code. `src/routeTree.gen.ts` is generated — never edit it.
 | E2E spec | `e2e/<flow>.spec.ts` | `e2e/sign-in.spec.ts` |
 
 Never name a file after its folder (`detail/detail.tsx`) and never write an
-`index.ts` barrel.
+`index.ts` barrel (an index file that only re-exports). A container is not a barrel: it is the `index.tsx` of its page
+folder and holds the page JSX.
 
 ## Code
 
@@ -54,7 +55,8 @@ Never name a file after its folder (`detail/detail.tsx`) and never write an
 | Route export | `export const Route = createFileRoute(...)` | |
 | Page component | `<Entity><Page>Page` | `OrderDetailPage` |
 | Layout | `<Name>Layout` | `AppLayout`, `SettingsLayout` |
-| Component | PascalCase noun, named export (default only where a framework file needs one) | `OrderCard` |
+| Container | the `index.tsx` of its folder, `export default function <Entity><Page>Container` | `OrderDetailContainer` |
+| Component | PascalCase noun, named export (default only for a container or where a framework file needs one) | `OrderCard` |
 | Page hook | `use<Entity><Page>Page` | `useOrderDetailPage` |
 | Query hook | `use<Entity>` / `use<Entity>List` | `useOrder`, `useOrders` |
 | Mutation hook | `use<Verb><Entity>` | `useArchiveOrder` |
