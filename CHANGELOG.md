@@ -3,6 +3,11 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.35.0
+The website performance rule gets a "Motion and canvas" part: how to measure animation, one frame loop, reading
+layout before writing, capped canvas pixel ratio, pausing what is off screen, sparing blur, and a canvas for many
+moving things.
+
 ## 1.34.0
 The website starter's `CLAUDE.md` gets more hard rules (states, unsafe HTML, `!important`, Arabic letter spacing,
 no invented API fields, no commented-out code, no personal data in logs, mixed-direction text, shrinking text, named
