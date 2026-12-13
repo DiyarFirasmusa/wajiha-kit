@@ -169,6 +169,19 @@ or `src/shared/utils/`; give it plain props (no feature types, no feature locale
 keys move to `src/shared/locales/`); update the first feature's import; then use it from the second. Never copy it,
 and never import across features "just this once". Three copies of one small frame is the signal to promote it.
 
+## How we write code
+
+- Components are named `function` declarations: no arrow components, no `React.FC`.
+- One exported component per file (`icons.tsx`, the icon set, is the exception). No barrel files.
+- Props are an `interface XProps` above the component, destructured in the signature.
+- `interface` for object shapes, `type` for unions and derived types.
+- Data and logic live in hooks; a page's `index.tsx` renders.
+- Conditional markup is a ternary with `null`, not `&&`.
+- Early returns use braces.
+- A short handler is an inline arrow; a longer one is a named function. Callback props are `onX`.
+- A promise you do not await gets `void`.
+- Derived booleans read `isX` or `canX`.
+
 ## Conventions
 
 - Every plain page: `head: ({ params }) => pageHead(params.locale, '/$locale/<page>')`. One `<h1>` per page;

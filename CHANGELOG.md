@@ -3,6 +3,10 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.33.0
+The website starter's `CLAUDE.md` now says how the code is written (components, exports, props, types, conditions,
+handlers), taken from the patterns in real projects. The starter already followed them.
+
 ## 1.32.1
 The naming and React rules now match the dashboard starter: a page container is the `index.tsx` of its folder and
 default-exports `<Entity><Page>Container`. Every other component stays a named export, and re-export barrels stay banned.
