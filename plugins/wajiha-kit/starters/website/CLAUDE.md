@@ -40,6 +40,19 @@ Rules come from the wajiha-kit plugin (no files in this project) and load by pat
 - A submit is single-flight (`createSingleFlight`) and handles loading, error and success.
 - Never edit: `src/routeTree.gen.ts` (generated: `npm run routes`), `.env*`, `.github/`, `deploy/` (read it, do not change it).
 - Ask before every commit and push. Conventional commits (commitlint). One branch per task.
+- Every view that loads data has loading, error (with retry) and empty states.
+- No `dangerouslySetInnerHTML` with data from outside the repo.
+- No `!important` (the one reduced-motion rule in `styles.css` is the exception).
+- No letter spacing on Arabic text.
+- Never invent an API endpoint or field: ask what the backend gives.
+- No commented-out code.
+- No personal data in any log.
+- Latin words, codes and numbers inside Arabic text get `dir="ltr"` or `<bdi>`; figures use `tabular-nums`.
+- Text that can shrink inside a flex or grid gets `min-w-0` with `truncate` or a line clamp.
+- Text sizes are named (the type scale), never pixel values, and nothing is smaller than 12px.
+- A class string used in more than one place gets a named constant.
+- A loading skeleton has the same grid and box sizes as the content it replaces.
+- Menus and dialogs close with Escape, every input has a label, and an icon-only button has a name.
 
 ## Commands
 
@@ -181,6 +194,9 @@ and never import across features "just this once". Three copies of one small fra
 - A short handler is an inline arrow; a longer one is a named function. Callback props are `onX`.
 - A promise you do not await gets `void`.
 - Derived booleans read `isX` or `canX`.
+- Do not create a variable, function or component that is used once: write it where it is used, and name it when a
+  second place needs it. Fixed lists at the top of a file and `Props` interfaces are allowed, and so is moving a part
+  out of a file that passes 400 lines.
 
 ## Conventions
 

@@ -3,6 +3,12 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.34.0
+The website starter's `CLAUDE.md` gets more hard rules (states, unsafe HTML, `!important`, Arabic letter spacing,
+no invented API fields, no commented-out code, no personal data in logs, mixed-direction text, shrinking text, named
+text sizes of 12px or more, shared class strings, matching skeletons, keyboard and labels) and one style rule: nothing used once gets
+its own name, except fixed lists and `Props` types.
+
 ## 1.33.0
 The website starter's `CLAUDE.md` now says how the code is written (components, exports, props, types, conditions,
 handlers), taken from the patterns in real projects. The starter already followed them.
