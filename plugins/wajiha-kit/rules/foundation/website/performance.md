@@ -20,6 +20,8 @@ paths:
   `import()`. One static import anywhere else defeats the lazy load. Never `moment`, never all of `lodash`.
 - Ask before adding a dependency and say its gzip size.
 - Animate `transform` and `opacity` only. No `transition-all`, no `unload` listener.
+- `check:vitals` fails on slow loading, layout shift, blocked time and frames over 50 ms while the page scrolls.
+  Fix the page; do not raise the limit.
 - Say "faster" only with numbers before and after from `npm run check:bundle` and `npm run check:vitals`.
 - Budgets live in `scripts/check-bundle-size.mjs` and `web-vitals.budgets.json`. Raise one only on purpose, in the
   commit that needs it, and say why.

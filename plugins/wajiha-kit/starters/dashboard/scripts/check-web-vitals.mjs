@@ -90,6 +90,27 @@ function observe() {
   }).observe({ type: 'longtask', buffered: true });
 }
 
+function scrollToEnd() {
+  return new Promise((resolve) => {
+    let last;
+    let blocked = 0;
+    let frames = 0;
+    const step = (now) => {
+      blocked += last === undefined ? 0 : Math.max(0, now - last - 50);
+      last = now;
+      frames += 1;
+      const before = window.scrollY;
+      window.scrollBy({ top: 60, behavior: 'instant' });
+      if (window.scrollY === before || frames > 600) {
+        resolve(blocked);
+      } else {
+        requestAnimationFrame(step);
+      }
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 async function measure(browser, route) {
   const context = await browser.newContext({
     ...devices['Pixel 7'],
@@ -139,13 +160,17 @@ async function measure(browser, route) {
     }
     await page.waitForLoadState('networkidle', { timeout: 90_000 });
     await page.waitForTimeout(1000);
-    const vitals = await page.evaluate(() => window.kitVitals);
+    const loaded = await page.evaluate(() => ({ ...window.kitVitals }));
+    const network = { ...seen };
+    const scrollBlocked = await page.evaluate(scrollToEnd);
+    const cls = await page.evaluate(() => window.kitVitals.cls);
     return {
-      ...seen,
-      lazyLcp: vitals.lazyLcp,
-      lcp: Math.round(vitals.lcp),
-      tbt: Math.round(vitals.tbt),
-      cls: Math.round(vitals.cls * 1000) / 1000,
+      ...network,
+      lazyLcp: loaded.lazyLcp,
+      lcp: Math.round(loaded.lcp),
+      tbt: Math.round(loaded.tbt),
+      scrollBlocked: Math.round(scrollBlocked),
+      cls: Math.round(cls * 1000) / 1000,
     };
   } finally {
     await context.close();

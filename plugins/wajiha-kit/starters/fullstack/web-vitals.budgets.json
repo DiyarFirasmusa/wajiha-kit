@@ -7,6 +7,7 @@
     "uploadKbps": 675
   },
   "fail": {
+    "scrollBlocked": 150,
     "jsBytes": 151000,
     "totalBytes": 1000000,
     "requests": 40,

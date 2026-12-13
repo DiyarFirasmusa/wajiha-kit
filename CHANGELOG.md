@@ -3,6 +3,11 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.36.0
+`check:vitals` in the website starter now fails, not warns, on slow loading, layout shift and blocked time, and it
+scrolls each page to the end and fails when frames take over 50 ms. The dashboard and fullstack starters get the same
+scroll check; their other limits are unchanged.
+
 ## 1.35.1
 The website performance rule now loads for feature and shared components too, so the motion rules apply where
 animations are written.

@@ -6,6 +6,7 @@ const good: Sample = {
   lcp: 2000,
   cls: 0,
   tbt: 100,
+  scrollBlocked: 0,
   jsBytes: 100_000,
   totalBytes: 200_000,
   requests: 20,
@@ -42,6 +43,13 @@ describe('web vitals budgets', () => {
     expect(judge('/a', { ...good, lazyLcp: 1 }, budgets).errors).toHaveLength(1);
     expect(judge('/a', { ...good, jsBytes: 200_000 }, budgets).errors).toHaveLength(1);
     expect(judge('/big', { ...good, jsBytes: 200_000 }, budgets).errors).toEqual([]);
+  });
+
+  it('fails a page that stutters while it scrolls', () => {
+    const strict: Budgets = { ...budgets, fail: { scrollBlocked: 150 } };
+    expect(judge('/a', { ...good, scrollBlocked: 400 }, strict).errors).toEqual([
+      '/a: scrollBlocked 400 is over 150',
+    ]);
   });
 
   it('fails when nothing was measured', () => {

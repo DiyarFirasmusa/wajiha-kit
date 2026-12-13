@@ -11,21 +11,19 @@
     "totalBytes": 1000000,
     "requests": 40,
     "thirdParty": 0,
-    "lazyLcp": 0
-  },
-  "warn": {
+    "lazyLcp": 0,
     "lcp": 2500,
     "cls": 0.05,
-    "tbt": 200
+    "tbt": 200,
+    "scrollBlocked": 150
   },
+  "warn": {},
   "routes": {
     "/ar": {},
     "/en": {},
     "/ar/contact": {
       "fail": {
-        "jsBytes": 173000
-      },
-      "warn": {
+        "jsBytes": 173000,
         "tbt": 300
       }
     }
