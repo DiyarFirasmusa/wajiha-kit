@@ -1,7 +1,8 @@
 ---
 paths:
   - 'src/routes/**'
-  - 'src/components/common/picture.tsx'
+  - 'src/features/**/*.tsx'
+  - 'src/components/**'
   - 'src/**/*.lazy.tsx'
   - 'vite.config.ts'
   - 'web-vitals.budgets.json'
@@ -22,4 +23,17 @@ paths:
 - Say "faster" only with numbers before and after from `npm run check:bundle` and `npm run check:vitals`.
 - Budgets live in `scripts/check-bundle-size.mjs` and `web-vitals.budgets.json`. Raise one only on purpose, in the
   commit that needs it, and say why.
-- `npm run test` runs `scripts/perf-patterns.test.ts`, which fails on these mistakes.
+- `npm run test` runs `scripts/perf-patterns.test.ts`, which fails on some of these mistakes.
+- `check:vitals` fails when frames take over 50 ms while the page scrolls.
+
+## Motion and canvas
+
+- Measure animation with a DevTools Performance trace: the same page and scroll before and after, CPU slowed 4x, one
+  tab open. Compare busy time on the main thread and GPU, not frames per second.
+- One `requestAnimationFrame` loop drives the motion, not one per effect and never `setInterval`. It draws nothing when
+  nothing changed.
+- In a frame, read layout values first and write styles after. No new objects or arrays per frame.
+- Every canvas caps its pixel ratio (`Math.min(devicePixelRatio, 2)`, lower on large screens).
+- What is off screen is paused (`IntersectionObserver`): animations, loops and videos. One video plays at a time.
+- `filter: blur` and `backdrop-filter` go on a few elements, never on many moving ones.
+- When dozens of things move at once, draw them on one canvas instead of one element each, with a fallback.

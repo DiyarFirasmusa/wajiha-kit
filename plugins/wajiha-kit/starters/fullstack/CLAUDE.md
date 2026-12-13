@@ -39,6 +39,36 @@ Rules come from the wajiha-kit plugin (no files in this project) and load by pat
 - Never edit: `src/routeTree.gen.ts`, `src/style/theme.css`, `src/style/preset.css` (generated), `.env*`,
   `.github/`, `deploy/`, `public/mockServiceWorker.js` (a build with the mock off drops it from `.output`).
 - Ask before every commit and push. Conventional commits (commitlint). One branch per task.
+- A failed view offers a retry.
+- No `dangerouslySetInnerHTML` with data from outside the repo.
+- No `!important` (the one reduced-motion rule in `styles.css` is the exception).
+- No letter spacing on Arabic text.
+- Never invent an API endpoint or field: ask what the backend gives.
+- No commented-out code.
+- No personal data in any log.
+- Latin words, codes and numbers inside Arabic text get `dir="ltr"` or `<bdi>`; figures use `tabular-nums`.
+- Text that can shrink inside a flex or grid gets `min-w-0` with `truncate` or a line clamp.
+- Text sizes are named (the type scale), never pixel values, and nothing is smaller than 12px.
+- A class string used in more than one place gets a named constant.
+- A loading skeleton has the same grid and box sizes as the content it replaces.
+- Menus and dialogs close with Escape, every input has a label, and an icon-only button has a name.
+
+## How we write code
+
+- Components are named `function` declarations: no arrow components, no `React.FC`.
+- One exported component per file (`icons.tsx` and `dialog-layout.tsx`, sets of small parts, are the exceptions). No
+  barrel files.
+- Props are an `interface XProps` above the component, destructured in the signature.
+- `interface` for object shapes, `type` for unions and derived types.
+- Data and logic live in hooks; a page's `index.tsx` renders.
+- Conditional markup is a ternary with `null`, not `&&`.
+- Early returns use braces.
+- A short handler is an inline arrow; a longer one is a named function. Callback props are `onX`.
+- A promise you do not await gets `void`.
+- Derived booleans read `isX` or `canX`.
+- Do not create a variable, function or component that is used once: write it where it is used, and name it when a
+  second place needs it. Fixed lists at the top of a file and `Props` interfaces are allowed, and so is moving a part
+  out of a file that passes 400 lines.
 
 ## Commands
 

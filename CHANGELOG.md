@@ -3,6 +3,10 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.37.0
+The fullstack starter gets the website starter's newer rules: the added hard rules, "How we write code", and the
+"Motion and canvas" part of the performance rule, which now also loads for components.
+
 ## 1.36.0
 `check:vitals` in the website starter now fails, not warns, on slow loading, layout shift and blocked time, and it
 scrolls each page to the end and fails when frames take over 50 ms. The dashboard and fullstack starters get the same
