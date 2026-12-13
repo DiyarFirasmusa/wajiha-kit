@@ -38,3 +38,14 @@ paths:
 - What is off screen is paused (`IntersectionObserver`): animations, loops and videos. One video plays at a time.
 - `filter: blur` and `backdrop-filter` go on a few elements, never on many moving ones.
 - When dozens of things move at once, draw them on one canvas instead of one element each, with a fallback.
+
+## Images, response, visitors
+
+- A photo is WebP or AVIF, with `srcset` and `sizes` so a phone does not download the desktop file.
+- A tap or click shows something at once; heavy work in a handler waits for the next frame (keep the response under
+  200 ms).
+- The speed checks run on one machine and are not real visitors. To measure real ones, ask the owner where the numbers
+  go, then send them with the `web-vitals` library.
+- Keep "back" instant: no `unload` listener and no `Cache-Control: no-store` on an ordinary page.
+- A long page skips far-down sections with `content-visibility: auto` and a `contain-intrinsic-size`; check that
+  nothing jumps.

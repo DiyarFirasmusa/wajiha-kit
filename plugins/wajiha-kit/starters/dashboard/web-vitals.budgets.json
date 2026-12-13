@@ -12,13 +12,12 @@
     "totalBytes": 1200000,
     "requests": 50,
     "thirdParty": 0,
-    "lazyLcp": 0
-  },
-  "warn": {
+    "lazyLcp": 0,
     "lcp": 2500,
     "cls": 0.1,
     "tbt": 300
   },
+  "warn": {},
   "routes": {
     "/login": {}
   }
