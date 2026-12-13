@@ -3,6 +3,10 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.35.1
+The website performance rule now loads for feature and shared components too, so the motion rules apply where
+animations are written.
+
 ## 1.35.0
 The website performance rule gets a "Motion and canvas" part: how to measure animation, one frame loop, reading
 layout before writing, capped canvas pixel ratio, pausing what is off screen, sparing blur, and a canvas for many

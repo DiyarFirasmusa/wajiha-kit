@@ -1,7 +1,8 @@
 ---
 paths:
   - 'src/routes/**'
-  - 'src/shared/components/picture.tsx'
+  - 'src/features/**/*.tsx'
+  - 'src/shared/components/**'
   - 'src/**/*.lazy.tsx'
   - 'vite.config.ts'
   - 'web-vitals.budgets.json'
