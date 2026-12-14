@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { NAV } from '@/config/nav.config';
+import { NAV } from '@/shared/config/nav.config';
 import { createI18n, getFixedT } from './create-i18n';
 import { DEFAULT_LOCALE, LOCALES, otherLocales, type Locale } from './languages';
 import { buildResources, resources, type Bundle } from './resources';

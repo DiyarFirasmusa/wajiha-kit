@@ -1,7 +1,7 @@
 // What a crawler or a chat app receives: the server HTML, with no JavaScript. A page that only looks right
 // after hydration would pass a browser test and still fail here.
 import { expect, test } from '@playwright/test';
-import { SITE } from '../../src/config/site.config';
+import { SITE } from '../../src/shared/config/site.config';
 import { DEFAULT_LOCALE, LANGUAGES, LOCALES } from '../../src/shared/lib/i18n/languages';
 import { ARTICLE, PAGES } from '../fixtures/app';
 import {

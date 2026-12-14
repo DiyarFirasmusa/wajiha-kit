@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Container } from '@/components/common/container';
+import { Container } from '@/shared/components/common/container';
 
 /** The top of an inner page: the one h1 and a short lead. */
 export function PageHeader({

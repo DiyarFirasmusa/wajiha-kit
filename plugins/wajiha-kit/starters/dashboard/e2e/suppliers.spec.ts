@@ -1,6 +1,6 @@
 import { expect, loginAs, test } from './fixtures/app';
 
-/* Runs against the shared demo backend (src/mocks): 25 seeded suppliers,
+/* Runs against the shared demo backend (src/shared/mocks): 25 seeded suppliers,
    SUP-001 to SUP-025, 10 per page. No fixture file of its own. */
 
 const TITLE = /^(Suppliers|الموردون)$/;

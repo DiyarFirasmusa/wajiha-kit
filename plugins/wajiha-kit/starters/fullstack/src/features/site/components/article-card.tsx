@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowIcon } from '@/components/common/icons';
-import { Picture } from '@/components/common/picture';
+import { ArrowIcon } from '@/shared/components/common/icons';
+import { Picture } from '@/shared/components/common/picture';
 import type { Locale } from '@/shared/lib/i18n/languages';
 import { formatDate } from '@/shared/utils/format-date';
 

@@ -33,7 +33,7 @@ modules (`isolate: false`); that shapes how tests are written.
 - Pure parts have their own tests: the search schema (numeric `q`, bad enum, empty
   URL), `toXListQuery`, row actions per permission, column ids that sort, form mappers.
 - Query text with `tt(key)` (`@/test/i18n`); roles and labels over test ids.
-- **e2e**: `mockApi.backend()` serves `src/mocks` over `page.route`; `loginAs(page, mockApi)`
+- **e2e**: `mockApi.backend()` serves `src/shared/mocks` over `page.route`; `loginAs(page, mockApi)`
   signs in. Specs run in four projects (ar/en x light/dark), so match both languages.
   Pick a free port with `E2E_PORT` (default 3100); Playwright starts and stops its
   own dev server. Add an a11y page in `e2e/a11y-pages/<x>.ts` (axe runs on every one).

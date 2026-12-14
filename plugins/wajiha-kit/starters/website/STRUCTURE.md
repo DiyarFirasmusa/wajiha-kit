@@ -95,10 +95,6 @@ website/
 │   ├── features/website/<اسم>/ → كل صفحة في مجلدها: index.tsx، locales/<لغة>.json (و`use-<اسم>-page.ts` فقط للصفحة التي تحمّل بيانات)
 │   ├── content/                 → المحتوى خلف واجهة واحدة `articles.ts` (async، لكل لغة): البيانات التجريبية في `articles.data.ts` و`bodies/<slug>.ts`. هنا تستبدلها بـCMS
 │   ├── features/fallback/       → صفحة 404 وصفحة الخطأ
-│   ├── config/
-│   │   ├── site.config.ts       → اسم الشركة، البريد، الهاتف، صورة المشاركة
-│   │   ├── nav.config.ts        → قائمة الصفحات: منها الهيدر والفوتر والـsitemap
-│   │   └── canonical-site.ts    → الصفحات والروابط (slugs) التي يحوّل إليها السيرفر عند اختلاف حالة الأحرف
 │   ├── shared/
 │   │   ├── components/          → الهيدر، الفوتر، الأزرار، بطاقة المقال، Picture، ...
 │   │   ├── env/                 → schema.ts (فحص كل المتغيرات) و public-env.ts (ما يصل للمتصفح)
@@ -108,6 +104,10 @@ website/
 │   │   ├── server/              → هيدرز الأمان، متغيرات السيرفر، فحص المتغيرات عند التشغيل
 │   │   ├── locales/             → النصوص العامة (الهيدر، الفوتر، الأخطاء)
 │   │   ├── style/               → tokens.css (لوحة ألوان واحدة بـ`light-dark()`) و styles.css و fonts.ts
+│   │   ├── config/
+│   │   │   ├── site.config.ts       → اسم الشركة، البريد، الهاتف، صورة المشاركة
+│   │   │   ├── nav.config.ts        → قائمة الصفحات: منها الهيدر والفوتر والـsitemap
+│   │   │   └── canonical-site.ts    → الصفحات والروابط (slugs) التي يحوّل إليها السيرفر عند اختلاف حالة الأحرف
 │   │   └── utils/               → دوال صغيرة، ومنها theme.ts (تبديل الثيم)
 │   ├── router.tsx               → إعداد الراوتر
 │   └── start.ts                 → ما يمر عليه كل طلب: حماية CSRF، حد الحجم، التحويلات، هيدرز الأمان
@@ -144,7 +144,7 @@ website/
 2. أضف سطر `import type` وحداً وعبارة `& typeof` في `src/shared/lib/i18n/i18next.d.ts` ليصير الخطأ في اسم المفتاح خطأ كتابة وقت الفحص (`npm run i18n:validate` يفشل إذا نسيته).
 3. أنشئ ملف الراوت `src/routes/$locale/faq.tsx` (انسخ `about.tsx` وغيّر الاسم): العنوان والوصف والفتات من `pageHead(params.locale, '/$locale/faq')`، ولا يوجد ملف `*-head.ts`.
 4. شغّل `npm run routes`: يُحدَّث `routeTree.gen.ts` بالصفحة الجديدة ويخرج الأمر (لا تستعمل `npm run dev` لهذا: هو خادم لا ينتهي). ثم `npm run fmt`.
-5. لتظهر في القائمة والفوتر والـsitemap وليكون لها عنوان ووصف وcanonical أضف سطراً واحداً في `src/config/nav.config.ts`:
+5. لتظهر في القائمة والفوتر والـsitemap وليكون لها عنوان ووصف وcanonical أضف سطراً واحداً في `src/shared/config/nav.config.ts`:
    ```ts
    navItem({
      to: '/$locale/faq',
@@ -159,7 +159,7 @@ website/
 6. أضف الصفحة إلى `PAGES` في `e2e/fixtures/app.ts`: تدخل فوراً في فحوص SEO وaxe والشكل.
 7. شغّل `npm run check` ثم `npm run test:e2e`.
 
-هذه كل الملفات التي تلمسها صفحة جديدة: ملفا الصفحة وملفا اللغة (٢ لكل لغة)، و`i18next.d.ts`، وملف الراوت، و`routeTree.gen.ts` (يتولّد)، و`nav.config.ts`، ومفتاح `nav.<الصفحة>` في الترجمة العامة، و`e2e/fixtures/app.ts`. الاختبارات الأخرى (القائمة، الـsitemap، التحويلات) تقرأ `NAV` وشجرة المسارات، فلا تعدّل أياً منها. صفحة لها slug (مثل المقال) ليست في `NAV`: رأسها في ملف `*-head.ts` خاص بها، وتحتاج سطراً في `slugRoutes` داخل `src/config/canonical-site.ts`، وقيمة نموذجية في `SAMPLE_PARAMS` داخل `routing-head.test.ts` إذا كان اسم المعامل جديداً.
+هذه كل الملفات التي تلمسها صفحة جديدة: ملفا الصفحة وملفا اللغة (٢ لكل لغة)، و`i18next.d.ts`، وملف الراوت، و`routeTree.gen.ts` (يتولّد)، و`nav.config.ts`، ومفتاح `nav.<الصفحة>` في الترجمة العامة، و`e2e/fixtures/app.ts`. الاختبارات الأخرى (القائمة، الـsitemap، التحويلات) تقرأ `NAV` وشجرة المسارات، فلا تعدّل أياً منها. صفحة لها slug (مثل المقال) ليست في `NAV`: رأسها في ملف `*-head.ts` خاص بها، وتحتاج سطراً في `slugRoutes` داخل `src/shared/config/canonical-site.ts`، وقيمة نموذجية في `SAMPLE_PARAMS` داخل `routing-head.test.ts` إذا كان اسم المعامل جديداً.
 
 ## كيف تضيف لغة
 
@@ -176,7 +176,7 @@ website/
 
 - المقالات تُقرأ فقط من `src/content/articles.ts` (`listArticles` و`getArticle` و`listArticleEntries`، كلها async وتأخذ اللغة). مُحمِّل المسار يعيد المقال نفسه (وليس رابطه فقط)، والعنوان والصفحة يقرآن نفس البيانات.
 - مقال جديد: إدخال في `articles.data.ts` وملف بنفس الاسم في `bodies/` (الاختبار يفشل إذا نقص أو زاد ملف). الأجسام تُحمَّل عند فتح المقال فقط فلا تثقل الملف الأول الذي تحمّله كل صفحة.
-- لـCMS استبدل الدوال الثلاث وأبقِ الأنواع (`types.ts`). الروابط (slugs): أحرف إنكليزية صغيرة بشرطات. الكتابة المخزّنة هي الشكل الوحيد للرابط: إذا جاء الطلب بحالة أحرف أخرى والمقال موجود حوّله السيرفر بـ301 واحد إلى الشكل المخزّن، وإذا لم يوجد مقال بهذا الـslug أجاب 404 مباشرة بلا تحويل (`resolveArticleSlug` في `articles.ts`، وسطر `slugRoutes` في `src/config/canonical-site.ts`؛ انظر قاعدة الكيت `content`). في CMS اجعل `resolveArticleSlug` تعيد الشكل المخزّن، وأجبها من ذاكرة مؤقتة لأنها تعمل مرة لكل طلب مقال.
+- لـCMS استبدل الدوال الثلاث وأبقِ الأنواع (`types.ts`). الروابط (slugs): أحرف إنكليزية صغيرة بشرطات. الكتابة المخزّنة هي الشكل الوحيد للرابط: إذا جاء الطلب بحالة أحرف أخرى والمقال موجود حوّله السيرفر بـ301 واحد إلى الشكل المخزّن، وإذا لم يوجد مقال بهذا الـslug أجاب 404 مباشرة بلا تحويل (`resolveArticleSlug` في `articles.ts`، وسطر `slugRoutes` في `src/shared/config/canonical-site.ts`؛ انظر قاعدة الكيت `content`). في CMS اجعل `resolveArticleSlug` تعيد الشكل المخزّن، وأجبها من ذاكرة مؤقتة لأنها تعمل مرة لكل طلب مقال.
 
 ## كيف تضيف نصاً (ترجمة)
 
@@ -255,7 +255,7 @@ website/
 
 ## استبدال الشركة التجريبية بشركتك
 
-- `src/config/site.config.ts`: الاسم، البريد، الهاتف، لون الثيم.
+- `src/shared/config/site.config.ts`: الاسم، البريد، الهاتف، لون الثيم.
 - ملفات `locales/*.json` (العامة وفي كل ميزة): كل النصوص.
 - `src/content/` (`articles.data.ts` و`bodies/`): المقالات، أو اربطها بـCMS من `articles.ts`.
 - `public/favicon.svg` و `public/images/` و `public/share/og-default.png` (أعد توليدها بـ`node scripts/generate-og-image.mjs` أو ضع صورتك 1200×630).

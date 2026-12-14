@@ -1,7 +1,7 @@
-import { categories } from '../src/mocks/seed/categories';
+import { categories } from '../src/shared/mocks/seed/categories';
 import { expect, loginAs, test } from './fixtures/app';
 
-/* Runs against the shared demo backend (src/mocks): 31 seeded categories and
+/* Runs against the shared demo backend (src/shared/mocks): 31 seeded categories and
    13 attribute definitions. No fixture file of its own. */
 
 function idOf(code: string): string {

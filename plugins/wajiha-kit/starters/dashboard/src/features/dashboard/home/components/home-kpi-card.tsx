@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, type IconComponent } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+import { ArrowDown, ArrowUp, type IconComponent } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 import {
   changeDirection,
   changeTone,

@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCan } from '@/components/auth/can';
-import type { RowAction } from '@/components/table/data-table-row-actions';
-import { useExcelExport } from '@/hooks/use-excel-export';
+import { useCan } from '@/shared/components/auth/can';
+import type { RowAction } from '@/shared/components/table/data-table-row-actions';
+import { useExcelExport } from '@/shared/hooks/use-excel-export';
 import { getCategoryAssignmentColumns } from '../components/category-assignment-columns';
 import {
   flattenCategoryTree,

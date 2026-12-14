@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCan } from '@/components/auth/can';
-import { PERMS } from '@/constants/permissions';
-import { useDeleteDialog } from '@/hooks/use-delete-dialog';
-import { useClampPage } from '@/hooks/use-list-search';
-import { toTableStatus } from '@/utils/table-state';
+import { useCan } from '@/shared/components/auth/can';
+import { PERMS } from '@/shared/constants/permissions';
+import { useDeleteDialog } from '@/shared/hooks/use-delete-dialog';
+import { useClampPage } from '@/shared/hooks/use-list-search';
+import { toTableStatus } from '@/shared/utils/table-state';
 import { useAttributeDefinitionsList } from '../../../hooks/query/use-attribute-definitions';
 import { useDeleteAttributeDefinition } from '../../../hooks/query/use-attribute-mutations';
 import type { AttributeRow } from '../../../types/types';

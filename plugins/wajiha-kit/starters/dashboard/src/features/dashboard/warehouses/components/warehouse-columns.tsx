@@ -1,15 +1,15 @@
 import { Link } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { TFunction } from 'i18next';
-import { DataBadge } from '@/components/table/data-badge';
+import { DataBadge } from '@/shared/components/table/data-badge';
 import {
   DataTableRowActions,
   type RowAction,
-} from '@/components/table/data-table-row-actions';
-import type { DataTableFeatures } from '@/components/table/table-features';
-import { Warehouse } from '@/lib/icons';
-import { formatPlainNumber } from '@/utils/format';
-import { activeBadge } from '@/utils/status-tones';
+} from '@/shared/components/table/data-table-row-actions';
+import type { DataTableFeatures } from '@/shared/components/table/table-features';
+import { Warehouse } from '@/shared/lib/icons';
+import { formatPlainNumber } from '@/shared/utils/format';
+import { activeBadge } from '@/shared/utils/status-tones';
 import type { WarehouseRow } from '../types/types';
 import { WarehouseManager } from './warehouse-manager';
 

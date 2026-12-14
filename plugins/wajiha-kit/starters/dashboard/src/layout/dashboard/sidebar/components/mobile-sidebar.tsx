@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/shared/components/ui/button';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@/components/ui/sheet';
-import { directionOf } from '@/lib/i18n/languages';
-import { Cube, Menu } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+} from '@/shared/components/ui/sheet';
+import { directionOf } from '@/shared/lib/i18n/languages';
+import { Cube, Menu } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 import { useSidebar } from '../hooks/use-sidebar';
 import { SidebarFooter } from './sidebar-footer';
 import { SidebarHeader } from './sidebar-header';

@@ -1,4 +1,4 @@
-import { SITE } from '@/config/site.config';
+import { SITE } from '@/shared/config/site.config';
 
 /**
  * The browser toolbar colour, one tag per colour scheme. It lives here, written by the root document, and not

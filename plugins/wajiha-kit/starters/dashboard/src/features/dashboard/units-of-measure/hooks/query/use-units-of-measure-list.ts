@@ -3,7 +3,7 @@ import {
   queryOptions,
   useQuery,
 } from '@tanstack/react-query';
-import { qk } from '@/constants/query-keys';
+import { qk } from '@/shared/constants/query-keys';
 import { fetchUnitsOfMeasure } from '../../services/units-of-measure.service';
 import type { UnitOfMeasureListParams } from '../../types/types';
 

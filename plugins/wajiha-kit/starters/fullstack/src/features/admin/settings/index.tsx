@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { TextField } from '@/components/fields/text-field';
-import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
-import { Loader2 } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/skeleton';
+import { TextField } from '@/shared/components/fields/text-field';
+import { Button } from '@/shared/components/ui/button';
+import { Form } from '@/shared/components/ui/form';
+import { Loader2 } from '@/shared/components/ui/icons';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import { useSettingsPage } from './use-settings-page';
 
 export function SettingsPage() {

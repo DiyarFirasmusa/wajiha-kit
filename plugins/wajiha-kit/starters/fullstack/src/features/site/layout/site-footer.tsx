@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { Container } from '@/components/common/container';
-import { SITE, siteName } from '@/config/site.config';
 import { NAV } from '@/features/site/config/nav.config';
+import { Container } from '@/shared/components/common/container';
+import { SITE, siteName } from '@/shared/config/site.config';
 import type { Locale } from '@/shared/lib/i18n/languages';
 
 export function SiteFooter({ locale }: { locale: Locale }) {

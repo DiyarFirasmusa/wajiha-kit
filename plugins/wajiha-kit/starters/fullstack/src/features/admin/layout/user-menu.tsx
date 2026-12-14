@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,8 +9,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { LogOut, Settings, User } from '@/components/ui/icons';
+} from '@/shared/components/ui/dropdown-menu';
+import { LogOut, Settings, User } from '@/shared/components/ui/icons';
 import type { Locale } from '@/shared/lib/i18n/languages';
 import { logout } from '../auth/logout.service';
 import { useAuthStore } from '../store/auth-store';

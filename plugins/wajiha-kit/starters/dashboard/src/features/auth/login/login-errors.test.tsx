@@ -1,9 +1,9 @@
 import { HttpResponse, http } from 'msw';
 import { toast } from 'sonner';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { endpoints } from '@/constants/api';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
-import { useAuthStore } from '@/store/auth-store';
+import { endpoints } from '@/shared/constants/api';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
+import { useAuthStore } from '@/shared/store/auth-store';
 import { setTestLanguage, tt } from '@/test/i18n';
 import { authApi } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';

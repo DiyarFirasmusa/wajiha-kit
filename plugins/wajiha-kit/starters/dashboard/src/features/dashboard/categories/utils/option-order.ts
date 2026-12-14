@@ -1,7 +1,7 @@
 import type {
   AttributeOptionRequest,
   AttributeOptionResponse,
-} from '@/types/api/catalog';
+} from '@/shared/types/api/catalog';
 
 /** One row of the options dialog before "Save options" is pressed. */
 export interface OptionDraft {

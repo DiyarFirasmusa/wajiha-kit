@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import {
   DialogFormFullWidth,
   DialogFormGrid,
-} from '@/components/dialog/dialog-form-grid';
-import { SwitchField } from '@/components/fields/switch-field';
-import { TextField } from '@/components/fields/text-field';
-import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
+} from '@/shared/components/dialog/dialog-form-grid';
+import { SwitchField } from '@/shared/components/fields/switch-field';
+import { TextField } from '@/shared/components/fields/text-field';
+import { Button } from '@/shared/components/ui/button';
+import { Form } from '@/shared/components/ui/form';
 import type { OptionFormMode } from '../../hooks/form/use-option-drafts';
 import type { AttributeOptionFormValues } from '../../validations/validations';
 

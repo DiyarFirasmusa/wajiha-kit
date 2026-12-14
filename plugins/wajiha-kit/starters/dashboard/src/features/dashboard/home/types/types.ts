@@ -6,8 +6,8 @@ export type {
   KpiCard,
   OverviewSummary,
   RecentChange,
-} from '@/types/api/overview';
-import type { StaticRoutePath } from '@/types/routes';
+} from '@/shared/types/api/overview';
+import type { StaticRoutePath } from '@/shared/types/routes';
 
 /** Where a home card or panel link goes: a page without parameters (from the route tree). */
 export interface HomeLink {

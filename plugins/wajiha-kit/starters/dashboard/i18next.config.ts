@@ -6,6 +6,6 @@ export default defineConfig({
     defaultNS: false,
     defaultValue: '',
     input: ['src/**/*.{js,jsx,ts,tsx}'],
-    output: 'src/locales/{{language}}.json',
+    output: 'src/shared/locales/{{language}}.json',
   },
 });

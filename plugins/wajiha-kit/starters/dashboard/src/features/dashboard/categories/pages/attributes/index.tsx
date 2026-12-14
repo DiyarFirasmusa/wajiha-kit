@@ -1,10 +1,10 @@
-import { ConfirmDialog } from '@/components/dialog/confirm-dialog';
-import { Breadcrumb } from '@/components/shared/breadcrumb';
-import { PageHeader } from '@/components/shared/page-header';
-import { DataTable } from '@/components/table/data-table';
-import { Button } from '@/components/ui/button';
-import { Plus } from '@/lib/icons';
-import { PAGE_SIZES } from '@/lib/list-search';
+import { ConfirmDialog } from '@/shared/components/dialog/confirm-dialog';
+import { Breadcrumb } from '@/shared/components/shared/breadcrumb';
+import { PageHeader } from '@/shared/components/shared/page-header';
+import { DataTable } from '@/shared/components/table/data-table';
+import { Button } from '@/shared/components/ui/button';
+import { Plus } from '@/shared/lib/icons';
+import { PAGE_SIZES } from '@/shared/lib/list-search';
 import { AttributeOptionsManager } from '../../components/dialog/attribute-options-manager';
 import { AttributeFilterBar } from './components/attribute-filter-bar';
 import { AttributeFormDialog } from './components/dialog/attribute-form-dialog';

@@ -1,5 +1,9 @@
 import type { useTranslation as useTranslationType } from 'react-i18next';
-import { formatDayMonth, formatLongDate, formatTime } from '@/utils/format';
+import {
+  formatDayMonth,
+  formatLongDate,
+  formatTime,
+} from '@/shared/utils/format';
 
 type TFn = ReturnType<typeof useTranslationType>['t'];
 

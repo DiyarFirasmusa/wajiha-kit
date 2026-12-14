@@ -5,7 +5,7 @@ import axios, {
 } from 'axios';
 import { refreshAccessToken } from '@/api/auth/refresh-token';
 import { expireSession, notifyForbidden } from '@/api/auth/session-hooks';
-import { useAuthStore } from '@/store/auth-store';
+import { useAuthStore } from '@/shared/store/auth-store';
 import { apiConfig } from '../../core/config';
 import {
   handleApiResponse,

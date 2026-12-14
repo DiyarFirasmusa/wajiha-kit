@@ -1,8 +1,8 @@
 import { HttpResponse, delay, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
-import { useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
+import { endpoints } from '@/shared/constants/api';
+import { useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
 import { signIn } from '@/test/fixtures/auth';
 import { api } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';

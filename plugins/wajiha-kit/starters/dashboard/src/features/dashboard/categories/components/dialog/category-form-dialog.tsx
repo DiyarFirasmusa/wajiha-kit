@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { DialogFormGrid } from '@/components/dialog/dialog-form-grid';
-import { FormDialog } from '@/components/dialog/form-dialog';
-import { ComboboxField } from '@/components/fields/combobox-field';
-import { NumberField } from '@/components/fields/number-field';
-import { SelectField } from '@/components/fields/select-field';
-import { SwitchField } from '@/components/fields/switch-field';
-import { TextField } from '@/components/fields/text-field';
-import { Form } from '@/components/ui/form';
-import { Skeleton } from '@/components/ui/skeleton';
+import { DialogFormGrid } from '@/shared/components/dialog/dialog-form-grid';
+import { FormDialog } from '@/shared/components/dialog/form-dialog';
+import { ComboboxField } from '@/shared/components/fields/combobox-field';
+import { NumberField } from '@/shared/components/fields/number-field';
+import { SelectField } from '@/shared/components/fields/select-field';
+import { SwitchField } from '@/shared/components/fields/switch-field';
+import { TextField } from '@/shared/components/fields/text-field';
+import { Form } from '@/shared/components/ui/form';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import {
   useCategoryFormDialog,
   type CategoryFormMode,

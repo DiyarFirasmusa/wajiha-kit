@@ -15,10 +15,10 @@ foundation changed: trust the copy, tell the user.
 | Node | >= 22.18 | >= 24 (`.npmrc` engine-strict) | >= 24 (`.npmrc` engine-strict) |
 | `devPort` / `e2ePort` | 3000 / 3100 | 5190 / 5191 | 5190 / 5191 |
 | `apiBaseEnv` | `VITE_API_BASE_URL` | empty (no API; `CONTACT_WEBHOOK_URL` is a webhook) | `VITE_ADMIN_API_URL` |
-| `generatedPaths` | `src/routeTree.gen.ts`, `src/style/theme.css`, `src/style/preset.css` | `src/routeTree.gen.ts` | `src/routeTree.gen.ts`, `src/style/theme.css`, `src/style/preset.css` |
-| Tokens (colours, fonts) | `src/style/tokens/` then `npm run tokens` | `src/shared/style/tokens.css` (hand-written) | `src/style/tokens/` then `npm run tokens` |
-| Languages list | `src/lib/i18n/languages.ts` | `src/shared/lib/i18n/languages.ts` | `src/shared/lib/i18n/languages.ts` |
-| Mock backend | `src/mocks/` (MSW), on by `VITE_USE_MOCK="true"` in the committed `.env.development` | none | `src/features/admin/mocks/`, on in `npm run dev` |
+| `generatedPaths` | `src/routeTree.gen.ts`, `src/shared/style/theme.css`, `src/shared/style/preset.css` | `src/routeTree.gen.ts` | `src/routeTree.gen.ts`, `src/shared/style/theme.css`, `src/shared/style/preset.css` |
+| Tokens (colours, fonts) | `src/shared/style/tokens/` then `npm run tokens` | `src/shared/style/tokens.css` (hand-written) | `src/shared/style/tokens/` then `npm run tokens` |
+| Languages list | `src/shared/lib/i18n/languages.ts` | `src/shared/lib/i18n/languages.ts` | `src/shared/lib/i18n/languages.ts` |
+| Mock backend | `src/shared/mocks/` (MSW), on by `VITE_USE_MOCK="true"` in the committed `.env.development` | none | `src/features/admin/mocks/`, on in `npm run dev` |
 | Own recipes | CLAUDE.md "Add an entity"; STRUCTURE.md "إضافة كيان جديد" | STRUCTURE.md "كيف تضيف صفحة", "كيف تضيف نصاً", "كيف تضيف حقلاً لفورم التواصل" | CLAUDE.md "Add a public page", "Add an admin entity"; STRUCTURE.md "كيف تضيف صفحة للموقع", "كيف تضيف كياناً للإدارة" |
 | Reference entity or page | `src/features/dashboard/suppliers/` | `src/features/website/about/` (page), `contact/` (form) | `src/features/admin/suppliers/`, `src/features/site/about/` |
 
@@ -51,21 +51,21 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
 
 - Features: `src/features/dashboard/{warehouses,suppliers,categories,units-of-measure}/` (categories holds `pages/attributes/`).
 - Routes: `src/routes/_app/{warehouses,suppliers,categories,attributes,units-of-measure}/`.
-- Mock handlers: `src/mocks/handlers/{suppliers,warehouses,categories,attributes,units}.ts`. Mock seeds: `src/mocks/seed/{suppliers,warehouses,categories,units}.ts`
+- Mock handlers: `src/shared/mocks/handlers/{suppliers,warehouses,categories,attributes,units}.ts`. Mock seeds: `src/shared/mocks/seed/{suppliers,warehouses,categories,units}.ts`
   (only after "Rewrite" below: `seed/misc.ts` and `seed/notifications.ts` import `seed/warehouses`, `seed/activity.ts` imports all four).
-- Types: `src/types/api/{suppliers,warehouses,catalog}.ts` (only the deleted features, handlers and seeds import them).
+- Types: `src/shared/types/api/{suppliers,warehouses,catalog}.ts` (only the deleted features, handlers and seeds import them).
 - E2E: `e2e/{suppliers,warehouses,categories,units-of-measure}.spec.ts` and `e2e/a11y-pages/{suppliers,warehouses,categories,units-of-measure}.ts`
   (`a11y-pages/` is auto-discovered: no registry to edit).
 
 **Rewrite for the user's entities** (do not delete; other code imports them):
 
-- Mock backend: `src/mocks/index.ts` (the handler list), `handlers/overview.ts` and `handlers/search.ts` (they read the four demo seeds), `seed/activity.ts`, `seed/misc.ts`
+- Mock backend: `src/shared/mocks/index.ts` (the handler list), `handlers/overview.ts` and `handlers/search.ts` (they read the four demo seeds), `seed/activity.ts`, `seed/misc.ts`
   (workspace name, audit log), `seed/notifications.ts`, `seed/people.ts` (job titles, org units, the `roles` list with `INVENTORY_*`, the signed-in user `me`),
-  `src/types/api/overview.ts`. Keep `core.ts` (rename the `// Warehouses` comment above `nextCode`), `handlers/{auth,shell}.ts`, `seed/base.ts`:
-  `auth.ts` imports `seed/misc` and `seed/people`; `shell.ts` imports `seed/misc`, `seed/notifications`, `seed/people`. The comments that say "playground" in `src/mocks/browser.ts` and `src/main.tsx`.
-- Registries and their tests: `src/constants/{api,query-keys,permissions,audit-entities,enums}.ts` (`permissions.test.ts` is a snapshot: `npx vitest run src/constants -u` after the edit),
-  `src/types/api/enums.ts` (`WarehouseUserRole`, `AttributeDataType`, `AuditEntity`), `src/constants/{enums,permissions,query-keys}.test.ts`, `src/locales/locales.test.ts`,
-  `src/layout/dashboard/sidebar/config/nav-config.ts` (icons from `src/lib/icons.tsx`; `sidebar-header.tsx` imports the `Warehouse` icon from there: use another), `PERMISSIONS.md` (`route-guards.test.ts` fails without a row per page).
+  `src/shared/types/api/overview.ts`. Keep `core.ts` (rename the `// Warehouses` comment above `nextCode`), `handlers/{auth,shell}.ts`, `seed/base.ts`:
+  `auth.ts` imports `seed/misc` and `seed/people`; `shell.ts` imports `seed/misc`, `seed/notifications`, `seed/people`. The comments that say "playground" in `src/shared/mocks/browser.ts` and `src/main.tsx`.
+- Registries and their tests: `src/shared/constants/{api,query-keys,permissions,audit-entities,enums}.ts` (`permissions.test.ts` is a snapshot: `npx vitest run src/shared/constants -u` after the edit),
+  `src/shared/types/api/enums.ts` (`WarehouseUserRole`, `AttributeDataType`, `AuditEntity`), `src/shared/constants/{enums,permissions,query-keys}.test.ts`, `src/test/locales.test.ts`,
+  `src/layout/dashboard/sidebar/config/nav-config.ts` (icons from `src/shared/lib/icons.tsx`; `sidebar-header.tsx` imports the `Warehouse` icon from there: use another), `PERMISSIONS.md` (`route-guards.test.ts` fails without a row per page).
 - Home, search, notifications (the recipe is in `CLAUDE.md`, "Show the entity in search, notifications and the home page"): `src/features/dashboard/home/` (`components/home-kpi-grid.tsx`,
   `components/home-recent-changes-table.tsx`, `locales/{ar,en}.json`), `src/layout/dashboard/topbar/{types/types.ts,utils/search-options.ts,utils/notification-target.ts,hooks/use-global-search.ts,components/global-search.tsx}` and their tests.
 - Tests that name the demo (the sweep finds them; replace the word with the user's entity, whole word, then run the tests): in `e2e/`: `error-pages.spec.ts` and `a11y-pages/errors.ts` (both open `/units-of-measure`),
@@ -81,7 +81,7 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
   Not a plain replace: `src/router.test.ts` (asserts that two warehouse routes exist: assert two routes of the user's), the sidebar tests that need two nav groups (`nav.groups`), tests that need two different entities.
 - Shared words in docs: `CLAUDE.md`, `STRUCTURE.md`, `README.md`, `src/features/dashboard/README.md` (rewrite or delete).
 
-**Name and brand:** `package.json` `name` and `description`, `index.html` `<title>`, `vite/pwa.ts` (`name`, `short_name`, `description`), `src/locales/{ar,en}.json`:
+**Name and brand:** `package.json` `name` and `description`, `index.html` `<title>`, `vite/pwa.ts` (`name`, `short_name`, `description`), `src/shared/locales/{ar,en}.json`:
 `authBrand.{logoMark,tagline,body}` (`logoMark` is one letter, "D" in the demo: the first letter of the user's name in each language), `shell.brand.{title,subtitle}`, `shell.sidebar.title`,
 `shell.roles.{WAREHOUSE_MANAGER,STOREKEEPER,STOCK_CONTROLLER,APPROVER}`, `auditLog.entities.*`, `enums.AttributeDataType`, `nav.*` (also `nav.groups`), `search.{placeholder,groups.*}`,
 `errorPages.states.notFound.{alertDescription,tip1,scopeValue}`; the tests that assert the Arabic brand `لوحة التحكم`
@@ -94,9 +94,9 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
 - Pages: `src/features/website/{home,about,services,news}/` (news: `pages/`, `locales/`; its articles live in `src/content/`: `articles.data.ts`, `bodies/*.ts`,
   `articles.ts`, `sitemap-entries.ts` and their tests, also read by the home page, the sitemap and `routing*.test.ts`); keep `contact/` (a real form with server delivery) and `fallback/`.
   Routes: `src/routes/$locale/{index,about,services,contact}.tsx`, `news/{index,$slug}.tsx`.
-- Registries: `src/config/nav.config.ts` (one `navItem` per page; also drives header, footer, sitemap), each page route's `beforeLoad` (`loadPageText('website/<page>', ...)`: page text loads with its route, no registration),
+- Registries: `src/shared/config/nav.config.ts` (one `navItem` per page; also drives header, footer, sitemap), each page route's `beforeLoad` (`loadPageText('website/<page>', ...)`: page text loads with its route, no registration),
   `src/shared/locales/{ar,en}.json` (`nav.*`, footer), `e2e/fixtures/app.ts` (`PAGES`, `ARTICLE` come from the first article: drop both with the news pages).
-- Company facts: `src/config/site.config.ts` (names, email, phone, `themeColor`), `public/{favicon.svg,share/og-default.png,site.webmanifest}`,
+- Company facts: `src/shared/config/site.config.ts` (names, email, phone, `themeColor`), `public/{favicon.svg,share/og-default.png,site.webmanifest}`,
   `public/images/news-*.svg`; regenerate the share image with `node scripts/generate-og-image.mjs` (or the user's 1200x630 PNG).
 - Tests naming the demo company: `src/shared/lib/seo/{jsonld,seo}.test.ts`, `e2e/ui/contact.spec.ts`, contact tests: update the expected name.
 - Env: `.env.example` is the only env file; `npm run setup:env` copies it to `.env.local` (the user runs it: Claude cannot write `.env*`).
@@ -106,7 +106,7 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
 ### fullstack
 
 - Site: same as website but under `src/features/site/{home,about,services,news}/`, routes `src/routes/$locale/`, nav in `src/features/site/config/nav.config.ts`,
-  page text loaded by each route's `beforeLoad` (`loadPageText('<page>', ...)`), `e2e/fixtures/app.ts`, `src/config/site.config.ts`, `public/*`.
+  page text loaded by each route's `beforeLoad` (`loadPageText('<page>', ...)`), `e2e/fixtures/app.ts`, `src/shared/config/site.config.ts`, `public/*`.
 - Admin: `src/features/admin/suppliers/` (reference entity), `overview/` (stat cards; rewrite for the user's entities), `settings/` (profile form: keep),
   route `src/routes/$locale_/admin/_shell/suppliers.tsx`, nav `src/features/admin/layout/nav-config.ts` plus `admin.nav*` labels in `src/features/admin/locales/{ar,en}.json`,
   `types/api.ts`, `api/endpoints.ts`, `api/query-keys.ts`, `constants/permissions.ts`, mock API `mocks/{suppliers,seed,db,handlers}.ts`, e2e `e2e/ui/admin*.spec.ts`.
@@ -123,7 +123,7 @@ Settings: `templates/<profile>/settings.json` with `{{DEFAULT_BRANCH}}` = `main`
 It already denies the other app's skills (dashboard denies `web-*`, website denies `dash-*`, fullstack denies none). Add to `allow` the foundation's own scripts:
 dashboard `routes tokens fix lint:probe` (its template already has `fmt` and `lint`), website `fmt lint check:env check:css check:tooling check:bundle`, fullstack `fmt lint tokens check:boundaries check:env check:css check:tooling check:bundle`
 (each as `Bash(npm run <name>)`; skip one the template already lists);
-add `Edit(./src/style/theme.css)` and `Edit(./src/style/preset.css)` to `deny` for dashboard and fullstack. The `lsof` allow rules stay (useless on Windows, harmless).
+add `Edit(./src/shared/style/theme.css)` and `Edit(./src/shared/style/preset.css)` to `deny` for dashboard and fullstack. The `lsof` allow rules stay (useless on Windows, harmless).
 The template's secure defaults (`defaultMode`, `disableBypassPermissionsMode`, the env scrub, the credential-store deny rules) are written as they are: a new project starts closed, never in bypass or auto mode.
 
 `.claude/wajiha-kit.json` (one Write call): start from `templates/<profile>/wajiha-kit.json` and set

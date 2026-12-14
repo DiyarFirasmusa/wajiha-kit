@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Container } from '@/components/common/container';
-import { CloseIcon, MenuIcon } from '@/components/common/icons';
-import { LanguageSwitcher } from '@/components/common/language-switcher';
-import { ThemeToggle } from '@/components/common/theme-toggle';
-import { siteName } from '@/config/site.config';
 import { NAV } from '@/features/site/config/nav.config';
+import { Container } from '@/shared/components/common/container';
+import { CloseIcon, MenuIcon } from '@/shared/components/common/icons';
+import { LanguageSwitcher } from '@/shared/components/common/language-switcher';
+import { ThemeToggle } from '@/shared/components/common/theme-toggle';
+import { siteName } from '@/shared/config/site.config';
 import type { Locale } from '@/shared/lib/i18n/languages';
 import { useMenuStore } from '@/shared/store/menu-store';
 import { cx } from '@/shared/utils/cx';

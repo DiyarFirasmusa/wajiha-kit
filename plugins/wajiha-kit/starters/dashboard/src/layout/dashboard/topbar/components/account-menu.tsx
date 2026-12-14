@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { UserAvatar } from '@/components/shared/user-avatar';
+import { UserAvatar } from '@/shared/components/shared/user-avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,14 +11,14 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/components/ui/dropdown-menu';
 import {
   isSupportedLanguage,
   LANGUAGE_CODES,
   LANGUAGES,
   type SupportedLanguage,
-} from '@/lib/i18n/languages';
-import { ChevronDown, LogOut } from '@/lib/icons';
+} from '@/shared/lib/i18n/languages';
+import { ChevronDown, LogOut } from '@/shared/lib/icons';
 import { PHONE_QUERY, useMediaQuery } from '../hooks/use-media-query';
 
 type ThemeValue = 'light' | 'dark';

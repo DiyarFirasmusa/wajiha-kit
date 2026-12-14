@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils';
-import { useSidebarStore } from '@/store/sidebar-store';
+import { cn } from '@/shared/lib/utils';
+import { useSidebarStore } from '@/shared/store/sidebar-store';
 import { useSidebar } from '../hooks/use-sidebar';
 import { SidebarFooter } from './sidebar-footer';
 import { SidebarHeader } from './sidebar-header';

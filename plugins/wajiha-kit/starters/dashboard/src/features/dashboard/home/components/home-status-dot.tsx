@@ -1,5 +1,5 @@
-import type { BadgeTone } from '@/components/table/data-badge';
-import { cn } from '@/lib/utils';
+import type { BadgeTone } from '@/shared/components/table/data-badge';
+import { cn } from '@/shared/lib/utils';
 import { TONE_FILL, TONE_TEXT } from '../utils/home-tones';
 
 export interface HomeStatusDotProps {

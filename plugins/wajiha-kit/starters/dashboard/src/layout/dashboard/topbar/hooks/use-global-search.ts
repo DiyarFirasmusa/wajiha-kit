@@ -11,7 +11,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react';
-import { qk } from '@/constants/query-keys';
+import { qk } from '@/shared/constants/query-keys';
 import { fetchGlobalSearch } from '../services/search.service';
 import type {
   GlobalSearchOption,

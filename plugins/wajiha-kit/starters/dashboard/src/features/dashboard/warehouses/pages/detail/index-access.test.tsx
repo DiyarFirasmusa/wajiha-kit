@@ -1,9 +1,9 @@
 import { HttpResponse, http } from 'msw';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
-import { AUDIT_ENTITY } from '@/constants/audit-entities';
-import { PERMS } from '@/constants/permissions';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { endpoints } from '@/shared/constants/api';
+import { AUDIT_ENTITY } from '@/shared/constants/audit-entities';
+import { PERMS } from '@/shared/constants/permissions';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 import { signIn } from '@/test/fixtures/auth';
 import { tt } from '@/test/i18n';
 import { api } from '@/test/msw/handlers';

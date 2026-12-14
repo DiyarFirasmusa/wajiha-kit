@@ -4,9 +4,9 @@ import type {
   CategoryAttributeResponse,
   ItemCategoryRequest,
   ItemCategoryResponse,
-} from '@/types/api/catalog';
-import type { AttributeDataType } from '@/types/api/enums';
-import type { PageResponse } from '@/types/api/page';
+} from '@/shared/types/api/catalog';
+import type { AttributeDataType } from '@/shared/types/api/enums';
+import type { PageResponse } from '@/shared/types/api/page';
 
 // ---------------------------------------------------------------------------
 // Categories (the tree page)

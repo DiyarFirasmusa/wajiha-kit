@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useCan } from '@/components/auth/can';
-import { PERMS } from '@/constants/permissions';
-import type { WarehouseUserRole } from '@/types/api/enums';
-import type { WarehouseUserResponse } from '@/types/api/warehouses';
+import { useCan } from '@/shared/components/auth/can';
+import { PERMS } from '@/shared/constants/permissions';
+import type { WarehouseUserRole } from '@/shared/types/api/enums';
+import type { WarehouseUserResponse } from '@/shared/types/api/warehouses';
 import { useAddMemberForm } from './form/use-add-member-form';
 import {
   useChangeWarehouseMemberRole,

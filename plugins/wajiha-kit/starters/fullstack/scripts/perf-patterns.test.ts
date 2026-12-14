@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { perfFindings } from './perf-patterns.ts';
 
 const ALLOWED: Record<string, string[]> = {
-  'src/components/ui/switch.tsx': ['transition-all'],
+  'src/shared/components/ui/switch.tsx': ['transition-all'],
   'src/features/site/i18n/page-text.ts': ['unbounded-cache'],
 };
 

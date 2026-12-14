@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { directionOf } from '@/lib/i18n/languages';
-import { ArrowRightLong } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+import { directionOf } from '@/shared/lib/i18n/languages';
+import { ArrowRightLong } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 import type { HomeLink } from '../types/types';
 
 export interface HomePanelFrameProps {

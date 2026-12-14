@@ -8,7 +8,7 @@ import { configDefaults, defineConfig } from 'vitest/config';
    files were hit depended on the run order. They run on their own, with a fresh
    module graph per file: `npm run test` runs vitest twice, the second time with
    VITEST_ISOLATED=1 (scripts/test-isolated.ts). */
-const RESETS_MODULES = ['src/env.test.ts', 'src/lib/monitoring.test.ts'];
+const RESETS_MODULES = ['src/env.test.ts', 'src/shared/lib/monitoring.test.ts'];
 const ISOLATED = process.env.VITEST_ISOLATED === '1';
 
 // Unit + component + integration tests (jsdom). End-to-end tests live in
@@ -70,8 +70,8 @@ export default defineConfig({
         'src/main.tsx',
         'src/router.tsx',
         'src/routes/**',
-        'src/types/**',
-        'src/lib/vendor/**',
+        'src/shared/types/**',
+        'src/shared/lib/vendor/**',
         'src/**/locales/**',
       ],
     },

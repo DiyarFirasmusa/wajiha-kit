@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { looseText, withFallback } from '@/lib/list-search';
+import { looseText, withFallback } from '@/shared/lib/list-search';
 
 /**
  * The URL is the state of the tree page: the search text and the selected

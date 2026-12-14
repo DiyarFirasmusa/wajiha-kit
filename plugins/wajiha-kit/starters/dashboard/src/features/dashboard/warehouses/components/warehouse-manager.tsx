@@ -1,5 +1,5 @@
-import { PersonName } from '@/components/shared/person-name';
-import type { WarehouseResponse } from '@/types/api/warehouses';
+import { PersonName } from '@/shared/components/shared/person-name';
+import type { WarehouseResponse } from '@/shared/types/api/warehouses';
 
 interface WarehouseManagerProps {
   warehouse: Pick<

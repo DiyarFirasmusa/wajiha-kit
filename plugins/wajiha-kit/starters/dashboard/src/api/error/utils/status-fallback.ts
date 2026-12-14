@@ -2,8 +2,8 @@ import {
   GENERIC_ERROR_KEY,
   HTTP_STATUS_MESSAGE_KEYS,
   SERVER_ERROR_KEY,
-} from '@/constants/errors';
-import i18n from '@/lib/i18n/i18n';
+} from '@/shared/constants/errors';
+import i18n from '@/shared/lib/i18n/i18n';
 
 export function statusFallbackMessage(
   status: number | undefined,

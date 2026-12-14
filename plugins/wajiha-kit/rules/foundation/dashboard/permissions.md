@@ -1,19 +1,23 @@
 ---
 paths:
-  - 'src/constants/permissions.ts'
-  - 'src/components/auth/**'
-  - 'src/guards/**'
-  - 'src/store/permission-store.ts'
+  - 'src/shared/constants/permissions.ts'
+  - 'src/shared/components/auth/**'
+  - 'src/shared/guards/**'
+  - 'src/shared/store/permission-store.ts'
   - 'src/layout/dashboard/sidebar/**'
   - 'src/routes/_app/**'
   - 'src/features/**/hooks/*-actions.ts'
   - 'PERMISSIONS.md'
+  - 'src/constants/permissions.ts'
+  - 'src/components/auth/**'
+  - 'src/guards/**'
+  - 'src/store/permission-store.ts'
 ---
 
 # Permissions
 
 A permission is a string `<resource>:<action>` (`supplier:update`) carried by the
-access token. All strings are in `PERMS` (`src/constants/permissions.ts`), grouped
+access token. All strings are in `PERMS` (`src/shared/constants/permissions.ts`), grouped
 by resource with the keys `view`, `create`, `update`, `delete`; the values are the
 backend's exact strings. `SUPERADMIN` passes every check. The backend still decides:
 these checks only hide what a user cannot do.

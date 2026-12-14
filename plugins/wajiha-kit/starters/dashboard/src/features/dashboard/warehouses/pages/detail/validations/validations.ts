@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { WarehouseUserRoleValues } from '@/types/api/enums';
-import type { WarehouseUserRequest } from '@/types/api/warehouses';
+import { WarehouseUserRoleValues } from '@/shared/types/api/enums';
+import type { WarehouseUserRequest } from '@/shared/types/api/warehouses';
 import { UUID_PATTERN } from '../../../validations/validations';
 
 export const addMemberSchema = z.object({

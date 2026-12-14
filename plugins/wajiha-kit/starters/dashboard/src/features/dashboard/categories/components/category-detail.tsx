@@ -1,10 +1,10 @@
 import type { SortingState } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DataTable } from '@/components/table/data-table';
-import { Button } from '@/components/ui/button';
-import { ArrowRightLong, FileText, Plus, Trash2 } from '@/lib/icons';
-import { toTableStatus } from '@/utils/table-state';
+import { DataTable } from '@/shared/components/table/data-table';
+import { Button } from '@/shared/components/ui/button';
+import { ArrowRightLong, FileText, Plus, Trash2 } from '@/shared/lib/icons';
+import { toTableStatus } from '@/shared/utils/table-state';
 import type { CategoriesPage } from '../hooks/use-categories-page';
 import type { AssignmentRow } from '../types/types';
 

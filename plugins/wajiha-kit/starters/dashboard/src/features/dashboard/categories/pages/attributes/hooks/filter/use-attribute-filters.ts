@@ -1,7 +1,10 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { useCallback } from 'react';
-import { useListSearch, type UpdateSearch } from '@/hooks/use-list-search';
-import { AttributeDataTypeValues } from '@/types/api/enums';
+import {
+  useListSearch,
+  type UpdateSearch,
+} from '@/shared/hooks/use-list-search';
+import { AttributeDataTypeValues } from '@/shared/types/api/enums';
 import {
   ATTRIBUTE_STATUSES,
   type AttributeStatusFilter,

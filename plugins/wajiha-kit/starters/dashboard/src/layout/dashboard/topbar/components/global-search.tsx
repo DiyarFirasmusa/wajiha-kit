@@ -1,9 +1,9 @@
 import { useEffect, type ReactElement, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DataBadge } from '@/components/table/data-badge';
-import { Building2, Hash, Search, Tag, Warehouse } from '@/lib/icons';
-import type { IconComponent } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+import { DataBadge } from '@/shared/components/table/data-badge';
+import { Building2, Hash, Search, Tag, Warehouse } from '@/shared/lib/icons';
+import type { IconComponent } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 import { useGlobalSearch } from '../hooks/use-global-search';
 import type { GlobalSearchGroup, GlobalSearchOption } from '../types/types';
 

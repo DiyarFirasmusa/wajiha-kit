@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Container } from '@/components/common/container';
 import { ArticleCard } from '@/features/site/components/article-card';
 import { PageHeader } from '@/features/site/components/page-header';
+import { Container } from '@/shared/components/common/container';
 import { useNewsListPage } from './use-news-list-page';
 
 export function NewsListPage() {

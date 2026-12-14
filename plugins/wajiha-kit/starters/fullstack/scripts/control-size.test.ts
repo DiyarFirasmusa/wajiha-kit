@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DENSITY } from '../src/style/tokens/foundation.ts';
+import { DENSITY } from '../src/shared/style/tokens/foundation.ts';
 
 const MINIMUM = 24;
 

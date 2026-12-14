@@ -1,7 +1,7 @@
 import type { useTranslation as useTranslationType } from 'react-i18next';
-import type { ItemCategoryResponse } from '@/types/api/catalog';
-import type { ExportColumn } from '@/types/export';
-import { activeBadge } from '@/utils/status-tones';
+import type { ItemCategoryResponse } from '@/shared/types/api/catalog';
+import type { ExportColumn } from '@/shared/types/export';
+import { activeBadge } from '@/shared/utils/status-tones';
 import type { CategoryTreeNode } from '../types/types';
 import { getCategoryPath } from './category-tree';
 

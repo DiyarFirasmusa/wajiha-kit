@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCan } from '@/components/auth/can';
-import { PERMS } from '@/constants/permissions';
-import { useDeleteDialog } from '@/hooks/use-delete-dialog';
-import { useListExport } from '@/hooks/use-list-export';
-import { useClampPage } from '@/hooks/use-list-search';
-import { toTableStatus } from '@/utils/table-state';
+import { useCan } from '@/shared/components/auth/can';
+import { PERMS } from '@/shared/constants/permissions';
+import { useDeleteDialog } from '@/shared/hooks/use-delete-dialog';
+import { useListExport } from '@/shared/hooks/use-list-export';
+import { useClampPage } from '@/shared/hooks/use-list-search';
+import { toTableStatus } from '@/shared/utils/table-state';
 import { getUnitOfMeasureColumns } from '../components/uom-columns';
 import { fetchUnitsOfMeasure } from '../services/units-of-measure.service';
 import type { UnitOfMeasureRow } from '../types/types';

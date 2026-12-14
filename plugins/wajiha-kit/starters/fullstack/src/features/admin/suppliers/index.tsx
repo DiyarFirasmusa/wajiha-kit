@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ConfirmDialog } from '@/components/dialog/confirm-dialog';
-import { DataTable } from '@/components/table/data-table';
-import { ListFiltersBar } from '@/components/table/list-filters-bar';
-import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
-import { Plus } from '@/components/ui/icons';
+import { ConfirmDialog } from '@/shared/components/dialog/confirm-dialog';
+import { DataTable } from '@/shared/components/table/data-table';
+import { ListFiltersBar } from '@/shared/components/table/list-filters-bar';
+import { Button } from '@/shared/components/ui/button';
+import { Form } from '@/shared/components/ui/form';
+import { Plus } from '@/shared/components/ui/icons';
 import { toLocale } from '@/shared/lib/i18n/languages';
 import { Can } from '../components/can';
 import { PERMS } from '../constants/permissions';

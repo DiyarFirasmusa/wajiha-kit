@@ -1,5 +1,5 @@
 import { privateApi } from '@/api/client/private/private';
-import { endpoints } from '@/constants/api';
+import { endpoints } from '@/shared/constants/api';
 import type {
   ActivityTrend,
   OverviewSummary,

@@ -14,7 +14,7 @@ interface ImportMetaEnv {
   readonly VITE_APP_NAME?: string;
   /** "true" turns the optional PWA module on (see src/modules/pwa/README.md). */
   readonly VITE_PWA?: string;
-  /** "true" starts the in-browser mock API (src/mocks), so the app runs with demo data and no backend. */
+  /** "true" starts the in-browser mock API (src/shared/mocks), so the app runs with demo data and no backend. */
   readonly VITE_USE_MOCK?: string;
   /** "cookie" (HttpOnly refresh cookie) | "session" (sessionStorage, default). */
   readonly VITE_AUTH_REFRESH?: string;

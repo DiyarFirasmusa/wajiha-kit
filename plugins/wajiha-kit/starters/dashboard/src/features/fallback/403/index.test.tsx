@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
-import { useAuthStore } from '@/store/auth-store';
+import { endpoints } from '@/shared/constants/api';
+import { useAuthStore } from '@/shared/store/auth-store';
 import { signIn } from '@/test/fixtures/auth';
 import { setTestLanguage, tt } from '@/test/i18n';
 import { authApi } from '@/test/msw/handlers';

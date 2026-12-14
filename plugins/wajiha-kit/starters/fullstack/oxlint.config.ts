@@ -29,17 +29,17 @@ const ADMIN_ONLY_PACKAGES = [
 const SHARED_NO_FEATURES = {
   group: ['@/features/**', '@/routes/**', '../**/features/**', '../**/routes/**'],
   message:
-    'Shared code must not import a feature or a route. Move the shared part into src/components or src/shared.',
+    'Shared code must not import a feature or a route. Move the shared part into src/shared (UI in src/shared/components).',
 };
 const NO_SERVER_CODE = {
-  group: ['@/shared/server/**', '../**/shared/server/**'],
+  group: ['@/shared/server/**', '../**/shared/server/**', '../**/server/**'],
   message:
-    'src/components is client code. Server-only code (src/shared/server) is not importable here.',
+    'src/shared/components is client code. Server-only code (src/shared/server) is not importable here.',
 };
 const NO_SITE = {
   group: ['@/features/site', '@/features/site/**', '../**/site', '../**/site/**'],
   message:
-    'The admin never imports the public site. Shared code goes in src/components or src/shared.',
+    'The admin never imports the public site. Shared code goes in src/shared (UI in src/shared/components).',
 };
 const NO_MOCKS = {
   group: ['@/features/admin/mocks', '@/features/admin/mocks/**', '../**/mocks', '../**/mocks/**'],
@@ -147,7 +147,7 @@ export default defineConfig({
   overrides: [
     // The Label primitive receives htmlFor from its caller (FormLabel passes the control's id).
     {
-      files: ['src/components/ui/label.tsx'],
+      files: ['src/shared/components/ui/label.tsx'],
       rules: { 'jsx-a11y/label-has-associated-control': 'off' },
     },
     // Boundaries. The two parts of the project (src/features/site and src/features/admin) never import each
@@ -156,14 +156,14 @@ export default defineConfig({
     // depth). Later blocks REPLACE earlier ones for the same rule (no merge), so every block lists
     // everything that applies to its files; the helpers keep that readable.
     {
-      files: ['src/components/**', 'src/shared/**', 'src/style/**', 'src/config/**'],
+      files: ['src/shared/**'],
       rules: {
         'no-restricted-imports': ['error', { paths: BASE_PATHS, patterns: [SHARED_NO_FEATURES] }],
       },
     },
-    // UI components (src/components) are client code: they never import server-only code.
+    // UI components (src/shared/components) are client code: they never import server-only code.
     {
-      files: ['src/components/**'],
+      files: ['src/shared/components/**'],
       rules: {
         'no-restricted-imports': [
           'error',
@@ -182,7 +182,7 @@ export default defineConfig({
               {
                 group: ['@/features/admin', '@/features/admin/**', '../**/admin', '../**/admin/**'],
                 message:
-                  'The public site never imports the admin. Shared code goes in src/components or src/shared.',
+                  'The public site never imports the admin. Shared code goes in src/shared (UI in src/shared/components).',
               },
               NO_TEST_HELPERS,
             ],
@@ -215,7 +215,7 @@ export default defineConfig({
                   '@/features/site',
                   '@/features/site/**',
                   '@/routes/**',
-                  '@/components/**',
+                  '@/shared/components/**',
                   '../**/site',
                   '../**/site/**',
                   '../**/routes/**',

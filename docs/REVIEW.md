@@ -27,7 +27,7 @@ Sizes are tracked files and lines at `v1.17.2`. "Look for" is where a review pay
 
 | Part | Files / lines | What it is | Look for |
 | --- | --- | --- | --- |
-| `plugins/wajiha-kit/starters/dashboard/` | 751 / 77k | The dashboard foundation (Vite SPA) | Folder rules (`STRUCTURE.md`), the reference entity `src/features/dashboard/suppliers/`, tokens in `src/style/tokens/`, lint boundaries (`npm run lint:probe`) |
+| `plugins/wajiha-kit/starters/dashboard/` | 751 / 77k | The dashboard foundation (Vite SPA) | Folder rules (`STRUCTURE.md`), the reference entity `src/features/dashboard/suppliers/`, tokens in `src/shared/style/tokens/`, lint boundaries (`npm run lint:probe`) |
 | `plugins/wajiha-kit/starters/fullstack/` | 388 / 32k | Site + admin in one TanStack Start app | That no admin code reaches a public page (`check:boundaries`, `build:proof`, `check:maps`), session handling in the admin |
 | `plugins/wajiha-kit/starters/website/` | 192 / 16k | The public site foundation (TanStack Start SSR) | `src/start.ts` (CSRF, canonical redirect, headers), SEO in `src/shared/lib/seo/`, the bundle budget |
 | `plugins/wajiha-kit/skills/` | 189 / 101k | 34 skills | Your own skills first: `setup` (the biggest: `SKILL.md` + `references/`), `dash-*`, `web-*`, `create-*`. About 95k lines are two bundled third-party skills, `ui-ux-pro-max` (data tables) and `playwright-best-practices`: check them for licence (`THIRD_PARTY_NOTICES.md`), not line by line |

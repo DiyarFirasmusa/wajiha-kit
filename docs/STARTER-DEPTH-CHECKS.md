@@ -51,4 +51,4 @@ purpose: Stryker 10.1.1 calls a TypeScript API that TypeScript 7 removed, and a 
 `npm run lint:types` runs oxlint with `--type-aware`, checking `no-floating-promises`, `no-misused-promises` and
 `await-thenable`, and nothing else (`oxlint.type-aware.config.ts`). The website and fullstack starters pass.
 The dashboard starter fails on a fresh copy with 4 `no-floating-promises` findings, one of them outside tests
-(`src/lib/i18n/i18n.ts`). They are real findings left unfixed, not a broken tool.
+(`src/shared/lib/i18n/i18n.ts`). They are real findings left unfixed, not a broken tool.

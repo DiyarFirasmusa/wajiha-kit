@@ -1,5 +1,5 @@
-import type { BadgeTone } from '@/components/table/data-badge';
-import type { NotificationType } from '@/types/api/notifications';
+import type { BadgeTone } from '@/shared/components/table/data-badge';
+import type { NotificationType } from '@/shared/types/api/notifications';
 
 export const NOTIFICATION_TYPE_TONE: Record<NotificationType, BadgeTone> = {
   INFO: 'info',

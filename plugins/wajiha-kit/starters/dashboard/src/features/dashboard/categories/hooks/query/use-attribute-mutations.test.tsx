@@ -1,9 +1,9 @@
 import { act } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { endpoints } from '@/constants/api';
-import { PERMS } from '@/constants/permissions';
-import { qk } from '@/constants/query-keys';
+import { endpoints } from '@/shared/constants/api';
+import { PERMS } from '@/shared/constants/permissions';
+import { qk } from '@/shared/constants/query-keys';
 import { signIn } from '@/test/fixtures/auth';
 import { api } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';

@@ -1,15 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import { ConfirmDialog } from '@/components/dialog/confirm-dialog';
-import { AuditLogButton } from '@/components/shared/audit-log-button';
-import { Breadcrumb, BreadcrumbLink } from '@/components/shared/breadcrumb';
-import { PageHeader } from '@/components/shared/page-header';
-import { DataBadge } from '@/components/table/data-badge';
-import { Button } from '@/components/ui/button';
-import { TabPanel, Tabs, type TabItem } from '@/components/ui/tabs';
-import { Wrapper } from '@/components/wrapper/loading-wrapper';
-import { AUDIT_ENTITY } from '@/constants/audit-entities';
 import { RecordNotFound } from '@/features/fallback/record-not-found';
-import { Pencil, Trash2 } from '@/lib/icons';
+import { ConfirmDialog } from '@/shared/components/dialog/confirm-dialog';
+import { AuditLogButton } from '@/shared/components/shared/audit-log-button';
+import {
+  Breadcrumb,
+  BreadcrumbLink,
+} from '@/shared/components/shared/breadcrumb';
+import { PageHeader } from '@/shared/components/shared/page-header';
+import { DataBadge } from '@/shared/components/table/data-badge';
+import { Button } from '@/shared/components/ui/button';
+import { TabPanel, Tabs, type TabItem } from '@/shared/components/ui/tabs';
+import { Wrapper } from '@/shared/components/wrapper/loading-wrapper';
+import { AUDIT_ENTITY } from '@/shared/constants/audit-entities';
+import { Pencil, Trash2 } from '@/shared/lib/icons';
 import { WarehouseFormDialog } from '../../components/dialog/warehouse-form-dialog';
 import { LocationsTab } from './components/locations-tab';
 import { MembersTab } from './components/members-tab';

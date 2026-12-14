@@ -1,4 +1,4 @@
-import { NAV, navItemFor, type PageRoute } from '@/config/nav.config';
+import { NAV, navItemFor, type PageRoute } from '@/shared/config/nav.config';
 import { publicEnv } from '@/shared/env/public-env';
 import { getFixedT } from '@/shared/lib/i18n/create-i18n';
 import type { Locale } from '@/shared/lib/i18n/languages';

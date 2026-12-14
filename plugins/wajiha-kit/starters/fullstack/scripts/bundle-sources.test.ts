@@ -12,7 +12,7 @@ describe('forbiddenSources', () => {
     const clean = [
       '../../../src/features/site/about/index.tsx',
       '../../../src/shared/lib/seo/seo.ts',
-      '../../../src/components/common/container.tsx',
+      '../../../src/shared/components/common/container.tsx',
       '../../node_modules/react/index.js',
       '../../node_modules/zod/v4/core/schemas.js',
       ...ALLOWED_ADMIN_SOURCES.map((source) => `../../../${source}`),
@@ -33,14 +33,14 @@ describe('forbiddenSources', () => {
     ]);
   });
 
-  it('flags the admin-only UI folders but not src/components/common', () => {
+  it('flags the admin-only UI folders but not src/shared/components/common', () => {
     expect(
       forbiddenSources([
-        '../../../src/components/table/data-table.tsx',
-        '../../../src/components/dialog/form-dialog.tsx',
-        '../../../src/components/fields/text-field.tsx',
-        '../../../src/components/ui/dropdown-menu.tsx',
-        '../../../src/components/common/container.tsx',
+        '../../../src/shared/components/table/data-table.tsx',
+        '../../../src/shared/components/dialog/form-dialog.tsx',
+        '../../../src/shared/components/fields/text-field.tsx',
+        '../../../src/shared/components/ui/dropdown-menu.tsx',
+        '../../../src/shared/components/common/container.tsx',
       ]),
     ).toHaveLength(4);
   });

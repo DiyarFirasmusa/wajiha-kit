@@ -1,11 +1,11 @@
-import { ConfirmDialog } from '@/components/dialog/confirm-dialog';
-import { Breadcrumb } from '@/components/shared/breadcrumb';
-import { PageHeader } from '@/components/shared/page-header';
-import { DataTable } from '@/components/table/data-table';
-import { ExportExcelButton } from '@/components/table/export-excel-button';
-import { Button } from '@/components/ui/button';
-import { Plus } from '@/lib/icons';
-import { PAGE_SIZES } from '@/lib/list-search';
+import { ConfirmDialog } from '@/shared/components/dialog/confirm-dialog';
+import { Breadcrumb } from '@/shared/components/shared/breadcrumb';
+import { PageHeader } from '@/shared/components/shared/page-header';
+import { DataTable } from '@/shared/components/table/data-table';
+import { ExportExcelButton } from '@/shared/components/table/export-excel-button';
+import { Button } from '@/shared/components/ui/button';
+import { Plus } from '@/shared/lib/icons';
+import { PAGE_SIZES } from '@/shared/lib/list-search';
 import { UnitOfMeasureFormDialog } from './components/dialog/uom-form-dialog';
 import { UnitOfMeasureFilterBar } from './components/uom-filter-bar';
 import {

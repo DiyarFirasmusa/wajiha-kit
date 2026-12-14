@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { DialogLayout } from '@/components/dialog/dialog-layout';
-import { Button } from '@/components/ui/button';
-import { Bell, Bookmark, Loader2 } from '@/lib/icons';
-import { formatPlainNumber } from '@/utils/format';
+import { DialogLayout } from '@/shared/components/dialog/dialog-layout';
+import { Button } from '@/shared/components/ui/button';
+import { Bell, Bookmark, Loader2 } from '@/shared/lib/icons';
+import { formatPlainNumber } from '@/shared/utils/format';
 
 export interface CategoryBlockedDialogProps {
   open: boolean;

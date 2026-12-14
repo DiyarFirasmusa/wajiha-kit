@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { useCan } from '@/components/auth/can';
-import { useMe } from '@/hooks/use-me';
-import { directionOf } from '@/lib/i18n/languages';
-import { formatWeekdayDate } from '@/utils/format';
+import { useCan } from '@/shared/components/auth/can';
+import { useMe } from '@/shared/hooks/use-me';
+import { directionOf } from '@/shared/lib/i18n/languages';
+import { formatWeekdayDate } from '@/shared/utils/format';
 import {
   HOME_QUERY_DEFAULTS,
   type ActivityTrend,

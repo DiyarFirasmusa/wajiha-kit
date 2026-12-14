@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Moon, Sun, type IconComponent } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+import { Moon, Sun, type IconComponent } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 
 type ThemeValue = 'light' | 'dark';
 

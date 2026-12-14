@@ -1,4 +1,4 @@
-import { SITE, siteName } from '@/config/site.config';
+import { SITE, siteName } from '@/shared/config/site.config';
 import type { Locale } from '@/shared/lib/i18n/languages';
 import { absoluteUrl, canonicalUrl } from './site';
 

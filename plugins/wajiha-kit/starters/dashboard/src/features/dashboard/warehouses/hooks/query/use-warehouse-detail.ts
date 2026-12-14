@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { qk } from '@/constants/query-keys';
+import { qk } from '@/shared/constants/query-keys';
 import { fetchWarehouse } from '../../services/warehouses.service';
 
 /** Shared by the detail route's loader and the hooks that read the record. */

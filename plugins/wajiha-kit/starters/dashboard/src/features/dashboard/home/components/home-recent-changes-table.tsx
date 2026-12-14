@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import type { BadgeTone } from '@/components/table/data-badge';
-import { buttonVariants } from '@/components/ui/button';
-import { Table } from '@/components/ui/table';
-import { Wrapper } from '@/components/wrapper/loading-wrapper';
-import { ChevronRight } from '@/lib/icons';
+import type { BadgeTone } from '@/shared/components/table/data-badge';
+import { buttonVariants } from '@/shared/components/ui/button';
+import { Table } from '@/shared/components/ui/table';
+import { Wrapper } from '@/shared/components/wrapper/loading-wrapper';
+import { ChevronRight } from '@/shared/lib/icons';
 import type {
   ChangeAction,
   ChangeResource,

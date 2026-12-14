@@ -4,7 +4,7 @@ import {
   useBackAction,
   useNavigateAction,
 } from '@/features/fallback/error-state';
-import { Lock } from '@/lib/icons';
+import { Lock } from '@/shared/lib/icons';
 
 /* 401 keeps sign-in as the primary action: a signed-out visitor can act on it
    directly, while going home would only bounce them back to the login form. */

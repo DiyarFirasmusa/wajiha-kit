@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { qk } from '@/constants/query-keys';
-import { forgetQueries } from '@/lib/forget-queries';
+import { qk } from '@/shared/constants/query-keys';
+import { forgetQueries } from '@/shared/lib/forget-queries';
 import {
   createUnitOfMeasure,
   deleteUnitOfMeasure,

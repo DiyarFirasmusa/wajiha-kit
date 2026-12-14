@@ -45,6 +45,6 @@ Rules that keep it small:
   `src/` when a second feature needs it, not before.
 - A feature never imports another feature (lint enforces it, `npm run lint:probe` proves it).
   Shared code goes down to `src/`.
-- Deleting a row uses `useDeleteDialog` from `src/hooks` (it wraps `useDeleteTarget`).
+- Deleting a row uses `useDeleteDialog` from `src/shared/hooks` (it wraps `useDeleteTarget`).
 - The full recipe for a new entity, with every file outside the folder, is in
   STRUCTURE.md ("إضافة كيان جديد").

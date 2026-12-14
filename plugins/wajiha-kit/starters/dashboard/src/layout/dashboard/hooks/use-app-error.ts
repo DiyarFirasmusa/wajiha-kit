@@ -1,6 +1,9 @@
 import { useRouterState } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
-import { useAppErrorStore, type AppError } from '@/store/app-error-store';
+import {
+  useAppErrorStore,
+  type AppError,
+} from '@/shared/store/app-error-store';
 
 /**
  * The page-level error the shell shows instead of the current page. Going

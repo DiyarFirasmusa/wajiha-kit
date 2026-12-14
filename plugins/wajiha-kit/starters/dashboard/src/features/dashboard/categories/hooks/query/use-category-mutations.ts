@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { qk } from '@/constants/query-keys';
-import { forgetQueries } from '@/lib/forget-queries';
-import type { CategoryAttributeRequest } from '@/types/api/catalog';
+import { qk } from '@/shared/constants/query-keys';
+import { forgetQueries } from '@/shared/lib/forget-queries';
+import type { CategoryAttributeRequest } from '@/shared/types/api/catalog';
 import {
   attachCategoryAttribute,
   createItemCategory,

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SearchField } from '@/components/filters/search-field';
-import type { RowAction } from '@/components/table/data-table-row-actions';
-import { DataTableRowActions } from '@/components/table/data-table-row-actions';
-import { Button } from '@/components/ui/button';
-import { ChevronDown, Layers, Tag } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+import { SearchField } from '@/shared/components/filters/search-field';
+import type { RowAction } from '@/shared/components/table/data-table-row-actions';
+import { DataTableRowActions } from '@/shared/components/table/data-table-row-actions';
+import { Button } from '@/shared/components/ui/button';
+import { ChevronDown, Layers, Tag } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 import type { CategoryTreeNode } from '../types/types';
 
 export interface CategoryTreeProps {

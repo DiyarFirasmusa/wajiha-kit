@@ -5,9 +5,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { qk } from '@/constants/query-keys';
-import type { WarehouseUserRole } from '@/types/api/enums';
-import type { WarehouseUserRequest } from '@/types/api/warehouses';
+import { qk } from '@/shared/constants/query-keys';
+import type { WarehouseUserRole } from '@/shared/types/api/enums';
+import type { WarehouseUserRequest } from '@/shared/types/api/warehouses';
 import {
   addWarehouseMember,
   changeWarehouseMemberRole,

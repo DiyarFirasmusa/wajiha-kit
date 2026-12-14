@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios';
-import { GENERIC_ERROR_KEY } from '@/constants/errors';
-import i18n from '@/lib/i18n/i18n';
+import { GENERIC_ERROR_KEY } from '@/shared/constants/errors';
+import i18n from '@/shared/lib/i18n/i18n';
 import type { ApiErrorBody } from './types/types';
 import { translateKnownMessage } from './utils/known-messages';
 import { statusFallbackMessage } from './utils/status-fallback';

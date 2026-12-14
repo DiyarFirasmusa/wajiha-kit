@@ -7,9 +7,9 @@ import {
 } from '@tanstack/react-router';
 import { useEffect, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { siteName } from '@/config/site.config';
 import type { RouterContext } from '@/router';
 import { ThemeColorMeta } from '@/shared/components/theme-color-meta';
+import { siteName } from '@/shared/config/site.config';
 import { getFixedT } from '@/shared/lib/i18n/create-i18n';
 import { DEFAULT_LOCALE, directionOf, localeFromPath, toLocale } from '@/shared/lib/i18n/languages';
 import { failedMeta, failureOf } from '@/shared/lib/seo/failed-page';

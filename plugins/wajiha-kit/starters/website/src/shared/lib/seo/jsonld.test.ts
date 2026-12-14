@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SITE as SITE_CONFIG } from '@/config/site.config';
+import { SITE as SITE_CONFIG } from '@/shared/config/site.config';
 import {
   articleJsonLd,
   breadcrumbJsonLd,

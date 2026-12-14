@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { SearchField } from '@/components/filters/search-field';
-import { ListFilterSelect } from '@/components/table/list-filter-select';
-import { Button } from '@/components/ui/button';
-import { RefreshCw } from '@/lib/icons';
-import { AttributeDataTypeValues } from '@/types/api/enums';
+import { SearchField } from '@/shared/components/filters/search-field';
+import { ListFilterSelect } from '@/shared/components/table/list-filter-select';
+import { Button } from '@/shared/components/ui/button';
+import { RefreshCw } from '@/shared/lib/icons';
+import { AttributeDataTypeValues } from '@/shared/types/api/enums';
 import {
   toAttributeStatusFilter,
   toAttributeTypeFilter,

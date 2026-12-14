@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { classifyError } from '@/api/error/utils/classify';
-import { getDir } from '@/lib/i18n/i18n';
-import { useAuthStore } from '@/store/auth-store';
+import { getDir } from '@/shared/lib/i18n/i18n';
+import { useAuthStore } from '@/shared/store/auth-store';
 import { ErrorPage } from './error-page';
 import { buildErrorDetails } from './utils/error-details';
 

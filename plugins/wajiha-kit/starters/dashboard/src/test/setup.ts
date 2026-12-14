@@ -2,9 +2,9 @@ import '@testing-library/jest-dom/vitest';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
-import i18n from '@/lib/i18n/i18n';
-import { queryClient } from '@/lib/query-client';
-import { resetMockDb } from '@/mocks/seed/base';
+import i18n from '@/shared/lib/i18n/i18n';
+import { queryClient } from '@/shared/lib/query-client';
+import { resetMockDb } from '@/shared/mocks/seed/base';
 import { server } from './msw/server';
 import { resetStores } from './stores';
 

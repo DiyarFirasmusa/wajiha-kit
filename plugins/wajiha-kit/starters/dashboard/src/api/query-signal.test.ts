@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
  */
 
 const SRC = join(__dirname, '..');
-const BATCHED = new Set(['hooks/lookups/use-directory-entry.ts']);
+const BATCHED = new Set(['shared/hooks/lookups/use-directory-entry.ts']);
 
 function walk(dir: string, found: string[] = []): string[] {
   for (const name of readdirSync(dir)) {

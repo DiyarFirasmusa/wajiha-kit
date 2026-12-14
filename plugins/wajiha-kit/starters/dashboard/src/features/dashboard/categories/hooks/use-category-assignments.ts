@@ -1,12 +1,12 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { qk } from '@/constants/query-keys';
+import { qk } from '@/shared/constants/query-keys';
 import type {
   CategoryAttributeRequest,
   CategoryAttributeResponse,
   ItemCategoryResponse,
-} from '@/types/api/catalog';
+} from '@/shared/types/api/catalog';
 import type { AssignmentRow } from '../types/types';
 import { getCategoryName } from '../utils/category-tree';
 import { useCategoryAttributes } from './query/use-category-attributes';

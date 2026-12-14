@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useAppErrorStore } from '@/store/app-error-store';
+import { useAppErrorStore } from '@/shared/store/app-error-store';
 import { tt } from '@/test/i18n';
 import { renderWithRouter, screen, waitFor } from '@/test/render';
 import { DashboardLayout } from './index';

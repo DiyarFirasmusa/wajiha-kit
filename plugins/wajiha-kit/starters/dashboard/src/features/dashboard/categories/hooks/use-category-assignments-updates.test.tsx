@@ -2,7 +2,7 @@ import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { act } from 'react';
 import { describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
+import { endpoints } from '@/shared/constants/api';
 import { signIn } from '@/test/fixtures/auth';
 import { api } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';

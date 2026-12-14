@@ -32,14 +32,14 @@ const STARTERS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 // font files are the table of skills/setup/references/design-intake.md).
 const LAYOUT = {
   dashboard: {
-    design: { colours: 'src/style/tokens/presets/neutral.ts', fonts: 'src/style/tokens/foundation.ts' },
+    design: { colours: 'src/shared/style/tokens/presets/neutral.ts', fonts: 'src/shared/style/tokens/foundation.ts' },
     entities: {
       features: 'src/features/dashboard',
       routes: 'src/routes/_app',
-      mocks: 'src/mocks/handlers',
+      mocks: 'src/shared/mocks/handlers',
       nav: 'src/layout/dashboard/sidebar/config/nav-config.ts',
     },
-    languages: 'src/lib/i18n/languages.ts',
+    languages: 'src/shared/lib/i18n/languages.ts',
     switchers: [
       ['src/layout/auth/index.tsx', '<AuthLanguageSwitcher'],
       ['src/layout/dashboard/topbar/components/topbar.tsx', '<LanguageMenu'],
@@ -54,18 +54,18 @@ const LAYOUT = {
       'src/routes/_app/categories',
       'src/routes/_app/attributes',
       'src/routes/_app/units-of-measure',
-      'src/mocks/handlers/suppliers.ts',
-      'src/mocks/handlers/warehouses.ts',
-      'src/mocks/handlers/categories.ts',
-      'src/mocks/handlers/attributes.ts',
-      'src/mocks/handlers/units.ts',
-      'src/mocks/seed/suppliers.ts',
-      'src/mocks/seed/warehouses.ts',
-      'src/mocks/seed/categories.ts',
-      'src/mocks/seed/units.ts',
-      'src/types/api/suppliers.ts',
-      'src/types/api/warehouses.ts',
-      'src/types/api/catalog.ts',
+      'src/shared/mocks/handlers/suppliers.ts',
+      'src/shared/mocks/handlers/warehouses.ts',
+      'src/shared/mocks/handlers/categories.ts',
+      'src/shared/mocks/handlers/attributes.ts',
+      'src/shared/mocks/handlers/units.ts',
+      'src/shared/mocks/seed/suppliers.ts',
+      'src/shared/mocks/seed/warehouses.ts',
+      'src/shared/mocks/seed/categories.ts',
+      'src/shared/mocks/seed/units.ts',
+      'src/shared/types/api/suppliers.ts',
+      'src/shared/types/api/warehouses.ts',
+      'src/shared/types/api/catalog.ts',
       'e2e/suppliers.spec.ts',
       'e2e/warehouses.spec.ts',
       'e2e/categories.spec.ts',
@@ -74,13 +74,13 @@ const LAYOUT = {
   },
   website: {
     design: { colours: 'src/shared/style/tokens.css', fonts: 'src/shared/style/tokens.css' },
-    pages: { features: 'src/features/website', routes: 'src/routes/$locale', nav: 'src/config/nav.config.ts' },
+    pages: { features: 'src/features/website', routes: 'src/routes/$locale', nav: 'src/shared/config/nav.config.ts' },
     languages: 'src/shared/lib/i18n/languages.ts',
     switchers: [['src/shared/components/site-header.tsx', '<LanguageSwitcher']],
     demoPaths: [],
   },
   fullstack: {
-    design: { colours: 'src/style/tokens/presets/neutral.ts', fonts: 'src/style/tokens/foundation.ts' },
+    design: { colours: 'src/shared/style/tokens/presets/neutral.ts', fonts: 'src/shared/style/tokens/foundation.ts' },
     pages: { features: 'src/features/site', routes: 'src/routes/$locale', nav: 'src/features/site/config/nav.config.ts' },
     entities: {
       features: 'src/features/admin',
@@ -196,10 +196,10 @@ function sweep(project) {
       if (!SWEEP_NOISE.test(hit)) hits.push(hit);
     });
   }
-  const locales = path.join(project, 'src/locales');
+  const locales = path.join(project, 'src/shared/locales');
   for (const rel of walk(locales)) {
     const text = read(path.join(locales, rel)) ?? '';
-    if (text.includes('"logoMark": "D"')) hits.push(`src/locales/${rel}: "logoMark": "D"`);
+    if (text.includes('"logoMark": "D"')) hits.push(`src/shared/locales/${rel}: "logoMark": "D"`);
   }
   return hits;
 }

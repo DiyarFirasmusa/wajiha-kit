@@ -5,8 +5,8 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query';
-import { qk } from '@/constants/query-keys';
-import type { NotificationPageResponse } from '@/types/api/notifications';
+import { qk } from '@/shared/constants/query-keys';
+import type { NotificationPageResponse } from '@/shared/types/api/notifications';
 import {
   fetchNotifications,
   markNotificationRead,

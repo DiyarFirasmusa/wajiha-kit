@@ -1,6 +1,6 @@
 import type { useTranslation as useTranslationType } from 'react-i18next';
 import type { ErrorKind } from '@/api/error/utils/classify';
-import { formatDateTime } from '@/utils/format';
+import { formatDateTime } from '@/shared/utils/format';
 import type { ErrorDetail } from '../error-page';
 
 type TFn = ReturnType<typeof useTranslationType>['t'];

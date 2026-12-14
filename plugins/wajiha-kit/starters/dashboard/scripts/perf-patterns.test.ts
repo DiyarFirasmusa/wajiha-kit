@@ -4,16 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { perfFindings } from './perf-patterns.ts';
 
 const ALLOWED: Record<string, string[]> = {
-  'src/components/ui/chart-legend.tsx': ['heavy-import'],
-  'src/components/ui/chart-tooltip.tsx': ['heavy-import'],
-  'src/components/ui/chart.tsx': ['heavy-import'],
+  'src/shared/components/ui/chart-legend.tsx': ['heavy-import'],
+  'src/shared/components/ui/chart-tooltip.tsx': ['heavy-import'],
+  'src/shared/components/ui/chart.tsx': ['heavy-import'],
   'src/features/dashboard/home/components/home-activity-chart.tsx': [
     'heavy-import',
   ],
   'src/api/auth/session-sync.ts': ['leak-listener'],
-  'src/components/ui/switch.tsx': ['transition-all'],
-  'src/hooks/use-audit-log.ts': ['infinite-pages'],
-  'src/lib/i18n/i18n.ts': ['unbounded-cache'],
+  'src/shared/components/ui/switch.tsx': ['transition-all'],
+  'src/shared/hooks/use-audit-log.ts': ['infinite-pages'],
+  'src/shared/lib/i18n/i18n.ts': ['unbounded-cache'],
 };
 
 const rules = (path: string, source: string): string[] =>

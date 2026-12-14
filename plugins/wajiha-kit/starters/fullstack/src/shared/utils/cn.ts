@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
-import { RADII, SHADOWS, SPACING, TYPE_RAMP } from '@/style/tokens/foundation';
+import { RADII, SHADOWS, SPACING, TYPE_RAMP } from '@/shared/style/tokens/foundation';
 
 const RAMP = Object.keys(TYPE_RAMP);
 

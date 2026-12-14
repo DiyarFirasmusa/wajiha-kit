@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ItemCategoryResponse } from '@/types/api/catalog';
+import type { ItemCategoryResponse } from '@/shared/types/api/catalog';
 import { getChildCount, isCategoryInUse } from './category-tree';
 
 function category(

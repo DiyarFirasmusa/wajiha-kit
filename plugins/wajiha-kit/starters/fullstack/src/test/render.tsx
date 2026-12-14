@@ -3,8 +3,8 @@ import { render, type RenderOptions, type RenderResult } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import type { ReactElement, ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { createSiteI18n } from '@/features/site/i18n/resources';
+import { TooltipProvider } from '@/shared/components/ui/tooltip';
 import { directionOf, toLocale, type Locale } from '@/shared/lib/i18n/languages';
 import { testI18n } from './i18n';
 

@@ -3,8 +3,9 @@ paths:
   - 'src/**/hooks/**'
   - 'src/**/api/**'
   - 'src/**/store/**'
-  - 'src/lib/**'
+  - 'src/shared/lib/**'
   - 'src/layout/**'
+  - 'src/lib/**'
 ---
 
 # Long sessions

@@ -1,4 +1,4 @@
-import type { NotificationPageResponse } from '../src/types/api/notifications';
+import type { NotificationPageResponse } from '../src/shared/types/api/notifications';
 import { expect, loginAs, test } from './fixtures/app';
 
 const NOTIFICATIONS: NotificationPageResponse = {

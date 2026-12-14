@@ -1,5 +1,5 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/react-start';
-import { CANONICAL_SITE } from '@/config/canonical-site';
+import { CANONICAL_SITE } from '@/shared/config/canonical-site';
 import { publicEnv } from '@/shared/env/public-env';
 import { canonicalRedirectIfExists } from '@/shared/server/canonical-redirect';
 import { getServerEnv } from '@/shared/server/env.server';

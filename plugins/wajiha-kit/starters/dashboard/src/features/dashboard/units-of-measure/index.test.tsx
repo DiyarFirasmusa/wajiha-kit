@@ -1,9 +1,9 @@
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
-import { PERMS, type Permission } from '@/constants/permissions';
-import { unitHandlers } from '@/mocks/handlers/units';
-import { resetMockDb } from '@/mocks/seed/base';
+import { endpoints } from '@/shared/constants/api';
+import { PERMS, type Permission } from '@/shared/constants/permissions';
+import { unitHandlers } from '@/shared/mocks/handlers/units';
+import { resetMockDb } from '@/shared/mocks/seed/base';
 import { signIn } from '@/test/fixtures/auth';
 import { tt } from '@/test/i18n';
 import { api } from '@/test/msw/handlers';

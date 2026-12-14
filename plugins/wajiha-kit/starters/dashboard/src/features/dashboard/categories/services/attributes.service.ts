@@ -1,11 +1,11 @@
 import { privateApi } from '@/api/client/private/private';
-import { endpoints } from '@/constants/api';
+import { endpoints } from '@/shared/constants/api';
 import type {
   AttributeOptionRequest,
   AttributeOptionResponse,
   OptionOrderRequest,
-} from '@/types/api/catalog';
-import { toBackendSort } from '@/utils/table-state';
+} from '@/shared/types/api/catalog';
+import { toBackendSort } from '@/shared/utils/table-state';
 import type {
   AttributeListParams,
   AttributeListResponse,

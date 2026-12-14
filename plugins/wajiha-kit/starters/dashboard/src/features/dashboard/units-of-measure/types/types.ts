@@ -1,8 +1,8 @@
 import type {
   UnitOfMeasureRequest,
   UnitOfMeasureResponse,
-} from '@/types/api/catalog';
-import type { PageResponse } from '@/types/api/page';
+} from '@/shared/types/api/catalog';
+import type { PageResponse } from '@/shared/types/api/page';
 
 export type UnitOfMeasureRow = UnitOfMeasureResponse;
 

@@ -1,4 +1,4 @@
-import { PERMS } from '@/constants/permissions';
+import { PERMS } from '@/shared/constants/permissions';
 import {
   Building2,
   Cube,
@@ -7,8 +7,8 @@ import {
   Layers,
   Tag,
   Warehouse,
-} from '@/lib/icons';
-import type { StaticRoutePath } from '@/types/routes';
+} from '@/shared/lib/icons';
+import type { StaticRoutePath } from '@/shared/types/routes';
 import type { NavGroup, NavItem } from '../types/types';
 
 // Nav is registered here, never hardcoded in JSX. The sidebar renders

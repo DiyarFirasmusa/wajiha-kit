@@ -1,15 +1,17 @@
 ---
 paths:
-  - 'src/components/table/**'
+  - 'src/shared/components/table/**'
   - 'src/features/**/components/*-columns.tsx'
   - 'src/features/**/hooks/use-list-page.ts'
   - 'src/features/**/hooks/*-actions.ts'
+  - 'src/shared/utils/table-state.ts'
+  - 'src/components/table/**'
   - 'src/utils/table-state.ts'
 ---
 
 # Data tables (TanStack Table, server-driven)
 
-Every list is the shared `<DataTable>` (`src/components/table/data-table.tsx`) on
+Every list is the shared `<DataTable>` (`src/shared/components/table/data-table.tsx`) on
 TanStack Table v9. A feature never calls `useTable`; it passes columns, rows, the
 total and the URL state, and gets a table back.
 
@@ -17,7 +19,7 @@ total and the URL state, and gets a table back.
   `rowCount` is the response's `totalElements`. Filters are not table state: they
   live in the URL (`routing-url-state.md`) and go into the query params.
 - **Pagination and sorting come from the URL.** `useListSearch` derives them with
-  `toPaginationState` / `toSortingState` (`utils/table-state.ts`, the only place
+  `toPaginationState` / `toSortingState` (`src/shared/utils/table-state.ts`, the only place
   that converts the 1-based URL page to the 0-based `pageIndex`). `DataTable`
   resolves TanStack's updaters with `functionalUpdate` and hands the result up; no
   `useState` for page, sort or filters. A page past the end is clamped by
@@ -29,7 +31,7 @@ total and the URL state, and gets a table back.
   page hook. A sortable column's `id` is the backend sort key; everything else has
   `enableSorting: false`. Empty cells render `'—'`; codes and phones are `dir="ltr"`.
   Layout extras (`align`, `hideBelow`, `primary`) go in `meta`, typed in
-  `src/types/table.ts`. Mark the name column `primary: true`: on a phone it takes the
+  `src/shared/types/table.ts`. Mark the name column `primary: true`: on a phone it takes the
   leftover width and ellipsizes (give a title), so it is not cut mid-word under the
   sticky actions column; its cell content must be able to truncate.
 - **States**: `toTableStatus(query)` gives `loading` (skeleton rows), `refetching`

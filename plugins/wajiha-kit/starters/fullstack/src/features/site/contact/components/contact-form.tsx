@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { buttonPrimary, buttonSecondary } from '@/components/common/button-styles';
+import { buttonPrimary, buttonSecondary } from '@/shared/components/common/button-styles';
 import { cx } from '@/shared/utils/cx';
 import { useHydrated } from '@/shared/utils/use-hydrated';
 import { useContactForm } from '../hooks/use-contact-form';

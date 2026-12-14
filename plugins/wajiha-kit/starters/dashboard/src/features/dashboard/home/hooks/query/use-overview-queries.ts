@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { qk } from '@/constants/query-keys';
+import { qk } from '@/shared/constants/query-keys';
 import {
   fetchActivity,
   fetchOverviewSummary,

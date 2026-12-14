@@ -1,5 +1,8 @@
-import type { PageResponse } from '@/types/api/page';
-import type { SupplierRequest, SupplierResponse } from '@/types/api/suppliers';
+import type { PageResponse } from '@/shared/types/api/page';
+import type {
+  SupplierRequest,
+  SupplierResponse,
+} from '@/shared/types/api/suppliers';
 
 export type SupplierRow = SupplierResponse;
 

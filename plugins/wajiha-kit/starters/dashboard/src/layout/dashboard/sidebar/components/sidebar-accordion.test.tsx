@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BarChart } from '@/lib/icons';
+import { BarChart } from '@/shared/lib/icons';
 import { setTestLanguage, tt } from '@/test/i18n';
 import { renderWithRouter, screen } from '@/test/render';
 import type { NavGroup, NavItem } from '../types/types';

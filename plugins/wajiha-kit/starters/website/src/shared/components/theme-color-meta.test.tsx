@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { SITE } from '@/config/site.config';
+import { SITE } from '@/shared/config/site.config';
 import { ThemeColorMeta } from './theme-color-meta';
 
 describe('ThemeColorMeta', () => {

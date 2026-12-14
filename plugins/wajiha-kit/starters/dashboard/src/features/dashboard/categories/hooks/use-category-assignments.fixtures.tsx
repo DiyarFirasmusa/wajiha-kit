@@ -3,14 +3,14 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import type { ReactNode } from 'react';
-import { endpoints } from '@/constants/api';
-import { api } from '@/test/msw/handlers';
-import { server } from '@/test/msw/server';
-import { createTestQueryClient } from '@/test/render';
+import { endpoints } from '@/shared/constants/api';
 import type {
   CategoryAttributeResponse,
   ItemCategoryResponse,
-} from '@/types/api/catalog';
+} from '@/shared/types/api/catalog';
+import { api } from '@/test/msw/handlers';
+import { server } from '@/test/msw/server';
+import { createTestQueryClient } from '@/test/render';
 import { useCategoryAssignments } from './use-category-assignments';
 
 export const CATEGORIES: ItemCategoryResponse[] = [

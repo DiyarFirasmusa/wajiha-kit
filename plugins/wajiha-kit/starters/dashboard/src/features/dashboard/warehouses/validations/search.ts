@@ -4,7 +4,7 @@ import {
   pageSchema,
   pageSizeSchema,
   withFallback,
-} from '@/lib/list-search';
+} from '@/shared/lib/list-search';
 import { WAREHOUSE_STATUSES, WAREHOUSE_TYPES } from '../types/types';
 
 /**

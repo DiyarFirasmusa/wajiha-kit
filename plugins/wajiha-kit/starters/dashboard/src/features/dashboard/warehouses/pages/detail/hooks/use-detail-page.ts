@@ -3,9 +3,9 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getErrorStatus } from '@/api/error/api-error';
-import { useCan } from '@/components/auth/can';
-import { PERMS } from '@/constants/permissions';
-import { directionOf } from '@/lib/i18n/languages';
+import { useCan } from '@/shared/components/auth/can';
+import { PERMS } from '@/shared/constants/permissions';
+import { directionOf } from '@/shared/lib/i18n/languages';
 import type { WarehouseDialogState } from '../../../hooks/form/use-warehouse-form-dialog';
 import { useWarehouseDetail } from '../../../hooks/query/use-warehouse-detail';
 import {

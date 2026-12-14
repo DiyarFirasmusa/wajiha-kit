@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
 import { useLoginPage } from '@/features/auth/login/hooks/use-login-page';
+import { endpoints } from '@/shared/constants/api';
 import { authApi } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import { act, renderWithRouter, waitFor } from '@/test/render';

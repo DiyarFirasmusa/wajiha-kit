@@ -1,4 +1,4 @@
-import { SITE } from '@/config/site.config';
+import { SITE } from '@/shared/config/site.config';
 
 export type ThemeChoice = 'light' | 'dark';
 

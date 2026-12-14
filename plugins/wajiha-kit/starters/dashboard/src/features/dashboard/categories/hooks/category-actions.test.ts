@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { CanCheck } from '@/components/auth/can';
-import { PERMS, type Permission } from '@/constants/permissions';
-import type { CategoryAttributeResponse } from '@/types/api/catalog';
+import type { CanCheck } from '@/shared/components/auth/can';
+import { PERMS, type Permission } from '@/shared/constants/permissions';
+import type { CategoryAttributeResponse } from '@/shared/types/api/catalog';
 import { canWriteAssignment, getCategoryAccess } from './category-actions';
 
 function assignment(

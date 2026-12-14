@@ -1,11 +1,11 @@
 import { HttpResponse, delay, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
-import { PERMS, type Permission } from '@/constants/permissions';
-import { attributeHandlers } from '@/mocks/handlers/attributes';
-import { categoryHandlers } from '@/mocks/handlers/categories';
-import { resetMockDb } from '@/mocks/seed/base';
-import { categories } from '@/mocks/seed/categories';
+import { endpoints } from '@/shared/constants/api';
+import { PERMS, type Permission } from '@/shared/constants/permissions';
+import { attributeHandlers } from '@/shared/mocks/handlers/attributes';
+import { categoryHandlers } from '@/shared/mocks/handlers/categories';
+import { resetMockDb } from '@/shared/mocks/seed/base';
+import { categories } from '@/shared/mocks/seed/categories';
 import { signIn } from '@/test/fixtures/auth';
 import { tt } from '@/test/i18n';
 import { api } from '@/test/msw/handlers';

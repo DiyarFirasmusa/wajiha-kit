@@ -46,7 +46,7 @@ npm run build:proof      # نفس build مع source maps مخفية، تُنقل
 npm run check:maps       # يفشل إن وُجد أي ملف .map في .output (الـDockerfile يشغّله بعد بنائه)
 npm run check:bundle     # بعد build:proof: حجم كل صفحات الموقع تحت الميزانية وبدون أي ملف إدارة (انظر "الموقع لا يحمّل كود الإدارة")
 npm start                # يشغّل نسخة الإنتاج على المنفذ 3000
-npm run tokens           # يولّد ملفات الألوان من src/style/tokens (بعد أي تغيير في الألوان أو المسافات)
+npm run tokens           # يولّد ملفات الألوان من src/shared/style/tokens (بعد أي تغيير في الألوان أو المسافات)
 npm run fmt              # ينسّق الملفات (بعد توليد أو نسخ ملفات)
 npm run check            # الأنواع، اللنت، حدود الاستيراد، التنسيق، الترجمة، المتغيرات، CSS، الأدوات، اختبارات الوحدة
 npm run e2e:install      # مرة واحدة: متصفح Chromium للاختبارات
@@ -108,15 +108,16 @@ fullstack/
 │   │       ├── mocks/                → الـAPI الوهمي (MSW): http.ts (الجلسة والصلاحيات)، crud.ts (قائمة/إضافة/تعديل/حذف جاهزة)، suppliers.ts، db.ts، seed.ts، handlers.ts
 │   │       ├── i18n/                 → تحميل نصوص الإدارة عند فتحها فقط (يجد مجلدات locales وحده)
 │   │       └── types/api.ts          → شكل البيانات بين الواجهة والباكند
-│   ├── components/                   → مكونات الواجهة. للدقة: `common/` وحده يستعمله الموقع اليوم؛ `ui/` و`table/` و`dialog/` و`fields/` عُدّة لوحة الإدارة (الموقع لا يستوردها، و`npm run check:bundle` يفشل إن وصلت لصفحة عامة). الألوان والمسافات والخطوط هي المشترك الحقيقي
-│   │   ├── ui/                       → زر، حوار، قائمة منسدلة، حقل، جدول، Sheet، Toaster، أيقونات...
-│   │   ├── table/                    → DataTable، الترقيم، شريط البحث والفلاتر
-│   │   ├── dialog/  fields/          → حوار فورم، حوار تأكيد، حقول react-hook-form
-│   │   ├── common/                   → زر اللغة، زر الثيم، Container، Picture، صفحة 404 والخطأ، مُعلن تغيّر الصفحة
-│   │   └── locales/                  → نصوص هذه المكونات (مجموعة ui)
-│   ├── shared/                       → كود مشترك بلا واجهة: المتغيرات، اللغات، SEO، هيدرز الأمان، stores، دوال، إعداد zod (lib/zod.ts)
-│   ├── style/                        → نظام التصميم (تحت)
-│   ├── config/site.config.ts         → اسم الشركة، البريد، الهاتف
+│   ├── shared/                       → كل الكود المشترك بين الجزأين: الواجهة، التصميم، الإعدادات، ثم الدوال والخدمات
+│   │   ├── components/                   → مكونات الواجهة. للدقة: `common/` وحده يستعمله الموقع اليوم؛ `ui/` و`table/` و`dialog/` و`fields/` عُدّة لوحة الإدارة (الموقع لا يستوردها، و`npm run check:bundle` يفشل إن وصلت لصفحة عامة). الألوان والمسافات والخطوط هي المشترك الحقيقي
+│   │   │   ├── ui/                       → زر، حوار، قائمة منسدلة، حقل، جدول، Sheet، Toaster، أيقونات...
+│   │   │   ├── table/                    → DataTable، الترقيم، شريط البحث والفلاتر
+│   │   │   ├── dialog/  fields/          → حوار فورم، حوار تأكيد، حقول react-hook-form
+│   │   │   ├── common/                   → زر اللغة، زر الثيم، Container، Picture، صفحة 404 والخطأ، مُعلن تغيّر الصفحة
+│   │   │   └── locales/                  → نصوص هذه المكونات (مجموعة ui)
+│   │   ├── style/                        → نظام التصميم (تحت)
+│   │   ├── config/site.config.ts         → اسم الشركة، البريد، الهاتف
+│   │   └── env/ lib/ hooks/ store/ server/ utils/ locales/ → بلا واجهة: المتغيرات، اللغات، SEO، هيدرز الأمان، stores، دوال، إعداد zod (lib/zod.ts)
 │   ├── router.tsx  start.ts          → إعداد الراوتر، وما يمر عليه كل طلب (CSRF، الهيدرز، noindex للإدارة)
 │   └── test/                         → إعداد الاختبارات، MSW للاختبارات، render مع المزوّدات، render مع راوتر (render-router.tsx)
 ├── e2e/                              → raw/ (رد السيرفر الخام) و ui/ (المتصفح، ومنها admin.spec.ts و admin-flows.spec.ts)
@@ -129,10 +130,10 @@ fullstack/
 ### الحدود بين الأجزاء (قاعدة لنت تفرضها، ويثبت سكربت أنها تعمل)
 
 - `features/site` لا يستورد من `features/admin`، والعكس.
-- `components` و `shared` و `style` و `config` لا تستورد من أي `features` أو `routes`.
-- إذا احتاج الجزءان نفس الشيء، انقله إلى `components` (إذا كان واجهة) أو `shared` (إذا لم يكن).
+- كل ما تحت `shared/` لا يستورد من أي `features` أو `routes`.
+- إذا احتاج الجزءان نفس الشيء، انقله إلى `shared/components` (إذا كان واجهة) أو إلى مجلد آخر تحت `shared/` (إذا لم يكن).
 - `axios` يُستورد فقط داخل `features/admin/api`، وطبقة الـAPI لا تستورد واجهة ولا راوتر. وعميل الـAPI (`api/client`) والعناوين (`api/endpoints`) لا يستوردهما إلا `api/` وملفات `<x>.service.ts`: الصفحات والـhooks والمكونات تمر على الخدمة (مثل `auth/logout.service.ts` و`settings/settings.service.ts`).
-- لا يستورد `mocks/` ولا `src/test/` إلا الاختبارات (و`mocks/start-mocks.ts` عبر `import()` في الراوت). الموقع لا يستورد TanStack Query ولا MSW. `components/` لا يستورد `shared/server`. والـfeatures لا تستورد ملفات `routes/`.
+- لا يستورد `mocks/` ولا `src/test/` إلا الاختبارات (و`mocks/start-mocks.ts` عبر `import()` في الراوت). الموقع لا يستورد TanStack Query ولا MSW. `shared/components/` لا يستورد `shared/server`. والـfeatures لا تستورد ملفات `routes/`.
 - ملفات `routes/` و`router.tsx` و`start.ts` لا تستورد الإدارة استيراداً ثابتاً (ملفات الإدارة نفسها `routes/$locale_/admin*` مستثناة لأن خصائصها المقسومة تبقيها خارج الملف الرئيسي، و`check:bundle` يثبت ذلك).
 - القاعدة تمنع الكتابتين: `@/features/admin/...` والمسار النسبي `../../../admin/...` بأي عمق.
 
@@ -173,10 +174,10 @@ fullstack/
 
 ## نظام تصميم واحد للجزأين
 
-المصدر الوحيد للألوان والمسافات والخطوط ملفات TypeScript في `src/style/tokens/`:
+المصدر الوحيد للألوان والمسافات والخطوط ملفات TypeScript في `src/shared/style/tokens/`:
 
 ```text
-src/style/
+src/shared/style/
 ├── tokens/
 │   ├── presets/neutral.ts   → ألوان الثيم الافتراضي (فاتح وداكن). ocean.ts ثيم ثانٍ لإثبات التبديل
 │   ├── status.ts            → ألوان النجاح والتحذير والخطأ والوسوم (نفسها لكل الثيمات)
@@ -266,8 +267,8 @@ src/style/
 
 ## استبدال الشركة التجريبية بشركتك
 
-- `src/config/site.config.ts`: الاسم، البريد، الهاتف، لون الثيم.
+- `src/shared/config/site.config.ts`: الاسم، البريد، الهاتف، لون الثيم.
 - ملفات `locales/*.json`: كل النصوص.
 - `src/features/site/news/data/articles.ts`: المقالات.
 - `public/favicon.svg` و `public/images/` و `public/share/og-default.png` و `public/site.webmanifest`.
-- `src/style/tokens/presets/`: الألوان (ثم `npm run tokens`).
+- `src/shared/style/tokens/presets/`: الألوان (ثم `npm run tokens`).

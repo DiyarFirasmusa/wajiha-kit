@@ -486,6 +486,22 @@
         "website",
         "fullstack"
       ]
+    },
+    {
+      "path": "src/shared/lib/i18n/format.test.ts",
+      "starters": [
+        "dashboard",
+        "website",
+        "fullstack"
+      ]
+    },
+    {
+      "path": "src/shared/lib/i18n/format.ts",
+      "starters": [
+        "dashboard",
+        "website",
+        "fullstack"
+      ]
     }
   ],
   "different": {
@@ -540,6 +556,8 @@
     "scripts/validate-i18n.ts": "each starter keeps its locale files elsewhere",
     "scripts/web-vitals.test.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "scripts/web-vitals.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
+    "src/shared/lib/i18n/format.test.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
+    "src/shared/lib/i18n/format.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "stryker.config.json": "each starter mutates its own pure modules",
     "tsconfig.json": "the dashboard is a client-only SPA with its own layout",
     "vite.config.ts": "each stack has its own build",

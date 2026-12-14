@@ -1,8 +1,9 @@
 ---
 paths:
   - 'src/features/admin/**'
-  - 'src/components/table/**'
+  - 'src/shared/components/table/**'
   - 'src/shared/store/**'
+  - 'src/components/table/**'
 ---
 
 # Long sessions

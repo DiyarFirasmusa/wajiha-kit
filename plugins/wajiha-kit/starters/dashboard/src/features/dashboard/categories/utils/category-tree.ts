@@ -1,4 +1,4 @@
-import type { ItemCategoryResponse } from '@/types/api/catalog';
+import type { ItemCategoryResponse } from '@/shared/types/api/catalog';
 import type { CategoryTreeNode } from '../types/types';
 
 const EMPTY_VALUE = '—';

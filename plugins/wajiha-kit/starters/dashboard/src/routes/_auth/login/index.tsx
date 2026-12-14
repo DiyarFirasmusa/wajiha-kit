@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import LoginContainer from '@/features/auth/login';
-import { requireGuest } from '@/guards/route-guards';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
-import { withFallback } from '@/lib/list-search';
+import { requireGuest } from '@/shared/guards/route-guards';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
+import { withFallback } from '@/shared/lib/list-search';
 
 /* `redirect` is where the user was when the session ended. It is only read
    here; useLoginPage passes it through safeRedirect before navigating. The

@@ -1,5 +1,5 @@
 // The route sweep: every page of PAGES and OPEN_PAGES (scripts/route-coverage.test.ts keeps them equal to
-// src/routes), in each project's language and theme. The guard runs by itself. The demo backend of src/mocks
+// src/routes), in each project's language and theme. The guard runs by itself. The demo backend of src/shared/mocks
 // answers the API.
 import { expect, loginAs, OPEN_PAGES, PAGES, test } from './fixtures/app';
 import { flattenKeys, measureLayout } from './harness/measure';

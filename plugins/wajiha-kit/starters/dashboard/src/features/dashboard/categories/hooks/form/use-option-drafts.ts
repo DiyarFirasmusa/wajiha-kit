@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@/lib/vendor/zod-resolver';
-import type { AttributeDefinitionResponse } from '@/types/api/catalog';
+import { zodResolver } from '@/shared/lib/vendor/zod-resolver';
+import type { AttributeDefinitionResponse } from '@/shared/types/api/catalog';
 import {
   adoptCreatedOptions,
   diffOptions,

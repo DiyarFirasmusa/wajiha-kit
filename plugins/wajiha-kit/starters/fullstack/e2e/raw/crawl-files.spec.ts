@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { SITE } from '../../src/config/site.config';
+import { SITE } from '../../src/shared/config/site.config';
 import { DEFAULT_LOCALE } from '../../src/shared/lib/i18n/languages';
 import { alternates, canonical, metaContent, pngSize } from '../fixtures/html';
 

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Home } from '@/lib/icons';
+import { Home } from '@/shared/lib/icons';
 import { ErrorPage } from './error-page';
 
 interface RecordNotFoundProps {

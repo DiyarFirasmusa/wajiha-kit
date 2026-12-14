@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import i18n from '@/lib/i18n/i18n';
+import i18n from '@/shared/lib/i18n/i18n';
 import { tt } from '@/test/i18n';
 import { renderWithProviders, screen, waitFor, within } from '@/test/render';
 import { AuthLanguageSwitcher } from './auth-language-switcher';

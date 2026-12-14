@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AttributeOptionResponse } from '@/types/api/catalog';
+import type { AttributeOptionResponse } from '@/shared/types/api/catalog';
 import {
   adoptCreatedOptions,
   diffOptions,

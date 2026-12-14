@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { directionOf } from '@/lib/i18n/languages';
+import { directionOf } from '@/shared/lib/i18n/languages';
 import { AuthBrandPanel } from './components/auth-brand-panel';
 import { AuthLanguageSwitcher } from './components/auth-language-switcher';
 import { AuthThemeToggle } from './components/auth-theme-toggle';

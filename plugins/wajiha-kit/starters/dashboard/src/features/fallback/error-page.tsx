@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ErrorKind } from '@/api/error/utils/classify';
-import { PageHeader } from '@/components/shared/page-header';
-import { Button } from '@/components/ui/button';
-import { directionOf } from '@/lib/i18n/languages';
-import { Home, LogIn, RefreshCw, type IconComponent } from '@/lib/icons';
+import { PageHeader } from '@/shared/components/shared/page-header';
+import { Button } from '@/shared/components/ui/button';
+import { directionOf } from '@/shared/lib/i18n/languages';
+import { Home, LogIn, RefreshCw, type IconComponent } from '@/shared/lib/icons';
 import { ErrorDetailsSection } from './error-details-section';
 
 interface KindConfig {

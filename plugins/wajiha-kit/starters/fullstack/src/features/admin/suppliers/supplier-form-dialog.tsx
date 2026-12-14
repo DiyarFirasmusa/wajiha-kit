@@ -1,9 +1,9 @@
 import type { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { FormDialog } from '@/components/dialog/form-dialog';
-import { SwitchField } from '@/components/fields/switch-field';
-import { TextField } from '@/components/fields/text-field';
-import { TextareaField } from '@/components/fields/textarea-field';
+import { FormDialog } from '@/shared/components/dialog/form-dialog';
+import { SwitchField } from '@/shared/components/fields/switch-field';
+import { TextField } from '@/shared/components/fields/text-field';
+import { TextareaField } from '@/shared/components/fields/textarea-field';
 import type { SupplierValues } from './validations';
 
 export type SupplierFormDialogProps = {

@@ -6,7 +6,8 @@
 // leaked chunk called "validations-*" passed the old check); the list of source files cannot.
 
 /** Code that belongs to the admin: its feature folder and the UI folders only the admin uses. */
-const ADMIN_SOURCE = /(?:^|\/)src\/(?:features\/admin|components\/(?:table|dialog|fields|ui))\//;
+const ADMIN_SOURCE =
+  /(?:^|\/)src\/(?:features\/admin|shared\/components\/(?:table|dialog|fields|ui))\//;
 
 /** Packages the admin (and its mock) owns. The public site never bundles them. */
 const ADMIN_PACKAGE = /node_modules\/(?:axios|@tanstack\/(?:react-)?query[^/]*|@mswjs|msw)\//;

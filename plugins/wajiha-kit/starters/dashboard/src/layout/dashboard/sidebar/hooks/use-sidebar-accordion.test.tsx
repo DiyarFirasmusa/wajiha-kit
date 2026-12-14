@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { BarChart } from '@/lib/icons';
+import { BarChart } from '@/shared/lib/icons';
 import type { NavGroup } from '../types/types';
 import {
   findActiveGroupId,

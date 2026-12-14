@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { ReadOnlyField } from '@/components/fields/read-only-field';
-import { ReadOnlySwitchRow } from '@/components/fields/read-only-switch-row';
-import { Warehouse } from '@/lib/icons';
-import type { WarehouseResponse } from '@/types/api/warehouses';
+import { ReadOnlyField } from '@/shared/components/fields/read-only-field';
+import { ReadOnlySwitchRow } from '@/shared/components/fields/read-only-switch-row';
+import { Warehouse } from '@/shared/lib/icons';
+import type { WarehouseResponse } from '@/shared/types/api/warehouses';
 import { WarehouseManager } from '../../../components/warehouse-manager';
 
 interface OverviewTabProps {

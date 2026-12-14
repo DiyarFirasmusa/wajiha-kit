@@ -5,11 +5,11 @@ import {
   adoptRefreshedTokens,
   refreshAccessToken,
 } from '@/api/auth/refresh-token';
-import { endpoints } from '@/constants/api';
 import { env } from '@/env';
-import { decodeJwt } from '@/lib/jwt';
-import { useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
+import { endpoints } from '@/shared/constants/api';
+import { decodeJwt } from '@/shared/lib/jwt';
+import { useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
 import { deferred } from '@/test/deferred';
 import { makeJwt } from '@/test/fixtures/auth';
 import { authApi } from '@/test/msw/handlers';

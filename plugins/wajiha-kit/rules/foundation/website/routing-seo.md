@@ -3,7 +3,7 @@ paths:
   - 'src/routes/**'
   - 'src/router.tsx'
   - 'src/start.ts'
-  - 'src/config/**'
+  - 'src/shared/config/**'
   - 'src/features/website/**/*-head.ts'
   - 'src/routing.test.ts'
   - 'src/routing-head.test.ts'
@@ -12,6 +12,7 @@ paths:
   - 'scripts/generate-routes.*'
   - 'src/shared/lib/seo/**'
   - 'src/shared/components/locale-layout.tsx'
+  - 'src/config/**'
 ---
 
 # Routing, rendering, SEO
@@ -36,7 +37,7 @@ paths:
   match `status`. `__root.tsx` reads it (`failureOf` in `src/shared/lib/seo/failed-page.ts`; never a private router
   field), marks the page `noindex` and gives it a title; `X-Robots-Tag` repeats that. `src/routing.test.ts` loads the
   real route tree and proves it. Do not add a route under `src/routes` that would swallow these URLs.
-- `NAV` (`src/config/nav.config.ts`) is the one list behind the header, the footer and `sitemap.xml`: `to` is checked
+- `NAV` (`src/shared/config/nav.config.ts`) is the one list behind the header, the footer and `sitemap.xml`: `to` is checked
   against the generated route types, so a typo fails `npm run typecheck`. A page that needs a parameter (the article)
   is not in `NAV`; its sitemap entries come from the content layer (`src/content/sitemap-entries.ts`). A `NAV` entry
   also holds the page's `metaTitleKey` and `metaDescriptionKey`, typed against the locale files. A page route with no
@@ -48,7 +49,7 @@ paths:
   path (a blocked crawler never reads the `noindex`).
 - The canonical spelling has no trailing slash and no repeated slash, a lowercase language prefix and lowercase static
   page segments (`PAGE_SEGMENTS`, from `NAV`), uppercase hex in percent-escapes, and a slug in its stored spelling.
-  `canonicalRedirectIfExists` (`src/shared/server/canonical-redirect.ts`, fed by `src/config/canonical-site.ts`, called
+  `canonicalRedirectIfExists` (`src/shared/server/canonical-redirect.ts`, fed by `src/shared/config/canonical-site.ts`, called
   from `src/start.ts`) answers 301 (GET and HEAD only, one hop) **only when the canonical page exists**; a URL that
   names nothing gets no redirect and the router's direct 404, so a redirect never ends in a 404 (the structural rules
   alone are `canonicalPath` in `security-headers.ts`). The router's own trailing-slash redirect is off

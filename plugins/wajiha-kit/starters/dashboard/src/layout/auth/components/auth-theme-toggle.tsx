@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@/context/theme-provider';
-import { Moon, Sun, type IconComponent } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+import { useTheme } from '@/shared/context/theme-provider';
+import { Moon, Sun, type IconComponent } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 
 type ThemeOptionValue = 'light' | 'dark';
 

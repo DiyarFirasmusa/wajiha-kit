@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { qk } from '@/constants/query-keys';
+import { qk } from '@/shared/constants/query-keys';
 import { fetchCategoryAttributes } from '../../services/categories.service';
 
 export function categoryAttributesQueryOptions(categoryId: string) {

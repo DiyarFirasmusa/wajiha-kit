@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
+import type { AttributeDefinitionResponse } from '@/shared/types/api/catalog';
 import { setTestLanguage, tt } from '@/test/i18n';
 import { renderWithProviders, screen, within } from '@/test/render';
-import type { AttributeDefinitionResponse } from '@/types/api/catalog';
 import { AttributeOptionsDialog } from './attribute-options-dialog';
 
 function makeAttribute(

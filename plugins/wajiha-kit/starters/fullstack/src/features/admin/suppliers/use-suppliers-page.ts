@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { ResolvedTableFilter, ServerPagination } from '@/components/table/types';
+import type { ResolvedTableFilter, ServerPagination } from '@/shared/components/table/types';
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 import { useDeleteTarget } from '@/shared/hooks/use-delete-target';
 import { zodResolver } from '@/shared/lib/vendor/zod-resolver';

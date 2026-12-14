@@ -12,7 +12,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import {
   DEFAULT_PRESET_ID,
   PRESETS,
-} from '../src/style/tokens/presets/index.ts';
+} from '../src/shared/style/tokens/presets/index.ts';
 
 /** Browser chrome colour taken from the default preset, so it matches the app. */
 function brandColours(): { theme: string; background: string } {

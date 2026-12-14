@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+import { ChevronDown } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 import {
   findActiveGroupId,
   findActiveItemTo,

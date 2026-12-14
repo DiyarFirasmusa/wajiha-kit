@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { PERMS, type Permission } from '@/constants/permissions';
-import i18n, { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { PERMS, type Permission } from '@/shared/constants/permissions';
+import i18n, { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 import type { AttributeRow } from '../../../types/types';
 import { getAttributeRowActions } from './attribute-actions';
 

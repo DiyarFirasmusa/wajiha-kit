@@ -1,8 +1,8 @@
-import type { PageResponse } from '@/types/api/page';
+import type { PageResponse } from '@/shared/types/api/page';
 import type {
   WarehouseRequest,
   WarehouseResponse,
-} from '@/types/api/warehouses';
+} from '@/shared/types/api/warehouses';
 
 export type WarehouseRow = WarehouseResponse;
 

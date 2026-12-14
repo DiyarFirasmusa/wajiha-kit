@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { card } from '@/components/common/button-styles';
-import { Container } from '@/components/common/container';
-import { SITE } from '@/config/site.config';
 import { PageHeader } from '@/features/site/components/page-header';
+import { card } from '@/shared/components/common/button-styles';
+import { Container } from '@/shared/components/common/container';
+import { SITE } from '@/shared/config/site.config';
 import { ContactForm } from './components/contact-form';
 import { submitContact } from './server/submit-contact';
 

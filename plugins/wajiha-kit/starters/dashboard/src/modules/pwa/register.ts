@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { registerSW } from 'virtual:pwa-register';
-import i18n from '@/lib/i18n/i18n';
+import i18n from '@/shared/lib/i18n/i18n';
 
 /**
  * Registers the service worker (only does anything when VITE_PWA=true) and

@@ -5,6 +5,7 @@ paths:
   - 'src/features/site/i18n/**'
   - 'src/features/admin/i18n/**'
   - 'scripts/validate-i18n.ts'
+  - 'src/shared/components/common/language-switcher.tsx'
   - 'src/components/common/language-switcher.tsx'
 ---
 
@@ -14,9 +15,9 @@ paths:
   (two levels, camelCase). A group name is unique across every locale file. `npm run i18n:validate` checks all of it.
 - Where text lives: a public feature in `src/features/site/<page>/locales/`; the admin in
   `src/features/admin/<feature>/locales/`, and the general admin text (navigation labels, the no-access page) in
-  `src/features/admin/locales/`; shared UI text in `src/components/locales/` (group `ui`); text needed everywhere,
+  `src/features/admin/locales/`; shared UI text in `src/shared/components/locales/` (group `ui`); text needed everywhere,
   including before the admin loads (nav, common, `error.*`), in `src/shared/locales/`.
-- Registration: shared site text (`src/shared/locales`, `src/components/locales`) is imported in
+- Registration: shared site text (`src/shared/locales`, `src/shared/components/locales`) is imported in
   `src/features/site/i18n/resources.ts` (the entry). A page's own bundle needs no line: its route's `beforeLoad` calls
   `loadPageText('<page>', ...)` (`page-text.ts`), the server awaits it and sends it with the HTML for hydration. Admin
   bundles are found by folder (`import.meta.glob` in `admin-resources.ts`): a new `locales/` folder needs no line.

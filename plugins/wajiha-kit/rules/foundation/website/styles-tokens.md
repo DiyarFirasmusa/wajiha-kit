@@ -18,7 +18,7 @@ paths:
   production).
 - Changing a colour: edit its `light-dark(light, dark)` pair in `tokens.css` (one palette, no second copy of the dark
   values: `color-scheme: light dark` follows the system and `data-theme` forces a side). If it is `--primary` (light) or
-  `--bg` (dark), update `themeColor` in `src/config/site.config.ts` (`site.config.test.ts` fails when they drift), and
+  `--bg` (dark), update `themeColor` in `src/shared/config/site.config.ts` (`site.config.test.ts` fails when they drift), and
   keep text contrast at AA (4.5:1): `e2e/ui/a11y.spec.ts` runs axe in light and dark. `public/site.webmanifest` repeats
   both colours (`theme_color` is `SITE.themeColor.light`, `background_color` is `--bg` in light): `site.config.test.ts`
   fails when they drift.
@@ -57,7 +57,7 @@ paths:
   value), small fixed sizes (`--size-dot`, `--size-marker` mapped to `--spacing-*` or `--size-*` utilities), and
   layout facts (`--header-h`, used by the sticky header and by `scroll-padding-top`). A new text/surface pair is
   added to the contrast test.
-- Dark-first or light-first: set `SITE.defaultTheme` (`'system' | 'dark' | 'light'`) in `src/config/site.config.ts`. The
+- Dark-first or light-first: set `SITE.defaultTheme` (`'system' | 'dark' | 'light'`) in `src/shared/config/site.config.ts`. The
   init script applies it before the first paint when the visitor has saved no choice; the tokens read `data-theme` as
   usual. Without JavaScript the device setting still decides.
 - Every reset and element selector goes inside `@layer base`: unlayered CSS beats every utility, so

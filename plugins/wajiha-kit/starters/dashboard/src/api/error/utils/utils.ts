@@ -1,4 +1,4 @@
-import i18n from '@/lib/i18n/i18n';
+import i18n from '@/shared/lib/i18n/i18n';
 
 export function pickString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;

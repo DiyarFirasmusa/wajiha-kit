@@ -4,9 +4,9 @@ import {
   tokenHasPermissionClaims,
 } from '@/api/auth/refresh-token';
 import { registerSessionHooks } from '@/api/auth/session-hooks';
-import { queryClient as appQueryClient } from '@/lib/query-client';
-import { useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
+import { queryClient as appQueryClient } from '@/shared/lib/query-client';
+import { useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
 import { restorePermissionsFromMe } from './bootstrap-session';
 
 /* A page that keeps answering 403 must not turn into a refresh loop. */

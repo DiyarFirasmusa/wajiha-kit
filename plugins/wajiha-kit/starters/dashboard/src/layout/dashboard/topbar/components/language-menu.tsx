@@ -7,14 +7,14 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/components/ui/dropdown-menu';
 import {
   LANGUAGE_CODES,
   LANGUAGES,
   type SupportedLanguage,
-} from '@/lib/i18n/languages';
-import { Check, Globe } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+} from '@/shared/lib/i18n/languages';
+import { Check, Globe } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 
 interface LanguageMenuProps {
   language: SupportedLanguage;

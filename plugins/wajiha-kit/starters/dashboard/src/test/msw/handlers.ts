@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw';
-import { endpoints } from '@/constants/api';
-import type { NotificationPageResponse } from '@/types/api/notifications';
-import type { WorkspaceResponse } from '@/types/api/workspace';
+import { endpoints } from '@/shared/constants/api';
+import type { NotificationPageResponse } from '@/shared/types/api/notifications';
+import type { WorkspaceResponse } from '@/shared/types/api/workspace';
 import { makeLoginResponse, makeRefreshResponse } from '../fixtures/auth';
 
 /** Base URL injected by vitest.config.ts (`VITE_API_BASE_URL`). */

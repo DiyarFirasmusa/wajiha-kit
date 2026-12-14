@@ -1,7 +1,7 @@
 import { HttpResponse, delay, http } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
-import i18n from '@/lib/i18n/i18n';
+import { endpoints } from '@/shared/constants/api';
+import i18n from '@/shared/lib/i18n/i18n';
 import { signIn } from '@/test/fixtures/auth';
 import { setTestLanguage, tt } from '@/test/i18n';
 import { api } from '@/test/msw/handlers';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import i18n from '@/lib/i18n/i18n';
+import i18n from '@/shared/lib/i18n/i18n';
 import { getAttributeColumns } from './attribute-columns';
 
 const t = i18n.t.bind(i18n);

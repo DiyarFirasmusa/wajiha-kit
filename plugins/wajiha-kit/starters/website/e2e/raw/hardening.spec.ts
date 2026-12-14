@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { SITE } from '../../src/config/site.config';
+import { SITE } from '../../src/shared/config/site.config';
 import { tags } from '../fixtures/html';
 
 // Limits and headers outside the page middleware: the contact form before hydration, server function body

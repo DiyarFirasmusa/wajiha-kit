@@ -1,7 +1,7 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
-import { safeRedirect } from '@/guards/route-guards';
-import { zodResolver } from '@/lib/vendor/zod-resolver';
+import { safeRedirect } from '@/shared/guards/route-guards';
+import { zodResolver } from '@/shared/lib/vendor/zod-resolver';
 import {
   defaultLoginForm,
   loginSchema,

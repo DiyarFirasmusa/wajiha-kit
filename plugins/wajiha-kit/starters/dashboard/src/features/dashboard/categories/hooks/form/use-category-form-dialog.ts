@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { applyApiFieldErrors } from '@/api/error/field-errors';
-import type { SelectOption } from '@/components/fields/select-option';
-import { useSingleFlight } from '@/hooks/use-single-flight';
-import { zodResolver } from '@/lib/vendor/zod-resolver';
+import type { SelectOption } from '@/shared/components/fields/select-option';
+import { useSingleFlight } from '@/shared/hooks/use-single-flight';
+import { zodResolver } from '@/shared/lib/vendor/zod-resolver';
 import type { CategoryRow } from '../../types/types';
 import { getCategoryPath, getDescendantIds } from '../../utils/category-tree';
 import {

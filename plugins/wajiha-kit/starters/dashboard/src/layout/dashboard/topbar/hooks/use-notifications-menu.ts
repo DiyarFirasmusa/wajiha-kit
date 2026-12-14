@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import type { NotificationResponse } from '@/types/api/notifications';
+import type { NotificationResponse } from '@/shared/types/api/notifications';
 import type { NotificationsMenuState } from '../types/types';
 import {
   getNotificationTarget,

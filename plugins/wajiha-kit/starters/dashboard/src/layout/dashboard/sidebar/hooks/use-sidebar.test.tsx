@@ -1,10 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useCan } from '@/components/auth/can';
-import type { Permission } from '@/constants/permissions';
-import { PERMS } from '@/constants/permissions';
-import { BarChart } from '@/lib/icons';
-import { usePermissionStore } from '@/store/permission-store';
+import { useCan } from '@/shared/components/auth/can';
+import type { Permission } from '@/shared/constants/permissions';
+import { PERMS } from '@/shared/constants/permissions';
+import { BarChart } from '@/shared/lib/icons';
+import { usePermissionStore } from '@/shared/store/permission-store';
 import type { NavItem } from '../types/types';
 import { isItemActive, itemMatchLength } from './use-sidebar';
 

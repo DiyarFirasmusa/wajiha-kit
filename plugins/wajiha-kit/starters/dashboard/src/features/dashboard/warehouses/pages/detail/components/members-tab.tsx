@@ -1,18 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import { ConfirmDialog } from '@/components/dialog/confirm-dialog';
-import { SelectControl } from '@/components/fields/select-control';
-import { DataBadge } from '@/components/table/data-badge';
-import { DataTableRowActions } from '@/components/table/data-table-row-actions';
-import { Button } from '@/components/ui/button';
-import { Wrapper } from '@/components/wrapper/loading-wrapper';
-import { Plus, Trash2 } from '@/lib/icons';
+import { ConfirmDialog } from '@/shared/components/dialog/confirm-dialog';
+import { SelectControl } from '@/shared/components/fields/select-control';
+import { DataBadge } from '@/shared/components/table/data-badge';
+import { DataTableRowActions } from '@/shared/components/table/data-table-row-actions';
+import { Button } from '@/shared/components/ui/button';
+import { Wrapper } from '@/shared/components/wrapper/loading-wrapper';
+import { Plus, Trash2 } from '@/shared/lib/icons';
 import {
   WarehouseUserRoleValues,
   type WarehouseUserRole,
-} from '@/types/api/enums';
-import type { WarehouseUserResponse } from '@/types/api/warehouses';
-import { formatDate } from '@/utils/format';
-import { isOneOf } from '@/utils/is-one-of';
+} from '@/shared/types/api/enums';
+import type { WarehouseUserResponse } from '@/shared/types/api/warehouses';
+import { formatDate } from '@/shared/utils/format';
+import { isOneOf } from '@/shared/utils/is-one-of';
 import { useMembersTab } from '../hooks/use-members-tab';
 import {
   memberInitials,

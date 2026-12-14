@@ -2,9 +2,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DataBadge } from '@/components/table/data-badge';
-import { useOnlineStatus } from '@/hooks/use-online-status';
-import { useAppErrorStore, type AppError } from '@/store/app-error-store';
+import { DataBadge } from '@/shared/components/table/data-badge';
+import { useOnlineStatus } from '@/shared/hooks/use-online-status';
+import {
+  useAppErrorStore,
+  type AppError,
+} from '@/shared/store/app-error-store';
 import { ErrorPage } from './error-page';
 import { buildErrorDetails } from './utils/error-details';
 

@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { DataBadge } from '@/components/table/data-badge';
-import { Button } from '@/components/ui/button';
+import { DataBadge } from '@/shared/components/table/data-badge';
+import { Button } from '@/shared/components/ui/button';
 import {
   ChevronDown,
   ChevronUp,
   GripVertical,
   Pencil,
   Trash2,
-} from '@/lib/icons';
-import { cn } from '@/lib/utils';
-import { activeBadge } from '@/utils/status-tones';
+} from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
+import { activeBadge } from '@/shared/utils/status-tones';
 import { useOptionDrag } from '../../hooks/form/use-option-drag';
 import type { OptionDraft } from '../../utils/option-order';
 

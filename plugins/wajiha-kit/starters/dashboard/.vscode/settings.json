@@ -39,7 +39,7 @@
     "**/routeTree.gen.ts": true
   },
   "vitest.rootConfig": "./vitest.config.ts",
-  "i18n-ally.localesPaths": ["src/locales", "src/features/*/*/locales"],
+  "i18n-ally.localesPaths": ["src/shared/locales", "src/features/*/*/locales"],
   "i18n-ally.keystyle": "nested",
   "i18n-ally.sourceLanguage": "ar",
   "i18n-ally.displayLanguage": "en",

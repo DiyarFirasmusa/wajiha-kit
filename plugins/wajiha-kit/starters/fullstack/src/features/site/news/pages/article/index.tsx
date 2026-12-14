@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { Container } from '@/components/common/container';
-import { ArrowIcon } from '@/components/common/icons';
-import { Picture } from '@/components/common/picture';
 import { ArticleCard } from '@/features/site/components/article-card';
+import { Container } from '@/shared/components/common/container';
+import { ArrowIcon } from '@/shared/components/common/icons';
+import { Picture } from '@/shared/components/common/picture';
 import { formatDate } from '@/shared/utils/format-date';
 import { useArticlePage } from './use-article-page';
 

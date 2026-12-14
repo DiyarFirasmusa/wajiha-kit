@@ -26,7 +26,7 @@ describe('articles', () => {
 
   it('findArticle returns undefined for an unknown slug', () => {
     expect(findArticle('nope')).toBeUndefined();
-    expect(findArticle(ARTICLES[0]?.slug ?? '')).toBeDefined();
+    expect(findArticle(ARTICLES[0]?.slug ?? '')).toBe(ARTICLES[0]);
   });
 
   it('sortedArticles is newest first and does not reorder the source list', () => {

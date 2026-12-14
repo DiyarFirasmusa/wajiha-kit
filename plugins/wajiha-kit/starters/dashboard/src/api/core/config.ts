@@ -1,6 +1,6 @@
 import type { AxiosRequestConfig } from 'axios';
 import { env } from '@/env';
-import { LANG_COOKIE } from '@/lib/i18n/i18n';
+import { LANG_COOKIE } from '@/shared/lib/i18n/i18n';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
