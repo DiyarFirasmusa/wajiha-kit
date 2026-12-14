@@ -64,7 +64,7 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
   `src/shared/types/api/overview.ts`. Keep `core.ts` (rename the `// Warehouses` comment above `nextCode`), `handlers/{auth,shell}.ts`, `seed/base.ts`:
   `auth.ts` imports `seed/misc` and `seed/people`; `shell.ts` imports `seed/misc`, `seed/notifications`, `seed/people`. The comments that say "playground" in `src/shared/mocks/browser.ts` and `src/main.tsx`.
 - Registries and their tests: `src/shared/constants/{api,query-keys,permissions,audit-entities,enums}.ts` (`permissions.test.ts` is a snapshot: `npx vitest run src/shared/constants -u` after the edit),
-  `src/shared/types/api/enums.ts` (`WarehouseUserRole`, `AttributeDataType`, `AuditEntity`), `src/shared/constants/{enums,permissions,query-keys}.test.ts`, `src/shared/locales/locales.test.ts`,
+  `src/shared/types/api/enums.ts` (`WarehouseUserRole`, `AttributeDataType`, `AuditEntity`), `src/shared/constants/{enums,permissions,query-keys}.test.ts`, `src/test/locales.test.ts`,
   `src/layout/dashboard/sidebar/config/nav-config.ts` (icons from `src/shared/lib/icons.tsx`; `sidebar-header.tsx` imports the `Warehouse` icon from there: use another), `PERMISSIONS.md` (`route-guards.test.ts` fails without a row per page).
 - Home, search, notifications (the recipe is in `CLAUDE.md`, "Show the entity in search, notifications and the home page"): `src/features/dashboard/home/` (`components/home-kpi-grid.tsx`,
   `components/home-recent-changes-table.tsx`, `locales/{ar,en}.json`), `src/layout/dashboard/topbar/{types/types.ts,utils/search-options.ts,utils/notification-target.ts,hooks/use-global-search.ts,components/global-search.tsx}` and their tests.
