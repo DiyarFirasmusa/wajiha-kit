@@ -1,6 +1,9 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
-import { useAppErrorStore, type AppError } from '@/store/app-error-store';
+import {
+  useAppErrorStore,
+  type AppError,
+} from '@/shared/store/app-error-store';
 import { tt } from '@/test/i18n';
 import { renderWithRouter, screen, waitFor } from '@/test/render';
 import { AppErrorView } from './app-error-view';

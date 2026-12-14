@@ -1,11 +1,11 @@
-import type { CanCheck } from '@/components/auth/can';
-import type { RowAction } from '@/components/table/data-table-row-actions';
-import { PERMS } from '@/constants/permissions';
-import { ArrowRightLong, Ban, Pencil, Trash2 } from '@/lib/icons';
+import type { CanCheck } from '@/shared/components/auth/can';
+import type { RowAction } from '@/shared/components/table/data-table-row-actions';
+import { PERMS } from '@/shared/constants/permissions';
+import { ArrowRightLong, Ban, Pencil, Trash2 } from '@/shared/lib/icons';
 import type {
   CategoryAttributeResponse,
   ItemCategoryResponse,
-} from '@/types/api/catalog';
+} from '@/shared/types/api/catalog';
 
 export interface CategoryAccess {
   view: boolean;

@@ -1,9 +1,9 @@
-import type { SelectOption } from '@/components/fields/select-option';
-import type { BadgeTone } from '@/components/table/data-badge';
+import type { SelectOption } from '@/shared/components/fields/select-option';
+import type { BadgeTone } from '@/shared/components/table/data-badge';
 import {
   WarehouseUserRoleValues,
   type WarehouseUserRole,
-} from '@/types/api/enums';
+} from '@/shared/types/api/enums';
 
 const MEMBER_ROLE_TONE: Record<WarehouseUserRole, BadgeTone> = {
   WAREHOUSE_MANAGER: 'brand',

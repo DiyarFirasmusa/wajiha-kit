@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Wrapper } from '@/components/wrapper/loading-wrapper';
+import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Wrapper } from '@/shared/components/wrapper/loading-wrapper';
 import type { CategoriesPage } from '../hooks/use-categories-page';
 import { CategoryTree } from './category-tree';
 

@@ -3,10 +3,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base, expect, type Page, type Route } from '@playwright/test';
 import { getResponse } from 'msw';
-import { endpoints } from '../../src/constants/api';
-import { PERMS } from '../../src/constants/permissions';
-import { mockHandlers } from '../../src/mocks';
-import { resetMockDb } from '../../src/mocks/seed/base';
+import { endpoints } from '../../src/shared/constants/api';
+import { PERMS } from '../../src/shared/constants/permissions';
+import { mockHandlers } from '../../src/shared/mocks';
+import { resetMockDb } from '../../src/shared/mocks/seed/base';
 import { installGuard, type Guard } from '../harness/guard';
 
 export type Language = 'ar' | 'en';
@@ -96,7 +96,7 @@ export function makeJwt(
   return `${TOKEN_HEADER}.${payload}.sig`;
 }
 
-/** Answers a routed request with the shared MSW handlers of src/mocks. */
+/** Answers a routed request with the shared MSW handlers of src/shared/mocks. */
 async function fulfillFromMocks(route: Route): Promise<void> {
   const sent = route.request();
   const method = sent.method();
@@ -212,7 +212,7 @@ export class MockApi {
   }
 
   /**
-   * The demo backend from src/mocks (the same MSW handlers the browser demo
+   * The demo backend from src/shared/mocks (the same MSW handlers the browser demo
    * and the unit tests use) behind every API and auth request, starting from
    * the seed data. Call it first: routes registered after it (login(),
    * json(), a spec's own page.route) take precedence over it.

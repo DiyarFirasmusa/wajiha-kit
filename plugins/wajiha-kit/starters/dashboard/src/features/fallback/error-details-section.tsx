@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { ChevronDown } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+import { ChevronDown } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 import type { ErrorDetail } from './error-page';
 
 interface ErrorDetailsSectionProps {

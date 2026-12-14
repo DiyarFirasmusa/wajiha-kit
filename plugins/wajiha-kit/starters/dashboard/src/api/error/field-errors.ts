@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios';
 import type { FieldPath, FieldValues, UseFormSetError } from 'react-hook-form';
-import type { FieldErrors } from '@/types/api/page';
+import type { FieldErrors } from '@/shared/types/api/page';
 import { isRecord } from './utils/utils';
 
 function toMessages(value: unknown): string[] {

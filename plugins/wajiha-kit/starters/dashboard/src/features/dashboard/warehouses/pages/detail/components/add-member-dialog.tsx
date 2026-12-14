@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { FormDialog } from '@/components/dialog/form-dialog';
-import { PersonSelectField } from '@/components/fields/person-select-field';
-import { SelectField } from '@/components/fields/select-field';
-import { Form } from '@/components/ui/form';
+import { FormDialog } from '@/shared/components/dialog/form-dialog';
+import { PersonSelectField } from '@/shared/components/fields/person-select-field';
+import { SelectField } from '@/shared/components/fields/select-field';
+import { Form } from '@/shared/components/ui/form';
 import type { AddMemberFormState } from '../hooks/form/use-add-member-form';
 import { memberRoleOptions } from '../utils/member-role';
 

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
-import { endpoints } from '@/constants/api';
-import type { DirectoryResolveRequest } from '@/types/api/directory';
+import { endpoints } from '@/shared/constants/api';
+import type { DirectoryResolveRequest } from '@/shared/types/api/directory';
 import { api } from './handlers';
 import { server } from './server';
 

@@ -1,12 +1,12 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCan } from '@/components/auth/can';
-import { PERMS } from '@/constants/permissions';
-import { useDeleteDialog } from '@/hooks/use-delete-dialog';
-import { useListExport } from '@/hooks/use-list-export';
-import { useClampPage } from '@/hooks/use-list-search';
-import { toTableStatus } from '@/utils/table-state';
+import { useCan } from '@/shared/components/auth/can';
+import { PERMS } from '@/shared/constants/permissions';
+import { useDeleteDialog } from '@/shared/hooks/use-delete-dialog';
+import { useListExport } from '@/shared/hooks/use-list-export';
+import { useClampPage } from '@/shared/hooks/use-list-search';
+import { toTableStatus } from '@/shared/utils/table-state';
 import { getWarehouseColumns } from '../components/warehouse-columns';
 import { fetchWarehouses } from '../services/warehouses.service';
 import type { WarehouseRow } from '../types/types';

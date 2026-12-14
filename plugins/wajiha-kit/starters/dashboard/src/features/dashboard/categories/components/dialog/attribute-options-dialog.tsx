@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { DialogLayout } from '@/components/dialog/dialog-layout';
-import { Button } from '@/components/ui/button';
-import { Plus } from '@/lib/icons';
-import type { AttributeDefinitionResponse } from '@/types/api/catalog';
+import { DialogLayout } from '@/shared/components/dialog/dialog-layout';
+import { Button } from '@/shared/components/ui/button';
+import { Plus } from '@/shared/lib/icons';
+import type { AttributeDefinitionResponse } from '@/shared/types/api/catalog';
 import { useOptionDrafts } from '../../hooks/form/use-option-drafts';
 import type { OptionChanges } from '../../utils/option-order';
 import { OptionDraftList } from './option-draft-list';

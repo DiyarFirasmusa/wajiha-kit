@@ -7,7 +7,7 @@ import {
 } from 'axios';
 import { toast } from 'sonner';
 import { env } from '@/env';
-import { useAppErrorStore } from '@/store/app-error-store';
+import { useAppErrorStore } from '@/shared/store/app-error-store';
 import {
   displayBackendMessage,
   extractApiErrorMessage,

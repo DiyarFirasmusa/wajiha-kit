@@ -1,10 +1,10 @@
-import { warehouseId } from '../../src/mocks/seed/warehouses';
+import { warehouseId } from '../../src/shared/mocks/seed/warehouses';
 import type { MockApi } from '../fixtures/app';
 import type { A11yPage } from './types';
 
 /**
  * Accessibility entries for the warehouses feature. The detail pages use the
- * seeded id of the first warehouse (src/mocks/seed/warehouses.ts).
+ * seeded id of the first warehouse (src/shared/mocks/seed/warehouses.ts).
  */
 
 const FIRST_WAREHOUSE_ID = warehouseId(0);

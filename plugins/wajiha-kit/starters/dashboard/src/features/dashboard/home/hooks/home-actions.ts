@@ -1,4 +1,4 @@
-import { formatNumber } from '@/lib/i18n/format';
+import { formatNumber } from '@/shared/lib/i18n/format';
 import type { HomeWidgetState } from '../types/types';
 
 export type HomeGreetingKey =

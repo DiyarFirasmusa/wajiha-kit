@@ -1,10 +1,10 @@
 import { privateApi } from '@/api/client/private/private';
-import { endpoints } from '@/constants/api';
+import { endpoints } from '@/shared/constants/api';
 import type {
   CategoryAttributeRequest,
   CategoryAttributeResponse,
   ItemCategoryResponse,
-} from '@/types/api/catalog';
+} from '@/shared/types/api/catalog';
 import type {
   CategoryListParams,
   CategoryListResponse,

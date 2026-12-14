@@ -1,7 +1,7 @@
 import { useTable } from '@tanstack/react-table';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { dataTableFeatures } from '@/components/table/table-features';
-import i18n, { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { dataTableFeatures } from '@/shared/components/table/table-features';
+import i18n, { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 import { renderWithProviders, screen } from '@/test/render';
 import type { AssignmentRow } from '../types/types';
 import { getCategoryAssignmentColumns } from './category-assignment-columns';

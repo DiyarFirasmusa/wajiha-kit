@@ -1,7 +1,7 @@
 import { publicApi } from '@/api/client/public/public';
-import { endpoints } from '@/constants/api';
 import { env } from '@/env';
-import type { LoginPayload, LoginResponse } from '@/types/auth';
+import { endpoints } from '@/shared/constants/api';
+import type { LoginPayload, LoginResponse } from '@/shared/types/auth';
 
 export const loginService = {
   async login(payload: LoginPayload): Promise<LoginResponse> {

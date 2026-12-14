@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import i18n, { loadFeatureLocale } from '@/lib/i18n/i18n';
+import i18n, { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
+import type { ItemCategoryResponse } from '@/shared/types/api/catalog';
+import { toExportMatrix } from '@/shared/utils/export-table';
 import { tt } from '@/test/i18n';
-import type { ItemCategoryResponse } from '@/types/api/catalog';
-import { toExportMatrix } from '@/utils/export-table';
 import {
   flattenCategoryTree,
   getCategoryExportColumns,

@@ -1,5 +1,5 @@
 import { isAxiosError, isCancel } from 'axios';
-import type { AppError } from '@/store/app-error-store';
+import type { AppError } from '@/shared/store/app-error-store';
 
 export type ErrorKind = 'network' | 'server' | 'unexpected';
 

@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { FormDialog } from '@/components/dialog/form-dialog';
-import { SwitchField } from '@/components/fields/switch-field';
-import { TextField } from '@/components/fields/text-field';
-import { TextareaField } from '@/components/fields/textarea-field';
-import { Form } from '@/components/ui/form';
-import { Skeleton } from '@/components/ui/skeleton';
+import { FormDialog } from '@/shared/components/dialog/form-dialog';
+import { SwitchField } from '@/shared/components/fields/switch-field';
+import { TextField } from '@/shared/components/fields/text-field';
+import { TextareaField } from '@/shared/components/fields/textarea-field';
+import { Form } from '@/shared/components/ui/form';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import {
   useSupplierFormDialog,
   type SupplierDialogState,

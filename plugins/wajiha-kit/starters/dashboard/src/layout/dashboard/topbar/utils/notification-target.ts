@@ -1,4 +1,4 @@
-import type { NotificationResponse } from '@/types/api/notifications';
+import type { NotificationResponse } from '@/shared/types/api/notifications';
 import type { NotificationTarget } from '../types/types';
 
 /** Where a click on a notification leads, by the kind of record it is about; null = only mark it read. */

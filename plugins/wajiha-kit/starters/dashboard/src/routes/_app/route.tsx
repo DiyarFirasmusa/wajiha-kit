@@ -1,9 +1,9 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router';
 import { PageLoading } from '@/features/fallback/page-loading';
 import { RouteErrorView } from '@/features/fallback/route-error-view';
-import { requireAuth } from '@/guards/route-guards';
 import { DashboardLayout } from '@/layout/dashboard';
-import { reportError } from '@/lib/monitoring';
+import { requireAuth } from '@/shared/guards/route-guards';
+import { reportError } from '@/shared/lib/monitoring';
 
 function DashboardShell() {
   return (

@@ -1,4 +1,4 @@
-import { endpoints } from '@/constants/api';
+import { endpoints } from '@/shared/constants/api';
 import { expect, test, authUrl } from './fixtures/app';
 
 test('login shows the shared fallback for an empty server error', async ({

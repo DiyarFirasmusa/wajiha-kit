@@ -1,11 +1,11 @@
 import { privateApi } from '@/api/client/private/private';
-import { endpoints } from '@/constants/api';
+import { endpoints } from '@/shared/constants/api';
 import type {
   LocationResponse,
   WarehouseUserRequest,
   WarehouseUserResponse,
   WarehouseUserRoleRequest,
-} from '@/types/api/warehouses';
+} from '@/shared/types/api/warehouses';
 
 /** `signal` comes from TanStack Query, so a cancelled query aborts the request. */
 interface RequestOptions {

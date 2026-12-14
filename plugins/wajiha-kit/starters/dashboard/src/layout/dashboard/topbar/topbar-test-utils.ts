@@ -1,8 +1,8 @@
 import { HttpResponse, http } from 'msw';
-import { endpoints } from '@/constants/api';
+import { endpoints } from '@/shared/constants/api';
+import type { NotificationPageResponse } from '@/shared/types/api/notifications';
 import { api } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
-import type { NotificationPageResponse } from '@/types/api/notifications';
 import type { GlobalSearchResponse } from './types/types';
 
 export const SEARCH_RESPONSE: GlobalSearchResponse = {

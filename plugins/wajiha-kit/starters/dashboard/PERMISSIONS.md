@@ -6,8 +6,8 @@ hide what a user cannot do, they never replace the server's check.
 A permission is a string like `supplier:update` (`<resource>:<action>`). The user's
 access token carries the list. The role `SUPERADMIN` passes every check.
 
-All strings live in one place: `src/constants/permissions.ts` (`PERMS`).
-`src/constants/permissions.test.ts` checks their shape, and
+All strings live in one place: `src/shared/constants/permissions.ts` (`PERMS`).
+`src/shared/constants/permissions.test.ts` checks their shape, and
 `src/routes/route-guards.test.ts` fails when a page route has no guard or a page
 is missing from the table below.
 
@@ -27,7 +27,7 @@ strings. Checks in render must be reactive (a refresh can change the list):
 `useCan()` returns a `can(permission)` function that re-renders on change; pass it
 to the pure `get<X>RowActions(row, { can, ... })` helpers.
 
-In JSX use `<Can>` (`src/components/auth/can.tsx`):
+In JSX use `<Can>` (`src/shared/components/auth/can.tsx`):
 
 ```tsx
 <Can permission={PERMS.supplier.create}>
@@ -58,7 +58,7 @@ must filter the same way; the client check only hides.
 
 ## Adding a resource
 
-1. Add its group to `PERMS` in `src/constants/permissions.ts`.
+1. Add its group to `PERMS` in `src/shared/constants/permissions.ts`.
 2. Put `requirePermission(PERMS.<resource>.view)` in the route's `beforeLoad`.
 3. Put `permission: PERMS.<resource>.view` on its item in `nav-config.ts`.
 4. Gate create, edit and delete with `<Can>` / `useCan()` or `<entity>-actions.ts`.

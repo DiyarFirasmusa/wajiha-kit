@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useAuthStore } from '@/store/auth-store';
+import { useAuthStore } from '@/shared/store/auth-store';
 import { signIn } from '@/test/fixtures/auth';
 import { setTestLanguage, tt } from '@/test/i18n';
 import { renderWithRouter, screen } from '@/test/render';

@@ -1,13 +1,13 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
-import { PERMS } from '@/constants/permissions';
 import CategoriesContainer from '@/features/dashboard/categories';
 import { categoriesListQueryOptions } from '@/features/dashboard/categories/hooks/query/use-categories-list';
 import {
   categorySearchSchema,
   defaultCategorySearch,
 } from '@/features/dashboard/categories/validations/search';
-import { requirePermission } from '@/guards/route-guards';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { PERMS } from '@/shared/constants/permissions';
+import { requirePermission } from '@/shared/guards/route-guards';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 
 export const Route = createFileRoute('/_app/categories/')({
   validateSearch: categorySearchSchema,

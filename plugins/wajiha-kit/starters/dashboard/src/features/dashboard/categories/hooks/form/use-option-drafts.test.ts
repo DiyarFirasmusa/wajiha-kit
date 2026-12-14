@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { AttributeDefinitionResponse } from '@/types/api/catalog';
+import type { AttributeDefinitionResponse } from '@/shared/types/api/catalog';
 import { useOptionDrafts } from './use-option-drafts';
 
 function definition(

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useDeleteDialog } from '@/hooks/use-delete-dialog';
+import { useDeleteDialog } from '@/shared/hooks/use-delete-dialog';
 import type { AssignmentRow, CategoryRow } from '../types/types';
 import {
   getCategoryPath,

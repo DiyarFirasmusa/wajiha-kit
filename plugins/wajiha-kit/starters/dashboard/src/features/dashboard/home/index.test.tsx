@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { PERMS, type Permission } from '@/constants/permissions';
-import { overviewHandlers } from '@/mocks/handlers/overview';
-import { resetMockDb } from '@/mocks/seed/base';
+import { PERMS, type Permission } from '@/shared/constants/permissions';
+import { overviewHandlers } from '@/shared/mocks/handlers/overview';
+import { resetMockDb } from '@/shared/mocks/seed/base';
 import { signIn } from '@/test/fixtures/auth';
 import { tt } from '@/test/i18n';
 import { server } from '@/test/msw/server';

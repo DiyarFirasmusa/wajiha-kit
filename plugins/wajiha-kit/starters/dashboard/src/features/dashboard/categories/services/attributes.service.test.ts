@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw';
 import { toast } from 'sonner';
 import { describe, expect, it, vi } from 'vitest';
-import { endpoints } from '@/constants/api';
+import { endpoints } from '@/shared/constants/api';
 import { api } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import type { AttributeListParams } from '../types/types';

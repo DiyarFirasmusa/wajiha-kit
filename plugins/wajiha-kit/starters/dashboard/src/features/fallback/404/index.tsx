@@ -4,7 +4,7 @@ import {
   useBackAction,
   useNavigateAction,
 } from '@/features/fallback/error-state';
-import { Home } from '@/lib/icons';
+import { Home } from '@/shared/lib/icons';
 import { ErrorPage } from '../error-page';
 
 export default function NotFoundErrorContainer() {

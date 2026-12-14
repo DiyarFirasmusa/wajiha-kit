@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { DataBadge } from '@/components/table/data-badge';
-import { Location } from '@/lib/icons';
-import { activeBadge } from '@/utils/status-tones';
+import { DataBadge } from '@/shared/components/table/data-badge';
+import { Location } from '@/shared/lib/icons';
+import { activeBadge } from '@/shared/utils/status-tones';
 import {
   countDescendants,
   type LocationTreeNode,

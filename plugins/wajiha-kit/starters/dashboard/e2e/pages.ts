@@ -1,6 +1,6 @@
 // The pages the route sweep opens. Plain data, so the unit test of route coverage can read it.
 
-// The first warehouse of src/mocks/seed (warehouseId(0)); importing the seed would pull browser code into the
+// The first warehouse of src/shared/mocks/seed (warehouseId(0)); importing the seed would pull browser code into the
 // unit test. If the seed changes, the sweep of this page fails on its heading.
 const WAREHOUSE_ID = '000000a0-0000-4000-8000-000000000001';
 

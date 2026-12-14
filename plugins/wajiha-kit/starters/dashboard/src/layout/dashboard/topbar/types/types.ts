@@ -1,8 +1,8 @@
-import type { SupportedLanguage } from '@/lib/i18n/i18n';
+import type { SupportedLanguage } from '@/shared/lib/i18n/i18n';
 import type {
   NotificationPageResponse,
   NotificationResponse,
-} from '@/types/api/notifications';
+} from '@/shared/types/api/notifications';
 
 export interface TopbarState {
   theme: 'light' | 'dark';

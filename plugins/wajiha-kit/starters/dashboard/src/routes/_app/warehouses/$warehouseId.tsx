@@ -1,13 +1,13 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
-import { PERMS } from '@/constants/permissions';
 import { warehouseDetailQueryOptions } from '@/features/dashboard/warehouses/hooks/query/use-warehouse-detail';
 import WarehouseDetailContainer from '@/features/dashboard/warehouses/pages/detail';
 import {
   defaultWarehouseDetailSearch,
   warehouseDetailSearchSchema,
 } from '@/features/dashboard/warehouses/pages/detail/validations/search';
-import { requirePermission } from '@/guards/route-guards';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { PERMS } from '@/shared/constants/permissions';
+import { requirePermission } from '@/shared/guards/route-guards';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 
 function RouteComponent() {
   const { warehouseId } = Route.useParams();

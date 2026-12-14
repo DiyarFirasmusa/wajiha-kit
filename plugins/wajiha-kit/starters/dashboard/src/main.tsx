@@ -8,11 +8,11 @@ import {
   EnvErrorScreen,
   MockApiErrorScreen,
 } from '@/features/fallback/boot-error-screens';
-import { reportError, startMonitoring } from '@/lib/monitoring';
 import { registerServiceWorker } from '@/modules/pwa/register';
+import { reportError, startMonitoring } from '@/shared/lib/monitoring';
 import { getRouter } from './router';
-import '@/style/fonts';
-import '@/style/styles.css';
+import '@/shared/style/fonts';
+import '@/shared/style/styles.css';
 
 const rootEl = document.querySelector('#root');
 
@@ -58,7 +58,7 @@ function renderScreen(container: Element, screen: ReactNode): void {
   getRoot(container).render(<StrictMode>{screen}</StrictMode>);
 }
 
-/* Playground: the mock API (src/mocks) answers every request in the browser,
+/* Playground: the mock API (src/shared/mocks) answers every request in the browser,
    so the app runs with no backend. Turned on by VITE_USE_MOCK in .env.development.
    'warn' makes an endpoint without a mock handler visible in the console
    instead of silently going to the fake base URL. Resolves with the error
@@ -68,7 +68,7 @@ async function startMockApi(): Promise<Error | null> {
     return null;
   }
   try {
-    const { worker } = await import('./mocks/browser');
+    const { worker } = await import('./shared/mocks/browser');
     await worker.start({ onUnhandledRequest: 'warn', quiet: true });
     return null;
   } catch (error) {

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import i18n, { loadFeatureLocale } from '@/lib/i18n/i18n';
+import i18n, { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
+import { toExportMatrix } from '@/shared/utils/export-table';
 import { tt } from '@/test/i18n';
-import { toExportMatrix } from '@/utils/export-table';
 import { makeWarehouse } from '../warehouse-test-utils';
 import { getWarehouseExportColumns } from './warehouse-export-columns';
 

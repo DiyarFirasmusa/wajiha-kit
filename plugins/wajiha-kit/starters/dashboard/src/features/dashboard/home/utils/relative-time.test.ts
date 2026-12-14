@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import i18n, { loadFeatureLocale } from '@/lib/i18n/i18n';
+import i18n, { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 import { setTestLanguage } from '@/test/i18n';
 import {
   calendarDaysAgo,

@@ -10,9 +10,9 @@ import {
 import { render, type RenderOptions } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement, ReactNode } from 'react';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { ThemeProvider } from '@/context/theme-provider';
-import { getDir } from '@/lib/i18n/i18n';
+import { TooltipProvider } from '@/shared/components/ui/tooltip';
+import { ThemeProvider } from '@/shared/context/theme-provider';
+import { getDir } from '@/shared/lib/i18n/i18n';
 
 /** A QueryClient with retries off so failing queries settle immediately. */
 export function createTestQueryClient(): QueryClient {

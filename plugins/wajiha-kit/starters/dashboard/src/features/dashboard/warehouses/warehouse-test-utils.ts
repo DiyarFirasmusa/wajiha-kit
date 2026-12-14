@@ -2,7 +2,7 @@ import type {
   LocationResponse,
   WarehouseResponse,
   WarehouseUserResponse,
-} from '@/types/api/warehouses';
+} from '@/shared/types/api/warehouses';
 
 export function makeWarehouse(
   overrides: Partial<WarehouseResponse> = {},

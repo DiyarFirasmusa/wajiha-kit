@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { withFallback } from '@/lib/list-search';
+import { withFallback } from '@/shared/lib/list-search';
 import { WAREHOUSE_DETAIL_TABS } from '../types/types';
 
 /** The open tab is in the URL; a bad value falls back to the overview. */

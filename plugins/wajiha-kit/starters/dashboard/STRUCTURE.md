@@ -29,20 +29,20 @@
 
 ## الستاك
 
-| الجزء            | الأداة                                                                                              |
-| ---------------- | --------------------------------------------------------------------------------------------------- |
-| الإطار           | React 19 + Vite 8 (SPA) + TypeScript strict                                                         |
-| التوجيه          | TanStack Router (مسارات ملفات، `routeTree.gen.ts` مولّد)                                            |
-| بيانات السيرفر   | TanStack Query 5 + axios (`queryClient` واحد بـ`src/lib/query-client.ts`، يمر للراوتر كـcontext)    |
-| الجداول          | TanStack Table 9 (`DataTable`: الترقيم والترتيب من السيرفر والحالة بالرابط)                         |
-| حالة العميل      | Zustand 5                                                                                           |
-| الفورمات         | react-hook-form + zod 4                                                                             |
-| الواجهة          | Tailwind CSS 4 + Base UI + أيقونات Hugeicons + sonner                                               |
-| الرسوم           | Recharts                                                                                            |
-| اللغات           | i18next، القائمة كلها بملف واحد: `src/lib/i18n/languages.ts`                                        |
-| الخطوط           | Cairo و IBM Plex Sans و IBM Plex Sans Arabic و IBM Plex Mono، محلية من حزم `@fontsource` (بدون CDN) |
-| الداتا التجريبية | MSW 2 (`src/mocks/`): نفس الـhandlers للمتصفح واختبارات الوحدة وPlaywright                          |
-| المراقبة         | Sentry (يشتغل فقط لما يكون `VITE_SENTRY_DSN` موجود)                                                 |
+| الجزء            | الأداة                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| الإطار           | React 19 + Vite 8 (SPA) + TypeScript strict                                                             |
+| التوجيه          | TanStack Router (مسارات ملفات، `routeTree.gen.ts` مولّد)                                                |
+| بيانات السيرفر   | TanStack Query 5 + axios (`queryClient` واحد بـ`src/shared/lib/query-client.ts`، يمر للراوتر كـcontext) |
+| الجداول          | TanStack Table 9 (`DataTable`: الترقيم والترتيب من السيرفر والحالة بالرابط)                             |
+| حالة العميل      | Zustand 5                                                                                               |
+| الفورمات         | react-hook-form + zod 4                                                                                 |
+| الواجهة          | Tailwind CSS 4 + Base UI + أيقونات Hugeicons + sonner                                                   |
+| الرسوم           | Recharts                                                                                                |
+| اللغات           | i18next، القائمة كلها بملف واحد: `src/shared/lib/i18n/languages.ts`                                     |
+| الخطوط           | Cairo و IBM Plex Sans و IBM Plex Sans Arabic و IBM Plex Mono، محلية من حزم `@fontsource` (بدون CDN)     |
+| الداتا التجريبية | MSW 2 (`src/shared/mocks/`): نفس الـhandlers للمتصفح واختبارات الوحدة وPlaywright                       |
+| المراقبة         | Sentry (يشتغل فقط لما يكون `VITE_SENTRY_DSN` موجود)                                                     |
 
 ## الأوامر
 
@@ -67,7 +67,7 @@
 ## الستايل: ثلاثة ملفات فقط
 
 ```text
-src/style/
+src/shared/style/
 ├── tokens/                  → المصدر الوحيد للتصميم (TypeScript)
 │   ├── presets/neutral.ts   → ألوان الثيم الافتراضي (فاتح وداكن). الثاني ocean.ts لإثبات التبديل
 │   ├── status.ts            → ألوان الحالات والوسوم، نفسها لكل الثيمات
@@ -112,21 +112,22 @@ dashboard-starter/
 │   │   ├── fallback/            → صفحات الأخطاء والتحميل
 │   │   └── dashboard/<x>/       → ميزة لكل مورد (الهيكل تحت)
 │   ├── layout/                  → auth/ (قالب الدخول)، dashboard/sidebar و topbar
-│   ├── components/
-│   │   ├── ui/                  → button، dialog، select، tabs، sheet، chart، chart-tooltip، chart-legend ...
-│   │   ├── table/               → DataTable (+ data-table-rows.ts للبحث والترتيب)، ترقيم، فلاتر، تصدير
-│   │   ├── fields/  dialog/  shared/  wrapper/
-│   │   └── auth/can.tsx         → <Can> و useCan و useCanAny
 │   ├── api/                     → client/ (privateApi، publicApi)، core/، error/، auth/ (تجديد التوكن، أحداث الجلسة)
-│   ├── constants/               → api.ts (العناوين)، query-keys.ts، permissions.ts، enums.ts، audit-entities.ts
-│   ├── types/api/               → أنواع عقد الباكند (DTO) للصفحات الخمس؛ types/routes.ts: مسارات بلا معاملات مأخوذة من شجرة المسارات المولّدة
-│   ├── hooks/                   → use-list-search (الترقيم والترتيب والفلاتر بالرابط)، use-delete-dialog، use-list-export، use-delete-target ...
-│   ├── services/ store/ context/ guards/ lib/ utils/ validations/
-│   ├── lib/theme.ts  lib/i18n/  → حالة الثيم، اللغات
-│   ├── locales/                 → ar.json و en.json (النصوص العامة) + locales/ لكل ميزة
-│   ├── style/                   → فوق
+│   ├── shared/                  → كل الكود المشترك: لا يستورد من features ولا layout ولا routes
+│   │   ├── components/
+│   │   │   ├── ui/                  → button، dialog، select، tabs، sheet، chart، chart-tooltip، chart-legend ...
+│   │   │   ├── table/               → DataTable (+ data-table-rows.ts للبحث والترتيب)، ترقيم، فلاتر، تصدير
+│   │   │   ├── fields/  dialog/  shared/  wrapper/
+│   │   │   └── auth/can.tsx         → <Can> و useCan و useCanAny
+│   │   ├── constants/               → api.ts (العناوين)، query-keys.ts، permissions.ts، enums.ts، audit-entities.ts
+│   │   ├── types/api/               → أنواع عقد الباكند (DTO) للصفحات الخمس؛ types/routes.ts: مسارات بلا معاملات مأخوذة من شجرة المسارات المولّدة
+│   │   ├── hooks/                   → use-list-search (الترقيم والترتيب والفلاتر بالرابط)، use-delete-dialog، use-list-export، use-delete-target ...
+│   │   ├── services/ store/ context/ guards/ lib/ utils/ validations/
+│   │   ├── lib/theme.ts  lib/i18n/  → حالة الثيم، اللغات
+│   │   ├── locales/                 → ar.json و en.json (النصوص العامة) + locales/ لكل ميزة
+│   │   ├── style/                   → فوق
+│   │   └── mocks/                   → core.ts، seed/، handlers/ (واحد لكل ميزة)، index.ts: للمتصفح والاختبارات وPlaywright
 │   ├── modules/pwa/             → اختياري، مطفي افتراضياً
-│   ├── mocks/                   → core.ts، seed/، handlers/ (واحد لكل ميزة)، index.ts: للمتصفح والاختبارات وPlaywright
 │   └── test/                    → setup، render (مكوّن لوحده)، render-app (التطبيق الحقيقي على مسار)، MSW، fixtures
 ├── PERMISSIONS.md               → من يشوف ويسوي شنو (4 طبقات + جدول لكل صفحة)
 └── .env.development             → عناوين وهمية + VITE_USE_MOCK=true (مرفوع بـgit، ما فيه أسرار)
@@ -141,10 +142,10 @@ dashboard-starter/
 
 - **الرابط يملك حالة القائمة**: الصفحة وحجمها والترتيب والبحث والفلاتر بـ`validations/search.ts` (كل حقل له `.catch()` وقيمة افتراضية)،
   والقيم الافتراضية تنحذف من الرابط. لا `useState` للفلاتر ولا `useEffect` للمزامنة.
-- **السيرفر يرقّم ويرتّب**: الرد بشكل Spring `{content, totalElements, totalPages, number, size}` (`src/types/api/page.ts`)،
+- **السيرفر يرقّم ويرتّب**: الرد بشكل Spring `{content, totalElements, totalPages, number, size}` (`src/shared/types/api/page.ts`)،
   والخدمة تحوّل `page` من 1 إلى 0 و`name.asc` إلى `sort=name,asc` بدالة وحدة.
 - **`queryOptions` مشتركة** بين الـloader (يبدأ الطلب ولا ينتظره) والهوك، ومع `signal` حتى ينلغي الطلب لما تتغير الصفحة.
-- **جدول TanStack Table 9** (`src/components/table/data-table.tsx`): `manualPagination` و`manualSorting`، والأعمدة من `getXColumns`.
+- **جدول TanStack Table 9** (`src/shared/components/table/data-table.tsx`): `manualPagination` و`manualSorting`، والأعمدة من `getXColumns`.
 - **حوار واحد للإضافة والتعديل** بحالة وحدة `closed | create | edit(id)`، والتعديل يقرأ السجل من السيرفر بالـid، وأخطاء الحقول من الباكند
   (422 بشكل problem+json) تنزل تحت الحقل بـ`applyApiFieldErrors` (`src/api/error/field-errors.ts`).
 - **الصلاحيات تفاعلية**: `useCan()` يرجّع `can` ويمر للدوال الصافية بـ`*-actions.ts`. فعل مسموح عموماً بس مرفوض لهالصف
@@ -152,12 +153,12 @@ dashboard-starter/
 
 باقي الصفحات (المستودعات، التصنيفات والخصائص، الوحدات) انتقلت لنفس الشكل وتزيد عليه شيئاً واحداً لكل صفحة:
 فلتر ثاني (الوحدات)، صفحة تفاصيل بتبويبات بالرابط (المستودعات)، شجرة قادمة كاملة من السيرفر مع بحثها وعقدتها المختارة بالرابط
-وصفحة قائمة ثانية `pages/attributes/` (التصنيفات). الأجزاء المشتركة بين كل القوائم بـ`src/hooks` (`use-list-search` و`use-delete-dialog` و`use-list-export`)،
+وصفحة قائمة ثانية `pages/attributes/` (التصنيفات). الأجزاء المشتركة بين كل القوائم بـ`src/shared/hooks` (`use-list-search` و`use-delete-dialog` و`use-list-export`)،
 لا بالميزات. `ClientDataTable` انحذف: كل الجداول `DataTable`، والقائمة الصغيرة غير المرقّمة تستخدم `hidePagination`.
 
-**حدود الطبقات** (قاعدة لنت يولّدها `oxlint.config.ts` من المجلدات): الكود المشترك (`components` `hooks` `lib` `utils` `constants` `services` `store` `types` `validations` `guards` `context` `mocks`) ما يستورد من `features` ولا `layout` ولا `routes`؛
+**حدود الطبقات** (قاعدة لنت يولّدها `oxlint.config.ts` من المجلدات): الكود المشترك (كل ما تحت `src/shared/`) ما يستورد من `features` ولا `layout` ولا `routes`؛
 والميزة ما تستورد ميزة ثانية (إلا `features/fallback` وهي شاشات الأخطاء المشتركة) ولا تطلع من مجلدها بمسار نسبي. القاعدة تمسك الاستيراد بـ`@/` وبالمسار النسبي وبكل عمق مجلد،
-و`npm run lint:probe` يكتب ملفات مخالفة مؤقتة (528 استيراداً مخالفاً) ويفشل إذا لم يُمسك أحدها.
+و`npm run lint:probe` يكتب ملفات مخالفة مؤقتة (567 استيراداً مخالفاً) ويفشل إذا لم يُمسك أحدها.
 
 ### التكرار المقصود بين الميزات
 
@@ -165,8 +166,8 @@ dashboard-starter/
 و`use-list-page.ts` و`*-actions.ts` و`use-*-filters.ts`. هذا مقصود: الطريقة الموثّقة هي «انسخ `suppliers/` وعدّل»،
 وكل كيان جديد ينسخ هالملفات ثم يغيّر ما يخصه (الأعمدة، `validations.ts`، أعمدة التصدير، الفلاتر). لا نستخرج `useEntityListPage` عامّاً
 قبل أن يظهر كيان ثالث حقيقي يحتاجه، لأن الاستخراج المبكر يخفي الفروق ويصعّب التعديل.
-الملفات المشتركة فعلاً بين كل القوائم بـ`src/hooks` (`use-list-search` و`use-delete-dialog` و`use-list-export`) و`src/components/table`.
-قاعدة «انقل الملف إلى `src/` لما تحتاجه ميزة ثانية» تخص مكان ملف مشترك، لا نسخ الكود.
+الملفات المشتركة فعلاً بين كل القوائم بـ`src/shared/hooks` (`use-list-search` و`use-delete-dialog` و`use-list-export`) و`src/shared/components/table`.
+قاعدة «انقل الملف إلى `src/shared/` لما تحتاجه ميزة ثانية» تخص مكان ملف مشترك، لا نسخ الكود.
 التصنيفات شجرة بواجهة مختلفة، فليست نسخة رابعة: هوك صفحتها مقسوم إلى `use-category-selection` و`use-category-dialogs` و`use-categories-page`،
 وحوار خيارات الخاصية إلى `use-option-drafts` و`use-option-drag` و`OptionDraftList` و`OptionFormSection`.
 أسماء الملفات المكررة (`index.tsx` و`types/types.ts` و`validations/validations.ts`) اتفاقية مقصودة لتبقى الميزات متطابقة الشكل.
@@ -179,31 +180,31 @@ dashboard-starter/
    عدّل الحقول حسب OpenAPI: `types/types.ts` و`validations/*` و`services/*` والأعمدة والحوار والترجمات.
    **بعد الاستبدال لازم تعيد صياغة كلام المجال**: نصوص `ar` و`en` للكيان (العناوين والوصف والتلميحات وحقل البحث والرسائل) ورسائل الـmock والداتا الأولية
    وسلاسل النص المكتوبة بيدك بملف الـe2e المنسوخ. ما فيه فحص يمسكها غير هالأمر، ولازم يطلع فاضي:
-   `grep -rniE "supplier|مورد|receipt|landed|purchas|payment terms|on documents|مستند|سندات|المشتريات|supplies|sup-" src/features/dashboard/customers src/types/api/customers.ts src/routes/_app/customers src/mocks/handlers/customers.ts src/mocks/seed/customers.ts e2e/customers.spec.ts e2e/a11y-pages/customers.ts`
+   `grep -rniE "supplier|مورد|receipt|landed|purchas|payment terms|on documents|مستند|سندات|المشتريات|supplies|sup-" src/features/dashboard/customers src/shared/types/api/customers.ts src/routes/_app/customers src/shared/mocks/handlers/customers.ts src/shared/mocks/seed/customers.ts e2e/customers.spec.ts e2e/a11y-pages/customers.ts`
    (الأقسام الأخرى بالملفات العامة، مثل `nav.customers` و`search.groups`، تنضاف أسطر ولا تنسخ كلام الموردين).
    **حقول أقل من المرجع** (مثلاً اسم وهاتف وحالة بدل سبعة): كل حقل تحذفه له قائمة أماكن تتبعه (الأنواع، `validations`، الأعمدة، الحوار، أعمدة التصدير، الترجمات
    وحقل البحث، `validate()` بالـmock والداتا الأولية، `…-test-utils.ts` وملفات الاختبار والـe2e)؛ القائمة الكاملة بـ`CLAUDE.md` (قسم "Fewer fields than the reference").
-2. `src/types/api/customers.ts`: أنواع الطلب والرد (أو ولّدها: `npx openapi-typescript docs/api/openapi.json -o src/types/api/schema.ts`).
-3. `src/constants/api.ts`: العناوين.
-4. `src/constants/query-keys.ts`: `qk.customers` (`all` و`lists` و`list(params)` و`detail(id)`).
-5. `src/constants/permissions.ts`: `PERMS.customer` بالمفاتيح `view/create/update/delete` وقيم الباكند نفسها.
+2. `src/shared/types/api/customers.ts`: أنواع الطلب والرد (أو ولّدها: `npx openapi-typescript docs/api/openapi.json -o src/shared/types/api/schema.ts`).
+3. `src/shared/constants/api.ts`: العناوين.
+4. `src/shared/constants/query-keys.ts`: `qk.customers` (`all` و`lists` و`list(params)` و`detail(id)`).
+5. `src/shared/constants/permissions.ts`: `PERMS.customer` بالمفاتيح `view/create/update/delete` وقيم الباكند نفسها.
 6. `src/routes/_app/customers/index.tsx`: انسخ ملف مسار الموردين (حارس + `validateSearch` + `loaderDeps` + `loader`).
 7. `src/layout/dashboard/sidebar/config/nav-config.ts`: عنصر القائمة مع `permission` داخل مجموعة: `products` لبيانات الكتالوج (التصنيفات، الموردون، الوحدات)
-   و`warehouses` للمواقع؛ المجموعة الجديدة تحتاج `permission` ومفتاح `nav.groups.<id>` بملفَّي اللغة. الأيقونة من `@/lib/icons` (قائمة Hugeicons منتقاة، أضف أيقونتك فيه إذا ناقصة).
+   و`warehouses` للمواقع؛ المجموعة الجديدة تحتاج `permission` ومفتاح `nav.groups.<id>` بملفَّي اللغة. الأيقونة من `@/shared/lib/icons` (قائمة Hugeicons منتقاة، أضف أيقونتك فيه إذا ناقصة).
    المسار `to` نوعه مأخوذ من شجرة المسارات المولّدة (`StaticRoutePath`)، فالغلط بالمسار يفشل الـ`typecheck`؛
    **وقبل أول `npm run fix` يكون الـ`typecheck` أحمر على هالسطر وهذا متوقع** (الشجرة ما اتولّدت بعد).
-8. `src/locales/ar.json`: `nav.customers` (واسم الكيان بـ`search.groups` اختياري، بالقسم الأخير تحت).
-9. `src/locales/en.json`: `nav.customers`.
+8. `src/shared/locales/ar.json`: `nav.customers` (واسم الكيان بـ`search.groups` اختياري، بالقسم الأخير تحت).
+9. `src/shared/locales/en.json`: `nav.customers`.
 10. `PERMISSIONS.md`: سطر بالجدول (اختبار `route-guards.test.ts` يفشل بدونه).
-11. الداتا الوهمية: `src/mocks/handlers/customers.ts` (انسخ ملف الموردين مع جدول `seed/`؛ بدّل مجموعة `makeId(0xe0, ...)` برقم غير مستخدم وإلا تتصادم المعرّفات مع الموردين، وبدّل بادئة الرمز `SUP-` بالداتا والاختبارات). إذا الباكند جاهز تقدر تتخطى هالخطوة والخطوة اللي بعدها.
-12. `src/mocks/index.ts`: سجّل الـhandlers.
+11. الداتا الوهمية: `src/shared/mocks/handlers/customers.ts` (انسخ ملف الموردين مع جدول `seed/`؛ بدّل مجموعة `makeId(0xe0, ...)` برقم غير مستخدم وإلا تتصادم المعرّفات مع الموردين، وبدّل بادئة الرمز `SUP-` بالداتا والاختبارات). إذا الباكند جاهز تقدر تتخطى هالخطوة والخطوة اللي بعدها.
+12. `src/shared/mocks/index.ts`: سجّل الـhandlers.
 
 ثم: **`npm run fix`** يولّد `routeTree.gen.ts` (بدون تشغيل Vite) ويصلح اللنت ويكتب التنسيق، وبعده `npm run check`.
-اختبار `src/constants/permissions.test.ts` يثبّت قائمة الصلاحيات عمداً، فبعد إضافة `PERMS.customer` حدّثه بـ`npx vitest run src/constants -u`.
+اختبار `src/shared/constants/permissions.test.ts` يثبّت قائمة الصلاحيات عمداً، فبعد إضافة `PERMS.customer` حدّثه بـ`npx vitest run src/shared/constants -u`.
 قاعدة حدود الطبقات تغطي المجلد الجديد تلقائياً (تُولَّد من المجلدات) و`npm run lint:probe` يتأكد.
 
 الاختبارات: انسخ `e2e/suppliers.spec.ts` وأضف صفحة بـ`e2e/a11y-pages/`؛ الاثنين يستخدمون `mockApi.backend()` (نفس handlers
-`src/mocks`)، فما تحتاج ملف fixture خاص. اختبارات الوحدة بالمجلد المنسوخ تستخدم `server.use(...customerHandlers)` و`renderApp('/customers')`
+`src/shared/mocks`)، فما تحتاج ملف fixture خاص. اختبارات الوحدة بالمجلد المنسوخ تستخدم `server.use(...customerHandlers)` و`renderApp('/customers')`
 (المسار الحقيقي مع الحارس والـloader).
 
 عدد الملفات: **11 ملفاً خارج المجلد المنسوخ (الخطوات 2 إلى 12)**، وأمر واحد بعدها (`npm run fix`) يولّد شجرة المسارات ويصلح اللنت ويكتب التنسيق.
@@ -216,16 +217,16 @@ dashboard-starter/
 
 ## الوحدات الاختيارية (مطفية افتراضياً)
 
-| الوحدة                             | كيف تشغّلها                          | وين                                              |
-| ---------------------------------- | ------------------------------------ | ------------------------------------------------ |
-| PWA (قابل للتثبيت + يشتغل بدون نت) | `VITE_PWA="true"` ثم `npm run build` | `vite/pwa.ts` و `src/modules/pwa/` (فيها README) |
-| `<Can>` والصلاحيات                 | جاهزة                                | `src/components/auth/can.tsx` و `PERMISSIONS.md` |
-| قائمة اللغات من إعداد واحد         | جاهزة                                | `src/lib/i18n/languages.ts`                      |
+| الوحدة                             | كيف تشغّلها                          | وين                                                     |
+| ---------------------------------- | ------------------------------------ | ------------------------------------------------------- |
+| PWA (قابل للتثبيت + يشتغل بدون نت) | `VITE_PWA="true"` ثم `npm run build` | `vite/pwa.ts` و `src/modules/pwa/` (فيها README)        |
+| `<Can>` والصلاحيات                 | جاهزة                                | `src/shared/components/auth/can.tsx` و `PERMISSIONS.md` |
+| قائمة اللغات من إعداد واحد         | جاهزة                                | `src/shared/lib/i18n/languages.ts`                      |
 
 PWA: الألوان من الثيم الافتراضي، أيقونات PNG 192 و 512 و maskable و apple-touch، تنبيه "يوجد إصدار جديد" بزر تحديث، والـAPI ما يتخزن.
 الخريطة (Leaflet) ما أُضيفت بهالنسخة.
 
-## الداتا التجريبية (src/mocks)
+## الداتا التجريبية (src/shared/mocks)
 
 - **طبقة وحدة**: نفس handlers تخدم المتصفح (`npm run dev`)، واختبارات الوحدة (`server.use(...supplierHandlers)`)،
   وPlaywright (`mockApi.backend()` يمرر كل طلب لـ`getResponse` من MSW). المسارات تطابق أي origin (`*/api/...`).

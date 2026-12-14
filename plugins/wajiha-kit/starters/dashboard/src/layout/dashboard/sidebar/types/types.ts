@@ -1,5 +1,5 @@
-import type { Permission } from '@/constants/permissions';
-import type { IconComponent } from '@/lib/icons';
+import type { Permission } from '@/shared/constants/permissions';
+import type { IconComponent } from '@/shared/lib/icons';
 
 export type NavGroupId = string;
 

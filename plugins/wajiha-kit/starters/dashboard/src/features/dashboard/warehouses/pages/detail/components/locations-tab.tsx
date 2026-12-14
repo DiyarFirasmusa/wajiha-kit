@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Wrapper } from '@/components/wrapper/loading-wrapper';
+import { Wrapper } from '@/shared/components/wrapper/loading-wrapper';
 import { useLocationsTab } from '../hooks/use-locations-tab';
 import { LocationTree } from './location-tree';
 

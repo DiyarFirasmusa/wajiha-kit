@@ -1,6 +1,6 @@
 import type { useTranslation as useTranslationType } from 'react-i18next';
-import type { ExportColumn } from '@/types/export';
-import { activeBadge } from '@/utils/status-tones';
+import type { ExportColumn } from '@/shared/types/export';
+import { activeBadge } from '@/shared/utils/status-tones';
 import type { SupplierRow } from '../types/types';
 
 type TFn = ReturnType<typeof useTranslationType>['t'];

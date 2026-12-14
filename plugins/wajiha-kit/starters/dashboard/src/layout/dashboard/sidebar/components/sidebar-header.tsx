@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWorkspace } from '@/hooks/use-workspace';
-import { ArrowLeftLong, ArrowRightLong, Cube, Warehouse } from '@/lib/icons';
+import { useWorkspace } from '@/shared/hooks/use-workspace';
+import {
+  ArrowLeftLong,
+  ArrowRightLong,
+  Cube,
+  Warehouse,
+} from '@/shared/lib/icons';
 import { RailTooltip } from './rail-tooltip';
 
 const FOCUS_RING =

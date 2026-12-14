@@ -1,6 +1,6 @@
 /**
  * Fails when a language is missing keys another language has, in the global
- * bundles (src/locales) and in every feature bundle (a locales folder under src).
+ * bundles (src/shared/locales) and in every feature bundle (a locales folder under src).
  * Run with `npm run i18n:validate`.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';

@@ -1,0 +1,145 @@
+/* Input fields. Sizes and colours come from src/shared/style/tokens.
+   Field = label (12px-600, 8px below) + control (42px tall, 10px radius,
+   1px stroke border, 16px inline padding, 13px body text, muted placeholder).
+   Focus ring uses --primary-highlight. Add-ons sit beside the control. */
+
+@layer components {
+  .field-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-field);
+  }
+
+  .field-label {
+    font: var(--font-label);
+    color: var(--text-primary);
+  }
+
+  .field-hint {
+    font: var(--font-b3);
+    color: var(--text-secondary);
+  }
+
+  .field-error {
+    font: var(--font-b3);
+    color: var(--danger);
+  }
+
+  .control {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-field);
+    width: 100%;
+    height: var(--field-h);
+    padding-inline: var(--spacing-row);
+    background-color: color-mix(
+      in oklab,
+      var(--text-primary) 4%,
+      var(--surface)
+    );
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius-control);
+    font: var(--font-b2);
+    color: var(--text-primary);
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  .control::placeholder {
+    color: var(--text-muted);
+  }
+
+  .control:hover:not(:disabled):not([aria-invalid='true']) {
+    border-color: var(--stroke-strong);
+  }
+
+  .control:focus,
+  .control:focus-visible,
+  .control:focus-within {
+    outline: none;
+    border-color: var(--primary-highlight);
+    box-shadow: 0 0 0 3px
+      color-mix(in oklab, var(--primary-highlight) 20%, transparent);
+  }
+
+  .control[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+  .control[aria-invalid='true']:focus,
+  .control[aria-invalid='true']:focus-within {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 20%, transparent);
+  }
+
+  .control:disabled,
+  .control[data-disabled] {
+    background-color: var(--disabled-container);
+    color: var(--text-inactive);
+    cursor: not-allowed;
+  }
+
+  /* Multi-line control grows instead of holding a fixed height. */
+  .control-area {
+    height: auto;
+    min-height: 96px;
+    padding-block: var(--spacing-inline);
+    align-items: flex-start;
+    resize: vertical;
+  }
+
+  /* Leading/trailing affordances rendered inside the control. */
+  .control-affix {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+  }
+  .control-affix > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Boxed add-on sitting next to the control (country code, unit, action). */
+  .control-addon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-field);
+    flex-shrink: 0;
+    height: var(--field-h);
+    padding-inline: var(--spacing-inline);
+    background-color: var(--surface);
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius-control);
+    font: var(--font-b2);
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-field);
+  }
+
+  /* Radio / checkbox rows rendered inside a control-height box. */
+  .control-choices {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-card);
+  }
+
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-field);
+    font: var(--font-b2);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .choice[data-checked] {
+    color: var(--primary-text);
+  }
+}

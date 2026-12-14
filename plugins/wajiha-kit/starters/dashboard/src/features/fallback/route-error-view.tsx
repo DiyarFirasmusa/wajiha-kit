@@ -7,7 +7,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { classifyError, getErrorRequestInfo } from '@/api/error/utils/classify';
-import { useLogout } from '@/hooks/use-logout';
+import { useLogout } from '@/shared/hooks/use-logout';
 import { ErrorPage } from './error-page';
 import { buildErrorDetails } from './utils/error-details';
 

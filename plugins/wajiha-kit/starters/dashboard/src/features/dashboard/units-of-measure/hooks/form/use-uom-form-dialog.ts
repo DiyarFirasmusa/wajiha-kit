@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { applyApiFieldErrors } from '@/api/error/field-errors';
-import { useSingleFlight } from '@/hooks/use-single-flight';
-import { zodResolver } from '@/lib/vendor/zod-resolver';
+import { useSingleFlight } from '@/shared/hooks/use-single-flight';
+import { zodResolver } from '@/shared/lib/vendor/zod-resolver';
 import {
   defaultUnitOfMeasureForm,
   toUnitOfMeasurePayload,

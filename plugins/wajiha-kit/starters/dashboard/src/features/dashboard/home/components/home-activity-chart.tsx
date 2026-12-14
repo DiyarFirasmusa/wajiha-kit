@@ -1,15 +1,15 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
+import { ChartContainer, type ChartConfig } from '@/shared/components/ui/chart';
 import {
   ChartTooltip,
   ChartTooltipContent,
-} from '@/components/ui/chart-tooltip';
-import { Wrapper } from '@/components/wrapper/loading-wrapper';
-import { directionOf } from '@/lib/i18n/languages';
-import { cn } from '@/lib/utils';
-import { formatNumber } from '@/utils/format';
+} from '@/shared/components/ui/chart-tooltip';
+import { Wrapper } from '@/shared/components/wrapper/loading-wrapper';
+import { directionOf } from '@/shared/lib/i18n/languages';
+import { cn } from '@/shared/lib/utils';
+import { formatNumber } from '@/shared/utils/format';
 import {
   changeTone,
   formatSignedPercent,

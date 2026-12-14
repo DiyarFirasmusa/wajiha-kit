@@ -3,8 +3,8 @@ import {
   useBackAction,
   useNavigateAction,
 } from '@/features/fallback/error-state';
-import { useLogout } from '@/hooks/use-logout';
-import { Home } from '@/lib/icons';
+import { useLogout } from '@/shared/hooks/use-logout';
+import { Home } from '@/shared/lib/icons';
 import { ErrorPage } from '../error-page';
 
 export default function ForbiddenErrorContainer() {

@@ -2,15 +2,15 @@ import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerSessionHooks } from '@/api/auth/session-hooks';
 import { stopSessionSync } from '@/api/auth/session-sync';
-import { endpoints } from '@/constants/api';
-import { qk } from '@/constants/query-keys';
-import { queryClient } from '@/lib/query-client';
-import { AUTH_STORAGE_KEY, useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
+import { endpoints } from '@/shared/constants/api';
+import { qk } from '@/shared/constants/query-keys';
+import { queryClient } from '@/shared/lib/query-client';
+import { AUTH_STORAGE_KEY, useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
+import type { MeResponse } from '@/shared/types/api/me';
 import { makeJwt, signIn } from '@/test/fixtures/auth';
 import { api, authApi } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
-import type { MeResponse } from '@/types/api/me';
 import { bootstrapSession } from './bootstrap-session';
 
 /** What a reload does to the stores: memory is gone, sessionStorage stays. */

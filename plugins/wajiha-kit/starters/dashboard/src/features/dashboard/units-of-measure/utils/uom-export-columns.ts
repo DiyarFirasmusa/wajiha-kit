@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
-import type { ExportColumn } from '@/types/export';
-import { activeBadge } from '@/utils/status-tones';
+import type { ExportColumn } from '@/shared/types/export';
+import { activeBadge } from '@/shared/utils/status-tones';
 import type { UnitOfMeasureRow } from '../types/types';
 
 /** Excel columns of the units of measure list, with the on-screen labels. */

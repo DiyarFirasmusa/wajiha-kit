@@ -1,8 +1,8 @@
 import { env } from '@/env';
-import { decodeJwt } from '@/lib/jwt';
-import { tokenService } from '@/services/token.service';
-import { useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
+import { decodeJwt } from '@/shared/lib/jwt';
+import { tokenService } from '@/shared/services/token.service';
+import { useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
 import { getErrorStatus } from '../error/utils/http';
 import { postSessionMessage, type SessionMessage } from './session-sync';
 

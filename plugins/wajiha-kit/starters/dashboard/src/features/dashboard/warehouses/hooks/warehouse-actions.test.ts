@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PERMS, type Permission } from '@/constants/permissions';
-import i18n from '@/lib/i18n/i18n';
+import { PERMS, type Permission } from '@/shared/constants/permissions';
+import i18n from '@/shared/lib/i18n/i18n';
 import { makeWarehouse } from '../warehouse-test-utils';
 import { getWarehouseRowActions } from './warehouse-actions';
 

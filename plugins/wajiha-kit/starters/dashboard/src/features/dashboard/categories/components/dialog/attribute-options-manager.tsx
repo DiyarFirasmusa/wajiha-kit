@@ -1,4 +1,4 @@
-import { useSingleFlight } from '@/hooks/use-single-flight';
+import { useSingleFlight } from '@/shared/hooks/use-single-flight';
 import { useAttributeDefinitionDetail } from '../../hooks/query/use-attribute-definitions';
 import { useSaveAttributeOptions } from '../../hooks/query/use-attribute-mutations';
 import type { OptionChanges } from '../../utils/option-order';

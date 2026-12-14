@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 import { tt } from '@/test/i18n';
 import { serveDirectoryNames } from '@/test/msw/directory';
 import { renderWithProviders, screen } from '@/test/render';

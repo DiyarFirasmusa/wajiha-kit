@@ -3,15 +3,15 @@ import { useTranslation } from 'react-i18next';
 import {
   DialogFormFullWidth,
   DialogFormGrid,
-} from '@/components/dialog/dialog-form-grid';
-import { FormDialog } from '@/components/dialog/form-dialog';
-import { SelectField } from '@/components/fields/select-field';
-import type { SelectOption } from '@/components/fields/select-option';
-import { TextField } from '@/components/fields/text-field';
-import { Form } from '@/components/ui/form';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Bell, Bookmark } from '@/lib/icons';
-import { AttributeDataTypeValues } from '@/types/api/enums';
+} from '@/shared/components/dialog/dialog-form-grid';
+import { FormDialog } from '@/shared/components/dialog/form-dialog';
+import { SelectField } from '@/shared/components/fields/select-field';
+import type { SelectOption } from '@/shared/components/fields/select-option';
+import { TextField } from '@/shared/components/fields/text-field';
+import { Form } from '@/shared/components/ui/form';
+import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Bell, Bookmark } from '@/shared/lib/icons';
+import { AttributeDataTypeValues } from '@/shared/types/api/enums';
 import {
   useAttributeFormDialog,
   type AttributeDialogState,

@@ -1,4 +1,4 @@
-import { PERMS, type Permission } from '@/constants/permissions';
+import { PERMS, type Permission } from '@/shared/constants/permissions';
 import type { ChangeResource, RecentChange } from '../types/types';
 
 /** The read permission that owns each kind of record the home page shows. */

@@ -1,11 +1,11 @@
-import { useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
+import { useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
 import type {
   AccessTokenPayload,
   LoginResponse,
   RefreshResponse,
-} from '@/types/auth';
-import type { User } from '@/types/common';
+} from '@/shared/types/auth';
+import type { User } from '@/shared/types/common';
 
 function base64Url(value: string): string {
   return btoa(value)

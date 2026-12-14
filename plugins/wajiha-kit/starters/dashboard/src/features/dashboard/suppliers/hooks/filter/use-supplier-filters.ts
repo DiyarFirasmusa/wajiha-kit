@@ -1,6 +1,9 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { useCallback } from 'react';
-import { useListSearch, type UpdateSearch } from '@/hooks/use-list-search';
+import {
+  useListSearch,
+  type UpdateSearch,
+} from '@/shared/hooks/use-list-search';
 import {
   SUPPLIER_STATUSES,
   type SupplierStatusFilter,

@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { ConfirmDialog } from '@/components/dialog/confirm-dialog';
-import { Breadcrumb } from '@/components/shared/breadcrumb';
-import { PageHeader } from '@/components/shared/page-header';
-import { ExportExcelButton } from '@/components/table/export-excel-button';
-import { Button } from '@/components/ui/button';
-import { Plus } from '@/lib/icons';
+import { ConfirmDialog } from '@/shared/components/dialog/confirm-dialog';
+import { Breadcrumb } from '@/shared/components/shared/breadcrumb';
+import { PageHeader } from '@/shared/components/shared/page-header';
+import { ExportExcelButton } from '@/shared/components/table/export-excel-button';
+import { Button } from '@/shared/components/ui/button';
+import { Plus } from '@/shared/lib/icons';
 import { CategoryDetail } from './components/category-detail';
 import { CategoryTreePanel } from './components/category-tree-panel';
 import { AttachAttributeManager } from './components/dialog/attach-attribute-manager';

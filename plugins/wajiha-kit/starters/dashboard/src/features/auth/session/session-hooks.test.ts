@@ -8,9 +8,9 @@ import {
 import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { privateApi } from '@/api/client/private/private';
-import { endpoints } from '@/constants/api';
-import { useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
+import { endpoints } from '@/shared/constants/api';
+import { useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
 import { makeJwt, signIn } from '@/test/fixtures/auth';
 import { api, authApi } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';

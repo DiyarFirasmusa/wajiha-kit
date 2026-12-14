@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { qk } from '@/constants/query-keys';
+import { qk } from '@/shared/constants/query-keys';
 import { fetchSupplier } from '../../services/suppliers.service';
 
 export function supplierDetailQueryOptions(id: string) {

@@ -1,4 +1,4 @@
-import type { BadgeTone } from '@/components/table/data-badge';
+import type { BadgeTone } from '@/shared/components/table/data-badge';
 
 /** Readable text in the tone's hue. */
 export const TONE_TEXT: Record<BadgeTone, string> = {

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
-import { useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
+import { useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
 import { setTestLanguage, tt } from '@/test/i18n';
 import { renderWithRouter, screen, waitFor } from '@/test/render';
 import LoginContainer from './index';

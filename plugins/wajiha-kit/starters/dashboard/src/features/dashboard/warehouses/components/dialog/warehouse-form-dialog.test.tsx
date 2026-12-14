@@ -1,10 +1,10 @@
 import { HttpResponse, http } from 'msw';
 import { useState } from 'react';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Button } from '@/components/ui/button';
-import { endpoints } from '@/constants/api';
-import { PERMS } from '@/constants/permissions';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { Button } from '@/shared/components/ui/button';
+import { endpoints } from '@/shared/constants/api';
+import { PERMS } from '@/shared/constants/permissions';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 import { signIn } from '@/test/fixtures/auth';
 import { tt } from '@/test/i18n';
 import { api } from '@/test/msw/handlers';

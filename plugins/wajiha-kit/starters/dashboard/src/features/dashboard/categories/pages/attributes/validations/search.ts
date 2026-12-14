@@ -4,8 +4,8 @@ import {
   pageSchema,
   pageSizeSchema,
   withFallback,
-} from '@/lib/list-search';
-import { AttributeDataTypeValues } from '@/types/api/enums';
+} from '@/shared/lib/list-search';
+import { AttributeDataTypeValues } from '@/shared/types/api/enums';
 import { ATTRIBUTE_STATUSES } from '../../../types/types';
 
 /**

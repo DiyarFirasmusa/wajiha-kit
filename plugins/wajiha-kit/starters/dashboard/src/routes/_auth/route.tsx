@@ -1,8 +1,8 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router';
 import ServerError from '@/features/fallback/500';
-import { requireGuest } from '@/guards/route-guards';
 import { AuthLayout } from '@/layout/auth';
-import { reportError } from '@/lib/monitoring';
+import { requireGuest } from '@/shared/guards/route-guards';
+import { reportError } from '@/shared/lib/monitoring';
 
 function AuthShell() {
   return (

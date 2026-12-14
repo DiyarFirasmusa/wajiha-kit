@@ -13,8 +13,8 @@ export default defineConfig({
   ignorePatterns: [
     '**/routeTree.gen.ts',
     // Written by `npm run tokens`; tokens.test.ts checks them byte for byte.
-    'src/style/theme.css',
-    'src/style/preset.css',
+    'src/shared/style/theme.css',
+    'src/shared/style/preset.css',
     // Plain browser script, kept readable as-is.
     'public/theme-init.js',
     'public/mockServiceWorker.js',

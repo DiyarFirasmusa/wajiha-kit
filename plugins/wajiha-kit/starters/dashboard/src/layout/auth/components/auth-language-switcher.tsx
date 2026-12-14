@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { setLanguage } from '@/lib/i18n/i18n';
-import { LANGUAGE_CODES, LANGUAGES } from '@/lib/i18n/languages';
-import { cn } from '@/lib/utils';
+import { setLanguage } from '@/shared/lib/i18n/i18n';
+import { LANGUAGE_CODES, LANGUAGES } from '@/shared/lib/i18n/languages';
+import { cn } from '@/shared/lib/utils';
 
 const OPTIONS = LANGUAGE_CODES.map((code) => ({
   code,

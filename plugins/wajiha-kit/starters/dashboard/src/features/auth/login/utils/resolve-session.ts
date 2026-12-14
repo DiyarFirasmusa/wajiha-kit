@@ -1,5 +1,5 @@
-import { decodeJwt } from '@/lib/jwt';
-import type { LoginResponse } from '@/types/auth';
+import { decodeJwt } from '@/shared/lib/jwt';
+import type { LoginResponse } from '@/shared/types/auth';
 
 export interface ResolvedSession {
   userId: string;

@@ -1,8 +1,8 @@
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
-import { qk } from '@/constants/query-keys';
 import { env } from '@/env';
+import { endpoints } from '@/shared/constants/api';
+import { qk } from '@/shared/constants/query-keys';
 import { setTestLanguage, tt } from '@/test/i18n';
 import { api } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';

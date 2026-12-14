@@ -1,6 +1,6 @@
 import { privateApi } from '@/api/client/private/private';
-import { endpoints } from '@/constants/api';
-import type { NotificationPageResponse } from '@/types/api/notifications';
+import { endpoints } from '@/shared/constants/api';
+import type { NotificationPageResponse } from '@/shared/types/api/notifications';
 import type { NotificationListParams } from '../types/types';
 
 export async function fetchNotifications(

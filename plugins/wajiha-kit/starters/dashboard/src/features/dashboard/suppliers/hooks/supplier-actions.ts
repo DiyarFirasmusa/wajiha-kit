@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
-import type { RowAction } from '@/components/table/data-table-row-actions';
-import { PERMS, type Permission } from '@/constants/permissions';
-import { Pencil, Trash2 } from '@/lib/icons';
+import type { RowAction } from '@/shared/components/table/data-table-row-actions';
+import { PERMS, type Permission } from '@/shared/constants/permissions';
+import { Pencil, Trash2 } from '@/shared/lib/icons';
 import type { SupplierRow } from '../types/types';
 
 interface SupplierActionDeps {

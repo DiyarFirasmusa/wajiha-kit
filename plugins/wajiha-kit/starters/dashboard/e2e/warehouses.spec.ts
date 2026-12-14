@@ -1,6 +1,6 @@
 import { expect, loginAs, test } from './fixtures/app';
 
-/* Runs against the shared demo backend (src/mocks): 7 seeded warehouses,
+/* Runs against the shared demo backend (src/shared/mocks): 7 seeded warehouses,
    WH-BGD-01 to WH-KRB-01, with locations and members. No fixture file of its own. */
 
 const TITLE = /^(Warehouses|المستودعات)$/;

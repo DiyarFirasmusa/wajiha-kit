@@ -1,4 +1,4 @@
-import { endpoints } from '../src/constants/api';
+import { endpoints } from '../src/shared/constants/api';
 import { AUTH_BASE_URL, expect, loginAs, test } from './fixtures/app';
 
 const EMAIL_LABEL = /^(username|اسم المستخدم)\s*\*?$/i;

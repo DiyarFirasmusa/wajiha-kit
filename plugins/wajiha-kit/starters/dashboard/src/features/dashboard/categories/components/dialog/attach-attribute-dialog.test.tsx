@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 import { setTestLanguage, tt } from '@/test/i18n';
 import { renderWithProviders, screen, waitFor } from '@/test/render';
 import { AttachAttributeDialog } from './attach-attribute-dialog';

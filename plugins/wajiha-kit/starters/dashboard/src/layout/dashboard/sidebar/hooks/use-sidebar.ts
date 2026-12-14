@@ -1,8 +1,11 @@
 import { useRouterState } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { Permission } from '@/constants/permissions';
-import { hasPermission, usePermissionStore } from '@/store/permission-store';
+import type { Permission } from '@/shared/constants/permissions';
+import {
+  hasPermission,
+  usePermissionStore,
+} from '@/shared/store/permission-store';
 import { NAV_GROUPS } from '../config/nav-config';
 import type { NavGroup } from '../types/types';
 

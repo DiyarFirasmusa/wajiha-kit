@@ -1,9 +1,9 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import type { TFunction } from 'i18next';
-import type { DataTableFeatures } from '@/components/table/table-features';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Lock } from '@/lib/icons';
+import type { DataTableFeatures } from '@/shared/components/table/table-features';
+import { Button } from '@/shared/components/ui/button';
+import { Switch } from '@/shared/components/ui/switch';
+import { Lock } from '@/shared/lib/icons';
 import type { AssignmentRow } from '../types/types';
 
 const helper = createColumnHelper<DataTableFeatures, AssignmentRow>();

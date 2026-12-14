@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/shared/page-header';
+import { PageHeader } from '@/shared/components/shared/page-header';
 
 export interface HomeGreetingHeaderProps {
   title: string;

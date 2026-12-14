@@ -9,13 +9,13 @@ import {
   startSessionSync,
   type SessionMessage,
 } from '@/api/auth/session-sync';
-import { qk } from '@/constants/query-keys';
 import { env } from '@/env';
-import { decodeJwt } from '@/lib/jwt';
-import { queryClient } from '@/lib/query-client';
-import { fetchMe } from '@/services/me.service';
-import { AUTH_STORAGE_KEY, useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
+import { qk } from '@/shared/constants/query-keys';
+import { decodeJwt } from '@/shared/lib/jwt';
+import { queryClient } from '@/shared/lib/query-client';
+import { fetchMe } from '@/shared/services/me.service';
+import { AUTH_STORAGE_KEY, useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
 
 /* Older builds kept both tokens and the permissions in localStorage. */
 const LEGACY_LOCAL_KEYS = [AUTH_STORAGE_KEY, 'app-permissions'];

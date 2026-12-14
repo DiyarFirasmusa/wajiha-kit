@@ -20,17 +20,16 @@ edit a matching file.
 - Every file under `src/` is `.ts` / `.tsx`. No `any`, no `@ts-ignore`, no lint
   disable comments, no `as` to silence the compiler: use `unknown` and narrow
   (a type guard, `isOneOf`, or a zod schema). `typescript/consistent-type-assertions`
-  enforces it; `as const` is fine. Off only for tests, `src/components/ui`,
-  `src/lib/vendor` and `src/mocks/core.ts` (`readJson`), set in `oxlint.config.ts`.
+  enforces it; `as const` is fine. Off only for tests, `src/shared/components/ui`,
+  `src/shared/lib/vendor` and `src/shared/mocks/core.ts` (`readJson`), set in `oxlint.config.ts`.
 - Files stay under 400 lines (tests under 600); lint fails above. Blank lines and
   comments do not count.
-- `src/routeTree.gen.ts`, `src/style/theme.css` and `src/style/preset.css` are
+- `src/routeTree.gen.ts`, `src/shared/style/theme.css` and `src/shared/style/preset.css` are
   generated (`npm run routes`, `npm run tokens`). Never edit them.
 - The URL owns a list's page, size, sort and filters; the Query cache owns server
   data. Neither is copied into `useState` or Zustand.
-- Layer boundaries are a lint rule, not a habit: shared code (`components`,
-  `hooks`, `lib`, `utils`, `constants`, `services`, `store`, `types`,
-  `validations`, `guards`, `context`, `mocks`) never imports a feature, a layout
+- Layer boundaries are a lint rule, not a habit: shared code (everything
+  under `src/shared`) never imports a feature, a layout
   or a route; a feature never imports another feature (except `features/fallback`)
   and never leaves its folder with a relative path. `npm run lint:probe` proves it.
 - Only the API clients (`src/api`) toast API results, unwrap responses and handle 401. `axios` is imported only inside `src/api`.
@@ -40,13 +39,13 @@ edit a matching file.
 - A submit or a destructive action is single-flight with `useSingleFlight()` (a ref, not
   `mutation.isPending`, which is stale for the first milliseconds); delete asks to confirm and
   focus starts on Cancel. A delete never `removeQueries` a query a mounted component watches
-  (`forgetQueries` in `src/lib`).
+  (`forgetQueries` in `src/shared/lib`).
 - No hardcoded user-facing strings: every string goes in both `ar` and `en`.
 - Logical CSS only (`ms-`, `pe-`, `start-`, `text-start`); no hex colours in
   components; `text-primary-text` for text, `primary` is a fill.
-- Raw HTML only through `src/components/shared/safe-html.tsx` (`react/no-danger` fails anywhere else); numbers and dates only through `src/lib/i18n/format.ts` (`scripts/format-patterns.test.ts`).
+- Raw HTML only through `src/shared/components/shared/safe-html.tsx` (`react/no-danger` fails anywhere else); numbers and dates only through `src/shared/lib/i18n/format.ts` (`scripts/format-patterns.test.ts`).
 - Tests never use `vi.mock` (modules are shared between files). The mock backend
-  in `src/mocks` serves the browser, unit tests and Playwright.
+  in `src/shared/mocks` serves the browser, unit tests and Playwright.
 - Public repo: no real company, client, host or person names in code, data or docs.
 
 ## Folder map
@@ -57,15 +56,16 @@ src/
 ├── features/<group>/<entity>/   one folder per backend resource (the recipe below)
 │   ├── auth/ dashboard/ fallback/   (fallback = shared error screens)
 ├── layout/           auth and dashboard shells (sidebar nav config, topbar)
-├── components/       ui/ (primitives), table/ (DataTable), fields/, dialog/, filters/, shared/
-├── hooks/            use-list-search, use-delete-dialog, use-list-export, use-excel-export ...
 ├── api/              privateApi / publicApi, interceptors, error parsing, token refresh
-├── constants/        api.ts (endpoints), query-keys.ts (qk), permissions.ts (PERMS)
-├── types/api/        backend contract types (DTOs); types/routes.ts (paths from the route tree)
-├── lib/ utils/ store/ services/ guards/ validations/ context/ locales/ style/
-├── mocks/            core.ts helpers, seed/, handlers/ (one per feature), index.ts
+├── shared/           everything more than one layer uses; never imports a feature, layout or route
+│   ├── components/   ui/ (primitives), table/ (DataTable), fields/, dialog/, filters/, shared/
+│   ├── hooks/        use-list-search, use-delete-dialog, use-list-export, use-excel-export ...
+│   ├── constants/    api.ts (endpoints), query-keys.ts (qk), permissions.ts (PERMS)
+│   ├── types/api/    backend contract types (DTOs); types/routes.ts (paths from the route tree)
+│   ├── lib/ utils/ store/ services/ guards/ validations/ context/ locales/ style/
+│   └── mocks/        core.ts helpers, seed/, handlers/ (one per feature), index.ts
 └── test/             setup, render, render-app (real route tree), MSW server, fixtures
-e2e/                  Playwright specs; mockApi.backend() serves src/mocks
+e2e/                  Playwright specs; mockApi.backend() serves src/shared/mocks
 scripts/              tokens, icons, i18n validation, route generation, boundary probe
 ```
 
@@ -89,24 +89,24 @@ locales/{ar,en}.json           one top-level camelCase namespace
 Copy `src/features/dashboard/suppliers/` and rename it, then touch these 11 files
 (`customers` as the example):
 
-1. `src/types/api/customers.ts` (DTOs)
-2. `src/constants/api.ts` (endpoints)
-3. `src/constants/query-keys.ts` (`qk.customers`)
-4. `src/constants/permissions.ts` (`PERMS.customer`)
+1. `src/shared/types/api/customers.ts` (DTOs)
+2. `src/shared/constants/api.ts` (endpoints)
+3. `src/shared/constants/query-keys.ts` (`qk.customers`)
+4. `src/shared/constants/permissions.ts` (`PERMS.customer`)
 5. `src/routes/_app/customers/index.tsx` (guard, `validateSearch`, loader)
 6. `src/layout/dashboard/sidebar/config/nav-config.ts` (the `to` is checked against the route tree, so
    `typecheck` is red until `npm run fix` has generated the tree: expected). Put the item in a
    group (`products` for catalogue data, `warehouses` for sites; a new group needs its own `permission`
    and `nav.groups.<id>` in both locale files), with `permission: PERMS.customer.view` and an icon
-   imported from `@/lib/icons` (it re-exports a curated Hugeicons list: add the icon there if it is missing)
-7. `src/locales/ar.json` (`nav.customers`)
-8. `src/locales/en.json` (`nav.customers`)
+   imported from `@/shared/lib/icons` (it re-exports a curated Hugeicons list: add the icon there if it is missing)
+7. `src/shared/locales/ar.json` (`nav.customers`)
+8. `src/shared/locales/en.json` (`nav.customers`)
 9. `PERMISSIONS.md` (a row; `route-guards.test.ts` fails without it)
-10. `src/mocks/handlers/customers.ts` (+ `src/mocks/seed/customers.ts`: change the `makeId(0xe0, ...)` group to an unused
+10. `src/shared/mocks/handlers/customers.ts` (+ `src/shared/mocks/seed/customers.ts`: change the `makeId(0xe0, ...)` group to an unused
     number, or the ids collide with the suppliers' ids, and the `SUP-` code prefix, which the unit and e2e tests also use)
-11. `src/mocks/index.ts` (register the handlers)
+11. `src/shared/mocks/index.ts` (register the handlers)
 
-Then `npm run fix` (route tree, lint fix, format), `npx vitest run src/constants -u` (the
+Then `npm run fix` (route tree, lint fix, format), `npx vitest run src/shared/constants -u` (the
 PERMS snapshot pins the list on purpose) and `npm run check`. Tests: copy
 `e2e/suppliers.spec.ts` and `e2e/a11y-pages/suppliers.ts` (a11y pages are auto-discovered).
 
@@ -120,7 +120,7 @@ Nothing but this grep catches it (it also looks for the old domain's other words
 prefix); it must print nothing:
 
 ```sh
-grep -rniE "supplier|مورد|receipt|landed|purchas|payment terms|on documents|مستند|سندات|المشتريات|supplies|sup-" src/features/dashboard/customers src/types/api/customers.ts src/routes/_app/customers src/mocks/handlers/customers.ts src/mocks/seed/customers.ts e2e/customers.spec.ts e2e/a11y-pages/customers.ts
+grep -rniE "supplier|مورد|receipt|landed|purchas|payment terms|on documents|مستند|سندات|المشتريات|supplies|sup-" src/features/dashboard/customers src/shared/types/api/customers.ts src/routes/_app/customers src/shared/mocks/handlers/customers.ts src/shared/mocks/seed/customers.ts e2e/customers.spec.ts e2e/a11y-pages/customers.ts
 ```
 
 ### Fewer fields than the reference (name, phone, status instead of seven)
@@ -138,8 +138,8 @@ Deleting a field touches every place that names it (suppliers has 7 optional one
 6. `locales/{ar,en}.json` (`fields.*`, `columns.*`, the search placeholder `Search by code, name or phone`
    must name only fields that remain)
 7. `…-test-utils.ts` (the fixture row) and `index.test.tsx`
-8. `src/mocks/handlers/customers.ts` (`validate()`, the search that matches fields, sort keys) and
-   `src/mocks/seed/customers.ts`
+8. `src/shared/mocks/handlers/customers.ts` (`validate()`, the search that matches fields, sort keys) and
+   `src/shared/mocks/seed/customers.ts`
 9. `e2e/customers.spec.ts` (inputs it fills and regexes it reads)
 
 `inUse` (the "cannot delete: on documents" rule) is a field too: drop it from the actions test, the
@@ -152,38 +152,38 @@ Not part of the 11 files; do them when the entity should appear there (the demo'
 
 - Search (the group key is the response key, for example `customers`). In `src/layout/dashboard/topbar/`: `types/types.ts` (`GlobalSearchGroup`),
   `utils/search-options.ts` (`SEARCH_GROUP_ORDER`), `hooks/use-global-search.ts` (the `switch` that navigates), `components/global-search.tsx` (icon map).
-  Also `src/locales/{ar,en}.json` (`search.groups.<key>` and `search.placeholder`; this is the second place, after `nav.customers`, that names the entity in the global locale files) and `src/mocks/handlers/search.ts` (one `hits(...)` line).
+  Also `src/shared/locales/{ar,en}.json` (`search.groups.<key>` and `search.placeholder`; this is the second place, after `nav.customers`, that names the entity in the global locale files) and `src/shared/mocks/handlers/search.ts` (one `hits(...)` line).
   Tests: `utils/search-options.test.ts`, `components/global-search.test.tsx` (same topbar folder), `e2e/global-search.spec.ts`.
-- Notifications: `src/mocks/seed/notifications.ts` (`entityType` and `entityId` of each row); in `src/layout/dashboard/topbar/`: `utils/notification-target.ts` (the `switch`)
+- Notifications: `src/shared/mocks/seed/notifications.ts` (`entityType` and `entityId` of each row); in `src/layout/dashboard/topbar/`: `utils/notification-target.ts` (the `switch`)
   and `NotificationTarget` in `types/types.ts`. Tests: `utils/notification-target.test.ts`, `components/notifications-menu.test.tsx` (topbar folder), `e2e/notifications.spec.ts`.
-- Home: `src/types/api/overview.ts` (`OverviewSummary` key, `ChangeResource`), `src/mocks/handlers/overview.ts` (`kpi(...)`),
-  `src/mocks/seed/activity.ts` (a row per resource), `src/features/dashboard/home/components/home-kpi-grid.tsx` (a card),
+- Home: `src/shared/types/api/overview.ts` (`OverviewSummary` key, `ChangeResource`), `src/shared/mocks/handlers/overview.ts` (`kpi(...)`),
+  `src/shared/mocks/seed/activity.ts` (a row per resource), `src/features/dashboard/home/components/home-kpi-grid.tsx` (a card),
   `home-recent-changes-table.tsx` (`RESOURCE_LINK`), `src/features/dashboard/home/hooks/home-access.ts` (the entity's read
   permission: Home shows a card or a change only to users who may read that resource), `src/features/dashboard/home/locales/{ar,en}.json`.
   Tests: `src/features/dashboard/home/index.test.tsx`, `e2e/home.spec.ts`, `e2e/fixtures/home.ts`.
-- Audit log, only when the backend's audit knows the entity: `src/types/api/enums.ts` (`AuditEntity`),
-  `src/constants/audit-entities.ts`, `auditLog.entities.*` in both locale files.
+- Audit log, only when the backend's audit knows the entity: `src/shared/types/api/enums.ts` (`AuditEntity`),
+  `src/shared/constants/audit-entities.ts`, `auditLog.entities.*` in both locale files.
 
 ### An entity with no DELETE (the backend has none, or "delete" means cancel)
 
 Copy `suppliers/` and take the delete out of these places, then run the checks:
 `hooks/use-list-page.ts` (`useDeleteDialog`, `onDelete`, `deleteDialog`), `index.tsx` (the `ConfirmDialog` block),
 `hooks/<x>-actions.ts` and its test (the `onDelete` dependency and the `delete` row action), `hooks/query/use-<x>-mutations.ts` (`useDelete<X>`),
-`services/<x>.service.ts` (`delete<X>`), `src/constants/api.ts` (`remove`), `src/constants/permissions.ts` (the `delete` key of `PERMS.<x>`, then the
-`PERMISSIONS.md` row and the snapshot), `src/mocks/handlers/<x>.ts` (`http.delete`), the feature locales (`delete.*`, `actions.deleteRow`, `messages.deleted`),
+`services/<x>.service.ts` (`delete<X>`), `src/shared/constants/api.ts` (`remove`), `src/shared/constants/permissions.ts` (the `delete` key of `PERMS.<x>`, then the
+`PERMISSIONS.md` row and the snapshot), `src/shared/mocks/handlers/<x>.ts` (`http.delete`), the feature locales (`delete.*`, `actions.deleteRow`, `messages.deleted`),
 and the unit and e2e tests that click Delete. A soft delete ("cancel the appointment") is an update, not a delete: keep the `ConfirmDialog`
 (focus starts on Cancel), call the update mutation with the status value, gate it with `PERMS.<x>.update` and word it "cancel" in both locale files.
 
 ### A picker over another entity (a lookup)
 
-`src/hooks/lookups/` only holds the directory pickers (`use-directory-search.ts`, `GET /api/directory/search`): there is no shared picker for another entity,
+`src/shared/hooks/lookups/` only holds the directory pickers (`use-directory-search.ts`, `GET /api/directory/search`): there is no shared picker for another entity,
 and a feature never imports another feature. Add the same four pieces once, by copying the directory ones (`person-select-field.tsx` is the model for the field):
 
-1. `src/services/lookups.service.ts`: `searchLookup(kind, q)` reads the other entity's list endpoint with `privateApi.get(endpoints.<x>.list, { params: { <the spec's search parameter>: q, size: 20, page: 0 }, silentError: true })`
+1. `src/shared/services/lookups.service.ts`: `searchLookup(kind, q)` reads the other entity's list endpoint with `privateApi.get(endpoints.<x>.list, { params: { <the spec's search parameter>: q, size: 20, page: 0 }, silentError: true })`
    and maps each row to `{ id, label, description }`.
-2. `src/constants/query-keys.ts`: `qk.lookups.search(kind, q)`.
-3. `src/hooks/lookups/use-lookup-search.ts`: a copy of `use-directory-search.ts` calling `searchLookup`.
-4. `src/components/fields/lookup-select-field.tsx`: a `Combobox` with `useDebouncedValue`, as in `person-select-field.tsx`; pass the saved record's name as `selectedLabel`
+2. `src/shared/constants/query-keys.ts`: `qk.lookups.search(kind, q)`.
+3. `src/shared/hooks/lookups/use-lookup-search.ts`: a copy of `use-directory-search.ts` calling `searchLookup`.
+4. `src/shared/components/fields/lookup-select-field.tsx`: a `Combobox` with `useDebouncedValue`, as in `person-select-field.tsx`; pass the saved record's name as `selectedLabel`
    so edit mode shows it before the options load.
 
 The form stores the id.
@@ -217,7 +217,7 @@ npm run routes:manifest   # a new page also goes into PAGES in e2e/pages.ts (npm
 # Every e2e test fails on a console error, failed request or 4xx/5xx unless it called guard.allow first.
 npm run routes            # regenerate src/routeTree.gen.ts without Vite
 npm run fix               # routes + lint fix + format
-npm run tokens            # regenerate theme.css / preset.css from src/style/tokens
+npm run tokens            # regenerate theme.css / preset.css from src/shared/style/tokens
 npm run i18n:validate     # same keys in ar and en
 npm run check             # typecheck + lint + probe + format + test
 npm run build             # last
@@ -229,7 +229,7 @@ inside your own repository.
 ## Conventions
 
 - kebab-case files, `index.tsx` for every container, no barrels. A file lives in
-  the deepest folder that contains every importer; move it to `src/` when a
+  the deepest folder that contains every importer; move it to `src/shared/` when a
   second feature needs it.
 - Containers render, hooks think. Comments explain why, never what.
 - Every async UI state handles loading, error and empty. API errors are toasted by

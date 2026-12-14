@@ -1,6 +1,6 @@
 import { privateApi } from '@/api/client/private/private';
-import { endpoints } from '@/constants/api';
-import { toBackendSort } from '@/utils/table-state';
+import { endpoints } from '@/shared/constants/api';
+import { toBackendSort } from '@/shared/utils/table-state';
 import type {
   WarehouseDetail,
   WarehouseListParams,

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
-import { useAuthStore } from '@/store/auth-store';
-import { usePermissionStore } from '@/store/permission-store';
-import type { User } from '@/types/common';
+import { useAuthStore } from '@/shared/store/auth-store';
+import { usePermissionStore } from '@/shared/store/permission-store';
+import type { User } from '@/shared/types/common';
 import { loginService } from '../../services/login.service';
 import { resolveLoginSession } from '../../utils/resolve-session';
 import type { LoginFormData } from '../../validations/validations';

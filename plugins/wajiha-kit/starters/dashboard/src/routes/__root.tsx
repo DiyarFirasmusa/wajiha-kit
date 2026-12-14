@@ -5,22 +5,22 @@ import {
 } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { QueryProvider } from '@/context/query-provider';
-import { ThemeProvider } from '@/context/theme-provider';
 import NotFoundErrorContainer from '@/features/fallback/404';
 import { RootErrorFallback } from '@/features/fallback/root-error-fallback';
-import { getDir } from '@/lib/i18n/i18n';
-import { reportError } from '@/lib/monitoring';
 import type { RouterContext } from '@/router';
+import { Toaster } from '@/shared/components/ui/sonner';
+import { TooltipProvider } from '@/shared/components/ui/tooltip';
+import { QueryProvider } from '@/shared/context/query-provider';
+import { ThemeProvider } from '@/shared/context/theme-provider';
+import { getDir } from '@/shared/lib/i18n/i18n';
+import { reportError } from '@/shared/lib/monitoring';
 
 /* Devtools ship only in `npm run dev`; the lazy import keeps them out of the
    production bundle entirely. They are also hidden under VITE_ENV=test so the
    Playwright/axe runs see the app's DOM alone. */
 const DevTools =
   import.meta.env.DEV && import.meta.env.VITE_ENV !== 'test'
-    ? lazy(() => import('@/lib/devtools'))
+    ? lazy(() => import('@/shared/lib/devtools'))
     : () => null;
 
 /* Last-resort boundary: a render error anywhere above the layout groups

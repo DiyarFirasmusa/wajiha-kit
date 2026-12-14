@@ -1,4 +1,4 @@
-import type { LocationResponse } from '@/types/api/warehouses';
+import type { LocationResponse } from '@/shared/types/api/warehouses';
 
 export interface LocationTreeNode {
   location: LocationResponse;

@@ -49,11 +49,13 @@ function sharedProbes(): Probe[] {
     return [];
   }
   const probes: Probe[] = [];
-  for (const dir of SHARED_DIRS.filter((name) => existsSync(`src/${name}`))) {
-    const base = `src/${dir}/${PROBE_DIR}`;
+  for (const dir of SHARED_DIRS.filter((name) =>
+    existsSync(`src/shared/${name}`),
+  )) {
+    const base = `src/shared/${dir}/${PROBE_DIR}`;
     // `nest` folders below the probe folder; `ups` reaches `src/`.
     for (const nest of [0, 1, 3]) {
-      const ups = '../'.repeat(nest + 2);
+      const ups = '../'.repeat(nest + 3);
       const folder = `${base}/${'n/'.repeat(nest)}`;
       const cases: [string, string][] = [
         [`@/features/${target}/types/types`, 'alias, deep path'],
@@ -81,7 +83,7 @@ function sharedProbes(): Probe[] {
       },
       {
         file: `${base}/probe-ok.ts`,
-        specifier: '@/lib/utils',
+        specifier: '@/shared/lib/utils',
         expect: 'allowed',
         why: `src/${dir}: importing shared code is fine`,
       },
@@ -130,7 +132,7 @@ function featureProbes(): Probe[] {
         expect: 'allowed',
         why: `${where}: alias to its own folder`,
       });
-      make('shared', '@/lib/utils', {
+      make('shared', '@/shared/lib/utils', {
         expect: 'allowed',
         why: `${where}: shared code`,
       });
@@ -156,10 +158,11 @@ function featureProbes(): Probe[] {
 
 function apiProbes(): Probe[] {
   const cases: [string, string][] = [
-    ['@/components/ui/button', 'alias, UI'],
-    ['@/hooks/use-me', 'alias, hooks'],
+    ['@/shared/components/ui/button', 'alias, UI'],
+    ['@/shared/hooks/use-me', 'alias, hooks'],
     ['@/features/auth/session/bootstrap-session', 'alias, feature'],
-    ['../../components/ui/button', 'relative, UI'],
+    ['../../shared/components/ui/button', 'relative, UI'],
+    ['../../shared/hooks/use-me', 'relative, hooks'],
   ];
   return cases.map(([specifier, why], index) => ({
     file: `src/api/${PROBE_DIR}/probe-${index}.ts`,
@@ -173,7 +176,7 @@ function apiProbes(): Probe[] {
 function probeLocations(probes: Probe[]): { dirs: string[]; files: string[] } {
   return {
     dirs: [
-      ...SHARED_DIRS.map((dir) => `src/${dir}/${PROBE_DIR}`),
+      ...SHARED_DIRS.map((dir) => `src/shared/${dir}/${PROBE_DIR}`),
       ...FEATURE_ROOTS.map((root) => `${FEATURES_DIR}/${root}/${PROBE_DIR}`),
       `src/api/${PROBE_DIR}`,
     ],

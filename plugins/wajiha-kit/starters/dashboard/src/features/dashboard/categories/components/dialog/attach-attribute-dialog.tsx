@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { FormDialog } from '@/components/dialog/form-dialog';
-import { SelectField } from '@/components/fields/select-field';
-import type { SelectOption } from '@/components/fields/select-option';
-import { SwitchField } from '@/components/fields/switch-field';
-import { Form } from '@/components/ui/form';
-import { zodResolver } from '@/lib/vendor/zod-resolver';
+import { FormDialog } from '@/shared/components/dialog/form-dialog';
+import { SelectField } from '@/shared/components/fields/select-field';
+import type { SelectOption } from '@/shared/components/fields/select-option';
+import { SwitchField } from '@/shared/components/fields/switch-field';
+import { Form } from '@/shared/components/ui/form';
+import { zodResolver } from '@/shared/lib/vendor/zod-resolver';
 import {
   attachAttributeSchema,
   defaultAttachAttributeForm,

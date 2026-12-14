@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Wrapper } from '@/components/wrapper/loading-wrapper';
-import { Building2, Hash, Tag, Warehouse } from '@/lib/icons';
+import { Wrapper } from '@/shared/components/wrapper/loading-wrapper';
+import { Building2, Hash, Tag, Warehouse } from '@/shared/lib/icons';
 import type { HomeAccess } from '../hooks/home-access';
 import type { HomeWidgetState, OverviewSummary } from '../types/types';
 import { HomeKpiCard } from './home-kpi-card';

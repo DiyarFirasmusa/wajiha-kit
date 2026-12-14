@@ -143,10 +143,10 @@ describe('problems', () => {
     const sources = [
       { file: 'src/a.ts', text: `${USED} if (x === 'supplier:read') {}` },
       { file: 'src/test/fixtures/auth.ts', text: "['supplier:read']" },
-      { file: 'src/mocks/seed/roles.ts', text: "['supplier:read']" },
+      { file: 'src/shared/mocks/seed/roles.ts', text: "['supplier:read']" },
     ];
     expect(findProblems(project({ sources }))).toEqual([
-      "src/a.ts: raw permission string 'supplier:read': use PERMS from src/constants/permissions.ts",
+      "src/a.ts: raw permission string 'supplier:read': use PERMS from src/shared/constants/permissions.ts",
     ]);
   });
 

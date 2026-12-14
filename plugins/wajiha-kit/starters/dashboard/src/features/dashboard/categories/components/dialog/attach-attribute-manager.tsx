@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import type { SelectOption } from '@/components/fields/select-option';
-import { useSingleFlight } from '@/hooks/use-single-flight';
+import type { SelectOption } from '@/shared/components/fields/select-option';
+import { useSingleFlight } from '@/shared/hooks/use-single-flight';
 import { useAttributeLookup } from '../../hooks/query/use-attribute-definitions';
 import { useAttachCategoryAttribute } from '../../hooks/query/use-category-mutations';
 import type { AttachAttributeFormValues } from '../../validations/validations';

@@ -1,10 +1,10 @@
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { endpoints } from '@/constants/api';
-import { PERMS, type Permission } from '@/constants/permissions';
-import { warehouseHandlers } from '@/mocks/handlers/warehouses';
-import { resetMockDb } from '@/mocks/seed/base';
-import { warehouses } from '@/mocks/seed/warehouses';
+import { endpoints } from '@/shared/constants/api';
+import { PERMS, type Permission } from '@/shared/constants/permissions';
+import { warehouseHandlers } from '@/shared/mocks/handlers/warehouses';
+import { resetMockDb } from '@/shared/mocks/seed/base';
+import { warehouses } from '@/shared/mocks/seed/warehouses';
 import { signIn } from '@/test/fixtures/auth';
 import { tt } from '@/test/i18n';
 import { api } from '@/test/msw/handlers';

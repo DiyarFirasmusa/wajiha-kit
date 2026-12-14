@@ -4,8 +4,8 @@ import type {
   AttributeDefinitionResponse,
   ItemCategoryRequest,
   ItemCategoryResponse,
-} from '@/types/api/catalog';
-import { AttributeDataTypeValues } from '@/types/api/enums';
+} from '@/shared/types/api/catalog';
+import { AttributeDataTypeValues } from '@/shared/types/api/enums';
 
 export const categorySchema = z.object({
   code: z

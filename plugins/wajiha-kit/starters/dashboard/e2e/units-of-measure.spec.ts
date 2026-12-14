@@ -1,6 +1,6 @@
 import { expect, loginAs, test } from './fixtures/app';
 
-/* Runs against the shared demo backend (src/mocks): 12 seeded units of
+/* Runs against the shared demo backend (src/shared/mocks): 12 seeded units of
    measure, 10 per page. No fixture file of its own. */
 
 const TITLE = /^(Units of measure|وحدات القياس)$/;

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { TextField } from '@/components/fields/text-field';
-import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
-import { Loader2 } from '@/lib/icons';
+import { TextField } from '@/shared/components/fields/text-field';
+import { Button } from '@/shared/components/ui/button';
+import { Form } from '@/shared/components/ui/form';
+import { Loader2 } from '@/shared/lib/icons';
 import { useLoginPage } from './hooks/use-login-page';
 
 export default function LoginContainer() {

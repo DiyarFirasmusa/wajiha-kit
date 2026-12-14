@@ -1,5 +1,4 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
-import { PERMS } from '@/constants/permissions';
 import WarehousesListContainer from '@/features/dashboard/warehouses';
 import { warehousesListQueryOptions } from '@/features/dashboard/warehouses/hooks/query/use-warehouses-list';
 import { toWarehouseListParams } from '@/features/dashboard/warehouses/utils/list-params';
@@ -7,8 +6,9 @@ import {
   defaultWarehouseSearch,
   warehouseSearchSchema,
 } from '@/features/dashboard/warehouses/validations/search';
-import { requirePermission } from '@/guards/route-guards';
-import { loadFeatureLocale } from '@/lib/i18n/i18n';
+import { PERMS } from '@/shared/constants/permissions';
+import { requirePermission } from '@/shared/guards/route-guards';
+import { loadFeatureLocale } from '@/shared/lib/i18n/i18n';
 
 export const Route = createFileRoute('/_app/warehouses/')({
   validateSearch: warehouseSearchSchema,

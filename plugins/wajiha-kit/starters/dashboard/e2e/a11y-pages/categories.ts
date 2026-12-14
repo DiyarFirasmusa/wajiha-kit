@@ -3,7 +3,7 @@ import type { A11yPage } from './types';
 
 /**
  * Accessibility entries for the category tree and the attributes list. The
- * shared demo backend (src/mocks) serves both: no fixture file per entity.
+ * shared demo backend (src/shared/mocks) serves both: no fixture file per entity.
  * DEFAULT_PERMISSIONS already covers item_category:* and attribute_definition:*.
  */
 const withBackend = async (mockApi: MockApi): Promise<void> => {

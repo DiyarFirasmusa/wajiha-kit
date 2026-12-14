@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { PERMS } from '@/constants/permissions';
-import { warehouseHandlers } from '@/mocks/handlers/warehouses';
-import { resetMockDb } from '@/mocks/seed/base';
-import { warehouseId } from '@/mocks/seed/warehouses';
+import { PERMS } from '@/shared/constants/permissions';
+import { warehouseHandlers } from '@/shared/mocks/handlers/warehouses';
+import { resetMockDb } from '@/shared/mocks/seed/base';
+import { warehouseId } from '@/shared/mocks/seed/warehouses';
 import { signIn } from '@/test/fixtures/auth';
 import { tt } from '@/test/i18n';
 import { server } from '@/test/msw/server';

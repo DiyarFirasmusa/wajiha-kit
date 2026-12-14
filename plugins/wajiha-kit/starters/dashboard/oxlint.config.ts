@@ -4,7 +4,7 @@ import { defineConfig, type OxlintOverride } from 'oxlint';
 /*
  * Layer boundaries (no-restricted-imports), generated from the folders so a
  * new feature is covered without editing this file:
- *   - shared code (components, lib, utils, hooks, ...) never imports a feature,
+ *   - shared code (everything under src/shared) never imports a feature,
  *     a layout or a route;
  *   - a feature never imports another feature, a layout or a route, and never
  *     reaches out of its own folder with a relative path (use `@/` across);
@@ -13,30 +13,18 @@ import { defineConfig, type OxlintOverride } from 'oxlint';
  * Both the `@/` form and relative paths are matched, at every folder depth, by
  * regex on the import source. `scripts/probe-lint-boundaries.ts` proves it.
  */
-export const FEATURES_DIR = 'src/features';
-export const SHARED_FEATURE = 'fallback';
-export const SHARED_DIRS = [
-  'components',
-  'constants',
-  'context',
-  'guards',
-  'hooks',
-  'lib',
-  'mocks',
-  'services',
-  'store',
-  'types',
-  'utils',
-  'validations',
-];
-/** Deepest folder nesting inside a feature that the relative-path rule covers. */
-export const MAX_FEATURE_DEPTH = 8;
-
 function subfolders(path: string): string[] {
   return readdirSync(path, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
 }
+
+export const FEATURES_DIR = 'src/features';
+export const SHARED_FEATURE = 'fallback';
+/** Every folder under `src/shared`, so a new one is covered without editing this file. */
+export const SHARED_DIRS = subfolders('src/shared');
+/** Deepest folder nesting inside a feature that the relative-path rule covers. */
+export const MAX_FEATURE_DEPTH = 8;
 
 /** `<group>/<feature>`, or just `fallback` for the shared error screens. */
 export const FEATURE_ROOTS = subfolders(FEATURES_DIR).flatMap((group) =>
@@ -101,7 +89,7 @@ const TEST_EXTENSIONS = ['*.test.ts', '*.test.tsx'];
 function sharedOverrides(): OxlintOverride[] {
   return SHARED_DIRS.flatMap((dir) => [
     {
-      files: [`src/${dir}/**`],
+      files: [`src/shared/${dir}/**`],
       rules: {
         'no-restricted-imports': [
           'error',
@@ -111,7 +99,7 @@ function sharedOverrides(): OxlintOverride[] {
     },
     {
       // Tests may import axios (to build errors); the boundary still holds.
-      files: TEST_EXTENSIONS.map((ext) => `src/${dir}/**/${ext}`),
+      files: TEST_EXTENSIONS.map((ext) => `src/shared/${dir}/**/${ext}`),
       rules: {
         'no-restricted-imports': ['error', { patterns: sharedPatterns }],
       },
@@ -218,7 +206,7 @@ export default defineConfig({
     'vitest/require-mock-type-parameters': 'off',
     'vitest/no-conditional-in-test': 'off',
 
-    // Raw HTML goes through the one SafeHtml component (src/components/shared/safe-html.tsx), nowhere else.
+    // Raw HTML goes through the one SafeHtml component (src/shared/components/shared/safe-html.tsx), nowhere else.
     'react/no-danger': 'error',
 
     // Tests must prove something: an assertion in every test, nothing focused or skipped, no weak matchers.
@@ -277,13 +265,14 @@ export default defineConfig({
           {
             patterns: [
               {
-                regex: '^@/(features|layout|routes|hooks|components)(/|$)',
+                regex:
+                  '^@/(features|layout|routes|(shared/)?(hooks|components))(/|$)',
                 message:
                   'The API layer must not import UI, hooks or features. Announce events (see api/auth/session-hooks.ts) instead.',
               },
               {
                 regex:
-                  '^(\\.{1,2}/)+(features|layout|routes|hooks|components)(/|$)',
+                  '^(\\.{1,2}/)+(features|layout|routes|(shared/)?(hooks|components))(/|$)',
                 message:
                   'The API layer must not import UI, hooks or features (relative paths included).',
               },
@@ -312,8 +301,8 @@ export default defineConfig({
       // Vendored shadcn/ui and third-party glue keep the upstream style, and a
       // test may cast a fixture or a mock response; production code may not.
       files: [
-        'src/components/ui/**',
-        'src/lib/vendor/**',
+        'src/shared/components/ui/**',
+        'src/shared/lib/vendor/**',
         '**/*.test.ts',
         '**/*.test.tsx',
         'src/test/**',
@@ -327,7 +316,7 @@ export default defineConfig({
       // combobox effect re-runs when the list grows. Playwright fixtures call `use`, which is not a hook.
       files: [
         'src/layout/dashboard/sidebar/hooks/use-sidebar.ts',
-        'src/components/fields/combobox.tsx',
+        'src/shared/components/fields/combobox.tsx',
       ],
       rules: {
         'react/exhaustive-deps': 'off',
@@ -345,15 +334,15 @@ export default defineConfig({
       // The chart primitive writes a <style> block from its own config, never user HTML; SafeHtml is the one
       // component that sanitises a string of HTML before it reaches the page.
       files: [
-        'src/components/ui/chart.tsx',
-        'src/components/shared/safe-html.tsx',
+        'src/shared/components/ui/chart.tsx',
+        'src/shared/components/shared/safe-html.tsx',
       ],
       rules: { 'react/no-danger': 'off' },
     },
     {
       // The mock backend's one typed boundary: a request body is read as the
       // contract type here, and every handler validates it before use.
-      files: ['src/mocks/core.ts'],
+      files: ['src/shared/mocks/core.ts'],
       rules: { 'typescript/consistent-type-assertions': 'off' },
     },
     ...sharedOverrides(),

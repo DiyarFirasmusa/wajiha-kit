@@ -1,14 +1,14 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/shared/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
-import { Search } from '@/lib/icons';
-import { cn } from '@/lib/utils';
+} from '@/shared/components/ui/dialog';
+import { Search } from '@/shared/lib/icons';
+import { cn } from '@/shared/lib/utils';
 import { GlobalSearch } from './global-search';
 
 interface SearchDialogProps {
