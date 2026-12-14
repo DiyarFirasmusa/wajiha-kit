@@ -2,13 +2,13 @@
 // alternates. A page whose head cannot be built (no NAV entry: `navItemFor` throws inside head(), and the router
 // swallows it) would otherwise answer 200 with an empty head, and nothing else would notice.
 import { describe, expect, it } from 'vitest';
-import { CANONICAL_SITE } from '@/config/canonical-site';
 import { ARTICLE_META } from '@/content/articles.data';
+import { CANONICAL_SITE } from '@/shared/config/canonical-site';
 import { LANGUAGES, LOCALES } from '@/shared/lib/i18n/languages';
 import { createTestRouter, loadRoute } from '@/test/load-route';
 
 const FIX_HEAD =
-  'Add a navItem(...) for the page to NAV in src/config/nav.config.ts (CLAUDE.md, "Add a page"), or give the route a head() built with seo()';
+  'Add a navItem(...) for the page to NAV in src/shared/config/nav.config.ts (CLAUDE.md, "Add a page"), or give the route a head() built with seo()';
 
 /** A sample value for each route parameter other than the language; teach it a new one when a route needs it. */
 const SAMPLE_PARAMS: Readonly<Record<string, string>> = {
@@ -74,7 +74,7 @@ describe('every public route declares its head', () => {
     return typeof route === 'function' ? 1 : (route?.segments ?? 0);
   };
 
-  it('a route with a slug has a resolver in CANONICAL_SITE (src/config/canonical-site.ts)', () => {
+  it('a route with a slug has a resolver in CANONICAL_SITE (src/shared/config/canonical-site.ts)', () => {
     const slugged = templates.flatMap((template) => {
       const match = /^\/\$locale\/([^/$]+)(?:\/\$\w+)+$/.exec(template);
       return match === null ? [] : [{ template, parent: match[1] ?? '' }];
@@ -83,7 +83,7 @@ describe('every public route declares its head', () => {
       expect(
         Object.hasOwn(CANONICAL_SITE.slugRoutes, parent) &&
           slugDepth(parent) === (template.match(/\/\$\w+/g) ?? []).length - 1,
-        `${template}: add "${parent}" to slugRoutes in src/config/canonical-site.ts (with segments: N for a deeper slug), or other-case variants of its URLs are not redirected`,
+        `${template}: add "${parent}" to slugRoutes in src/shared/config/canonical-site.ts (with segments: N for a deeper slug), or other-case variants of its URLs are not redirected`,
       ).toBe(true);
     }
   });

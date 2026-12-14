@@ -92,12 +92,12 @@ src/features/website/<page>/   index.tsx, locales/<language>.json, use-<page>-pa
   contact/{components,hooks,server,validations}   news/pages/article/ (the head and page of one article)
 src/content/           the CMS seam: articles.ts (async API), articles.data.ts + bodies/<slug>.ts (demo data), types.ts
 src/features/fallback/  not-found and route-error pages
-src/config/            site.config.ts (name, email, phone, share image), nav.config.ts (menu, footer, sitemap) and
-                       canonical-site.ts (the pages and slug routes the server may redirect to)
 src/shared/            components/ (header, footer, Picture, ArticleCard), hooks/ (create it for a hook more than one
                        feature uses: use-<name>.ts, no JSX), env/, lib/i18n (registry, resources, key
                        types), lib/seo (seo, pageHead), lib/zod.ts, server/ (security headers, env check, "/" redirect),
                        style/ (tokens, fonts), utils/ (theme, dates), locales/
+src/shared/config/     site.config.ts (name, email, phone, share image), nav.config.ts (menu, footer, sitemap) and
+                       canonical-site.ts (the pages and slug routes the server may redirect to)
 src/start.ts           request middleware: body limit, CSRF, canonical redirect, security + cache headers
 src/test/              setup.ts, render.tsx      e2e/  raw/ (server answers)  ui/ (browser)  fixtures/
 scripts/               checks (env, css, i18n, tooling, bundle) and the e2e server
@@ -114,7 +114,7 @@ Every file an added page touches, in order (nothing else: the tests read NAV, th
 3. `src/routes/$locale/<page>.tsx`: copy `about.tsx`; its head is `pageHead(params.locale, '/$locale/<page>')` and its
    `beforeLoad` loads the page's own text (`loadPageText('website/<page>', ...)`: page text is not in the entry script).
 4. `npm run routes` (regenerates `src/routeTree.gen.ts` and exits), then `npm run fmt`.
-5. `src/config/nav.config.ts`: one `navItem(...)` (menu, footer, sitemap and head: `labelKey`, `metaTitleKey`,
+5. `src/shared/config/nav.config.ts`: one `navItem(...)` (menu, footer, sitemap and head: `labelKey`, `metaTitleKey`,
    `metaDescriptionKey`), and the `nav.<page>` key in `src/shared/locales/<language>.json`. Without it the page
    would ship with no title, description or canonical, so `npm run typecheck` fails (the error names the route) and
    `src/routing-head.test.ts` fails too.
@@ -131,7 +131,7 @@ runs, the router plugin fills a file it sees empty with its own scaffold ("Hello
 (`EPERM rename .tanstack/tmp` on Windows): stop dev, or write the whole file at once, then `npm run routes`.
 
 A page with a slug (`/$locale/<parent>/$slug`, like an article) is not in NAV: its head is its own `*-head.ts`, its
-sitemap entries come from `src/content/sitemap-entries.ts`, and it needs one line in `src/config/canonical-site.ts`
+sitemap entries come from `src/content/sitemap-entries.ts`, and it needs one line in `src/shared/config/canonical-site.ts`
 (`slugRoutes`; a slug of two or more segments, `/$locale/rules/$group/$name`, is `{ segments: 2, resolve }`) so a link in another case is redirected to the stored spelling; `routing-head.test.ts` fails
 without it, and its `SAMPLE_PARAMS` needs a sample for a new parameter name.
 Then `npm run check` and `npm run test:e2e`.
@@ -142,7 +142,7 @@ One registry, `src/shared/lib/i18n/languages.ts`. Every file an added language t
 the kit rule `i18n-rtl`); no test file is on this list, because tests are built from `LOCALES`:
 
 1. `languages.ts`: the code in `LOCALES` and an entry in `LANGUAGES`. Then `npm run typecheck` lists the rest:
-2. `src/config/site.config.ts` (`SITE.names`), `src/shared/style/fonts.ts` (`PRELOAD_FONTS`),
+2. `src/shared/config/site.config.ts` (`SITE.names`), `src/shared/style/fonts.ts` (`PRELOAD_FONTS`),
    `src/content/articles.data.ts` (each article's `text`) and each `src/content/bodies/<slug>.ts`.
 3. `<code>.json` beside every `locales/ar.json`, in every folder (`npm run i18n:validate` lists the missing ones).
 4. `npm run check` (add `npm run test:e2e`): green with no edit to a test. A test that fails after a new language

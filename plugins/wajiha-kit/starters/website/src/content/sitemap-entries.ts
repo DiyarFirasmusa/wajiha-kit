@@ -1,6 +1,6 @@
 // Which pages are in the sitemap: the navigation list plus every article. A page added to NAV or to the
 // content shows up here without anyone remembering the sitemap.
-import { NAV } from '@/config/nav.config';
+import { NAV } from '@/shared/config/nav.config';
 import type { SitemapEntry } from '@/shared/lib/seo/sitemap';
 import { listArticleEntries } from './articles';
 

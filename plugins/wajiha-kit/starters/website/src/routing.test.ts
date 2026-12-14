@@ -2,8 +2,8 @@
 // carry, and what the root head puts in the title and robots meta. This is what makes a 404 for an unmatched
 // URL keep its title and `noindex`, without reading any private router field (see failed-page.ts).
 import { describe, expect, it } from 'vitest';
-import { siteName } from '@/config/site.config';
 import { ARTICLE_META } from '@/content/articles.data';
+import { siteName } from '@/shared/config/site.config';
 import { getFixedT } from '@/shared/lib/i18n/create-i18n';
 import { DEFAULT_LOCALE, localeFromPath } from '@/shared/lib/i18n/languages';
 import { loadRoute as load } from '@/test/load-route';

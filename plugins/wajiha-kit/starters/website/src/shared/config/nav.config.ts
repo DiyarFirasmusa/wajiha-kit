@@ -95,7 +95,7 @@ type MissingFromNav = Exclude<PageRoute, (typeof NAV)[number]['to']>;
 type NavCoversEveryPage = [MissingFromNav] extends [never]
   ? true
   : {
-      'FIX: add a navItem(...) for these routes to NAV in src/config/nav.config.ts': MissingFromNav;
+      'FIX: add a navItem(...) for these routes to NAV in src/shared/config/nav.config.ts': MissingFromNav;
     };
 /**
  * Compile-time proof that every page route has a NAV entry (menu, sitemap and the page's title, description and
@@ -108,7 +108,9 @@ export const navCoversEveryPage: NavCoversEveryPage = true;
 export function navItemFor(to: PageRoute): NavItem {
   const found = NAV.find((item) => item.to === to);
   if (found === undefined) {
-    throw new Error(`${to} is not in NAV: add a navItem(...) for it in src/config/nav.config.ts`);
+    throw new Error(
+      `${to} is not in NAV: add a navItem(...) for it in src/shared/config/nav.config.ts`,
+    );
   }
   return found;
 }

@@ -1,5 +1,5 @@
 // The one function every page route calls from head(). No component writes <title> or <meta>.
-import { SITE, siteName } from '@/config/site.config';
+import { SITE, siteName } from '@/shared/config/site.config';
 import { publicEnv } from '@/shared/env/public-env';
 import { LANGUAGES, LOCALES, type Locale } from '@/shared/lib/i18n/languages';
 import { serializeJsonLd, type JsonLd } from './jsonld';

@@ -1,6 +1,6 @@
 import { useRouter } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { MENU } from '@/config/nav.config';
+import { MENU } from '@/shared/config/nav.config';
 import type { Locale } from '@/shared/lib/i18n/languages';
 
 type IdleWindow = {
