@@ -56,7 +56,9 @@ export async function loadPageText(
   if (entry === undefined) {
     const load = PAGE_TEXT[key];
     if (load === undefined) {
-      throw new Error(`i18n: ${key} does not exist (loadPageText('${feature}', ...) in a route file)`);
+      throw new Error(
+        `i18n: ${key} does not exist (loadPageText('${feature}', ...) in a route file)`,
+      );
     }
     entry = { key, locale, bundle: await load() };
     loaded.set(key, entry);
