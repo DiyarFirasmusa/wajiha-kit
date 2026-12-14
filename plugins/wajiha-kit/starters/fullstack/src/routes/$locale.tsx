@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { NotFound } from '@/components/common/not-found';
 import { LocaleLayout } from '@/features/site/layout/locale-layout';
+import { NotFound } from '@/shared/components/common/not-found';
 import { isLocale } from '@/shared/lib/i18n/languages';
 
 // The language is the first part of every public URL: /ar/... and /en/... Anything else is a 404.

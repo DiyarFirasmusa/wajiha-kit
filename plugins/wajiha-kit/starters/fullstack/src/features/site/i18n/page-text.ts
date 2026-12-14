@@ -1,4 +1,4 @@
-// Page text loads with its page. The entry script carries only the shared bundles (src/shared/locales and src/components/locales: nav,
+// Page text loads with its page. The entry script carries only the shared bundles (src/shared/locales and src/shared/components/locales: nav,
 // footer, errors); each feature's src/features/site/<page>/locales/<language>.json is its own small chunk,
 // fetched by the page's route (`beforeLoad: pageText('about')`) in the page's language only.
 //

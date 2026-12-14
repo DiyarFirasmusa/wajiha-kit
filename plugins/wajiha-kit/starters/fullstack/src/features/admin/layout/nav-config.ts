@@ -1,6 +1,6 @@
-import type { IconComponent } from '@/components/ui/icons';
-import { Building2, Home, Settings } from '@/components/ui/icons';
 import type { FileRouteTypes } from '@/routeTree.gen';
+import type { IconComponent } from '@/shared/components/ui/icons';
+import { Building2, Home, Settings } from '@/shared/components/ui/icons';
 import { PERMS, type Permission } from '../constants/permissions';
 
 /**

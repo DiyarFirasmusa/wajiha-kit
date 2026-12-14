@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
-import type { RowAction } from '@/components/table/data-table-row-actions';
-import { Pencil, Trash2 } from '@/components/ui/icons';
+import type { RowAction } from '@/shared/components/table/data-table-row-actions';
+import { Pencil, Trash2 } from '@/shared/components/ui/icons';
 import type { Supplier, SupplierRequest } from '../types/api';
 import type { SupplierValues } from './validations';
 

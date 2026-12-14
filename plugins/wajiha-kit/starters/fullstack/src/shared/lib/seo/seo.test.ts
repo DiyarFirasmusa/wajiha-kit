@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SITE, siteName } from '@/config/site.config';
+import { SITE, siteName } from '@/shared/config/site.config';
 import { LOCALES } from '@/shared/lib/i18n/languages';
 import { seo, type HeadParts } from './seo';
 

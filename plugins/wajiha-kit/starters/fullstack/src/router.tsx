@@ -2,8 +2,6 @@ import { createRouter } from '@tanstack/react-router';
 import { createIsomorphicFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import type { i18n as I18n } from 'i18next';
-import { NotFound } from '@/components/common/not-found';
-import { DefaultCatchBoundary } from '@/components/common/route-error';
 import {
   addPageText,
   pageTextUsedBy,
@@ -11,6 +9,8 @@ import {
   type PageTextEntry,
 } from '@/features/site/i18n/page-text';
 import { createSiteI18n } from '@/features/site/i18n/resources';
+import { NotFound } from '@/shared/components/common/not-found';
+import { DefaultCatchBoundary } from '@/shared/components/common/route-error';
 import { toInternalPath, toPublicPath } from '@/shared/lib/i18n/address';
 import { ADDRESS, DEFAULT_LOCALE, localeFromPath, type Locale } from '@/shared/lib/i18n/languages';
 import { nonceFor } from '@/shared/server/security-headers';

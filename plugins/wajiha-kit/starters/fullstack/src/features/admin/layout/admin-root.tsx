@@ -2,8 +2,8 @@ import { CSPProvider } from '@base-ui/react/csp-provider';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { Outlet, useNavigate, useRouter } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { Toaster } from '@/components/ui/toaster';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Toaster } from '@/shared/components/ui/toaster';
+import { TooltipProvider } from '@/shared/components/ui/tooltip';
 import type { Locale } from '@/shared/lib/i18n/languages';
 import { onSessionExpired } from '../api/session-events';
 import { endAdminSession } from './end-session';
@@ -34,7 +34,7 @@ export function AdminRoot({ locale, queryClient }: { locale: Locale; queryClient
 
   return (
     // disableStyleElements: Base UI would inject <style> elements, which style-src 'self' blocks (the
-    // rules it needs are in src/style/select.css).
+    // rules it needs are in src/shared/style/select.css).
     <CSPProvider disableStyleElements>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>

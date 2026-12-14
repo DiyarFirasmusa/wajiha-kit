@@ -1,10 +1,10 @@
-// The shared site text (src/shared/locales, src/components/locales) is imported statically: it is in the entry
+// The shared site text (src/shared/locales, src/shared/components/locales) is imported statically: it is in the entry
 // script. Each page's own text loads with its route (page-text.ts), so the entry never carries every page.
 // The admin's bundles are not here: the admin layout adds them when it loads (src/features/admin/i18n),
 // so the public pages never download admin text.
 import type { i18n as I18n, TFunction } from 'i18next';
-import uiAr from '@/components/locales/ar.json';
-import uiEn from '@/components/locales/en.json';
+import uiAr from '@/shared/components/locales/ar.json';
+import uiEn from '@/shared/components/locales/en.json';
 import { createI18n, mergeBundles, type Resources } from '@/shared/lib/i18n/create-i18n';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/lib/i18n/languages';
 import sharedAr from '@/shared/locales/ar.json';

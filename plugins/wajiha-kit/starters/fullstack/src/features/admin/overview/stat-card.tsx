@@ -1,4 +1,4 @@
-import type { IconComponent } from '@/components/ui/icons';
+import type { IconComponent } from '@/shared/components/ui/icons';
 import { cn } from '@/shared/utils/cn';
 
 type Tone = 'neutral' | 'success' | 'warning';

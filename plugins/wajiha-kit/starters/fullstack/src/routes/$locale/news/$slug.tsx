@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { NotFound } from '@/components/common/not-found';
 import { loadPageText } from '@/features/site/i18n/page-text';
 import { ArticlePage } from '@/features/site/news/pages/article';
 import { articleHead } from '@/features/site/news/pages/article/article-head';
 import { loadArticle } from '@/features/site/news/pages/article/load-article';
+import { NotFound } from '@/shared/components/common/not-found';
 import { toLocale } from '@/shared/lib/i18n/languages';
 
 export const Route = createFileRoute('/$locale/news/$slug')({

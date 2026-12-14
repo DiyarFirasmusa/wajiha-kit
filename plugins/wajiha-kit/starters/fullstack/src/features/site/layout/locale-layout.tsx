@@ -1,9 +1,9 @@
 import { Outlet } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { RouteAnnouncer } from '@/components/common/route-announcer';
 import { SiteFooter } from '@/features/site/layout/site-footer';
 import { SiteHeader } from '@/features/site/layout/site-header';
 import { useIdlePrefetch } from '@/features/site/layout/use-idle-prefetch';
+import { RouteAnnouncer } from '@/shared/components/common/route-announcer';
 import type { Locale } from '@/shared/lib/i18n/languages';
 
 /** Header, main content and footer for every page under /ar and /en. */

@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Ban, Building2, CircleCheckIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/shared/components/ui/button';
+import { Ban, Building2, CircleCheckIcon } from '@/shared/components/ui/icons';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import { toLocale } from '@/shared/lib/i18n/languages';
 import { formatCount, formatShortDate } from '../lib/format';
 import { useAuthStore } from '../store/auth-store';

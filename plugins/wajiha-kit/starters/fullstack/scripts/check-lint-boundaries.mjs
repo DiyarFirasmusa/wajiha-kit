@@ -41,10 +41,10 @@ const CASES = [
     true,
   ],
   // Shared code never imports a feature or a route.
-  ['src/components/ui/a.ts', "import { x } from '@/features/admin/api/client';", true],
+  ['src/shared/components/ui/a.ts', "import { x } from '@/features/admin/api/client';", true],
   [
-    'src/components/ui/deep/a.ts',
-    "import { x } from '../../../features/admin/store/auth-store';",
+    'src/shared/components/ui/deep/a.ts',
+    "import { x } from '../../../../features/admin/store/auth-store';",
     true,
   ],
   [
@@ -54,8 +54,12 @@ const CASES = [
   ],
   ['src/shared/lib/a.ts', "import { x } from '../../routes/__root';", true],
   // The API layer never imports UI.
-  ['src/features/admin/api/a.ts', "import { x } from '@/components/ui/button';", true],
-  ['src/features/admin/api/a.ts', "import { x } from '../../../components/ui/button';", true],
+  ['src/features/admin/api/a.ts', "import { x } from '@/shared/components/ui/button';", true],
+  [
+    'src/features/admin/api/a.ts',
+    "import { x } from '../../../shared/components/ui/button';",
+    true,
+  ],
   // axios only inside the admin API folder.
   ['src/features/admin/suppliers/a.ts', "import axios from 'axios';", true],
   ['src/features/site/home/a.ts', "const m = () => import('axios');", true],
@@ -89,8 +93,17 @@ const CASES = [
   // Features never import route files; shared UI never imports server code.
   ['src/features/admin/layout/a.tsx', "import { Route } from '@/routes/__root';", true],
   ['src/features/admin/layout/a.tsx', "import { Route } from '../../../routes/__root';", true],
-  ['src/components/ui/a.ts', "import { x } from '@/shared/server/security-headers';", true],
-  ['src/components/ui/deep/a.ts', "import { x } from '../../../shared/server/env.server';", true],
+  ['src/shared/components/ui/a.ts', "import { x } from '@/shared/server/security-headers';", true],
+  ['src/shared/components/ui/deep/a.ts', "import { x } from '../../../server/env.server';", true],
+  ['src/shared/components/ui/a.ts', "import { x } from '../../server/security-headers';", true],
+  ['src/shared/components/a.ts', "import { x } from '../server/env.server';", true],
+  [
+    'src/shared/components/ui/a.ts',
+    "import { x } from '../../../features/admin/store/auth-store';",
+    true,
+  ],
+  ['src/shared/style/a.ts', "import { x } from '../../features/site/config/nav.config';", true],
+  ['src/shared/config/a.ts', "import { x } from '@/routes/__root';", true],
   // Route files, the router and the server entry never import the admin statically.
   ['src/routes/$locale/a.ts', "import { x } from '@/features/admin/store/auth-store';", true],
   ['src/routes/$locale/a.ts', "import { x } from '../../features/admin/store/auth-store';", true],
@@ -105,11 +118,16 @@ const CASES = [
     false,
   ],
   ['src/features/admin/suppliers/a/b.ts', "import { x } from '../../store/auth-store';", false],
-  ['src/features/admin/suppliers/a.ts', "import { x } from '@/components/ui/button';", false],
+  [
+    'src/features/admin/suppliers/a.ts',
+    "import { x } from '@/shared/components/ui/button';",
+    false,
+  ],
   ['src/features/site/home/a.ts', "import { x } from '../components/page-header';", false],
   ['src/features/site/home/a.ts', "import { x } from '@/shared/lib/seo/seo';", false],
-  ['src/components/ui/a.ts', "import { x } from '@/shared/utils/cn';", false],
-  ['src/components/ui/a.ts', "import { x } from './button';", false],
+  ['src/shared/components/ui/a.ts', "import { x } from '@/shared/utils/cn';", false],
+  ['src/shared/components/ui/a.ts', "import { x } from './button';", false],
+  ['src/shared/components/ui/a.ts', "import { x } from '../../utils/cn';", false],
   ['src/shared/lib/a.ts', "import { x } from '../utils/cn';", false],
   // The service layer calls the API clients; the api folder and the mocks use their own neighbours.
   [

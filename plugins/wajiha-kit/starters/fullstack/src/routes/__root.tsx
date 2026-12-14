@@ -9,13 +9,13 @@ import {
 } from '@tanstack/react-router';
 import { useEffect, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { SITE, siteName } from '@/config/site.config';
 import { getFixedT } from '@/features/site/i18n/resources';
 import type { RouterContext } from '@/router';
+import { SITE, siteName } from '@/shared/config/site.config';
 import { isAdminPath } from '@/shared/lib/admin-path';
 import { directionOf, localeFromPath, toLocale } from '@/shared/lib/i18n/languages';
 import { THEME_INIT_SCRIPT } from '@/shared/store/theme-store';
-import appCss from '@/style/styles.css?url';
+import appCss from '@/shared/style/styles.css?url';
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   head: ({ matches }) => {

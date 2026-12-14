@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { buttonPrimary, card } from '@/components/common/button-styles';
-import { Container } from '@/components/common/container';
 import { PageHeader } from '@/features/site/components/page-header';
+import { buttonPrimary, card } from '@/shared/components/common/button-styles';
+import { Container } from '@/shared/components/common/container';
 import { useServicesPage } from './use-services-page';
 
 const SERVICES = [

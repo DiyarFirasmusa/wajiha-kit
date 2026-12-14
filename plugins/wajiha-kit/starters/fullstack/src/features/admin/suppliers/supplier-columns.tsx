@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next';
-import { DataBadge } from '@/components/table/data-badge';
-import { DataTableRowActions } from '@/components/table/data-table-row-actions';
-import { activeBadge } from '@/components/table/status-tones';
-import type { Column } from '@/components/table/types';
+import { DataBadge } from '@/shared/components/table/data-badge';
+import { DataTableRowActions } from '@/shared/components/table/data-table-row-actions';
+import { activeBadge } from '@/shared/components/table/status-tones';
+import type { Column } from '@/shared/components/table/types';
 import type { Locale } from '@/shared/lib/i18n/languages';
 import { formatShortDate } from '../lib/format';
 import type { Supplier } from '../types/api';

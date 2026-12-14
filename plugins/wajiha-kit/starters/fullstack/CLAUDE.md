@@ -15,9 +15,9 @@ Rules come from the wajiha-kit plugin (no files in this project) and load by pat
 
 ## Hard rules
 
-- `src/features/site` and `src/features/admin` never import each other. `src/components`, `src/shared`,
-  `src/style`, `src/config` never import a feature or a route (and `components` no server code). Shared code goes down into `components`
-  (UI) or `shared` (no UI). Lint enforces it for `@/` and for relative paths; `npm run check:boundaries` proves it.
+- `src/features/site` and `src/features/admin` never import each other. `src/shared` (UI, styles and config
+  included) never imports a feature or a route (and `shared/components` no server code). Shared code goes down into `shared/components`
+  (UI) or another `shared` folder (no UI). Lint enforces it for `@/` and for relative paths; `npm run check:boundaries` proves it.
 - `axios` only inside `src/features/admin/api`, and only `api/` and `<x>.service.ts` import `api/client` or
   `api/endpoints`: pages, hooks and components go through the service. Only tests import `mocks/` or `src/test/`.
   The site never imports TanStack Query or MSW; route files and `router.tsx` never import the admin statically.
@@ -36,7 +36,7 @@ Rules come from the wajiha-kit plugin (no files in this project) and load by pat
   (`src/shared/server/security-headers.ts`). `VITE_*` values reach the browser: never a secret.
 - No `any`, no `@ts-ignore`, no `!`, no `console.log`, files under 400 lines. Every async view handles
   loading, error and empty. A submit is single-flight.
-- Never edit: `src/routeTree.gen.ts`, `src/style/theme.css`, `src/style/preset.css` (generated), `.env*`,
+- Never edit: `src/routeTree.gen.ts`, `src/shared/style/theme.css`, `src/shared/style/preset.css` (generated), `.env*`,
   `.github/`, `deploy/`, `public/mockServiceWorker.js` (a build with the mock off drops it from `.output`).
 - Ask before every commit and push. Conventional commits (commitlint). One branch per task.
 - A failed view offers a retry.
@@ -76,7 +76,7 @@ Rules come from the wajiha-kit plugin (no files in this project) and load by pat
 npm run dev               # :5190, admin on the MOCK API (any login; see "Mock API users")
 npm run dev:api           # :5190, admin on the real API from .env.local (VITE_ADMIN_API_MOCK=false)
 npm run typecheck | lint:check | fmt (writes) | fmt:check | i18n:validate | test
-npm run tokens            # regenerate src/style/theme.css and preset.css from src/style/tokens
+npm run tokens            # regenerate src/shared/style/theme.css and preset.css from src/shared/style/tokens
 npm run check             # everything above plus env, css, tooling, boundaries, lint probe, image sizes, licences, unit tests (which include the format, server-function and link patterns)
 npm run build             # production build in .output (no source maps; Docker runs this)
 npm run build:proof       # the same plus hidden source maps, MOVED OUT of .output into .proof-maps/ (never served);
@@ -106,10 +106,11 @@ src/routes/            thin route files: path, search validation, guards, head()
 src/features/site/     the public site: <page>/{index.tsx,<page>-head.ts,locales/}, layout, config/nav.config.ts, i18n/resources.ts
 src/features/admin/    the admin: <feature>/{index.tsx,use-<x>-page.ts,<x>.service.ts,use-<x>-queries.ts,prefetch.ts,validations.ts,locales/}
   api/ store/ guards/ layout/ constants/permissions.ts mocks/ i18n/ types/api.ts components/can.tsx locales/
-src/components/        UI: common/ is the only folder the public site uses; ui/ (primitives), table/, dialog/, fields/ are the
-                       admin's kit (the site must not import them; check:bundle fails if they reach a public page); locales/
-src/shared/            shared code with no UI: env, i18n, seo, server (headers), store, hooks, utils
-src/style/             tokens/*.ts (source) -> theme.css, preset.css (generated); styles.css; component css
+src/shared/            everything both parts share: env, i18n, seo, server (headers), store, hooks, utils, and
+src/shared/components/  UI: common/ is the only folder the public site uses; ui/ (primitives), table/, dialog/, fields/ are the
+                        admin's kit (the site must not import them; check:bundle fails if they reach a public page); locales/
+src/shared/style/       tokens/*.ts (source) -> theme.css, preset.css (generated); styles.css; component css
+src/shared/config/      site.config.ts
 src/test/              setup, MSW server, render helpers     e2e/  raw/ (server answers)  ui/ (browser)
 ```
 
@@ -156,7 +157,7 @@ every request answers 401. `blocked`: the login answers 401. The mock enforces p
 ## When a second feature needs a piece of another
 
 Features never import each other. When a second feature needs a component, hook or helper that lives in one
-feature, promote it in one change: move the file (and its test) to `src/components/common/` (UI) or `src/shared/` (hooks,
+feature, promote it in one change: move the file (and its test) to `src/shared/components/common/` (UI) or another `src/shared/` folder (hooks,
 utils: no UI); give it plain props (no feature types, no feature locale keys: it takes text as props, or its
 keys move to `src/shared/locales/`); update the first feature's import; then use it from the second. Never copy it,
 and never import across features "just this once". Three copies of one small frame is the signal to promote it.
