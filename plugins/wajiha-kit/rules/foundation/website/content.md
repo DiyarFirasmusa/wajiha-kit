@@ -4,7 +4,7 @@ paths:
   - 'src/features/website/news/**'
   - 'src/routes/$locale/news/**'
   - 'src/shared/lib/seo/site.ts'
-  - 'src/config/canonical-site.ts'
+  - 'src/shared/config/canonical-site.ts'
   - 'src/shared/server/security-headers.ts'
 ---
 
@@ -33,7 +33,7 @@ paths:
   of it. `getArticle` itself matches the slug exactly. A CMS with mixed-case or Arabic slugs works the same: make
   `resolveArticleSlug` return the stored spelling (an exact match wins over a case-insensitive one) and answer it
   from a cache, because it runs once per article URL request. A new kind of slug page needs one line in
-  `src/config/canonical-site.ts` (`routing-head.test.ts` fails without it).
+  `src/shared/config/canonical-site.ts` (`routing-head.test.ts` fails without it).
 - Every article has a title, summary, cover alt and paragraphs in every language (`LOCALES`): the types make a missing
   language a compile error. Paragraphs of one article are unique (they are React keys).
 - Data that comes from somewhere else at build time (another repository, a CMS export, a feed) is fetched by a

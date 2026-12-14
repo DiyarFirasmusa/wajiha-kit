@@ -1,19 +1,19 @@
 ---
 paths:
-  - 'src/style/**'
+  - 'src/shared/style/**'
   - 'scripts/generate-tokens.ts'
-  - 'src/components/ui/**'
-  - 'src/components/common/**'
+  - 'src/shared/components/ui/**'
+  - 'src/shared/components/common/**'
   - '**/*.css'
 ---
 
 # Styles and design tokens
 
-- One token system for the site and the admin. The source is TypeScript in `src/style/tokens/`
+- One token system for the site and the admin. The source is TypeScript in `src/shared/style/tokens/`
   (`presets/*.ts` colours in light and dark, `status.ts`, `foundation.ts` fonts, spacing, radius, type ramp).
-  `src/style/theme.css` and `preset.css` are generated: run `npm run tokens` after changing a token, never edit them.
+  `src/shared/style/theme.css` and `preset.css` are generated: run `npm run tokens` after changing a token, never edit them.
   `tokens.test.ts` fails when they are out of date; `contrast.test.ts` fails on a colour pair under WCAG AA.
-- One stylesheet (`src/style/styles.css`) is loaded by every page. Component CSS (`button.css`, `input.css`,
+- One stylesheet (`src/shared/style/styles.css`) is loaded by every page. Component CSS (`button.css`, `input.css`,
   `select.css`, `pagination.css`, `actions.css`, `badge.css`) is imported there. Small components use Tailwind
   token utilities; add a CSS file only for what utilities cannot express.
 - Use role-based names: `bg-background`, `bg-surface`, `text-text-primary`, `text-text-muted`, `border-stroke`,
@@ -25,18 +25,18 @@ paths:
 - Base UI: the admin wraps its tree in `<CSPProvider disableStyleElements>` (`AdminRoot`) because Base UI would inject a
   `<style>` that `style-src 'self'` blocks; the two rules it needs live in `select.css`. No toast, tooltip or modal
   library that injects styles at runtime (the toaster is hand-written for that reason).
-- Two button systems exist: the site uses the constants in `components/common/button-styles.ts`; the admin and the shared
-  primitives use `components/ui/button.tsx` (`buttonVariants`). Today only the admin uses `components/ui`, `table`, `dialog` and `fields` (the site never imports them and `check:bundle`
-  fails if they reach a public page). If the site ever needs a primitive, move it down into `components/common` first.
+- Two button systems exist: the site uses the constants in `shared/components/common/button-styles.ts`; the admin and the shared
+  primitives use `shared/components/ui/button.tsx` (`buttonVariants`). Today only the admin uses `shared/components/ui`, `table`, `dialog` and `fields` (the site never imports them and `check:bundle`
+  fails if they reach a public page). If the site ever needs a primitive, move it down into `shared/components/common` first.
 - Fonts are local (Cairo, preloaded for Arabic pages). Images get width and height. No third-party fonts or CDNs.
-- A shared component (used by two features) has its own stylesheet beside it (`src/style/<name>.css` or beside the component in `src/components/common/`,
+- A shared component (used by two features) has its own stylesheet beside it (`src/shared/style/<name>.css` or beside the component in `src/shared/components/common/`,
   imported by the component, rules inside `@layer components`): its keyframes never live in one page's CSS.
 - Identity tokens go into the token file with the others, by role, never as hex in a component: an always-dark
   surface (`--console-bg`, `--console-text`, the same value in both themes: `light-dark(#111, #111)` or a plain
   value), small fixed sizes (`--size-dot`, `--size-marker` mapped to `--spacing-*` or `--size-*` utilities), and
   layout facts (`--header-h`, used by the sticky header and by `scroll-padding-top`). A new text/surface pair is
   added to the contrast test.
-- Dark-first or light-first: set `SITE.defaultTheme` (`'system' | 'dark' | 'light'`) in `src/config/site.config.ts`. The
+- Dark-first or light-first: set `SITE.defaultTheme` (`'system' | 'dark' | 'light'`) in `src/shared/config/site.config.ts`. The
   init script applies it before the first paint when the visitor has saved no choice.
 - Every reset and element selector goes inside `@layer base`: unlayered CSS beats every utility, so
   `[data-x] a { color: inherit }` silently kills `text-*` on links.

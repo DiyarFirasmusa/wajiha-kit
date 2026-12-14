@@ -1,7 +1,7 @@
 ---
 paths:
   - 'src/features/admin/**'
-  - 'src/components/table/**'
+  - 'src/shared/components/table/**'
   - 'src/shared/store/**'
 ---
 
