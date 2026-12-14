@@ -37,7 +37,7 @@ first build, and list the rest in the final report as "not built yet, say which"
 | `enum` | a select, a status badge, filter options (labels in both locale files) |
 | `format: date`; `boolean`; numbers | date field and column; switch or status; number field |
 | `format: date-time` | the foundation has no date-time field: two form fields (`TextField` `type="date"` and `type="time"`) joined and split in the mappers, and the 422 field error mapped by hand (dashboard `CLAUDE.md`, "Dates and times"). Say so in the summary |
-| A `$ref` or `...Id` to another entity | a search picker. Dashboard: `src/hooks/lookups` only has the directory pickers (users, employees, org units); for another entity add the four-piece lookup of `CLAUDE.md` "A picker over another entity" once (service, query key, hook, field), then reuse it |
+| A `$ref` or `...Id` to another entity | a search picker. Dashboard: `src/shared/hooks/lookups` only has the directory pickers (users, employees, org units); for another entity add the four-piece lookup of `CLAUDE.md` "A picker over another entity" once (service, query key, hook, field), then reuse it |
 | `readOnly` properties (`id`, timestamps, audit) | columns or details only, never in the form |
 | List `GET` query parameters other than page, size, sort | the filter bar: a text parameter (`q`, `search`, `name`) is the search field, an enum or boolean is a select |
 | `sort` parameter and sortable fields | sortable columns |
@@ -46,22 +46,22 @@ first build, and list the rest in the final report as "not built yet, say which"
 | Nothing about permissions | the default set (below), said once in the summary as "assumed" |
 
 Permission defaults: dashboard `PERMS.<entity>` with `view` `<resource>:read`, `create` `<resource>:create`, `update` `<resource>:update`, `delete` `<resource>:delete`
-(keys in `src/constants/permissions.ts`; the `SUPERADMIN` role passes every check). Fullstack admin: `read`, `write`, `delete` as in its `permissions.ts`.
+(keys in `src/shared/constants/permissions.ts`; the `SUPERADMIN` role passes every check). Fullstack admin: `read`, `write`, `delete` as in its `permissions.ts`.
 Every page gets its row in `PERMISSIONS.md` (dashboard).
 
 ## 4. Shape differences to fix once, not per entity
 
 - Pagination: the dashboard assumes `page` (1-based in the UI, 0-based on the wire), `size`, `sort=name,asc` and the answer
-  `{content,totalElements,totalPages,number,size}` (`src/types/api/page.ts`). Fullstack admin assumes `items` and a total (`features/admin/types/api.ts`).
-  If the spec differs, change that one type and the shared conversion (`to*ListQuery` in the entity services, `src/mocks/core.ts` helpers) first, then build the entities.
+  `{content,totalElements,totalPages,number,size}` (`src/shared/types/api/page.ts`). Fullstack admin assumes `items` and a total (`features/admin/types/api.ts`).
+  If the spec differs, change that one type and the shared conversion (`to*ListQuery` in the entity services, `src/shared/mocks/core.ts` helpers) first, then build the entities.
 - Errors: validation as `422` with `errors: { field: [..] }` (problem+json) lands under the input (`src/api/error/field-errors.ts`). A different error body: adapt
   that parser once.
-- Auth: login, refresh and logout paths go in `endpoints.auth` of `src/constants/api.ts` (dashboard) or `features/admin/api/endpoints.ts` (fullstack). The login answer the
-  foundation reads is: dashboard, a JWT access token whose claims carry `roles` and `permissions` (`src/types/auth.ts`, decoded in the session code) plus `/me`, with an
+- Auth: login, refresh and logout paths go in `endpoints.auth` of `src/shared/constants/api.ts` (dashboard) or `features/admin/api/endpoints.ts` (fullstack). The login answer the
+  foundation reads is: dashboard, a JWT access token whose claims carry `roles` and `permissions` (`src/shared/types/auth.ts`, decoded in the session code) plus `/me`, with an
   optional separate auth service (`VITE_AUTH_BASE_URL`); fullstack, `{ accessToken, user, roles, permissions }`. Read the `securitySchemes` and the login operation and compare:
-  dashboard login is `POST` of `{ username, password }` answered with `LoginResponse` (`src/types/auth.ts`): `access` (required, the JWT), and optional `refresh`, `userId`, `tenantId`, `roles`, `permissions`;
+  dashboard login is `POST` of `{ username, password }` answered with `LoginResponse` (`src/shared/types/auth.ts`): `access` (required, the JWT), and optional `refresh`, `userId`, `tenantId`, `roles`, `permissions`;
   a missing optional field is read from the JWT claims `sub`, `tenant_id`, `roles`, `permissions` (`src/features/auth/login/utils/resolve-session.ts`). A backend that answers `{ accessToken }` needs the rename in one place:
-  `LoginResponse`/`RefreshResponse` in `src/types/auth.ts`, then `features/auth/login/hooks/query/use-login.ts` (`res.access`), `src/api/auth/refresh-token.ts`, `src/mocks/handlers/auth.ts`, and the tests that build a login response.
+  `LoginResponse`/`RefreshResponse` in `src/shared/types/auth.ts`, then `features/auth/login/hooks/query/use-login.ts` (`res.access`), `src/api/auth/refresh-token.ts`, `src/shared/mocks/handlers/auth.ts`, and the tests that build a login response.
   Permissions must come from the token, the login body or `/me`; if the backend has none of them, say it in the summary. When the spec is the draft the kit wrote (section 6), write its login in the foundation's shape instead, so nothing needs adapting.
   Adapt `src/api/auth/` and the permission store (dashboard) or `features/admin/store/auth-store.ts` (fullstack) when the backend differs.
 
@@ -71,8 +71,8 @@ Every page gets its row in `PERMISSIONS.md` (dashboard).
   dashboard `.env.development.local`: `VITE_USE_MOCK="false"`, `VITE_API_BASE_URL="<url>"`, `VITE_AUTH_REFRESH="cookie"` (or `"session"` when the backend does not set an HttpOnly refresh cookie);
   production: `.env.production.local` or CI variables. Fullstack: `.env.local`: `VITE_ADMIN_API_MOCK=false`, `VITE_ADMIN_API_URL=<url>`, run `npm run dev:api`.
   Until then the project runs on the mock backend, which has the same shapes.
-- Mock data: for each entity write handlers and seed rows from the spec (`example` values, enum values, property names), 20 to 30 rows, in the user's language(s), no real people, companies or hosts. Dashboard: copy `src/mocks/handlers/suppliers.ts`
-  and `src/mocks/seed/suppliers.ts`, register in `src/mocks/index.ts`. Fullstack: `seed.ts`, `db.ts`, `suppliers.ts` copy, `handlers.ts`.
+- Mock data: for each entity write handlers and seed rows from the spec (`example` values, enum values, property names), 20 to 30 rows, in the user's language(s), no real people, companies or hosts. Dashboard: copy `src/shared/mocks/handlers/suppliers.ts`
+  and `src/shared/mocks/seed/suppliers.ts`, register in `src/shared/mocks/index.ts`. Fullstack: `seed.ts`, `db.ts`, `suppliers.ts` copy, `handlers.ts`.
 - Build each entity with the foundation's own recipe (`foundations.md`, row "Own recipes"), one entity at a time: types, endpoints, query keys, permissions,
   feature folder (copy of the reference entity, renamed), route, nav item, locale keys in both files, mock handlers, tests. The `dash-create-crud` skill does the same for one
   entity later; follow the recipe here because the strip of the demo needs the whole list of touched files.

@@ -8,6 +8,7 @@ description: Dashboard profile - build a list page or data table on TanStack Tab
 **Where do global folders live?** If `.claude/rules/structure.md` exists (the Next.js and TanStack Start variants), its path map
 renames the global folders and the feature's `services/` (Start: `src/shared/…`, `api/<entity>.api.ts`; Next: `layouts/`,
 `modals/`, `wrappers/`). Use its names wherever this skill says `src/components/…`, `src/api/…` or `services/`.
+In a project made from the kit's dashboard foundation (`"foundation": "dashboard"` in `wajiha-kit.json`), `src/components/`, `src/hooks/`, `src/constants/`, `src/types/`, `src/utils/`, `src/lib/` and `src/store/` are under `src/shared/`; `src/api/` stays.
 
 Rules this follows: `.claude/rules/data-tables.md`, `.claude/rules/routing.md`,
 `.claude/rules/api-layer.md`, `.claude/rules/permissions.md`.
