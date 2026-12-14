@@ -9,6 +9,10 @@ paths:
   - 'src/shared/types/api/**'
   - 'src/shared/mocks/**'
   - 'src/test/msw/**'
+  - 'src/constants/api.ts'
+  - 'src/constants/query-keys.ts'
+  - 'src/types/api/**'
+  - 'src/mocks/**'
 ---
 
 # API layer and the mock backend

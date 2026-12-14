@@ -7,6 +7,7 @@ paths:
   - 'vite.config.ts'
   - 'web-vitals.budgets.json'
   - 'scripts/check-bundle-size.mjs'
+  - 'src/components/**'
 ---
 
 # Performance

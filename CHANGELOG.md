@@ -6,8 +6,8 @@ that number changes.
 ## 1.39.0
 The three starters now keep shared code in `src/shared/`: components, styles and config in fullstack; config in the
 website; components, hooks, constants, types, utils, stores, locales, mocks, styles and the other shared folders in the
-dashboard. Rules and skills follow the new paths. A project copied from an earlier version keeps its old folders, and
-the path-scoped rules no longer match them until its folders are moved the same way.
+dashboard. Rules and skills follow the new paths. A project copied from an earlier version keeps its old folders: the rules
+still load for both layouts.
 
 ## 1.38.0
 Performance, in all three starters: rules for image formats and sizes, response to taps, real-visitor numbers, the

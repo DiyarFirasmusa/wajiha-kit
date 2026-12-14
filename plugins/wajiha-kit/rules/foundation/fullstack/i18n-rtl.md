@@ -6,6 +6,7 @@ paths:
   - 'src/features/admin/i18n/**'
   - 'scripts/validate-i18n.ts'
   - 'src/shared/components/common/language-switcher.tsx'
+  - 'src/components/common/language-switcher.tsx'
 ---
 
 # Texts, languages, direction

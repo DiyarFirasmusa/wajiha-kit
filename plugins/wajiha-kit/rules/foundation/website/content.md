@@ -6,6 +6,7 @@ paths:
   - 'src/shared/lib/seo/site.ts'
   - 'src/shared/config/canonical-site.ts'
   - 'src/shared/server/security-headers.ts'
+  - 'src/config/canonical-site.ts'
 ---
 
 # Content (articles), slugs

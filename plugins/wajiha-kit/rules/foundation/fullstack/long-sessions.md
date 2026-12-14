@@ -3,6 +3,7 @@ paths:
   - 'src/features/admin/**'
   - 'src/shared/components/table/**'
   - 'src/shared/store/**'
+  - 'src/components/table/**'
 ---
 
 # Long sessions

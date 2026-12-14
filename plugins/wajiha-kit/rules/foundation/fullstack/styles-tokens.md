@@ -5,6 +5,9 @@ paths:
   - 'src/shared/components/ui/**'
   - 'src/shared/components/common/**'
   - '**/*.css'
+  - 'src/style/**'
+  - 'src/components/ui/**'
+  - 'src/components/common/**'
 ---
 
 # Styles and design tokens

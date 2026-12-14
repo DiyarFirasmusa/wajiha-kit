@@ -5,6 +5,8 @@ paths:
   - 'src/features/**/hooks/use-list-page.ts'
   - 'src/features/**/hooks/*-actions.ts'
   - 'src/shared/utils/table-state.ts'
+  - 'src/components/table/**'
+  - 'src/utils/table-state.ts'
 ---
 
 # Data tables (TanStack Table, server-driven)

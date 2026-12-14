@@ -12,6 +12,7 @@ paths:
   - 'scripts/generate-routes.*'
   - 'src/shared/lib/seo/**'
   - 'src/shared/components/locale-layout.tsx'
+  - 'src/config/**'
 ---
 
 # Routing, rendering, SEO

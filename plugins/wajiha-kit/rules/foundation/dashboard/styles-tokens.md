@@ -5,6 +5,9 @@ paths:
   - 'src/shared/components/ui/**'
   - 'src/shared/components/table/**'
   - 'public/theme-init.js'
+  - 'src/style/**'
+  - 'src/components/ui/**'
+  - 'src/components/table/**'
 ---
 
 # Styles and design tokens

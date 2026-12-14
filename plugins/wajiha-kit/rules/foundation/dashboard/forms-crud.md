@@ -7,6 +7,9 @@ paths:
   - 'src/shared/components/dialog/**'
   - 'src/shared/components/fields/**'
   - 'src/shared/hooks/use-delete-dialog.ts'
+  - 'src/components/dialog/**'
+  - 'src/components/fields/**'
+  - 'src/hooks/use-delete-dialog.ts'
 ---
 
 # Forms and CRUD

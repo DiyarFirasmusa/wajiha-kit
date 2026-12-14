@@ -5,6 +5,7 @@ paths:
   - 'src/shared/components/**'
   - 'vite.config.ts'
   - 'web-vitals.budgets.json'
+  - 'src/components/**'
 ---
 
 # Performance

@@ -8,6 +8,9 @@ paths:
   - 'src/features/**/components/**'
   - 'src/features/**/index.tsx'
   - 'scripts/validate-i18n.ts'
+  - 'src/locales/**'
+  - 'src/lib/i18n/**'
+  - 'src/components/**'
 ---
 
 # Languages, translations and RTL

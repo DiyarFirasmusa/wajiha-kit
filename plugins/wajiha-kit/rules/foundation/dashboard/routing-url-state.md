@@ -10,6 +10,11 @@ paths:
   - 'src/features/**/validations/search.ts'
   - 'src/features/**/hooks/filter/**'
   - 'src/features/**/hooks/use-list-page.ts'
+  - 'src/guards/**'
+  - 'src/lib/list-search.ts'
+  - 'src/hooks/use-list-search.ts'
+  - 'src/utils/table-state.ts'
+  - 'src/types/routes.ts'
 ---
 
 # Routing and URL state

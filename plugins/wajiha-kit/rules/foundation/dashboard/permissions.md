@@ -8,6 +8,10 @@ paths:
   - 'src/routes/_app/**'
   - 'src/features/**/hooks/*-actions.ts'
   - 'PERMISSIONS.md'
+  - 'src/constants/permissions.ts'
+  - 'src/components/auth/**'
+  - 'src/guards/**'
+  - 'src/store/permission-store.ts'
 ---
 
 # Permissions

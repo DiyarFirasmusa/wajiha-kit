@@ -5,6 +5,7 @@ paths:
   - 'src/**/store/**'
   - 'src/shared/lib/**'
   - 'src/layout/**'
+  - 'src/lib/**'
 ---
 
 # Long sessions
