@@ -2,7 +2,7 @@
 paths:
   - 'src/routes/**'
   - 'src/features/**/*.tsx'
-  - 'src/components/**'
+  - 'src/shared/components/**'
   - 'vite.config.ts'
   - 'web-vitals.budgets.json'
 ---

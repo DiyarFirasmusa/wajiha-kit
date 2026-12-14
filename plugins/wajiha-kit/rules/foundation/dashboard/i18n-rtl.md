@@ -1,9 +1,9 @@
 ---
 paths:
-  - 'src/locales/**'
+  - 'src/shared/locales/**'
   - 'src/**/locales/**'
-  - 'src/lib/i18n/**'
-  - 'src/components/**'
+  - 'src/shared/lib/i18n/**'
+  - 'src/shared/components/**'
   - 'src/layout/**'
   - 'src/features/**/components/**'
   - 'src/features/**/index.tsx'
@@ -13,10 +13,10 @@ paths:
 # Languages, translations and RTL
 
 Arabic (RTL) is the default, English (LTR) the second. The list of languages is one
-file, `src/lib/i18n/languages.ts` (its header explains adding a third).
+file, `src/shared/lib/i18n/languages.ts` (its header explains adding a third).
 
 - Every user-facing string is a key in **both** `ar.json` and `en.json`: global
-  text in `src/locales/`, a feature's text in `src/features/.../locales/` under one
+  text in `src/shared/locales/`, a feature's text in `src/features/.../locales/` under one
   top-level camelCase namespace (`suppliers.*`). `npm run i18n:validate` fails when
   one language misses a key the other has.
 - A feature's bundle is loaded by its route loader: `loadFeatureLocale('dashboard/<x>')`.
@@ -33,5 +33,5 @@ file, `src/lib/i18n/languages.ts` (its header explains adding a third).
 - Codes, phone numbers, emails and ids are `dir="ltr"` inside RTL forms and tables.
   Numbers are Western digits in both languages.
 - Arabic sets bigger small text and roomier headings through `TYPE_RAMP_ARABIC`
-  (`src/style/tokens/foundation.ts`); do not patch sizes per component.
+  (`src/shared/style/tokens/foundation.ts`); do not patch sizes per component.
 - Check every screen change in Arabic and English, light and dark, phone and desktop.

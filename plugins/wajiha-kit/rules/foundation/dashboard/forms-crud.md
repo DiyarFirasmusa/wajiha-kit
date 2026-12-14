@@ -4,9 +4,9 @@ paths:
   - 'src/features/**/hooks/form/**'
   - 'src/features/**/hooks/query/use-*-mutations.ts'
   - 'src/features/**/validations/**'
-  - 'src/components/dialog/**'
-  - 'src/components/fields/**'
-  - 'src/hooks/use-delete-dialog.ts'
+  - 'src/shared/components/dialog/**'
+  - 'src/shared/components/fields/**'
+  - 'src/shared/hooks/use-delete-dialog.ts'
 ---
 
 # Forms and CRUD
@@ -28,11 +28,11 @@ it and edit.
   messages are i18n keys in both languages.
 - **Submit is single-flight**: the handler returns early when the record is
   loading or `useSingleFlight().start()` says a request is already out, and the
-  mutation's `onSettled` is `flight.end` (`src/hooks/use-single-flight.ts`). Do not
+  mutation's `onSettled` is `flight.end` (`src/shared/hooks/use-single-flight.ts`). Do not
   guard on `mutation.isPending`: it is a render-time value, still false for the
   first few milliseconds, so three quick Enters or a scripted double click all pass
   it. Every submit (entity forms, the attach and options dialogs, add member,
-  `useDeleteDialog`) uses the hook; `lib/mutation-conventions.test.ts` fails when
+  `useDeleteDialog`) uses the hook; `src/shared/lib/mutation-conventions.test.ts` fails when
   one does not. The `FormDialog` blocks Escape and the overlay while pending.
 - **Errors**: the client already toasted the summary; the form maps a 400/422's
   field messages onto the inputs with `applyApiFieldErrors(error, setError,
@@ -40,7 +40,7 @@ FIELDS)` and keeps the user's input. A form never toasts.
 - **Mutations** live in `hooks/query/use-x-mutations.ts`, are never called from a
   component directly, invalidate in `onSuccess` and **return the promise** so
   `isPending` lasts until the list has refetched. Delete calls `forgetQueries(qc,
-[the record's keys])` (`src/lib/forget-queries.ts`: cancels what is in flight, drops
+[the record's keys])` (`src/shared/lib/forget-queries.ts`: cancels what is in flight, drops
   what nobody watches) and then invalidates `lists()`. Never `removeQueries` a key a
   mounted component still watches (the selected category's assignments table): the
   observer would create and fetch it again, and the 404 toasts "Record not found".

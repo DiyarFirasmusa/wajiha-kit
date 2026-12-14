@@ -1,15 +1,15 @@
 ---
 paths:
-  - 'src/style/**'
+  - 'src/shared/style/**'
   - 'scripts/generate-tokens.ts'
-  - 'src/components/ui/**'
-  - 'src/components/table/**'
+  - 'src/shared/components/ui/**'
+  - 'src/shared/components/table/**'
   - 'public/theme-init.js'
 ---
 
 # Styles and design tokens
 
-The design lives in TypeScript under `src/style/tokens/` and is generated into two
+The design lives in TypeScript under `src/shared/style/tokens/` and is generated into two
 CSS files. Never edit `theme.css` or `preset.css` by hand: change the source and
 run `npm run tokens`; `tokens.test.ts` fails when they differ.
 
@@ -28,7 +28,7 @@ run `npm run tokens`; `tokens.test.ts` fails when they differ.
 - No hex or `rgb()` colours in components (`conventions.test.ts`). No `ml-`/`mr-`/
   `left-`/`right-`: logical properties only.
 - Table body rows use the `--row-h` token (`ROW_HEIGHT_CLASS` in
-  `components/table/data-table-row.tsx`), so the skeleton and the rows never differ.
+  `src/shared/components/table/data-table-row.tsx`), so the skeleton and the rows never differ.
 - One global focus ring (`--primary-highlight`) in `styles.css`; one global
   reduced-motion rule. Do not add per-component focus styles or raw `150ms` durations
   (`--duration-*`).
