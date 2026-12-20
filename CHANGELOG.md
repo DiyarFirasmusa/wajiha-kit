@@ -3,6 +3,9 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.39.0
+A new folder-structure rule for the fullstack starter: a feature folder is one page, everything that more than one page uses lives in `src/shared`, and files that do the same job go in one named folder.
+
 ## 1.38.0
 Performance, in all three starters: rules for image formats and sizes, response to taps, real-visitor numbers, the
 back button and long pages. Slow loading, layout shift and blocked time now fail `check:vitals` in the dashboard and
