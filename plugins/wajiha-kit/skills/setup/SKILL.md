@@ -88,6 +88,13 @@ Detection only suggests: `@tanstack/react-start` suggests website; `vite` + `@ta
 dashboard; everything else (Next.js, CRA, Remix, React Router, Expo web, Vue, Nuxt, SvelteKit, Angular, …) suggests `react`. A Next.js or
 TanStack Start project can be a dashboard too: the user's answer decides, then question 2b.
 
+**Stack gate (mandatory, `website`, `dashboard` and `fullstack`):** the kit's stack and folder structure are fixed and are
+never adapted to the project. The project must be TanStack Start, Vite with `@tanstack/react-router`, or (dashboard only)
+Next.js. A plain Vite project without TanStack Router (React Router, another router, or none) is refused for these three
+profiles: setup stops before copying anything, says in one line that the kit requires TanStack Router, and writes nothing.
+Do not offer a variant, a workaround or a copy of the rules with the router removed. Only the `react` profile
+(stack-neutral) accepts another stack, and only when the user picks it.
+
 **Question 2b (only for `dashboard`): which framework?** Pre-select what was detected; a new project with nothing
 detected defaults to the first row.
 

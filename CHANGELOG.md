@@ -3,6 +3,11 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.40.0
+Setup now enforces the kit's stack for the website, dashboard and fullstack profiles: TanStack Start, Vite with TanStack
+Router, or (dashboard) Next.js. A plain Vite project without TanStack Router is refused before anything is copied; the
+kit's stack and folder structure are never adapted to the project.
+
 ## 1.39.0
 A new folder-structure rule for the fullstack starter: a feature folder is one page, everything that more than one page uses lives in `src/shared`, and files that do the same job go in one named folder.
 
