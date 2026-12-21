@@ -37,3 +37,4 @@ task	(\btask\b|ticket|trello\.com|atlassian\.net/browse|github\.com/[^ ]+/issues
 frontend-security	(xss|security (review|audit|check)|csp|dangerouslysetinnerhtml|open redirect|csrf)
 data-layer-and-state	(stale data|double fetch|refetch|query ?key|staletime|state ownership|too many requests)
 i18n-rtl-build	(plural forms?|hijri|arabic.indic|arabic digits|hreflang|bidi|mirror(ed|ing)? icons?)
+visual-qa	(visual (qa|check|test)|looks? (wrong|off|broken)|overflow(s|ing)?|overlap(s|ping)?|out of place|misplaced|cut off|(mobile|phone) (test|check|view|layout)|test (on )?(the )?(mobile|phone)|check (on )?(the )?(mobile|phone)|matches? the (design|figma|reference)|compare (with|to) the (design|figma|reference))

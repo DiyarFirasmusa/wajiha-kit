@@ -3,6 +3,16 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.41.0
+Setup now requires a reference in every profile (dashboard, website, fullstack, and the new-project flow): a Figma link,
+images, a site or a project that looks the way the user wants. It is asked like the project type, never skipped, and
+saved as `reference` in `wajiha-kit.json`. A new `visual-qa` skill checks the finished screens at the end of the work: against
+that reference, for anything out of place, overflowing or overlapping, and on phones (iPhone 13, Pixel 7, 360 and 320
+wide, Arabic and English) with a script, `mobile-checks.mjs`, that reports sideways scroll, boxes outside the screen,
+cut-off text, tap targets under 44 px, covered buttons and broken images. When no skill fits a work prompt in a project set
+up with the kit, the prompt hook now points Claude to the `find-skills` skill (`npx skills find`), and installs only after
+the user says yes. `guards.findSkills: false` turns that off.
+
 ## 1.40.0
 Setup now enforces the kit's stack for the website, dashboard and fullstack profiles: TanStack Start, Vite with TanStack
 Router, or (dashboard) Next.js. A plain Vite project without TanStack Router is refused before anything is copied; the

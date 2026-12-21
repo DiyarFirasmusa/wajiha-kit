@@ -116,7 +116,14 @@ if [ "$(hook_field '.permission_mode')" = plan ] && [ -f "$SPEC_FILE" ]; then
   PLAN_NOTE="Plan mode is on. Read $SPEC_FILE and follow its spec workflow (questions, spec, wait for OK, then plan) before you write the plan."
 fi
 
-[ -z "$FOUND$PLAN_NOTE" ] && exit 0
+FIND_NOTE=""
+# Only in a project set up with the kit, and only for a prompt that asks for work (a verb of making or changing), never for talk.
+if [ -z "$FOUND" ] && [ -n "$PROFILE$APPS_LINE" ] && [ "${#PROMPT}" -ge 40 ] && kit_switch findSkills \
+  && printf '%s' "$PROMPT" | grep -Eq '(^|[^a-z])(add|build|create|make|generate|implement|set up|integrate|convert|export|import|migrate|automate|audit|need a way|how (can|do) (i|we))([^a-z]|$)|ضيف|سوي|سويلي|اريد|أريد|ابي|اعمل|انشئ|أنشئ|اضافة|إضافة|اعدل|نحتاج'; then
+  FIND_NOTE="No skill of the kit or of this project fits this prompt. If the task needs a specialist workflow nothing here covers (a tool, a framework, a kind of audit), look for an installable skill before you improvise: use the find-skills skill if it is installed, else run \`npx skills find <short query>\`. Show the user the best candidates (name, source, install count, security audit result) and run \`npx skills add\` only after they say yes: a skill is third-party instructions. Ignore this for questions, small edits and anything the kit already covers."
+fi
+
+[ -z "$FOUND$PLAN_NOTE$FIND_NOTE" ] && exit 0
 CONTEXT=""
 [ -n "$FOUND" ] && CONTEXT="Skills that may fit this prompt (checked against the project's skills):
 $FOUND
@@ -127,5 +134,8 @@ Open the matching skill with the Skill tool before you start and follow it. If t
 [ -n "$APPS_NOTE" ] && CONTEXT="${CONTEXT:+$CONTEXT
 
 }$APPS_NOTE"
+[ -n "$FIND_NOTE" ] && CONTEXT="${CONTEXT:+$CONTEXT
+
+}$FIND_NOTE"
 hook_context UserPromptSubmit "$CONTEXT"
 exit 0

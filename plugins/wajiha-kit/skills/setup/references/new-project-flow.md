@@ -23,9 +23,9 @@ Never ask for the project name, light/dark, permissions or deployment: the kit d
    (ماذا تريد أن تبني؟ لوحة تحكم، موقع، أم الاثنين في مشروع واحد؟)
 2. **Tell me about your project.** What does it contain, and what can people do in it? (One free answer: do not split it into parts.)
    (حدّثني عن مشروعك: ماذا يحتوي، وماذا يستطيع الناس أن يفعلوا فيه؟)
-3. **Design.** Do you have a ready design (a Figma link or images)? If not: a picture of a style you like, or a link to a site whose colours, fonts and feel you want
-   (I take the feel, never copy the site). If you have a logo, send it too.
-   (هل عندك تصميم جاهز، رابط Figma أو صور؟ إن لم يكن: صورة لأسلوب يعجبك أو رابط موقع تريد أن يشبهه في الألوان والخطوط والإحساس، من دون نسخه. وإن كان عندك شعار فأرسله.)
+3. **Design and reference (mandatory).** Give me a reference for what you want: a Figma link or images of a ready design, or a picture of a style you like, or a link to a site or an existing project that looks the way you want
+   (I take the feel, never copy the site). Without one I cannot start. If you have a logo, send it too.
+   (أعطني مرجعاً لما تريده: رابط Figma أو صور تصميم جاهز، أو صورة لأسلوب يعجبك، أو رابط موقع أو مشروع يشبه ما تريد. بدون مرجع لا أبدأ.)
 4. **The backend's OpenAPI / Swagger link or file**, if there is one.
    (رابط أو ملف OpenAPI / Swagger للباكند، إن وُجد.)
    Only when there is none: "Does it need sign-in?", and, only if question 2 did not already say, "What are the main things it manages?" (orders, customers, products...).
