@@ -81,11 +81,11 @@ For *Refactor*: after setup, tell the user to run `/wajiha-kit:refactor-mode aud
 | ------ | ------- | ---- |
 | Website (SSR, SEO, public pages) | `website` | TanStack Start rules and skills (`web-*`) |
 | Dashboard / admin app | `dashboard` | TanStack Table, Query and permission rules and skills (`dash-*`); the router part depends on question 2b |
-| Website **and** dashboard in one project | `fullstack` | Two apps in one tree (for example a TanStack Start site with an admin under `src/admin`); each app gets its own rules, skills and checks |
+| Website **and** dashboard in one project | `fullstack` | Two apps in one tree (for example a TanStack Start site with an admin under `src/admin`, or a plain Vite SPA site and admin with `stack.framework` `Vite SPA`: no TanStack Start or SSR rules, the project's router and folders kept); each app gets its own rules, skills and checks |
 | Any other frontend, any stack (React, Vue, Svelte, Angular, Astro, Solid, plain) | `react` | Stack-neutral principles; the project's own layout and libraries |
 
 Detection only suggests: `@tanstack/react-start` suggests website; `vite` + `@tanstack/react-router` suggests
-dashboard; everything else (Next.js, CRA, Remix, React Router, Expo web, Vue, Nuxt, SvelteKit, Angular, …) suggests `react`. A Next.js or
+dashboard; `vite` without `@tanstack/react-router` (React Router, another router or none) suggests `dashboard` with the `vite-spa` variant when the user says it is an admin, else `react`; everything else (Next.js, CRA, Remix, React Router, Expo web, Vue, Nuxt, SvelteKit, Angular, …) suggests `react`. A Next.js or
 TanStack Start project can be a dashboard too: the user's answer decides, then question 2b.
 
 **Question 2b (only for `dashboard`): which framework?** Pre-select what was detected; a new project with nothing
@@ -94,6 +94,7 @@ detected defaults to the first row.
 | Answer | `dashboard` variant | `stack.framework` | What changes |
 | ------ | ------------------- | ----------------- | ------------ |
 | Vite SPA (TanStack Router) | none (the base template) | `Vite` | file routes, `beforeLoad` guards, loaders, generated `routeTree.gen.ts` |
+| Vite SPA (the router already in the project: React Router, other or none; no TanStack Router) | `vite-spa` | `Vite SPA` | the project's own router, guards and folder structure stay as they are; no file routes, loaders or `routeTree.gen.ts`; `rules/structure.md` forbids moving folders or changing the stack; `{{ROUTER}}` is the detected router |
 | TanStack Start (SPA mode) | `tanstack-start` | `TanStack Start` | same router and guards; adds the Start shell, `getRouter()`, `spa.enabled`, SSR-safe module code (`rules/framework.md`) and the portal folder structure: `src/shared/`, `layout/<shell>/`, flat features, `tabs/` and `steps/` (`rules/structure.md`) |
 | Next.js (App Router) | `next` | `Next.js` | `app/` pages, `proxy.ts` + layout guards, zod over `useSearchParams`, no loaders, `@sentry/nextjs`, and the production-site folder structure: `layouts/`, `modals/`, `wrappers/`, `contexts/`, `config/`, `i18n/`, `api/{client,errors}` (`rules/structure.md`) |
 

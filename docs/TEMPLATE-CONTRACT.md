@@ -33,7 +33,7 @@ plugins/wajiha-kit/
     settings.json             permissions (+ attribution, outputStyle, the kit marketplace with autoUpdate, which Claude Code honours only where updates aren't disabled) — no hooks (hooks live in the plugin)
     wajiha-kit.json         the project config the hooks read (schema below)
   templates/dashboard/variants/<variant>/   only the router-bound parts of the dashboard for another framework
-                              (`tanstack-start`, `next`): `CLAUDE.md` (replaces the base one, same 150-line cap),
+                              (`tanstack-start`, `next`, `vite-spa`): `CLAUDE.md` (replaces the base one, same 150-line cap),
                               `rules/*.md` (replace a rule of the same name or add one), `wajiha-kit.json` (`stack`,
                               `generatedPaths`, merged into the base). Vite + TanStack Router is the base template.
                               Everything not router-bound (tables, forms, permissions, API layer) is shared.

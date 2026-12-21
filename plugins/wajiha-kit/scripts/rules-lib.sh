@@ -39,7 +39,7 @@ rules_sources() {
     plugin)
       profile="$(kit_get '.profile' 'react')"
       framework="$(kit_get '.stack.framework' '')"
-      case "$framework" in *[Nn]ext*) variant=next ;; *"TanStack Start"*) variant=tanstack-start ;; *) variant="" ;; esac
+      case "$framework" in *[Nn]ext*) variant=next ;; *"TanStack Start"*) variant=tanstack-start ;; *"Vite SPA"*) variant=vite-spa ;; *) variant="" ;; esac
       local list=""
       add_dir() { # <dir> <scope> <name-prefix>
         for rule in "$1"/*.md; do
@@ -48,6 +48,8 @@ rules_sources() {
           case "$name" in project.md | git.md) continue ;; esac
           if [ "$name" = nextjs.md ]; then case "$framework" in *[Nn]ext*) ;; *) continue ;; esac; fi
           if [ "$name" = react-router.md ]; then case "$framework" in *"React Router"*) ;; *) continue ;; esac; fi
+          if [ "$name" = structure.md ] && [ "$2" = admin ]; then continue; fi
+          if [ "$name" = routing-ssr.md ] && [ "$variant" = vite-spa ]; then continue; fi
           if [ "$name" = react.md ] && [ "$(kit_get '.stack.react' '')" = false ]; then continue; fi
           list="$(printf '%s\n' "$list" | grep -v "^$3$name|" )"
           list="$list"$'\n'"$3$name|$rule|$2"
@@ -57,6 +59,10 @@ rules_sources() {
         fullstack)
           add_dir "$RULES_PLUGIN/templates/website/rules" site ""
           add_dir "$RULES_PLUGIN/templates/dashboard/rules" admin "admin-"
+          if [ "$variant" = vite-spa ]; then
+            add_dir "$RULES_PLUGIN/templates/dashboard/variants/vite-spa/rules" admin "admin-"
+            list="$list"$'\n'"structure.md|$RULES_PLUGIN/templates/dashboard/variants/vite-spa/rules/structure.md|"
+          fi
           ;;
         website | dashboard | react)
           add_dir "$RULES_PLUGIN/templates/$profile/rules" "" ""
