@@ -3,12 +3,6 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
-## 1.40.0
-A project on plain Vite with its own router (React Router, another one, or none) no longer has to move to TanStack.
-The dashboard gets a `vite-spa` variant: the project's router, folders and libraries stay as they are, and a new
-`structure.md` rule forbids moving folders or changing the stack. It works for a dashboard alone, and in a fullstack
-(site + admin) project with `stack.framework` `Vite SPA`, where the SSR rules are left out.
-
 ## 1.39.0
 A new folder-structure rule for the fullstack starter: a feature folder is one page, everything that more than one page uses lives in `src/shared`, and files that do the same job go in one named folder.
 
