@@ -3,6 +3,15 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.44.0
+The starters now test the phone by themselves. New `e2e/harness/mobile.ts` (all three starters) finds a control under 24 px
+(WCAG 2.2) or covered by another element, and reports controls under 44 px as notes. The dashboard has a new `e2e/mobile.spec.ts`
+(every page on a Pixel 7 and a 360 px phone, in each language and theme); the website and fullstack route sweep runs the same
+check on its phone projects. Found and fixed by it: the e-mail link on the contact page was 22 px high. The `visual-qa` script
+now prints one entry per problem (with the phones it appears on), separates errors from tap-target warnings, and skips devtools
+overlays, decorative SVG and visually hidden text. Setup also builds `.claude/patterns.md` and reports the contract check for
+existing projects; the `frontend-dev`, `frontend-reviewer` and `qa-engineer` agents use patterns, contract and visual-qa.
+
 ## 1.43.0
 A new Stop check, `visual-gate.sh`: in a project with a reference, when the main session changed screen files (tsx, jsx,
 vue, svelte, astro, css, html) that have not passed the `visual-qa` skill, Claude is asked once to run it before finishing.

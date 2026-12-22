@@ -21,7 +21,10 @@ export function ContactPage() {
             <div>
               <dt className="font-semibold">{t('contact.emailTitle')}</dt>
               <dd className="text-text-muted">
-                <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">
+                <a
+                  href={`mailto:${SITE.email}`}
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                >
                   {SITE.email}
                 </a>
               </dd>
