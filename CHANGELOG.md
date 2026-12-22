@@ -3,6 +3,12 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.46.0
+New skill `print-report` for what ends on paper in government and institutional work: a report, statement, certificate, official letter or receipt, in
+Arabic RTL and English LTR. It builds the print side of a page (A4 page rules, screen-only parts hidden, repeating table headings, rows that do not split,
+numbers that stay left to right) and checks it with `print-check.mjs`: a real print render, a PDF and a screenshot per language, and one entry per problem
+(cut-off content or table, a printed nav or button, a split row, a heading alone at the page end, a dark background, mixed digit styles).
+
 ## 1.45.0
 The session context (start, resume, clear, compact) now also tells Claude what the project gives the work to lean on, only when it
 exists: the reference to match, `.claude/patterns.md` (the best example of each kind of file) and the backend's OpenAPI contract.

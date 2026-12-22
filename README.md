@@ -18,7 +18,7 @@ frontend team would write down, and enforces the ones that can be enforced.
 
 | What | Count |
 | ---- | ----- |
-| Skills (create a component, form, table, route, store, hook; verify, review, refactor, commit, modes, ...) | 41 |
+| Skills (create a component, form, table, route, store, hook; verify, review, refactor, commit, modes, ...) | 42 |
 | Agents (reviewer, bug hunter, security, SEO and accessibility auditors, planner, test engineer, ...) | 14 |
 | Hooks (guards, format + lint on edit, quality gate, code review, skill suggestions) | 8 events |
 | Project profiles | `website`, `dashboard` (Vite, Next.js or TanStack Start), `react` (any stack), `fullstack` (site + admin in one tree) |
@@ -65,7 +65,7 @@ package script or a program in another language does. Keep branch protection on.
 ## Reference, patterns and contract
 
 Setup asks for a **reference** in every profile (a Figma link, images, a site or a project that looks the way you want) and will not go on
-without one. Four skills use it and the project's own code:
+without one. Five skills use it and the project's own code:
 
 - `build-from-reference` builds a screen from the reference in a loop and measures the difference from it (`visual-diff.mjs`: percent of
   different pixels, and which part of the screen differs most) until the screen is inside the limit.
@@ -75,6 +75,8 @@ without one. Four skills use it and the project's own code:
   copies a real file of the project.
 - `contract-sync` (`kit-contract.mjs`) compares the code's API calls with the backend's OpenAPI file: endpoints that do not exist, a wrong method,
   and what changed since the last snapshot, with the files that call it.
+- `print-report` is for what ends on paper (a report, certificate, official letter, receipt): the A4 print side of a page, and `print-check.mjs`, a real
+  print render in Arabic and English with a PDF per language and a list of what is cut off or printed that should not be.
 
 The scripts need only Node, and Playwright (the project's own) for the two that open a browser.
 
