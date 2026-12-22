@@ -53,8 +53,10 @@ node ${CLAUDE_SKILL_DIR}/references/mobile-checks.mjs docs/audits/mobile http://
 
 It needs Playwright (the project's own: `npx playwright install chromium` if the browser is missing; set `CHROME_PATH` to use an installed
 Chrome instead). It loads the page as iPhone 13 (390), Pixel 7 (412), 360 and 320 wide, in `ar` and `en`, saves a full-page
-screenshot per case, and prints findings as JSON: `horizontal-scroll`, `outside-screen`, `text-cut-off`, `small-tap-target`
-(under 44x44 px), `covered-control` (something sits on top of a button or link) and `broken-image`. Exit code 1 means findings.
+screenshot per case, and prints findings as JSON, one entry per problem with the phones and languages it appears on (`on`): errors are `horizontal-scroll`,
+`outside-screen`, `text-cut-off`, `covered-control` (something sits on top of a button or link) and `broken-image`; the warning is `small-tap-target` (buttons and links
+under 44x44 px, fields under 40 px; devtools overlays, decorative SVG and visually hidden text are skipped). Exit code 1 means at least one error; warnings are
+reported and judged by you: a 32 px text button in a dense toolbar is a note to the user, a 20 px icon button on a phone is a fix.
 
 Then look at the screenshots yourself: the script finds boxes, not taste. Also check by hand on one phone width: the keyboard does not hide
 the field being typed in, a sticky header or bottom bar leaves the content readable, a table scrolls inside its own box
@@ -66,6 +68,8 @@ Fix what is yours (same cause elsewhere too: grep for the same class or pattern)
 
 | Screen | Reference | Out of place | Phone (320 / 360 / 390 / 412, ar + en) |
 | ------ | --------- | ------------ | -------------------------------------- |
+
+When everything passes, record it so the Stop check knows: `"${CLAUDE_PLUGIN_ROOT}"/scripts/record-visual-qa.sh pass "<routes and widths checked>"` (it keeps a hash of each screen file; a file edited after that is checked again). With findings left: `record-visual-qa.sh fail "<why>"`.
 
 Say what was not checked (a route that needs data you do not have, a state you could not reach). Never call a screen "matches" without
 a screenshot of it next to the reference.

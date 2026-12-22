@@ -87,6 +87,7 @@ for the names you must not publish, list them one per line in `.private-names` (
 | `pipedCode` | the refusal of code piped or downloaded into a shell or interpreter |
 | `packageManager` | the refusal of another package manager's install |
 | `egress` | the allowlist for network tools (curl, wget, nc, scp, Invoke-WebRequest, ping ...): this machine, private networks, `uatHost`, the package registry, GitHub and `egressHosts` |
+| `visualGate` | the Stop check that the screens this session changed passed the `visual-qa` skill (only in a project with a `reference`; asks once per stop, `scripts/visual-gate.sh`) |
 | `findSkills` | the hint to look for an installable skill (find-skills) when no skill of the kit fits the prompt |
 | `remoteWrites` | the refusal of publish, deploy, database reset and gh writes |
 | `secretsInCode` | the credential scan on writes |

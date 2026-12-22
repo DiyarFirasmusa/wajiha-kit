@@ -3,6 +3,12 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.43.0
+A new Stop check, `visual-gate.sh`: in a project with a reference, when the main session changed screen files (tsx, jsx,
+vue, svelte, astro, css, html) that have not passed the `visual-qa` skill, Claude is asked once to run it before finishing.
+The skill records a pass with `record-visual-qa.sh` (a hash of each screen file, so a file edited later is checked again).
+It never loops, never runs without a reference, and `guards.visualGate: false` turns it off.
+
 ## 1.42.0
 Three new skills that make the kit work on any existing project, not only on its own starters.
 `build-from-reference` builds a screen from the reference in a loop: it lists the reference's parts and tokens, maps them

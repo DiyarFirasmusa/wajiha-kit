@@ -328,6 +328,10 @@ Only what the user approved in the proposal:
   `${CLAUDE_PLUGIN_ROOT}/templates/shared/mcp/context7.mcp.json` into the project's `.mcp.json` the same way, and say an
   optional key goes in the `CONTEXT7_API_KEY` environment variable, never in a file. On no, write nothing; the agents
   fall back to the project's own files and the user's answers.
+- Project memory (existing, maintenance and refactor modes, when `src/` has code): run `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit-patterns.mjs"` once, so
+  `.claude/patterns.md` (the project's habits and the best example of each kind of file) exists before the first task; it only reads the code and writes that one file. When a
+  backend contract file exists (`docs/api/openapi.json`, or the one the user gave), run `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit-contract.mjs"` and show its report; offer `--save` only for a
+  contract the code is known to match. Both need only Node; if Node is older than 20, say so and skip them.
 - Updates: run `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-update-check.sh"` and pass on what it prints. When it says `off`,
   say plainly that new kit releases won't arrive here by themselves and give the command to update by hand. Don't change
   the user's environment or settings to turn updates on.

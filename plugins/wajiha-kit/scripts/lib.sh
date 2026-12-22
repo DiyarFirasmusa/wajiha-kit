@@ -263,6 +263,7 @@ kit_config_guard() {
 #   promptSecrets    the warning about a key pasted into a prompt
 #   codeChecks       post-edit's notes about the code
 #   subagentContext  the rules handed to a subagent
+#   visualGate       the Stop check that changed screens passed visual-qa (only in a project with a reference)
 #   findSkills       the hint to look for an installable skill (find-skills) when no skill fits the prompt
 kit_switch() {
   case "$KIT_SEP$RAW_OFF$KIT_SEP" in *"$KIT_SEP$1$KIT_SEP"*) return 1 ;; esac

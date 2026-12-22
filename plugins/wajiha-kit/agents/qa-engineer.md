@@ -82,6 +82,9 @@ At each:
 
 Screenshot the main page in each mode; save nothing inside the project.
 
+For any screen the change touched, also run the `visual-qa` skill: the reference in `.claude/wajiha-kit.json`, anything out of place, and
+the phone widths (`mobile-checks.mjs`, Arabic and English). Its findings go in the report as evidence, with the screenshots it saved.
+
 ## Evidence rule
 
 Every FAIL row carries evidence: a screenshot path, a console message, a failed request (method, path, status), a command and its output, or, for a rules finding, `file:line` with the quoted line and the rule. A failure you cannot back with evidence is written as "unverified", not FAIL. Never claim a page passed without a check that ran.

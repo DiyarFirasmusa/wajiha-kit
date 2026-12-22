@@ -51,6 +51,16 @@ const inspect = ({ minTap, cap }) => {
     return parts.join(' > ');
   };
   const add = (check, el, detail) => { if (found.length < cap) found.push({ check, selector: describe(el), detail }); };
+  const clippedByAncestor = (el) => {
+    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+      const st = getComputedStyle(n);
+      if (st.overflowX !== 'visible' || st.overflow !== 'visible') {
+        const r = n.getBoundingClientRect();
+        if (r.left >= -1 && r.right <= vw + 1) return true;
+      }
+    }
+    return false;
+  };
   const shown = (el) => {
     const b = el.getBoundingClientRect(); const s = getComputedStyle(el);
     return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0;
@@ -61,18 +71,24 @@ const inspect = ({ minTap, cap }) => {
 
   for (const el of document.body.querySelectorAll('*')) {
     if (!shown(el)) continue;
+    if (el.closest('[class*="tsqd"], [class*="tsrd"], [class*="TanStackRouterDevtools"], [class*="react-query-devtools"], #__next-build-watcher, vite-error-overlay')) continue;
     const b = el.getBoundingClientRect();
     const s = getComputedStyle(el);
     const inFixed = s.position === 'fixed';
-    if (!inFixed && (b.right > vw + 1 || b.left < -1) && b.width <= vw * 3 && !el.closest('[data-scroll-x], .overflow-x-auto, [style*="overflow-x"]')) {
+    const decorative = el.closest('svg') && el.localName !== 'svg';
+    const visuallyHidden = b.width <= 1 || b.height <= 1 || /\bsr-only\b/.test(el.className?.baseVal ?? el.className ?? '');
+    if (!inFixed && !decorative && !visuallyHidden && (b.right > vw + 1 || b.left < -1) && b.width <= vw * 3 && !clippedByAncestor(el) && !el.closest('[data-scroll-x], .overflow-x-auto, [style*="overflow-x"], [aria-hidden="true"]')) {
       add('outside-screen', el, `box ${Math.round(b.left)}..${Math.round(b.right)} on a ${vw}px screen`);
     }
-    if (el.children.length === 0 && el.textContent.trim() && (s.overflowX === 'hidden' || s.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + 1 && s.textOverflow !== 'ellipsis') {
+    if (!visuallyHidden && el.children.length === 0 && el.textContent.trim() && (s.overflowX === 'hidden' || s.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + 1 && s.textOverflow !== 'ellipsis') {
       add('text-cut-off', el, `text is ${el.scrollWidth}px in a ${el.clientWidth}px box`);
     }
     if (el.matches('a[href], button, [role="button"], input:not([type="hidden"]), select, textarea, [role="tab"], [role="menuitem"]')) {
-      if ((b.width < minTap || b.height < minTap) && !(el.matches('a') && el.closest('p, li') && el.textContent.trim().length > 0 && b.height < minTap && el.closest('p'))) {
-        add('small-tap-target', el, `${Math.round(b.width)}x${Math.round(b.height)}px, wanted at least ${minTap}x${minTap}`);
+      const field = el.matches('input:not([type="checkbox"]):not([type="radio"]), select, textarea');
+      const wantW = field ? 40 : minTap;
+      const wantH = field ? 40 : minTap;
+      if ((b.width < wantW || b.height < wantH) && !(el.matches('a') && el.closest('p, li') && el.textContent.trim().length > 0 && b.height < minTap && el.closest('p'))) {
+        add('small-tap-target', el, `${Math.round(b.width)}x${Math.round(b.height)}px, wanted at least ${wantW}x${wantH}`);
       }
       const cx = Math.min(Math.max(b.left + b.width / 2, 0), vw - 1);
       const cy = Math.min(Math.max(b.top + b.height / 2, 0), vh - 1);
@@ -117,5 +133,17 @@ for (const url of urls) {
   }
 }
 await browser.close();
-console.log(JSON.stringify(all, null, 2));
-process.exit(all.length ? 1 : 0);
+// One line per problem, not per phone: the same selector and detail on several phones and languages is one finding.
+const WARNINGS = new Set(['small-tap-target']);
+const merged = new Map();
+for (const f of all) {
+  const key = [f.url, f.check, f.selector, f.detail.replace(/\d+/g, 'N')].join('|');
+  const entry = merged.get(key) ?? { severity: WARNINGS.has(f.check) ? 'warning' : 'error', check: f.check, url: f.url, selector: f.selector, detail: f.detail, on: [], shots: [] };
+  entry.on.push(`${f.phone}/${f.lang}`);
+  if (f.shot && !entry.shots.includes(f.shot)) entry.shots.push(f.shot);
+  merged.set(key, entry);
+}
+const findings = [...merged.values()].sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1));
+console.log(JSON.stringify(findings, null, 2));
+console.error(`${findings.filter((f) => f.severity === 'error').length} errors, ${findings.filter((f) => f.severity === 'warning').length} warnings (tap targets under ${MIN_TAP}px)`);
+process.exit(findings.some((f) => f.severity === 'error') ? 1 : 0);

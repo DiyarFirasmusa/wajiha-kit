@@ -3201,6 +3201,31 @@ for SETTINGS in "$PLUGIN"/templates/*/settings.json; do
   jq -e '[.permissions.allow[] | select(test("^Read\\(|^Bash\\((curl|wget)"))] | length == 0' "$SETTINGS" >/dev/null && ok || ko "no allow rule for reads or network tools: $SETTINGS"
 done
 
+# --- visual-gate.sh + record-visual-qa.sh -------------------------------------------------------------------------
+VG="$WORK/visual-gate"
+mkdir -p "$VG/src/ui" "$VG/.claude/state/sessions"
+printf 'export const A = () => null\n' >"$VG/src/ui/a.tsx"
+printf '{"reference":{"type":"figma","value":"https://example.com/frame"}}\n' >"$VG/.claude/wajiha-kit.json"
+printf 'src/ui/a.tsx\n' >"$VG/.claude/state/sessions/vg1.main-edits"
+export CLAUDE_PROJECT_DIR="$VG"
+VG_STOP='{"hook_event_name":"Stop","session_id":"vg1","stop_hook_active":false}'
+run_hook visual-gate.sh "$VG_STOP"
+if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'src/ui/a.tsx'; then ok; else ko "visual-gate asks for visual-qa on a changed screen" "exit $CODE: $ERR"; fi
+run_hook visual-gate.sh '{"hook_event_name":"Stop","session_id":"vg1","stop_hook_active":true}'
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate asks only once per stop chain" "exit $CODE"
+"$HOOKS/record-visual-qa.sh" pass "checked" >/dev/null 2>&1
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate accepts a screen that passed" "exit $CODE: $ERR"
+printf 'export const A = () => 1\n' >"$VG/src/ui/a.tsx"
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 2 ] && ok || ko "visual-gate checks a screen edited after the pass" "exit $CODE"
+printf '{"reference":{"type":"figma","value":"x"},"guards":{"visualGate":false}}\n' >"$VG/.claude/wajiha-kit.json"
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate is off with guards.visualGate false" "exit $CODE"
+printf '{}\n' >"$VG/.claude/wajiha-kit.json"
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate is silent without a reference" "exit $CODE"
+
 echo "hook tests: $PASS passed, $FAIL failed"
 if [ "$FAIL" -gt 0 ]; then
   printf '%s\n' "$FAILED_NAMES"
