@@ -80,6 +80,13 @@
       ]
     },
     {
+      "path": "e2e/harness/mobile.ts",
+      "starters": [
+        "website",
+        "fullstack"
+      ]
+    },
+    {
       "path": "e2e/raw/crawl-files.spec.ts",
       "starters": [
         "website",
