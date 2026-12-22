@@ -3,6 +3,18 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.42.0
+Three new skills that make the kit work on any existing project, not only on its own starters.
+`build-from-reference` builds a screen from the reference in a loop: it lists the reference's parts and tokens, maps them
+to the project's own components, builds, screenshots, and measures the difference from the reference with `visual-diff.mjs`
+(percent of different pixels, and the grid cells that differ most) until the screen is inside the limit.
+`pattern-miner` runs `kit-patterns.mjs`, which reads the project's code and writes `.claude/patterns.md`: the project's habits
+(file names, imports, exports, tests, styling) and the best example of each kind of file (page, table, form, dialog, data
+hook, API call, store, schema), so new code copies a real file instead of a guess.
+`contract-sync` runs `kit-contract.mjs` against the OpenAPI file: endpoints the code calls that the backend does not have,
+a wrong method, and what changed in the contract since the last snapshot with the files that call each changed operation.
+`mobile-checks.mjs` and `visual-diff.mjs` now find Playwright from the project they run in.
+
 ## 1.41.0
 Setup now requires a reference in every profile (dashboard, website, fullstack, and the new-project flow): a Figma link,
 images, a site or a project that looks the way the user wants. It is asked like the project type, never skipped, and

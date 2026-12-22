@@ -18,7 +18,7 @@ frontend team would write down, and enforces the ones that can be enforced.
 
 | What | Count |
 | ---- | ----- |
-| Skills (create a component, form, table, route, store, hook; verify, review, refactor, commit, modes, ...) | 38 |
+| Skills (create a component, form, table, route, store, hook; verify, review, refactor, commit, modes, ...) | 41 |
 | Agents (reviewer, bug hunter, security, SEO and accessibility auditors, planner, test engineer, ...) | 14 |
 | Hooks (guards, format + lint on edit, quality gate, code review, skill suggestions) | 8 events |
 | Project profiles | `website`, `dashboard` (Vite, Next.js or TanStack Start), `react` (any stack), `fullstack` (site + admin in one tree) |
@@ -61,6 +61,22 @@ claude plugin marketplace update wajiha-kit && claude plugin update wajiha-kit@w
 
 The guards are a guard rail, not a sandbox: they read shell commands the way the shell does, but not what a script file, a
 package script or a program in another language does. Keep branch protection on.
+
+## Reference, patterns and contract
+
+Setup asks for a **reference** in every profile (a Figma link, images, a site or a project that looks the way you want) and will not go on
+without one. Four skills use it and the project's own code:
+
+- `build-from-reference` builds a screen from the reference in a loop and measures the difference from it (`visual-diff.mjs`: percent of
+  different pixels, and which part of the screen differs most) until the screen is inside the limit.
+- `visual-qa` is the end-of-work check: the reference, anything out of place, and phone widths with touch emulation in Arabic and English
+  (`mobile-checks.mjs`: sideways scroll, boxes outside the screen, cut-off text, tap targets under 44 px, covered buttons).
+- `pattern-miner` (`kit-patterns.mjs`) writes `.claude/patterns.md`: the project's habits and the best example of each kind of file, so new code
+  copies a real file of the project.
+- `contract-sync` (`kit-contract.mjs`) compares the code's API calls with the backend's OpenAPI file: endpoints that do not exist, a wrong method,
+  and what changed since the last snapshot, with the files that call it.
+
+The scripts need only Node, and Playwright (the project's own) for the two that open a browser.
 
 ## Working modes
 

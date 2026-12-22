@@ -4,8 +4,22 @@
 // Set CHROME_PATH to use an installed Chrome/Chromium instead of Playwright's own.
 // by setting <html lang dir> only when the app does not do it by itself. Prints a JSON list of findings and writes
 // one screenshot per page, phone and language into <outDir>. Exit code 1 when there is a finding.
-import { chromium, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+// Playwright is the project's own: it is looked up from the folder the command runs in, not from this script's folder.
+const projectRequire = createRequire(join(process.cwd(), 'noop.js'));
+const playwright = (() => {
+  for (const name of ['playwright', '@playwright/test', 'playwright-core']) {
+    try {
+      return projectRequire(name);
+    } catch {}
+  }
+  console.error('Playwright is not installed here. Run this from the project (npm i -D @playwright/test) or from a folder that has it.');
+  process.exit(69);
+})();
+const { chromium, devices } = playwright;
+
 
 const [outDir, ...urls] = process.argv.slice(2);
 if (!outDir || urls.length === 0) {
