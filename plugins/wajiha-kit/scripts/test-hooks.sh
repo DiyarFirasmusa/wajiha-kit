@@ -479,6 +479,21 @@ run_hook session-context.sh '{"hook_event_name": "SessionStart", "source": "comp
 if [ "$CODE" -eq 0 ] && printf '%s' "$OUT" | grep -q 'branch: fix/123-thing' && ! printf '%s' "$OUT" | grep -q WARNING &&
   printf '%s' "$OUT" | grep -q '0 ahead, 0 behind' && printf '%s' "$OUT" | grep -q ':5173'; then ok; else ko "session-context on a task branch" "exit $CODE: $OUT"; fi
 
+# The reference, the habits file and the contract show up in the session context only where the project has them.
+SC="$WORK/session-memory"
+mkdir -p "$SC/.claude"
+git -C "$SC" init -q -b main 2>/dev/null
+printf '{"reference":{"type":"figma","value":"https://example.com/frame"},"contract":{"spec":"docs/api/openapi.json"}}\n' >"$SC/.claude/wajiha-kit.json"
+printf '# patterns\n' >"$SC/.claude/patterns.md"
+export CLAUDE_PROJECT_DIR="$SC"
+run_hook session-context.sh '{"hook_event_name": "SessionStart", "source": "startup", "session_id": "s-memory"}'
+if [ "$CODE" -eq 0 ] && printf '%s' "$OUT" | grep -q 'Reference to match: figma https://example.com/frame' && printf '%s' "$OUT" | grep -q 'patterns.md' &&
+  printf '%s' "$OUT" | grep -q 'Backend contract'; then ok; else ko "session-context lists reference, patterns and contract" "exit $CODE: $OUT"; fi
+printf '{}\n' >"$SC/.claude/wajiha-kit.json"
+rm -f "$SC/.claude/patterns.md"
+run_hook session-context.sh '{"hook_event_name": "SessionStart", "source": "startup", "session_id": "s-memory2"}'
+if [ "$CODE" -eq 0 ] && ! printf '%s' "$OUT" | grep -Eq 'Reference to match|Project habits|Backend contract'; then ok; else ko "session-context adds nothing without them" "exit $CODE: $OUT"; fi
+
 # --- stop-gate.sh ------------------------------------------------------------------------------
 # The settle wait (skip while background agents are mid-edit) is tested on its own below.
 export HOOK_SETTLE_SECONDS=0

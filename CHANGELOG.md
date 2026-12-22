@@ -3,6 +3,10 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.45.0
+The session context (start, resume, clear, compact) now also tells Claude what the project gives the work to lean on, only when it
+exists: the reference to match, `.claude/patterns.md` (the best example of each kind of file) and the backend's OpenAPI contract.
+
 ## 1.44.0
 The starters now test the phone by themselves. New `e2e/harness/mobile.ts` (all three starters) finds a control under 24 px
 (WCAG 2.2) or covered by another element, and reports controls under 44 px as notes. The dashboard has a new `e2e/mobile.spec.ts`
