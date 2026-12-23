@@ -157,7 +157,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/stop-gate.sh",
-            "timeout": 300,
+            "timeout": 600,
             "statusMessage": "Quality gate: typecheck + related tests"
           },
           {

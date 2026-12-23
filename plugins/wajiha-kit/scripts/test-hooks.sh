@@ -3309,6 +3309,31 @@ for from in "$VG" "$VG/src/ui"; do
   [ -f "$VG/.claude/state/last-gate.json" ] && [ -z "$OUT" ] && ok || ko "record-gate without CLAUDE_PROJECT_DIR writes in the project and prints nothing" "run from $from: $OUT"
 done
 
+# --- The starters' commit hook: one test run for a big commit --------------------------------------------
+
+# A first commit stages hundreds of files. lint-staged runs the chunks of `vitest related` at the same time (version 16 cuts
+# the list itself on Windows, version 17 runs a nested list in parallel): 23 test runs at once in a new dashboard.
+CR="$WORK/commit"
+make_repo "$CR" main
+mkdir -p "$CR/src"
+for ((n = 1; n <= 40; n++)); do printf 'export const v = %s\n' "$n" >"$CR/src/f$n.ts"; done
+git -C "$CR" add -A 2>/dev/null
+planned() { # <starter> <files> → the test commands, a | between two parts of the list
+  (cd "$CR" && node --input-type=module -e '
+    const { pathToFileURL } = await import("node:url");
+    const tests = Object.values((await import(pathToFileURL(process.argv[1]))).default).flat().at(-1);
+    const files = Array.from({ length: Number(process.argv[2]) }, (_, n) => `src/f${n + 1}.ts`);
+    console.log([tests(files), tests(files)].map((part) => [part].flat().map((c) => c.split(" --")[0]).join(",")).join("|"));
+  ' "$PLUGIN/starters/$1/.lintstagedrc.mjs" "$2")
+}
+for starter in website fullstack; do
+  [ "$(planned "$starter" 40)" = "vitest run|vitest run" ] && ok || ko "$starter: a big commit runs the suite once" "$(planned "$starter" 40)"
+  [ "$(planned "$starter" 5)" = "vitest related|vitest related" ] && ok || ko "$starter: a small commit runs the related tests" "$(planned "$starter" 5)"
+done
+[ "$(planned dashboard 40)" = "vitest run|" ] && ok || ko "dashboard: a big commit runs the suite once, whatever the parts" "$(planned dashboard 40)"
+git -C "$CR" reset -q
+[ "$(planned dashboard 5)" = "vitest related|vitest related" ] && ok || ko "dashboard: a small commit runs the related tests" "$(planned dashboard 5)"
+
 # --- A wide change does not cost a process per file, per rule or per trigger ------------------------------------------
 # Starting a program is slow on Windows (0.1 to 1.2 seconds each, measured on a busy PC). A new project there, where every
 # file is still uncommitted, ran past the time limits of these hooks, and a hook that runs out of time is dropped without a
