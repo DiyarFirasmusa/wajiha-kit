@@ -3,6 +3,11 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.0
+- The settings templates allow `npx skills find` and `npx skills add`, so a skill the find-skills hint picks is installed without a permission prompt.
+  This lets a kit project install third-party skills with no question. To get the question back, remove the two lines from `.claude/settings.json`;
+  to turn the hint off, set `guards.findSkills` to `false`. Projects set up before this version keep their own `settings.json`.
+
 ## 1.49.0
 Tried on a real kit project (134 operations, 73 calls): the contract check of 1.42 reported 12 endpoints as invented and none was; it now reports none.
 
