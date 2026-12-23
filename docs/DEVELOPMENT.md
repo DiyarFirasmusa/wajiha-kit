@@ -17,6 +17,12 @@ The kit is developed **against real apps, not in the abstract**. Throw-away apps
    changes. What the pages say in prose (guards, gate, hints, config, setup) is not checked. A release shows on the site at its
    next deploy.
 
+## Checks before a push
+
+GitHub Actions is the second check, not the only one: turn the local one on once per clone with `git config core.hooksPath .githooks`.
+`.githooks/pre-push` then runs `scripts/validate-repo.sh` before every push (a few minutes on Windows) and stops the push when it fails.
+The hook self-test (`test-hooks.sh`) needs Linux or macOS; on Windows run the part you changed.
+
 ## What is pushed, what is not
 
 | Path | Pushed |

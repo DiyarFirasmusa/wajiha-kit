@@ -64,9 +64,8 @@ const inspect = ({ width, cap }) => {
     if (rows > 12 && head && getComputedStyle(head).display !== 'table-header-group') {
       add('warning', 'header-not-repeated', table, 'a long table whose heading does not repeat on each page (thead needs display: table-header-group)');
     }
-    if (rows > 12 && getComputedStyle(table.rows[table.rows.length - 1] ?? table).breakInside === 'auto' && !table.querySelector('tr[style*="break-inside"]')) {
-      const rowStyle = getComputedStyle(table.tBodies[0].rows[0]);
-      if (rowStyle.breakInside === 'auto') add('warning', 'row-can-split', table, 'a row can be cut in two across pages (tr needs break-inside: avoid)');
+    if (rows > 12 && getComputedStyle(table.tBodies[0].rows[0]).breakInside === 'auto') {
+      add('warning', 'row-can-split', table, 'a row can be cut in two across pages (tr needs break-inside: avoid)');
     }
   }
   for (const el of document.querySelectorAll('h1, h2, h3')) {
@@ -103,7 +102,7 @@ try {
     for (const lang of LANGS) {
       const context = await browser.newContext({ viewport: { width: A4_WIDTH, height: 1123 }, locale: lang.name === 'ar' ? 'ar-IQ' : 'en-US' });
       const page = await context.newPage();
-      const tag = `${new URL(url, 'http://x').pathname.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'home'}-${lang.name}`;
+      const tag = `${String(urls.indexOf(url) + 1).padStart(2, '0')}-${(new URL(url, 'http://x').pathname.split('/').filter(Boolean).slice(-2).join('_').replace(/[^a-z0-9_]+/gi, '_') || 'home').slice(0, 60)}-${lang.name}`;
       try {
         await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
         await page.evaluate(({ lang: l, dir }) => {

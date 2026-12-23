@@ -3,6 +3,16 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.49.0
+Tried on a real kit project (134 operations, 73 calls): the contract check of 1.42 reported 12 endpoints as invented and none was; it now reports none.
+
+- `kit-contract.mjs`: a variable in the code where the spec has fixed words (`/series/${id}/${step}` for `.../next`, `.../stop`) matches each of them.
+- `kit-patterns.mjs`: an import is resolved to the file it names (it counted `./cups` of one feature for every folder named `cups`), and among files
+  nothing imports (routes) the one of the usual size is the example.
+- `print-check.mjs`: PDFs of two URLs with the same path no longer overwrite each other.
+- The find-skills hint installs with `-y`, so the install does not wait for an answer.
+- The repo has a `pre-push` check (`.githooks/pre-push`, see `docs/DEVELOPMENT.md`) while GitHub Actions is not running.
+
 ## 1.48.0
 A review of the scripts added since 1.41, with fixes for what it found:
 

@@ -104,9 +104,18 @@ const prefix = (() => {
   }
   return out.length ? `/${out.join('/')}` : '';
 })();
+const specSegments = specPaths.map((p) => [p, p.split('/')]);
 const specPathsFor = (path) => {
-  const direct = [path, prefix && !path.startsWith(`${prefix}/`) ? prefix + path : ''].filter((p) => p && pathsInSpec.has(p));
+  const candidates = [path, prefix && !path.startsWith(`${prefix}/`) ? prefix + path : ''].filter(Boolean);
+  const direct = candidates.filter((p) => pathsInSpec.has(p));
   if (direct.length) return direct;
+  // A variable in the code where the spec has fixed words (`/series/${id}/${step}` for .../next, .../stop): every one it can be.
+  const wild = candidates.flatMap((candidate) => {
+    const segments = candidate.split('/');
+    if (!segments.includes('{}')) return [];
+    return specSegments.filter(([, s]) => s.length === segments.length && segments.every((segment, i) => segment === '{}' || segment === s[i])).map(([p]) => p);
+  });
+  if (wild.length) return wild;
   return path.split('/').length > 2 ? specPaths.filter((p) => p.endsWith(path)) : [];
 };
 

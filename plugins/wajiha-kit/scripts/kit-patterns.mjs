@@ -6,7 +6,7 @@
 //   --stdout  print the markdown instead of writing the file
 import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, relative, basename, dirname, extname, sep } from 'node:path';
+import { join, relative, basename, dirname, extname, sep, posix } from 'node:path';
 
 const argv = process.argv.slice(2);
 const flags = new Set(argv.filter((a) => a.startsWith('--')));
@@ -73,33 +73,41 @@ const KINDS = [
 ];
 
 const stem = (rel) => rel.replace(/\.[jt]sx?$|\.vue$|\.svelte$/, '').replace(/\/index$/, '');
-const importersOf = new Map();
+// Who imports a file: each import is resolved to the file it names (a relative path from the importing file, an alias
+// from a source folder), so `./cups` in one feature does not count for every other folder named cups.
+const stems = new Set(code.map((f) => stem(f.rel)));
+const importCount = new Map();
 for (const f of code) {
-  for (const m of f.text.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+  const counted = new Set();
+  for (const m of f.text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
     const spec = m[1];
-    if (!spec.startsWith('.') && !spec.startsWith('@/') && !spec.startsWith('~/') && !spec.startsWith('#')) continue;
-    const tail = spec.replace(/^(\.\.?\/)+|^[@~#]\//, '').replace(/\/index$/, '');
-    importersOf.set(tail, (importersOf.get(tail) ?? 0) + 1);
+    const targets = spec.startsWith('.') ? [posix.join(posix.dirname(f.rel), spec)] : /^[@~#]\//.test(spec) ? srcDirs.map((dir) => posix.join(dir, spec.slice(2))) : [];
+    for (const target of targets) {
+      const key = stem(target);
+      if (!stems.has(key) || counted.has(key) || key === stem(f.rel)) continue;
+      counted.add(key);
+      importCount.set(key, (importCount.get(key) ?? 0) + 1);
+    }
   }
 }
-const importers = (f) => {
-  const full = stem(f.rel);
-  let count = 0;
-  for (const [tail, n] of importersOf) if (tail.length > 1 && (full === tail || full.endsWith(`/${tail}`))) count += n;
-  return count;
-};
+const importers = (f) => importCount.get(stem(f.rel)) ?? 0;
 
 const owner = new Map();
 for (const f of code) owner.set(f.rel, KINDS.find(([, m]) => m(f))?.[0]);
 const pick = (label) => {
   const found = code.filter((f) => owner.get(f.rel) === label);
+  // The usual size of this kind of file: with nothing else to tell two files apart (routes are imported by nobody),
+  // the one closest to it is the typical one.
+  const sizes = found.map(lines).sort((a, b) => a - b);
+  const median = sizes[Math.floor(sizes.length / 2)] ?? 0;
   const scored = found.map((f) => {
     const n = lines(f);
+    const typical = -Math.min(3, (Math.abs(n - median) / Math.max(median, 1)) * 3);
     const sizeFit = n < 15 ? -4 : n > 320 ? -3 : n > 200 ? -1 : 0;
     const feature = /(^|\/)(features|modules|pages|screens|domains)\//.test(f.rel) ? 2 : 0;
     const primitive = /(^|\/)(ui|primitives|vendor)\//.test(f.rel) ? -3 : 0;
     const tested = files.some((o) => o.rel !== f.rel && dirname(o.rel) === dirname(f.rel) && /\.(test|spec)\./.test(o.name) && o.name.startsWith(basename(f.rel).replace(/\.[a-z]+$/, ''))) ? 1 : 0;
-    return { f, score: Math.min(importers(f), 8) * 2 + sizeFit + feature + primitive + tested + (/\bTODO\b|FIXME|@ts-ignore|eslint-disable/.test(f.text) ? -3 : 0) };
+    return { f, score: Math.min(importers(f), 8) * 2 + sizeFit + typical + feature + primitive + tested + (/\bTODO\b|FIXME|@ts-ignore|eslint-disable/.test(f.text) ? -3 : 0) };
   });
   scored.sort((a, b) => b.score - a.score || (a.f.rel < b.f.rel ? -1 : 1));
   return { total: found.length, best: scored.slice(0, 2).map((s) => s.f) };
