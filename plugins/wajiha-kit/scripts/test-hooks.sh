@@ -3227,13 +3227,19 @@ VG_STOP='{"hook_event_name":"Stop","session_id":"vg1","stop_hook_active":false}'
 run_hook visual-gate.sh "$VG_STOP"
 if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'src/ui/a.tsx'; then ok; else ko "visual-gate asks for visual-qa on a changed screen" "exit $CODE: $ERR"; fi
 run_hook visual-gate.sh '{"hook_event_name":"Stop","session_id":"vg1","stop_hook_active":true}'
-[ "$CODE" -eq 0 ] && ok || ko "visual-gate asks only once per stop chain" "exit $CODE"
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate asks only once for the same state of the files" "exit $CODE"
 "$HOOKS/record-visual-qa.sh" pass "checked" >/dev/null 2>&1
 run_hook visual-gate.sh "$VG_STOP"
 [ "$CODE" -eq 0 ] && ok || ko "visual-gate accepts a screen that passed" "exit $CODE: $ERR"
 printf 'export const A = () => 1\n' >"$VG/src/ui/a.tsx"
 run_hook visual-gate.sh "$VG_STOP"
 [ "$CODE" -eq 2 ] && ok || ko "visual-gate checks a screen edited after the pass" "exit $CODE"
+printf 'export const A = () => 2\n' >"$VG/src/ui/a.tsx"
+run_hook visual-gate.sh '{"hook_event_name":"Stop","session_id":"vg1","stop_hook_active":true}'
+[ "$CODE" -eq 2 ] && ok || ko "visual-gate asks about a screen edited after another Stop hook blocked" "exit $CODE"
+printf 'export const A = () => 3\n' >"$VG/src/ui/a.tsx"
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate stops asking after three questions in a session" "exit $CODE"
 printf '{"reference":{"type":"figma","value":"x"},"guards":{"visualGate":false}}\n' >"$VG/.claude/wajiha-kit.json"
 run_hook visual-gate.sh "$VG_STOP"
 [ "$CODE" -eq 0 ] && ok || ko "visual-gate is off with guards.visualGate false" "exit $CODE"

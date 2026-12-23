@@ -163,7 +163,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/visual-gate.sh",
-            "timeout": 15,
+            "timeout": 30,
             "statusMessage": "Visual check: changed screens"
           }
         ]

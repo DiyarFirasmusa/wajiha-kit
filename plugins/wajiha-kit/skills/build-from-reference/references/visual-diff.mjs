@@ -2,9 +2,10 @@
 //   node visual-diff.mjs <reference.png|jpg> <screenshot.png> [<out-diff.png>] [--threshold 0.1] [--max 0.02]
 // No dependency except Playwright: both images are drawn on a canvas in a browser page. The reference is scaled to
 // the width of the screenshot (the height follows the reference's ratio, and the shorter image is padded), so a Figma
-// export at 2x and a 1x screenshot compare fairly. Prints JSON {diffPercent, comparedPixels, regions[]}; the
-// regions are the 4x4 grid cells with the most difference, so the fix starts at a place, not at "something differs".
-// Exit code 1 when diffPercent is above --max (default 0.02 = 2 percent of the pixels). Set CHROME_PATH to use an
+// export at 2x and a 1x screenshot compare fairly. Prints JSON {diffPercent, maxPercent, comparedPixels, regions[]}; every
+// diffPercent is in percent (2.5 means 2.5 percent of the pixels), for the whole image and for each region. The regions
+// are the 4x4 grid cells with the most difference, so the fix starts at a place, not at "something differs".
+// Exit code 1 when the difference is above --max, a fraction (default 0.02 = 2 percent of the pixels). Set CHROME_PATH to use an
 // installed Chrome/Chromium instead of Playwright's own.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { extname } from 'node:path';
@@ -98,7 +99,7 @@ const result = await page.evaluate(
     canvas.getContext('2d').putImageData(out, 0, 0);
     const cell = (width * height) / 16;
     const regions = grid
-      .map((count, index) => ({ row: Math.floor(index / 4) + 1, col: (index % 4) + 1, diffPercent: +((count / cell) * 100).toFixed(2) }))
+      .map((count, index) => ({ row: Math.floor(index / 4) + 1, col: (index % 4) + 1, diffPercent: Math.min(100, +((count / cell) * 100).toFixed(2)) }))
       .filter((r) => r.diffPercent > 0)
       .sort((x, y) => y.diffPercent - x.diffPercent)
       .slice(0, 5);
@@ -107,7 +108,8 @@ const result = await page.evaluate(
       height,
       sizeMismatch: Math.abs(refHeight - scr.naturalHeight) > 4 ? { referenceHeightAtWidth: refHeight, screenshotHeight: scr.naturalHeight } : null,
       comparedPixels: width * height,
-      diffPercent: +(different / (width * height)).toFixed(4),
+      diffPercent: +((different / (width * height)) * 100).toFixed(2),
+      fraction: different / (width * height),
       regions,
       png: canvas.toDataURL('image/png').split(',')[1],
     };
@@ -115,7 +117,7 @@ const result = await page.evaluate(
   { reference: dataUrl(referencePath), shot: dataUrl(shotPath), threshold },
 );
 await browser.close();
-const { png, ...summary } = result;
+const { png, fraction, ...summary } = result;
 if (outPath) writeFileSync(outPath, Buffer.from(png, 'base64'));
-console.log(JSON.stringify({ ...summary, max, pass: summary.diffPercent <= max, diffImage: outPath ?? null }, null, 2));
-process.exit(summary.diffPercent <= max ? 0 : 1);
+console.log(JSON.stringify({ ...summary, maxPercent: +(max * 100).toFixed(2), pass: fraction <= max, diffImage: outPath ?? null }, null, 2));
+process.exit(fraction <= max ? 0 : 1);

@@ -5,6 +5,7 @@
 //   --check   print "fresh" or "stale" (exit 0 or 1) and write nothing
 //   --stdout  print the markdown instead of writing the file
 import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, relative, basename, dirname, extname, sep } from 'node:path';
 
 const argv = process.argv.slice(2);
@@ -33,13 +34,17 @@ const walk = (dir) => {
       if (generated.some((g) => rel.includes(g))) continue;
       const stat = statSync(full);
       if (stat.size > 200_000) continue;
-      files.push({ rel, name: entry.name, text: readFileSync(full, 'utf8'), mtime: stat.mtimeMs });
+      files.push({ rel, name: entry.name, text: readFileSync(full, 'utf8') });
     }
   }
 };
 for (const dir of srcDirs) walk(join(root, dir));
 
-const fingerprint = `${files.length}:${Math.round(Math.max(0, ...files.map((f) => f.mtime)))}`;
+// From the content, not from file dates: a fresh clone or a pull on another machine gives the same answer.
+files.sort((a, b) => (a.rel < b.rel ? -1 : 1));
+const digest = createHash('sha1');
+for (const f of files) digest.update(`${f.rel}\0${f.text}\0`);
+const fingerprint = `${files.length}:${digest.digest('hex').slice(0, 12)}`;
 const outPath = join(root, '.claude', 'patterns.md');
 const previous = existsSync(outPath) ? readFileSync(outPath, 'utf8') : '';
 if (flags.has('--check')) {
@@ -80,7 +85,7 @@ for (const f of code) {
 const importers = (f) => {
   const full = stem(f.rel);
   let count = 0;
-  for (const [tail, n] of importersOf) if (full.endsWith(tail) && tail.length > 1) count += n;
+  for (const [tail, n] of importersOf) if (tail.length > 1 && (full === tail || full.endsWith(`/${tail}`))) count += n;
   return count;
 };
 
@@ -91,13 +96,12 @@ const pick = (label) => {
   const scored = found.map((f) => {
     const n = lines(f);
     const sizeFit = n < 15 ? -4 : n > 320 ? -3 : n > 200 ? -1 : 0;
-    const age = (Date.now() - f.mtime) / 86_400_000;
     const feature = /(^|\/)(features|modules|pages|screens|domains)\//.test(f.rel) ? 2 : 0;
     const primitive = /(^|\/)(ui|primitives|vendor)\//.test(f.rel) ? -3 : 0;
     const tested = files.some((o) => o.rel !== f.rel && dirname(o.rel) === dirname(f.rel) && /\.(test|spec)\./.test(o.name) && o.name.startsWith(basename(f.rel).replace(/\.[a-z]+$/, ''))) ? 1 : 0;
-    return { f, score: Math.min(importers(f), 8) * 2 + sizeFit + feature + primitive + tested + (age < 120 ? 1 : 0) + (/\bTODO\b|FIXME|@ts-ignore|eslint-disable/.test(f.text) ? -3 : 0) };
+    return { f, score: Math.min(importers(f), 8) * 2 + sizeFit + feature + primitive + tested + (/\bTODO\b|FIXME|@ts-ignore|eslint-disable/.test(f.text) ? -3 : 0) };
   });
-  scored.sort((a, b) => b.score - a.score);
+  scored.sort((a, b) => b.score - a.score || (a.f.rel < b.f.rel ? -1 : 1));
   return { total: found.length, best: scored.slice(0, 2).map((s) => s.f) };
 };
 
@@ -123,8 +127,11 @@ const style = (name) => {
 const share = (names) => {
   const count = {};
   for (const n of names) count[style(n)] = (count[style(n)] ?? 0) + 1;
-  const [top] = Object.entries(count).sort((a, b) => b[1] - a[1]);
-  return top ? `${top[0]} (${Math.round((top[1] / names.length) * 100)}%)` : 'n/a';
+  // A one-word name (index, button) says nothing about the habit: the answer is the style of the names with several words.
+  const several = Object.entries(count).filter(([name]) => name !== 'single word').sort((a, b) => b[1] - a[1]);
+  const total = several.reduce((sum, [, n]) => sum + n, 0);
+  if (!total) return names.length ? 'one-word names only' : 'n/a';
+  return `${several[0][0]} (${Math.round((several[0][1] / total) * 100)}% of the names with several words)`;
 };
 const ratio = (re) => code.filter((f) => re.test(f.text)).length;
 const component = code.filter((f) => /\.(tsx|vue|svelte)$/.test(f.name));

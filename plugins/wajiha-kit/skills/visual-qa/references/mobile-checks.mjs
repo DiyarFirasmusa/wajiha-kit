@@ -1,8 +1,8 @@
 // Mobile layout check for one or more URLs. Needs Playwright (the project's own, or `npx playwright`).
 //   node mobile-checks.mjs <outDir> <url> [<url> ...]
 // Phones: iPhone 13 (390) and Pixel 7 (412), plus a 360 and a 320 width. Each page is loaded in ar (rtl) and en (ltr)
-// Set CHROME_PATH to use an installed Chrome/Chromium instead of Playwright's own.
-// by setting <html lang dir> only when the app does not do it by itself. Prints a JSON list of findings and writes
+// by setting <html lang dir> only when the app does not do it by itself: an app that keeps the language in the URL
+// (/ar/..., /en/...) is given one URL per language. Set CHROME_PATH to use an installed Chrome/Chromium instead of Playwright's own. Prints a JSON list of findings and writes
 // one screenshot per page, phone and language into <outDir>. Exit code 1 when there is a finding.
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';

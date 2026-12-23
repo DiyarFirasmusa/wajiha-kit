@@ -1,6 +1,7 @@
 #!/bin/bash
 # Stop: the screens this session changed must have passed the visual-qa check (the reference, anything out of place, phone
-# widths in Arabic and English) before Claude finishes. It asks once per stop chain, never loops, and stays out of the way:
+# widths in Arabic and English) before Claude finishes. It asks once for each state of those files (never twice for the same
+# content, at most three times in a session), and stays out of the way:
 #   - only for a project whose .claude/wajiha-kit.json has a reference (setup makes it mandatory), and guards.visualGate is not false
 #   - only for UI files (tsx, jsx, vue, svelte, astro, css, scss, html) the MAIN session edited itself (the .main-edits list)
 #   - a file whose content is the one the last passing check recorded (record-visual-qa.sh) counts as checked
@@ -12,15 +13,16 @@ hook_read_input
 kit_switch visualGate || exit 0
 [ -n "$(kit_get '.reference.value' '')" ] || exit 0
 if [ -f "$HOOK_STATE_DIR/task-mode.json" ] && [ "$(jq -r '.mode // empty' "$HOOK_STATE_DIR/task-mode.json" 2>/dev/null)" = read-only ]; then exit 0; fi
-# Asked once already in this stop chain: Claude may finish and say what was not checked.
-[ "$(hook_field '.stop_hook_active')" = "true" ] && exit 0
-
 SESSION_ID="$(hook_field '.session_id')"
 MAIN_EDITS="$HOOK_STATE_DIR/sessions/${SESSION_ID:-unknown}.main-edits"
 [ -s "$MAIN_EDITS" ] || exit 0
 RECORD="$HOOK_STATE_DIR/visual-qa.json"
 
+# The passing record, read once: "file<TAB>hash" lines.
+RECORDED="$(jq -r 'select(.result == "pass") | .files // {} | to_entries[] | "\(.key)\t\(.value)"' "$RECORD" 2>/dev/null | tr -d '\r')"
+TAB="$(printf '\t')"
 PENDING=""
+STATE=""
 COUNT=0
 while IFS= read -r file; do
   case "$file" in
@@ -30,18 +32,27 @@ while IFS= read -r file; do
   case "$file" in *.test.* | *.spec.* | *.stories.* | */e2e/* | */__tests__/* | */mocks/*) continue ;; esac
   [ -f "$HOOK_ROOT/$file" ] || continue
   HASH="$(hook_hash <"$HOOK_ROOT/$file")"
-  RECORDED="$(jq -r --arg f "$file" 'select(.result == "pass") | .files[$f] // empty' "$RECORD" 2>/dev/null)"
-  [ "$HASH" = "$RECORDED" ] && continue
   case "
-$PENDING
+$RECORDED
 " in *"
-$file
+$file$TAB$HASH
 "*) continue ;; esac
   PENDING="${PENDING:+$PENDING
 }$file"
+  STATE="$STATE$file:$HASH;"
   COUNT=$((COUNT + 1))
-done <"$MAIN_EDITS"
+done <<EOF_EDITS
+$(sort -u "$MAIN_EDITS" | tr -d '\r')
+EOF_EDITS
 [ "$COUNT" -gt 0 ] || exit 0
+
+# Asked already for exactly these files as they are now, or three times in this session: Claude may finish and say
+# what was not checked. A screen edited after the question is a new state and is asked about again.
+ASKED_FILE="$HOOK_STATE_DIR/sessions/${SESSION_ID:-unknown}.visual-asked"
+STATE_HASH="$(printf '%s' "$STATE" | hook_hash)"
+ASKS="$(grep -c . "$ASKED_FILE" 2>/dev/null)"
+if grep -Fqx "$STATE_HASH" "$ASKED_FILE" 2>/dev/null || [ "${ASKS:-0}" -ge 3 ]; then exit 0; fi
+printf '%s\n' "$STATE_HASH" >>"$ASKED_FILE" 2>/dev/null
 
 {
   echo "You changed $COUNT screen file(s) this session and none of them has passed the visual check yet:"

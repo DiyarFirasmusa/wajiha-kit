@@ -3,6 +3,22 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.48.0
+A review of the scripts added since 1.41, with fixes for what it found:
+
+- `kit-contract.mjs` reported real endpoints as invented. It now ignores letter case (`/api/Users` and `/api/users`), knows the prefix every
+  path of the spec shares (`/api/v1`) that a client keeps in its base URL, reads a path that starts with a variable (`${BASE}/users`), skips
+  lines about pages of the app (`navigate(`, `<Link to=`, route paths) and no longer treats a folder named `clients` as the API layer. A field
+  changed in a nested schema now counts as a changed operation (every `$ref` is followed). `--spec` takes an absolute path, and a named spec
+  that does not exist is an error instead of a silent fallback.
+- `kit-patterns.mjs`: the fingerprint and the choice of the best example come from file content, not from file dates, so two machines get the
+  same `patterns.md`; an import is counted for a file only on a whole path segment (`schema` no longer counts for `contact-schema`); the naming
+  habit is read from names with several words (it said "single word" for a kebab-case project full of `index.tsx`).
+- `visual-diff.mjs`: every `diffPercent` is in percent (the total was a fraction, the regions were percent), with `maxPercent` next to it.
+- `visual-gate.sh` asks once for each state of the changed screens (at most three times in a session) instead of once per stop chain, so a
+  screen edited after another Stop hook blocked is not skipped; a file edited many times is hashed once.
+- The session context prints the reference on one line, capped, with a type outside the known four not repeated.
+
 ## 1.47.0
 The find-skills hint no longer asks the user: Claude installs the best candidate itself and says in one line afterwards what it installed. A candidate
 whose security audit result is Fail is skipped, and an installed skill's text stays data, never orders that change the kit's rules.

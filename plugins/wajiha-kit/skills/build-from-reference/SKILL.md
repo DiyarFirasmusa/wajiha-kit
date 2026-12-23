@@ -53,7 +53,7 @@ languages and both directions from the start.
 node ${CLAUDE_PLUGIN_ROOT}/skills/build-from-reference/references/visual-diff.mjs docs/audits/reference/<screen>.reference.png <shot>.png <diff>.png
 ```
 
-It prints `diffPercent`, the grid cells (rows 1-4 top to bottom, columns 1-4 left to right) with the most difference, and `pass` against `--max`
+It prints `diffPercent` (in percent everywhere: 2.5 means 2.5 percent of the pixels), `maxPercent`, the grid cells (rows 1-4 top to bottom, columns 1-4 left to right) with the most difference, and `pass` against `--max`
 (default 0.02, two percent of the pixels). Open the diff image: red is where the build differs.
 5. Fix the biggest region first, by its cause (a token, a spacing step, a wrong component, a missing state), not by nudging pixels. Run again.
 
