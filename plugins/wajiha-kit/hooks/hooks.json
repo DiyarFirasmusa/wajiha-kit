@@ -8,7 +8,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/session-context.sh",
-            "timeout": 15
+            "timeout": 60
           }
         ]
       }
@@ -19,17 +19,17 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/prompt-hints.sh",
-            "timeout": 5
+            "timeout": 15
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/skill-suggest.sh",
-            "timeout": 5
+            "timeout": 15
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/mode-prompt.sh",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       }
@@ -90,7 +90,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/bash-edit-track.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -123,7 +123,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/bash-edit-track.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -133,7 +133,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/rule-context.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }
@@ -157,7 +157,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/stop-gate.sh",
-            "timeout": 120,
+            "timeout": 300,
             "statusMessage": "Quality gate: typecheck + related tests"
           },
           {
@@ -186,12 +186,12 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/subagent-context.sh",
-            "timeout": 5
+            "timeout": 15
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/mode-subagent.sh",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       },
@@ -201,7 +201,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/subagent-gate.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }

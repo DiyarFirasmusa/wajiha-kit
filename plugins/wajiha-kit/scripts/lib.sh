@@ -143,6 +143,18 @@ kit_app_of() {
   jq -r --arg f "$1" '[.apps[]? | select(.path as $p | $f | startswith($p + "/"))] | sort_by(.path | length) | last | .name // empty' "$KIT_CONFIG" 2>/dev/null
 }
 
+# "<app><TAB><file>" for every file on stdin (an empty name outside the apps), in one jq call: a call per file takes
+# minutes on Windows when many files changed.
+kit_apps_of() {
+  local files out
+  IFS= read -r -d '' files
+  [ -n "$files" ] || return 0
+  out="$(printf '%s' "$files" | jq -Rr --slurpfile config "$KIT_CONFIG" '. as $f | (([$config[0].apps[]? | select(.path as $p | $f | startswith($p + "/"))] | sort_by(.path | length) | last | .name)? // "") + "\t" + $f' 2>/dev/null)"
+  # No config, or one that is not JSON: no apps.
+  [ -n "$out" ] || out="$(printf '%s' "$files" | sed "s/^/$(printf '\t')/")"
+  printf '%s\n' "$out"
+}
+
 # kit_app_cmd <app> <key> → commands.<key> of that app, else the project's own, else empty.
 kit_app_cmd() {
   local value=""
@@ -523,15 +535,31 @@ hook_hash() {
   if command -v shasum >/dev/null 2>&1; then shasum; else sha1sum; fi | cut -c1-16
 }
 
+# "<hash> <file>" for each listed file that exists (stdin, one project-relative path per line). The files go to the
+# hash tool together: a process per file takes minutes on Windows for a new project, where every file is uncommitted.
+# The hash is the one hook_hash gives for the same content, whichever of the two tools is on the PATH.
+hook_hash_files() {
+  local file files=() tool=sha1sum
+  while IFS= read -r file; do
+    [ -n "$file" ] && [ -f "$HOOK_ROOT/$file" ] && files+=("$file")
+  done
+  [ ${#files[@]} -gt 0 ] || return 0
+  command -v shasum >/dev/null 2>&1 && tool=shasum
+  (cd "$HOOK_ROOT" && printf '%s\0' "${files[@]}" | xargs -0 "$tool" -- 2>/dev/null) |
+    sed -E 's/^\\?([0-9a-f]{16})[0-9a-f]* [ *]/\1 /'
+}
+
 # A fingerprint of the content of the listed files (stdin, one path per line). It doesn't change when the same
 # content gets committed. A deleted file counts as "deleted".
 hook_files_fingerprint() {
-  local file
-  while IFS= read -r file; do
-    [ -n "$file" ] || continue
-    printf '\n>> %s\n' "$file"
-    if [ -f "$HOOK_ROOT/$file" ]; then cat "$HOOK_ROOT/$file" 2>/dev/null; else printf '(deleted)'; fi
-  done | hook_hash
+  local files file
+  IFS= read -r -d '' files
+  {
+    while IFS= read -r file; do
+      [ -z "$file" ] || [ -f "$HOOK_ROOT/$file" ] || printf '(deleted) %s\n' "$file"
+    done <<<"$files"
+    hook_hash_files <<<"$files"
+  } | hook_hash
 }
 
 # The fingerprint of every uncommitted change under the source folders.

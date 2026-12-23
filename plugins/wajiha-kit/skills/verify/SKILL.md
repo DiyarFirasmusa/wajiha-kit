@@ -29,7 +29,7 @@ reported as "not configured", never skipped silently and never invented (suggest
 
 The script names are the defaults; if `CLAUDE.md` or `.claude/wajiha-kit.json`
 (`commands`) names different ones, use those. A gate whose script doesn't
-exist is reported as "not set up", never as passed.
+exist is reported as "not configured", never as passed.
 
 `quick` (mid-task only, never before a commit): gates 1, 2 and `commands.relatedTests` on the changed files
 (Vitest: `npx vitest related --run <changed files>`).

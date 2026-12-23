@@ -895,7 +895,7 @@ for locale_name in C en_US.UTF-8; do
 done
 if [ "$OLD_LOCALE" = __unset__ ]; then unset LC_ALL; else export LC_ALL="$OLD_LOCALE"; fi
 
-# A long paste stays inside the hook's 5 s (a hook that times out gives no hint), and the request at its end is found.
+# A long paste stays well inside the hook's 15 s (a hook that times out gives no hint), and the request at its end is found.
 awk 'BEGIN { for (i = 1; i <= 3600; i++) print "سطر رقم " i " من السجل الطويل"; print "سويلي فورم تسجيل" }' >"$WORK/paste.txt"
 PASTE_JSON="$(jq -n --rawfile p "$WORK/paste.txt" '{prompt: $p}')"
 STARTED=$SECONDS
@@ -944,6 +944,35 @@ printf '{"stopGate":{"tests":"all","review":false},"commands":{"allTests":"true"
 printf 'export const d: number = 5\n' >"$SG/src/d.ts"
 run_hook stop-gate.sh "$(stop_input s-all true)"
 if [ "$CODE" -eq 0 ] && jq -r .summary "$SG/.claude/state/last-gate.json" | grep -q 'all tests'; then ok; else ko "stop-gate passes when the whole suite passes" "exit $CODE: $ERR"; fi
+
+# --- stop-gate.sh: more files than one command line holds -------------------------------------------------
+
+# A new project, where nothing is committed yet, or a wide rename: Windows refuses the related-tests command before any
+# test runs ("The command line is too long"), so the whole suite runs instead, once per folder.
+WD="$WORK/wide"
+make_repo "$WD" feature/wide
+mkdir -p "$WD/src/admin" "$WD/packages/web/src" "$WD/packages/tools/src"
+for ((n = 1; n <= 140; n++)); do
+  for dir in src packages/web/src; do
+    printf 'export const v = %s\n' "$n" >"$WD/$dir/a-rather-long-name-for-one-component-$n.ts"
+  done
+done
+printf 'export const v = 1\n' >"$WD/src/admin/one.ts"
+printf 'export const v = 1\n' >"$WD/packages/tools/src/one.ts"
+export CLAUDE_PROJECT_DIR="$WD"
+export WIDE_RAN="$WORK/wide-ran.txt"
+# wide <name> <what must have run> <the rest of the config>
+wide() {
+  printf '{"stopGate":{"review":false},"commands":{"typecheck":"true","relatedTests":"echo related >>\\"$WIDE_RAN\\"","allTests":"echo \\"suite in ${PWD##*/}\\" >>\\"$WIDE_RAN\\""}%s}\n' "$3" >"$WD/.claude/wajiha-kit.json"
+  : >"$WIDE_RAN"
+  run_hook stop-gate.sh "$(stop_input "s-wide-$1" false)"
+  [ "$CODE" -eq 0 ] && [ "$(cat "$WIDE_RAN")" = "$2" ] && ok || ko "stop-gate, wide change: $1" "exit $CODE, ran: $(tr '\n' ' ' <"$WIDE_RAN" | cut -c1-200) $ERR"
+}
+wide "one app runs the whole suite" "suite in wide" ',"srcDirs":["src"]'
+wide "a site and its admin in one folder run it once, for both" "suite in wide" \
+  ',"srcDirs":["src"],"apps":[{"name":"site","path":"src"},{"name":"admin","path":"src/admin"}]'
+wide "a package runs it in its own folder, a small one beside it keeps its related tests" "$(printf 'related src/one.ts\nsuite in web')" \
+  ',"srcDirs":["packages/web/src","packages/tools/src"],"apps":[{"name":"web","path":"packages/web","cwd":"packages/web"},{"name":"tools","path":"packages/tools","cwd":"packages/tools"}]'
 
 # --- stop-gate.sh: the code review request -----------------------------------------------------------
 
@@ -3270,6 +3299,70 @@ for from in "$VG" "$VG/src/ui"; do
   OUT="$(cd "$from" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_PLUGIN_ROOT "$HOOKS/record-gate.sh" pass verify "checked" 2>&1)"
   [ -f "$VG/.claude/state/last-gate.json" ] && [ -z "$OUT" ] && ok || ko "record-gate without CLAUDE_PROJECT_DIR writes in the project and prints nothing" "run from $from: $OUT"
 done
+
+# --- A wide change does not cost a process per file, per rule or per trigger ------------------------------------------
+# Starting a program is slow on Windows (0.1 to 1.2 seconds each, measured on a busy PC). A new project there, where every
+# file is still uncommitted, ran past the time limits of these hooks, and a hook that runs out of time is dropped without a
+# word: no session context, no rules, no gate. The programs are counted here, not timed, so the load changes nothing.
+MANY="$WORK/many"
+MANY_FILES=150
+make_repo "$MANY" feature/9-many
+mkdir -p "$MANY/src/many" "$MANY/.claude/state/sessions" "$WORK/count-bin"
+for ((n = 1; n <= MANY_FILES; n++)); do
+  printf 'export const v = %s\n' "$n" >"$MANY/src/many/f$n.tsx"
+  printf 'src/many/f%s.tsx\n' "$n" >>"$MANY/.claude/state/sessions/many-2.main-edits"
+done
+for tool in awk basename cat cut dirname grep jq sed sha1sum shasum tr; do
+  real="$(type -P "$tool")" || continue
+  printf '#!/bin/bash\nprintf x >>"%s"\nexec "%s" "$@"\n' "$WORK/started" "$real" >"$WORK/count-bin/$tool"
+  chmod +x "$WORK/count-bin/$tool"
+done
+export CLAUDE_PROJECT_DIR="$MANY"
+# started <most> <name> <hook> <json>: runs the hook and fails when it starts more programs than <most>
+started() {
+  : >"$WORK/started"
+  PATH="$WORK/count-bin:$PATH" run_hook "$3" "$4"
+  STARTED="$(wc -c <"$WORK/started" | tr -d ' ')"
+  [ "$STARTED" -gt 0 ] && [ "$STARTED" -le "$1" ] && ok || ko "$2" "$STARTED programs, $1 at most"
+}
+printf '{"foundation":"dashboard","profile":"dashboard","stopGate":{"review":false},"reference":{"type":"figma","value":"x"}}\n' >"$MANY/.claude/wajiha-kit.json"
+started 120 "session-context with $MANY_FILES uncommitted files" session-context.sh '{"hook_event_name":"SessionStart","session_id":"many-1","source":"startup"}'
+[ "$CODE" -eq 0 ] && printf '%s' "$OUT" | grep -q 'session context' && ok || ko "session-context answers in a project with many uncommitted files" "exit $CODE: $ERR"
+started 60 "bash-edit-track with $MANY_FILES uncommitted files" bash-edit-track.sh '{"hook_event_name":"PreToolUse","session_id":"many-1","tool_name":"Bash","tool_use_id":"m1","tool_input":{"command":"sed -i s/a/b/ src/a.ts"}}'
+HOOK_SETTLE_SECONDS=0 started 120 "stop-gate with $MANY_FILES changed files" stop-gate.sh '{"hook_event_name":"Stop","session_id":"many-3","stop_hook_active":false}'
+started 60 "visual-gate with $MANY_FILES changed screens" visual-gate.sh '{"hook_event_name":"Stop","session_id":"many-2","stop_hook_active":false}'
+[ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q "changed $MANY_FILES screen file" && ok || ko "visual-gate counts every changed screen" "exit $CODE: $ERR"
+"$HOOKS/record-visual-qa.sh" pass "checked" >/dev/null 2>&1
+printf 'export const v = 0\n' >"$MANY/src/many/f7.tsx"
+run_hook visual-gate.sh '{"hook_event_name":"Stop","session_id":"many-2","stop_hook_active":false}'
+[ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'changed 1 screen file' && printf '%s' "$ERR" | grep -q 'src/many/f7.tsx' && ok || ko "visual-gate names the one screen edited after the pass" "exit $CODE: $ERR"
+started 80 "rule-context starts no program per rule and glob" rule-context.sh "$(rule_input many-4 "$MANY/src/features/users/index.tsx")"
+printf '%s' "$OUT" | grep -q '=== Rule: ' && ok || ko "rule-context gives the rules of a feature file" "exit $CODE: $OUT"
+started 45 "skill-suggest starts no program per trigger" skill-suggest.sh '{"hook_event_name":"UserPromptSubmit","prompt":"add a new table for the orders list"}'
+printf '%s' "$OUT" | grep -q 'dash-create-table' && ok || ko "skill-suggest names the table skill" "$OUT"
+
+# The fingerprint is about content: the same with either hash tool, after a commit, and another one for each kind of change.
+FP_LIB=". \"$HOOKS/lib.sh\""
+FP_BEFORE="$(bash -c "$FP_LIB; hook_src_fingerprint")"
+FP_FILES="$(bash -c "$FP_LIB; hook_changed_src_files")"
+[ "$(bash -c "$FP_LIB; command() { [ \"\$2\" = shasum ] && return 1; builtin command \"\$@\"; }; hook_src_fingerprint")" = "$FP_BEFORE" ] && ok || ko "the fingerprint does not depend on the hash tool"
+git -C "$MANY" add -A && git -C "$MANY" commit -q -m many
+[ "$(printf '%s\n' "$FP_FILES" | bash -c "$FP_LIB; hook_files_fingerprint")" = "$FP_BEFORE" ] && ok || ko "the fingerprint stays the same when the content is committed"
+rm -f "$MANY/src/many/f9.tsx"
+[ "$(printf '%s\n' "$FP_FILES" | bash -c "$FP_LIB; hook_files_fingerprint")" != "$FP_BEFORE" ] && ok || ko "a deleted file changes the fingerprint"
+
+# The copies of the rules for a site and an admin in one tree are made once, and again when the folders change.
+SCOPED='{"rules":"plugin","profile":"fullstack","apps":[{"name":"site","path":"src","routes":"src/routes/_site"},{"name":"admin","path":"src/%s","routes":"src/routes/%s"}]}'
+printf "$SCOPED" admin admin >"$MANY/.claude/wajiha-kit.json"
+run_hook rule-context.sh "$(rule_input many-5 "$MANY/src/admin/services/users.service.ts")"
+printf '%s' "$OUT" | grep -q '=== Rule: admin-' && ok || ko "a file of the admin gets the admin's rules" "$OUT"
+started 80 "rule-context makes the scoped copies once" rule-context.sh "$(rule_input many-6 "$MANY/src/admin/services/users.service.ts")"
+printf '%s' "$OUT" | grep -q '=== Rule: admin-' && ok || ko "the kept copies give the same rules" "$OUT"
+printf "$SCOPED" office office >"$MANY/.claude/wajiha-kit.json"
+run_hook rule-context.sh "$(rule_input many-7 "$MANY/src/office/services/users.service.ts")"
+printf '%s' "$OUT" | grep -q '=== Rule: admin-' && ok || ko "the copies follow the folder of the admin when it changes" "$OUT"
+printf '{"rules":"plugin","profile":"react","stack":{"react":false}}\n' >"$MANY/.claude/wajiha-kit.json"
+"$HOOKS/kit-rules.sh" list | grep -q '^react	' && ko "a project without React gets no React rule" || ok
 
 echo "hook tests: $PASS passed, $FAIL failed"
 if [ "$FAIL" -gt 0 ]; then

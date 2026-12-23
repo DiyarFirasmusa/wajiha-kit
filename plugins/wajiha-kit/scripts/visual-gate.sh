@@ -24,14 +24,20 @@ TAB="$(printf '\t')"
 PENDING=""
 STATE=""
 COUNT=0
-while IFS= read -r file; do
-  case "$file" in
-    *.tsx | *.jsx | *.vue | *.svelte | *.astro | *.css | *.scss | *.sass | *.less | *.html) ;;
-    *) continue ;;
-  esac
-  case "$file" in *.test.* | *.spec.* | *.stories.* | */e2e/* | */__tests__/* | */mocks/*) continue ;; esac
-  [ -f "$HOOK_ROOT/$file" ] || continue
-  HASH="$(hook_hash <"$HOOK_ROOT/$file")"
+screen_files() {
+  sort -u "$MAIN_EDITS" | tr -d '\r' | while IFS= read -r file; do
+    case "$file" in
+      *.tsx | *.jsx | *.vue | *.svelte | *.astro | *.css | *.scss | *.sass | *.less | *.html) ;;
+      *) continue ;;
+    esac
+    case "$file" in *.test.* | *.spec.* | *.stories.* | */e2e/* | */__tests__/* | */mocks/*) continue ;; esac
+    printf '%s\n' "$file"
+  done
+}
+while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  HASH="${line%% *}"
+  file="${line#* }"
   case "
 $RECORDED
 " in *"
@@ -42,7 +48,7 @@ $file$TAB$HASH
   STATE="$STATE$file:$HASH;"
   COUNT=$((COUNT + 1))
 done <<EOF_EDITS
-$(sort -u "$MAIN_EDITS" | tr -d '\r')
+$(screen_files | hook_hash_files)
 EOF_EDITS
 [ "$COUNT" -gt 0 ] || exit 0
 

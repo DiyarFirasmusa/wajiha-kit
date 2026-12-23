@@ -20,9 +20,8 @@ FILES="$( {
 } | sort -u | grep -E '\.(tsx|jsx|vue|svelte|astro|css|scss|sass|less|html)$' | grep -vE '\.(test|spec|stories)\.|/e2e/|/__tests__/|/mocks/')"
 
 LIST="$(
-  printf '%s\n' "$FILES" | while IFS= read -r file; do
-    [ -n "$file" ] && [ -f "$HOOK_ROOT/$file" ] || continue
-    printf '%s\t%s\n' "$file" "$(hook_hash <"$HOOK_ROOT/$file")"
+  printf '%s\n' "$FILES" | hook_hash_files | while IFS= read -r line; do
+    printf '%s\t%s\n' "${line#* }" "${line%% *}"
   done
 )"
 printf '%s\n' "$LIST" | jq -Rn --arg result "$RESULT" --arg summary "$SUMMARY" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \

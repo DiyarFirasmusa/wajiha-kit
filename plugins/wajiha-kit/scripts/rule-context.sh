@@ -20,37 +20,57 @@ REL="$(hook_rel_path "$FILE")"
 SESSION_ID="$(hook_field '.session_id')"
 AGENT_ID="$(hook_field '.agent_id')"
 SEEN="$HOOK_STATE_DIR/rules-seen/${SESSION_ID:-unknown}${AGENT_ID:+-$AGENT_ID}.txt"
-SRC_DIRS="$(kit_list '.srcDirs' | grep -vx 'src' | sed 's#/*$##')"
+SEEN_NAMES=""
+[ -f "$SEEN" ] && SEEN_NAMES="$(tr -d '\r' <"$SEEN")"
 
-# A glob of a rule's `paths:` as a regex: ** crosses folders, * does not, {a,b} is a choice.
-glob_regex() {
-  local star2slash=$'\001' star2=$'\002'
-  printf '%s' "$1" | sed \
-    -e 's/[.+^$()|\\]/\\&/g' \
-    -e "s#\*\*/#$star2slash#g" \
-    -e "s#\*\*#$star2#g" \
-    -e 's#\*#[^/]*#g' \
-    -e 's#?#[^/]#g' \
-    -e 's#{#(#g' -e 's#}#)#g' -e 's#,#|#g' \
-    -e "s#$star2slash#(.*/)?#g" \
-    -e "s#$star2#.*#g"
-}
-
-# The globs in a rule file's front matter, one per line; a leading / means the project root.
-rule_paths() {
-  awk '
-    NR == 1 && $0 != "---" { exit }
-    NR > 1 && $0 == "---" { exit }
+# matching_rules <rule file>... → the ones with a glob in their front matter (`paths:`) that covers REL. A leading /
+# means the project root; a glob under src/ is tried under each of srcDirs too. One awk reads them all.
+matching_rules() {
+  REL="$REL" SRC_DIRS="$RAW_SRC_DIRS" awk '
+    # A glob as a regex: ** crosses folders, * does not, {a,b} is a choice.
+    function regex_of(glob,   i, c, out) {
+      out = ""
+      for (i = 1; i <= length(glob); i++) {
+        c = substr(glob, i, 1)
+        if (substr(glob, i, 3) == "**/") { out = out "(.*/)?"; i += 2 }
+        else if (substr(glob, i, 2) == "**") { out = out ".*"; i++ }
+        else if (c == "*") out = out "[^/]*"
+        else if (c == "?") out = out "[^/]"
+        else if (c == "{") out = out "("
+        else if (c == "}") out = out ")"
+        else if (c == ",") out = out "|"
+        else if (index(".+^$()|\\", c)) out = out "\\" c
+        else out = out c
+      }
+      return out
+    }
+    function covers(glob,   i, root) {
+      root = sub(/^\//, "", glob)
+      if (rel ~ ((root ? "^(" : "(^|/)(") regex_of(glob) ")$")) return 1
+      if (glob ~ /^src\//)
+        for (i = 1; i <= dirs; i++)
+          if (dir[i] != "" && rel ~ ("^(" regex_of(dir[i] "/" substr(glob, 5)) ")$")) return 1
+      return 0
+    }
+    BEGIN {
+      rel = ENVIRON["REL"]
+      dirs = split(ENVIRON["SRC_DIRS"], dir, "\037")
+      for (i = 1; i <= dirs; i++) { if (dir[i] == "src") dir[i] = ""; sub(/\/+$/, "", dir[i]) }
+    }
+    { sub(/\r$/, "") }
+    FNR == 1 { front = ($0 == "---"); on = 0; next }
+    !front { next }
+    $0 == "---" { front = 0; next }
     /^paths:/ { on = 1; next }
     on && /^[[:space:]]*-[[:space:]]/ {
       line = $0
       sub(/^[[:space:]]*-[[:space:]]*/, "", line)
       gsub(/^["\047]|["\047][[:space:]]*$/, "", line)
-      print line
+      if (covers(line)) { print FILENAME; front = 0 }
       next
     }
-    on { on = 0 }
-  ' "$1"
+    { on = 0 }
+  ' "$@"
 }
 
 # A rule's text without its front matter.
@@ -58,38 +78,29 @@ strip_front() {
   awk 'NR == 1 && $0 == "---" { skip = 1; next } skip && $0 == "---" { skip = 0; next } !skip { print }'
 }
 
-matches() { # <glob>
-  local glob="$1" root=""
-  case "$glob" in /*) root=1; glob="${glob#/}" ;; esac
-  local pattern
-  pattern="$(glob_regex "$glob")"
-  if [ -n "$root" ]; then printf '%s' "$REL" | grep -Eq "^$pattern$"; else printf '%s' "$REL" | grep -Eq "^$pattern$|/$pattern$"; fi && return 0
-  case "$glob" in
-    src/*)
-      local dir
-      while IFS= read -r dir; do
-        [ -n "$dir" ] || continue
-        printf '%s' "$REL" | grep -Eq "^$(glob_regex "$dir/${glob#src/}")$" && return 0
-      done <<<"$SRC_DIRS"
-      ;;
-  esac
-  return 1
-}
+# The rules this session has not had yet, and of those the ones for this file.
+RULE_NAMES=()
+RULE_FILES=()
+while IFS='|' read -r name file scope; do
+  [ -n "$name" ] || continue
+  [ -f "$HOOK_ROOT/.claude/rules/$name" ] && continue
+  case $'\n'"$SEEN_NAMES"$'\n' in *$'\n'"$name"$'\n'*) continue ;; esac
+  [ -n "$scope" ] && file="$(rule_effective_file "$name" "$file" "$scope")"
+  RULE_NAMES+=("$name")
+  RULE_FILES+=("$file")
+done < <(rules_sources)
+[ ${#RULE_FILES[@]} -gt 0 ] || exit 0
+MATCHED="$(matching_rules "${RULE_FILES[@]}")"
+[ -n "$MATCHED" ] || exit 0
 
 MAX_CHARS=9000
 OUT=""
 NAMES=""
-while IFS='|' read -r name file scope; do
-  [ -n "$name" ] || continue
-  [ -f "$HOOK_ROOT/.claude/rules/$name" ] && continue
-  grep -qxF "$name" "$SEEN" 2>/dev/null && continue
-  effective="$(rule_effective_file "$name" "$file" "$scope")"
-  hit=""
-  while IFS= read -r glob; do
-    [ -n "$glob" ] || continue
-    matches "$glob" && { hit=1; break; }
-  done < <(rule_paths "$effective")
-  [ -n "$hit" ] || continue
+RULES_REPO="$(kit_github_repo)"
+for i in "${!RULE_FILES[@]}"; do
+  name="${RULE_NAMES[$i]}"
+  effective="${RULE_FILES[$i]}"
+  case $'\n'"$MATCHED"$'\n' in *$'\n'"$effective"$'\n'*) ;; *) continue ;; esac
   body="$(rule_fill "$effective" | strip_front)"
   if [ "${#body}" -gt $((MAX_CHARS - 1000)) ]; then
     body="This rule is long (${#body} characters), so it is not pasted here. Read it in full with the Read tool before you change this file: $effective"
@@ -98,7 +109,7 @@ while IFS='|' read -r name file scope; do
   [ -n "$NAMES" ] && [ $((${#OUT} + ${#piece})) -gt "$MAX_CHARS" ] && break
   NAMES="$NAMES$name"$'\n'
   OUT="$OUT$piece"
-done < <(rules_sources)
+done
 [ -n "$NAMES" ] || exit 0
 
 mkdir -p "$(dirname "$SEEN")"

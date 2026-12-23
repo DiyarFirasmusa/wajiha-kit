@@ -3,6 +3,28 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.7
+Hooks that ran out of time on Windows, where starting a program is slow (0.1 to 1.2 seconds each, measured on a busy PC). Claude Code drops a hook that
+passes its time limit without a word, so the kit looked installed and did less than it said. These start far fewer programs now and decide the same:
+
+- `rule-context.sh` started a few programs per rule and glob, about 220 for each file read. On a busy PC that took 44 to 64 seconds against a limit of 10,
+  so the project's rules did not reach Claude. It starts about 40 now. The copies of the rules for a project with a site and an admin are kept instead
+  of made again on every read.
+- The fingerprint of the changed files started a program per file. In a new project, where nothing is committed yet, that is several hundred: session
+  start had not finished after 4 minutes, with a limit of 15 seconds, and the Stop check and the commit reminder read the same fingerprint. The files
+  are hashed together now, in `visual-gate.sh` and `record-visual-qa.sh` too. The first check after this update runs once more than needed, because the
+  old fingerprints do not match.
+- `stop-gate.sh` read the config once per changed file to find its app, and `skill-suggest.sh` started a program per trigger. Once is enough for both.
+- More time for the hooks that had 5 to 15 seconds, for a computer that is busy with other work.
+
+Faults found on the way:
+
+- In a new project with a site and an admin (the fullstack profile) `stop-gate.sh` ran the tests of each on its own, most of the suite twice, and took
+  about 250 seconds on a busy PC with a limit of 120. A dozen more files, and the list no longer fits on a Windows command line (`The command line is
+  too long`): the check failed before any test ran. A change that wide runs the whole suite once now, for every app in the folder, as it already did in a
+  project with one app. The limit is 300 seconds.
+- `"stack": {"react": false}` did not keep the React rule out of a project; it does.
+
 ## 1.50.6
 The project's rules on macOS and Linux, found by the hook tests' own check of the file modes:
 
