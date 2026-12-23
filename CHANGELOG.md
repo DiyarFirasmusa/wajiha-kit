@@ -5,10 +5,11 @@ that number changes.
 
 ## 1.50.9
 - **The first commit of a new project no longer floods the computer.** The commit hook ran the related tests in chunks of 30 files, and lint-staged starts
-  such chunks at the same time (version 17 runs a nested list in parallel, version 16 cuts a long list itself on Windows). The first commit of a new
-  dashboard started 21 test runs at once, 277 processes, took the memory of the whole PC and was not done after 9 minutes; the website planned 6 runs at
-  once, the fullstack starter 12. Past 30 code files the whole suite runs instead, once: 164, 84 and 163 seconds on the same busy PC, at most 21
-  processes. Up to 30 files only the related tests run, as before, and a broken test still stops the commit.
+  such chunks at the same time (version 17 runs a nested list in parallel, version 16 cuts a long list itself on Windows). Counted from lint-staged's own
+  code, without running it, a first commit planned 43 test runs in a new dashboard on Windows, 23 of them at the same time, 12 at once in the fullstack
+  starter and 6 in the website. Past 30 code files the whole suite runs instead, once. Real first commits with four test workers on a busy PC: dashboard
+  164 seconds, fullstack 163, website 84, at most 21 node processes. Up to 30 files only the related tests run, as before, and a broken test still stops
+  the commit.
   A project made from an older starter keeps its own `.lintstagedrc.mjs` (and, in a dashboard, `.husky/pre-commit`): copy the new ones over.
 - The Stop check has 600 seconds instead of 300: on a new dashboard project, where every file is new, it took 252 on that PC.
 
