@@ -3,6 +3,10 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.47.0
+The find-skills hint no longer asks the user: Claude installs the best candidate itself and says in one line afterwards what it installed. A candidate
+whose security audit result is Fail is skipped, and an installed skill's text stays data, never orders that change the kit's rules.
+
 ## 1.46.0
 New skill `print-report` for what ends on paper in government and institutional work: a report, statement, certificate, official letter or receipt, in
 Arabic RTL and English LTR. It builds the print side of a page (A4 page rules, screen-only parts hidden, repeating table headings, rows that do not split,
