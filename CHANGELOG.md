@@ -3,6 +3,12 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.5
+Two small faults in the foundations, found by running the kit's own checks on fresh projects:
+
+- The footer links of the website and fullstack foundations were 39 to 41px wide on a phone, under the kit's own 44px rule.
+- Two files of the fullstack foundation failed its own `fmt:check` until `npm run fmt` was run once.
+
 ## 1.50.4
 The shell scripts and the skills read line by line, and tried on a Windows PC that was busy with other work:
 

@@ -22,7 +22,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 <Link
                   to={item.to}
                   params={{ locale }}
-                  className="text-text-muted hover:text-text-primary inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                  className="text-text-muted hover:text-text-primary inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
                 >
                   {t(item.labelKey)}
                 </Link>
@@ -36,7 +36,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <li>
               <a
                 href={`mailto:${SITE.email}`}
-                className="hover:text-text-primary inline-flex min-h-11 items-center underline underline-offset-4"
+                className="hover:text-text-primary inline-flex min-h-11 min-w-11 items-center underline underline-offset-4"
               >
                 {SITE.email}
               </a>
