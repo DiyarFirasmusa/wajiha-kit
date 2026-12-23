@@ -115,6 +115,8 @@ Project rules come from the wajiha-kit plugin, not from copies in this project. 
 $GIT_TEXT"
 fi
 
+COMPARE_LINE="$(kit_compare_link)"
+[ -n "$COMPARE_LINE" ] || COMPARE_LINE="the compare link of the branch (githubRepo is not set in .claude/wajiha-kit.json yet)."
 hook_cap <<EOF
 $KIT_PROJECT_NAME — session context
 branch: $BRANCH · $BASE_LINE · $UPSTREAM_LINE
@@ -124,7 +126,7 @@ $(git_ log --oneline -3 | sed 's/^/  /')$WARNING$HOOKS_WARNING
 Hard rules (hooks and deny rules enforce them):
 1. One branch per task from $BASE. Never commit, push or merge on $KIT_PROTECTED_BRANCHES.
 2. Ask before every commit and push ("commit" from the user is that yes). Never --no-verify, never force push.
-3. Never open or merge a PR. After a push, print $(kit_compare_link)
+3. Never open or merge a PR. After a push, print $COMPARE_LINE
 4. Never test against $LIVE — local (:$KIT_DEV_PORT) or $KIT_UAT_HOST only.
 5. Never touch deploy config, the build script, .env* or generated files (protectedPaths / generatedPaths in .claude/wajiha-kit.json).
 6. Every change ships with tests, strings in each shipped language, and passes the project checks.$APPS_BLOCK$MEMORY_BLOCK$MODE_BLOCK$RULES_BLOCK

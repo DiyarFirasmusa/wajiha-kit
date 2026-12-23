@@ -3,6 +3,16 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.2
+Setup followed by hand for a new project of each foundation (copy, install, kit files, the project's own checks):
+
+- The fullstack foundation failed its own `npm run check` right after the copy: one test used `toBeDefined`, which its lint config forbids. The test asserts the value now.
+- A new project never got its `reference` written to `.claude/wajiha-kit.json` (the foundation path did not list the key), so the visual check at the end of a task never ran for it.
+- Fullstack: the flow said `npm run build` then `check:bundle`; its `check:bundle` needs `npm run build:proof` and failed on every file. The flow, the allow list and setup's own allowed command say `build:proof` now.
+- Website: `npm run routes` is in the allow list (its `CLAUDE.md` tells Claude to run it after every new route file).
+- With no GitHub repository known yet, the session rules ended in "After a push, print" and nothing; they now say what to print.
+- The file counts and the script lists of the three foundations match the folders.
+
 ## 1.50.1
 - `kit-contract.mjs` checks the HTTP method of calls that name a key of an endpoints map (`privateApi.post(endpoints.users.create, body)`): the key is
   resolved to its path. Before, such a project had its paths checked and never its methods. Tried read-only on a real kit project (65 calls resolved,

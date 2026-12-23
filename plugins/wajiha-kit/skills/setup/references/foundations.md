@@ -22,9 +22,9 @@ foundation changed: trust the copy, tell the user.
 | Own recipes | CLAUDE.md "Add an entity"; STRUCTURE.md "إضافة كيان جديد" | STRUCTURE.md "كيف تضيف صفحة", "كيف تضيف نصاً", "كيف تضيف حقلاً لفورم التواصل" | CLAUDE.md "Add a public page", "Add an admin entity"; STRUCTURE.md "كيف تضيف صفحة للموقع", "كيف تضيف كياناً للإدارة" |
 | Reference entity or page | `src/features/dashboard/suppliers/` | `src/features/website/about/` (page), `contact/` (form) | `src/features/admin/suppliers/`, `src/features/site/about/` |
 
-Scripts that exist in all three: `dev build typecheck lint lint:check fmt fmt:check test test:e2e e2e:install i18n:validate check check:full`.
-Dashboard also: `routes tokens icons fix lint:probe test:isolated`. Website and fullstack also: `check:env check:css check:tooling check:bundle setup:env audit`;
-fullstack also `tokens check:boundaries dev:api`. The done check is `npm run check` (then `npm run build`).
+Scripts that exist in all three: `dev build typecheck lint lint:check lint:probe fmt fmt:check test test:e2e e2e:install i18n:validate check check:bundle check:full`.
+Dashboard also: `routes tokens icons fix test:isolated`. Website and fullstack also: `check:env check:css check:tooling setup:env audit`;
+website also `routes`; fullstack also `tokens check:boundaries build:proof dev:api`. The done check is `npm run check` (then `npm run build`).
 
 ## Copy (the same for all three)
 
@@ -121,13 +121,13 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
 
 Settings: `templates/<profile>/settings.json` with `{{DEFAULT_BRANCH}}` = `main`, the ports above, `{{LIVE_HOST}}` empty (so drop `sandbox.network.deniedDomains`).
 It already denies the other app's skills (dashboard denies `web-*`, website denies `dash-*`, fullstack denies none). Add to `allow` the foundation's own scripts:
-dashboard `routes tokens fix lint:probe` (its template already has `fmt` and `lint`), website `fmt lint check:env check:css check:tooling check:bundle`, fullstack `fmt lint tokens check:boundaries check:env check:css check:tooling check:bundle`
+dashboard `routes tokens fix lint:probe` (its template already has `fmt` and `lint`), website `fmt lint routes check:env check:css check:tooling check:bundle`, fullstack `fmt lint tokens check:boundaries check:env check:css check:tooling check:bundle build:proof`
 (each as `Bash(npm run <name>)`; skip one the template already lists);
 add `Edit(./src/style/theme.css)` and `Edit(./src/style/preset.css)` to `deny` for dashboard and fullstack. The `lsof` allow rules stay (useless on Windows, harmless).
 The template's secure defaults (`defaultMode`, `disableBypassPermissionsMode`, the env scrub, the credential-store deny rules) are written as they are: a new project starts closed, never in bypass or auto mode.
 
 `.claude/wajiha-kit.json` (one Write call): start from `templates/<profile>/wajiha-kit.json` and set
-`mode` `new`, `foundation` (`dashboard`, `website` or `fullstack`: switches on the plugin's rules), `projectName`, `projectDescription` (the user's, one line), `liveHosts` `[]`, `uatHost` `""`, `githubRepo` `""` (until a remote exists), `defaultBranch` `main`,
+`mode` `new`, `foundation` (`dashboard`, `website` or `fullstack`: switches on the plugin's rules), `reference` (`{"type": "figma" | "images" | "site" | "project", "value": "<the link, file paths or folder from question 3>"}`: it is mandatory, and the visual check at the end of a task runs only when `value` is filled), `projectName`, `projectDescription` (the user's, one line), `liveHosts` `[]`, `uatHost` `""`, `githubRepo` `""` (until a remote exists), `defaultBranch` `main`,
 `protectedBranches` `["main","master"]`, `devPort` and `e2ePort` as JSON strings (`"3000"`, `"3100"`, like the template; the hooks compare strings) and `apiBaseEnv` from the table, `protectedPaths` `[".env",".env.*",".github/**","deploy/**","package-lock.json"]`
 (no `server/**`: the starters have no root `server/` folder), `generatedPaths` from the table, `srcDirs` `["src"]`, `srcDir` `"src"`, and
 `commands` `{"typecheck":"npm run typecheck","lint":"npm run lint:check","test":"npm run test","build":"npm run build","dev":"npm run dev","relatedTests":"npx vitest related --run --passWithNoTests","i18nValidate":"npm run i18n:validate"}`,
