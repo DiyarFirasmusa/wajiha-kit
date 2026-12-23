@@ -3,6 +3,15 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.8
+- On Windows a project folder whose path holds Arabic letters lost part of its guards. `mode-guard.sh` and `guard-bash.sh` run with `LC_ALL=C`, where `cygpath`
+  garbles every letter that is not English, so a full path never matched the project: in freeze mode `package.json` and the lockfile could be changed, and
+  `rm -rf` of the whole project or of its `.git` by its full path was let through. `lib.sh` runs `cygpath` in UTF-8 now. Twenty requests were judged in a
+  plain and in an Arabic folder: seven answers differed before, none now.
+- `mode-test.sh` runs on Windows: it never ended there (the slow `jq` of its last test started itself), looked for the config by its old name, and Git Bash
+  rewrote or refused some of the commands it asks about. Two of its cases expected a source file to be locked in freeze mode; that mode locks
+  `package.json`, the lockfile and the tool configs. The time limits in both test files follow the limits the hooks have since 1.50.4 and 1.50.7.
+
 ## 1.50.7
 Hooks that ran out of time on Windows, where starting a program is slow (0.1 to 1.2 seconds each, measured on a busy PC). Claude Code drops a hook that
 passes its time limit without a word, so the kit looked installed and did less than it said. These start far fewer programs now and decide the same:

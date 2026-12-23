@@ -78,7 +78,8 @@ subagent() { echo '{"hook_event_name":"SubagentStart","agent_type":"x"}' | "$HOO
 status() { "$HOOKS/mode-status.sh" "$T"; }
 
 # --- the guard ------------------------------------------------------------------------------------------------------
-bash_in() { jq -nc --arg c "$1" --arg d "${2:-$T}" '{tool_name:"Bash",cwd:$d,tool_input:{command:$c}}'; }
+# The command goes through stdin: Git Bash rewrites an argument that starts with a slash, and Windows refuses a long one.
+bash_in() { printf '%s' "$1" | jq -Rsc --arg d "${2:-$T}" '{tool_name:"Bash",cwd:$d,tool_input:{command:.}}'; }
 edit_in() { jq -nc --arg f "$T/$1" --arg o "$2" --arg n "$3" '{tool_name:"Edit",tool_input:{file_path:$f,old_string:$o,new_string:$n}}'; }
 write_in() { jq -nc --arg f "$T/$1" --arg c "$2" '{tool_name:"Write",tool_input:{file_path:$f,content:$c}}'; }
 run_guard() {
@@ -109,7 +110,9 @@ NL='
 # --- no config and the default mode: nothing happens ----------------------------------------------------------------
 NOJQ="$WORK/nojq"
 mkdir -p "$NOJQ"
-for tool in bash sh dirname cat tr sed awk grep git date mkdir; do ln -s "$(command -v "$tool")" "$NOJQ/$tool"; done
+for tool in bash sh dirname cat tr sed awk grep git date mkdir uname cygpath mv rm; do
+  [ -z "$(type -P "$tool")" ] || { printf '#!/bin/bash\nexec "%s" "$@"\n' "$(type -P "$tool")" >"$NOJQ/$tool" && chmod +x "$NOJQ/$tool"; }
+done
 for setting in none existing nokey new off-task stale-text; do
   SECTION="default: $setting"
   case "$setting" in
@@ -207,7 +210,7 @@ rm -rf .claude/state
 mv .claude/state .claude/s2
 rm .claude/state/task*
 cd .claude/state && rm -f task-mode.json
-cd .claude && sed -i '' s/a/b/ frontend-*.json
+cd .claude && sed -i '' s/a/b/ wajiha-*.json
 sed -i s/freeze/existing/ .claude/wajiha-kit.json
 cp /tmp/other.json .claude/wajiha-kit.json
 tee .claude/wajiha-kit.json
@@ -234,9 +237,9 @@ allow "harmless key" "$(edit_in .claude/wajiha-kit.json '["src"]' '["src", "app"
 deny_sh "git stash push"
 deny_sh "git checkout ."
 allow_sh "git stash list"
-deny_sh "Set-Content -Path src/a.ts -Value x"
-deny_sh 'powershell -Command "Add-Content src/a.ts x"'
-allow_sh "Get-Content src/a.ts"
+deny_sh "Set-Content -Path package.json -Value x"
+deny_sh 'powershell -Command "Add-Content package.json x"'
+allow_sh "Get-Content package.json"
 fresh existing hotfix
 deny_sh "git clean -X .claude"
 allow_sh "git clean -nX"
@@ -547,7 +550,8 @@ deny "source edit" "$(edit_in src/a.ts 1 2)"
 allow "report" "$(write_in docs/audits/r.md x)"
 mkdir -p "$T/docs/audits"
 ln -s "$T/src" "$T/docs/audits/link"
-deny "a link out of the report folder" "$(write_in docs/audits/link/a.ts x)"
+# Git Bash copies instead of linking: nothing to test there.
+[ ! -L "$T/docs/audits/link" ] || deny "a link out of the report folder" "$(write_in docs/audits/link/a.ts x)"
 deny "Monitor" '{"tool_name":"Monitor","tool_input":{"command":"npm run dev"}}'
 deny "new worktree" '{"tool_name":"EnterWorktree","tool_input":{}}'
 for name in create_node query_execute patch_notifications_id_read update_status patch_users_id_status post_tasks_list createJiraIssue mark_as_read evaluate_script get_or_create_board do_something; do
@@ -617,10 +621,10 @@ for setting in "refactor " "upgrade " "maintenance " "freeze " "existing hotfix"
   done
 done
 SECTION="long input stays inside the timeout"
-timed() { # <name> <allow|any> <input>: an answer within 8 of the 10 seconds
+timed() { # <name> <allow|any> <input>: an answer within 25 of the 30 seconds
   local started=$SECONDS
   run_guard "$3"
-  if [ $((SECONDS - started)) -gt 8 ] || [ "$GUARD_CODE" -ne 0 ]; then ko "$1" "$((SECONDS - started)) s, exit $GUARD_CODE"; return; fi
+  if [ $((SECONDS - started)) -gt 25 ] || [ "$GUARD_CODE" -ne 0 ]; then ko "$1" "$((SECONDS - started)) s, exit $GUARD_CODE"; return; fi
   if [ "$2" = allow ] && [ -n "$GUARD_OUT" ]; then ko "$1" "$GUARD_OUT"; else ok; fi
 }
 fresh freeze
@@ -690,9 +694,11 @@ has "broken JSON: the way out" "editor" "$(sw 'off all')"
 fresh freeze
 mv "$T/.claude/wajiha-kit.json" "$T/real.json"
 ln -s "$T/real.json" "$T/.claude/wajiha-kit.json"
-sw off >/dev/null
-if [ -L "$T/.claude/wajiha-kit.json" ]; then ok; else ko "a linked config stays a link"; fi
-same "the link's file is switched" "$(jq -r .mode "$T/real.json")" existing
+if [ -L "$T/.claude/wajiha-kit.json" ]; then
+  sw off >/dev/null
+  if [ -L "$T/.claude/wajiha-kit.json" ]; then ok; else ko "a linked config stays a link"; fi
+  same "the link's file is switched" "$(jq -r .mode "$T/real.json")" existing
+fi
 fresh existing
 : >"$T/.gitignore"
 sw hotfix >/dev/null
@@ -727,7 +733,7 @@ SECTION="honest about enforcement"
 hasnt "wired copy" "NOT enforced" "$(sw status)"
 UNWIRED="$WORK/unwired"
 mkdir -p "$UNWIRED/scripts" "$UNWIRED/hooks"
-cp "$HOOKS"/mode-* "$HOOKS/lib.sh" "$UNWIRED/scripts/"
+cp "$HOOKS"/mode-* "$HOOKS/lib.sh" "$HOOKS/jq-compat.sh" "$UNWIRED/scripts/"
 jq '.hooks.PreToolUse |= map(select((.hooks | map(.command // "") | any(test("mode-guard"))) | not))' "$HOOKS/../hooks/hooks.json" >"$UNWIRED/hooks/hooks.json"
 has "unwired copy says so" "NOT enforced" "$(printf status | "$UNWIRED/scripts/mode-switch.sh" "$T")"
 SECTION="commands named in texts exist"
@@ -829,7 +835,7 @@ done
 SECTION="a busy machine"
 SLOW="$WORK/slow"
 mkdir -p "$SLOW"
-printf '#!/bin/bash\nsleep 1\nexec "%s" "$@"\n' "$(command -v jq)" >"$SLOW/jq"
+printf '#!/bin/bash\nsleep 1\nexec "%s" "$@"\n' "$(type -P jq)" >"$SLOW/jq"
 chmod +x "$SLOW/jq"
 fresh existing hotfix
 SIMPLE="$(bash_in 'npm test')"

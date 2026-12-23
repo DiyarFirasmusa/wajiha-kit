@@ -30,8 +30,9 @@ fi
 hook_unix_path() {
   case "$1" in
     [A-Za-z]:[\\/]* | [A-Za-z]:)
-      # cygpath knows the mounts too (/tmp is a Windows temp folder); without it, the drive letter becomes /c.
-      if command -v cygpath >/dev/null 2>&1; then cygpath -u "$1" 2>/dev/null && return 0; fi
+      # cygpath knows the mounts too (/tmp is a Windows temp folder); without it, the drive letter becomes /c. The guards
+      # run with LC_ALL=C, where cygpath garbles every letter that is not English (a project folder with an Arabic name).
+      if command -v cygpath >/dev/null 2>&1; then LC_ALL=C.UTF-8 cygpath -u "$1" 2>/dev/null && return 0; fi
       local rest="${1#?:}" drive="${1%%:*}"
       rest="${rest//\\//}"
       printf "/%s%s" "$(printf %s "$drive" | tr A-Z a-z)" "$rest" ;;
@@ -579,7 +580,7 @@ kit_norm_path() {
   p="$(printf '%s' "$p" | tr 'A-Z' 'a-z')"
   case "$p" in
     *'~'[0-9]*) if [ -z "${KIT_NORM_DEPTH:-}" ] && command -v cygpath >/dev/null 2>&1; then
-      rest="$(cygpath -m -l "$1" 2>/dev/null)" && [ -n "$rest" ] && [ "$rest" != "$1" ] && { KIT_NORM_DEPTH=1 kit_norm_path "$rest"; return 0; }
+      rest="$(LC_ALL=C.UTF-8 cygpath -m -l "$1" 2>/dev/null)" && [ -n "$rest" ] && [ "$rest" != "$1" ] && { KIT_NORM_DEPTH=1 kit_norm_path "$rest"; return 0; }
     fi ;;
   esac
   case "$p" in

@@ -661,7 +661,7 @@ SUGGEST="$WORK/suggest"
 mkdir -p "$SUGGEST/.claude/skills/invoice-export"
 printf -- '---\nname: invoice-export\ndescription: Export invoices to a spreadsheet with totals per customer\n---\n' >"$SUGGEST/.claude/skills/invoice-export/SKILL.md"
 expect_skill() { # <expected skill or "-" for none> <prompt>
-  run_hook skill-suggest.sh "$(jq -n --arg p "$2" '{hook_event_name: "UserPromptSubmit", prompt: $p}')"
+  run_hook skill-suggest.sh "$(printf '%s' "$2" | jq -Rs '{hook_event_name: "UserPromptSubmit", prompt: .}')"
   local context
   context="$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.additionalContext // ""' 2>/dev/null)"
   if [ "$CODE" -ne 0 ]; then ko "skill-suggest: $2" "exit $CODE"; return; fi
@@ -711,7 +711,7 @@ printf -- '---\nname: shipping-labels\ndescription: "Print shipping labels طب�
 export CLAUDE_PROJECT_DIR="$SUGGEST_AR"
 # hinted <prompt> → the hinted skills on one line, "none" without a hint, "exit <code>" after a failure.
 hinted() {
-  run_hook skill-suggest.sh "$(jq -n --arg p "$1" '{prompt: $p}')"
+  run_hook skill-suggest.sh "$(printf '%s' "$1" | jq -Rs '{prompt: .}')"
   if [ "$CODE" -ne 0 ] || [ -n "$ERR" ]; then echo "exit $CODE $ERR"; return; fi
   if [ -z "$OUT" ]; then echo none; return; fi
   printf '%s' "$OUT" | jq -r '.hookSpecificOutput.additionalContext' | sed -n 's/^- //p' | sed 's/^wajiha-kit://' | paste -sd' ' -
@@ -900,7 +900,7 @@ awk 'BEGIN { for (i = 1; i <= 3600; i++) print "سطر رقم " i " من الس�
 PASTE_JSON="$(jq -n --rawfile p "$WORK/paste.txt" '{prompt: $p}')"
 STARTED=$SECONDS
 run_hook skill-suggest.sh "$PASTE_JSON"
-[ $((SECONDS - STARTED)) -lt 4 ] && ok || ko "skill-suggest reads a 100 KB Arabic paste in time" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 12 ] && ok || ko "skill-suggest reads a 100 KB Arabic paste in time" "$((SECONDS - STARTED)) s"
 printf '%s' "$OUT" | grep -q 'create-form' && ok || ko "skill-suggest finds the request at the end of a long paste" "exit $CODE"
 export CLAUDE_PROJECT_DIR="$SUGGEST"
 
@@ -1457,22 +1457,31 @@ for remote in https://github.com/acme/shop.git git@github.com:acme/shop.git http
   if reason | grep -qF 'https://github.com/acme/shop/compare/main...' && ! reason | grep -q token; then ok; else ko "the PR message reads the repo from origin ($remote)" "$(reason)"; fi
 done
 
-# A command too large to check in time must never slip through by timing the hook out (10 s).
+# A command too large to check in time must never slip through by timing the hook out (30 s).
 export CLAUDE_PROJECT_DIR="$GB"
 BIG="cat > big.txt <<'EOF'${NL}$(awk 'BEGIN { for (i = 0; i < 1400; i++) print "line " i " with some (text) \"quoted\" and don'\''t, forty bytes or so" }')${NL}EOF${NL}git push --force"
 STARTED=$SECONDS
 expect_bash deny "$GB" "$BIG"
-[ $((SECONDS - STARTED)) -lt 8 ] && ok || ko "guard-bash checks a long heredoc within the hook timeout" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && ok || ko "guard-bash checks a long heredoc within the hook timeout" "$((SECONDS - STARTED)) s"
 expect_bash allow "$GB" "${BIG%${NL}git push --force}"
 LONG="$(awk 'BEGIN { s = "a"; while (length(s) < 120000) s = s s; print s }')"
 STARTED=$SECONDS
 expect_bash deny "$GB" "echo ${LONG:0:90000}"
 expect_bash deny "$GB" "echo \"$LONG\""
-[ $((SECONDS - STARTED)) -lt 8 ] && ok || ko "guard-bash refuses an oversized word before it can time out" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && ok || ko "guard-bash refuses an oversized word before it can time out" "$((SECONDS - STARTED)) s"
 BIG="$(awk 'BEGIN { for (i = 0; i < 1500; i++) print "echo step " i }')${NL}git push --force"
 STARTED=$SECONDS
 expect_bash deny "$GB" "$BIG"
-[ $((SECONDS - STARTED)) -lt 9 ] && ok || ko "guard-bash checks 1500 commands within the hook timeout" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && ok || ko "guard-bash checks 1500 commands within the hook timeout" "$((SECONDS - STARTED)) s"
+
+# A project folder with an Arabic name: on Windows cygpath garbles it under the guard's LC_ALL=C, and the project is not seen.
+ARABIC="$WORK/مشروع (1)/متجر"
+make_repo "$ARABIC" "fix/arabic"
+ARABIC="$(cygpath -m "$ARABIC" 2>/dev/null || printf '%s' "$ARABIC")"
+export CLAUDE_PROJECT_DIR="$ARABIC"
+expect_bash deny "$ARABIC" "rm -rf \"$ARABIC\""
+expect_bash deny "$ARABIC" "rm -rf \"$ARABIC/.git\""
+expect_bash allow "$ARABIC" "rm -rf \"$ARABIC/node_modules\""
 
 # --- guard-paths and guard-url: case, links, spellings of a host ----------------------------------------
 
@@ -2044,7 +2053,7 @@ export CLAUDE_PROJECT_DIR="$FEATURE"
 MANY="$(awk 'BEGIN { for (i = 0; i < 9000; i++) printf "t%d ", i }')"
 STARTED=$SECONDS
 expect_bash deny "$FEATURE" "rm -rf $MANY; git push --force"
-[ $((SECONDS - STARTED)) -lt 6 ] && ok || ko "a 9000-word command is refused within the hook timeout" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && ok || ko "a 9000-word command is refused within the hook timeout" "$((SECONDS - STARTED)) s"
 
 # A corrupt project config makes the guards refuse (never silently drop the live-site and branch rules).
 BROKEN="$WORK/Projects (x)/broken-config"
@@ -2663,7 +2672,7 @@ PATH="$SLOW_JQ:$PATH" run_hook guard-bash.sh "$(bash_input "git add$(awk 'BEGIN 
 FILES="$(awk 'BEGIN { for (i = 0; i < 3000; i++) printf " src/f%d.ts", i }')"
 STARTED=$SECONDS
 run_hook guard-bash.sh "$(bash_input "rm -rf$FILES" "$FX_PROJECT")"
-[ $((SECONDS - STARTED)) -lt 8 ] && [ "$CODE" -eq 0 ] && ok || ko "3000 delete targets stay inside the timeout" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && [ "$CODE" -eq 0 ] && ok || ko "3000 delete targets stay inside the timeout" "$((SECONDS - STARTED)) s"
 
 # prompt-hints: one object, whatever it says (D17, W17).
 run_hook prompt-hints.sh "$(jq -n --arg p "why is $GHP rejected" '{prompt: $p}')"
