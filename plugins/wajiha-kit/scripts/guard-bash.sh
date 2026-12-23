@@ -41,7 +41,7 @@ CWD="${CWD:-$HOOK_ROOT}"
 # Byte-wise from here: much faster on long commands, and every word we look for is ASCII.
 export LC_ALL=C
 
-TIME_LIMIT=5 # seconds; hooks.json gives this hook 10
+TIME_LIMIT=20 # seconds; hooks.json gives this hook 30. On a busy Windows PC starting up alone can take 5
 MAX_COMMAND=100000 # bytes. Linux refuses a longer argument anyway, and long text belongs in the Write tool
 MAX_WORD=16000     # bytes in one word. bash 3.2 matches patterns in quadratic time: 100 KB takes 13 s
 MAX_NESTING=8
@@ -2895,7 +2895,7 @@ piped_files() {
 }
 
 deny_too_long() {
-  hook_deny "Blocked: this command is too long to check before the hook times out. Split it up, or write long text with the Write tool."
+  hook_deny "Blocked: this command could not be checked before the hook times out. If it is long, split it up, or write long text with the Write tool. If it is short, the computer is very busy: wait for the heavy job that is running, then run the same command again."
 }
 
 if [ -z "$COMMAND" ]; then

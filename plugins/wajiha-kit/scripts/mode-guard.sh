@@ -43,7 +43,7 @@ hook_read_input
 TOOL="$(hook_field '.tool_name')"
 export LC_ALL=C
 
-TIME_LIMIT=6  # seconds; hooks.json gives this hook 10, and over that Claude Code refuses without a reason
+TIME_LIMIT=20 # seconds; hooks.json gives this hook 30, and over that Claude Code refuses without a reason
 SMALL=64      # steps that are always finished: a short command is never refused because the machine was busy
 STEPS=0
 MAX_PATH=4096 # a longer word is text, not a path

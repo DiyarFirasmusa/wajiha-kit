@@ -41,7 +41,7 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/mode-guard.sh",
-            "timeout": 10,
+            "timeout": 30,
             "onFailure": "block"
           }
         ]
@@ -52,13 +52,13 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/guard-bash.sh",
-            "timeout": 10,
+            "timeout": 30,
             "onFailure": "block"
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/commit-gate.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -68,7 +68,7 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/guard-paths.sh",
-            "timeout": 10,
+            "timeout": 30,
             "onFailure": "block"
           }
         ]
@@ -79,7 +79,7 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/guard-url.sh",
-            "timeout": 10,
+            "timeout": 30,
             "onFailure": "block"
           }
         ]
@@ -100,7 +100,7 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/file-allowlist.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }

@@ -41,7 +41,7 @@ route exists in `src/routeTree.gen.ts`. So:
 
 1. Create the route file with a placeholder component (or the search schema and
    guard only).
-2. Regenerate the route tree so it knows the route: `npm run routes:generate` where the project has that script (Vite +
+2. Regenerate the route tree so it knows the route: `npm run routes` or `npm run routes:generate`, whichever the project has (Vite +
    TanStack Router), otherwise `npm run dev` or `build` once (TanStack Start's plugin regenerates it).
 3. Build the container with `dash-create-table` (lists), `dash-create-crud`
    (create/edit), `dash-create-detail` (detail) or `dash-create-settings-form`,
@@ -123,7 +123,7 @@ as the guard, plus the `nav.<entity>` key in both global locale files.
 - [ ] `validateSearch` with the zod schema; defaults stripped from the URL
 - [ ] `loaderDeps` picks only what the fetch uses; loader prefetches + loads the locale
 - [ ] No logic or JSX beyond the container in the route file
-- [ ] `src/routeTree.gen.ts` regenerated (`npm run routes:generate`, `dev` or `build`), never edited
+- [ ] `src/routeTree.gen.ts` regenerated (the project's `routes` / `routes:generate` script, `dev` or `build`), never edited
 - [ ] Strings in both `ar` and `en`; page checked in RTL and LTR
 - [ ] Tests: schema unit test (bad values fall back, defaults apply), one
       integration test that a missing permission lands on `/403`, the page in

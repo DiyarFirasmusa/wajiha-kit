@@ -3175,8 +3175,8 @@ for injected in 'exit 3' ': "${KIT_NO_SUCH_VARIABLE:?crash}"' 'false; exit 1' 's
   [ "$CODE" -eq 2 ] && ok || ko "guard-bash blocks when the script crashes ($injected)" "exit $CODE"
 done
 jq -e '[.hooks.PreToolUse[].hooks[] | select(.command | test("(guard-bash|guard-paths|guard-url|mode-guard)\\.sh")) | .onFailure] | length == 4 and all(. == "block")' "$PLUGIN/hooks/hooks.json" >/dev/null && ok || ko "all four guards have onFailure block in hooks.json"
-jq -e '[.hooks.PreToolUse[].hooks[] | select(.command | test("(guard-bash|guard-paths|guard-url|mode-guard)\\.sh")) | .timeout] | all(. >= 10)' "$PLUGIN/hooks/hooks.json" >/dev/null && ok || ko "guard timeouts leave room for the guards' own 5 s deadline"
-grep -q '^TIME_LIMIT=5 ' "$HOOKS/guard-bash.sh" && ok || ko "guard-bash keeps its own deadline below the hook timeout"
+jq -e '[.hooks.PreToolUse[].hooks[] | select(.command | test("(guard-bash|guard-paths|guard-url|mode-guard)\\.sh")) | .timeout] | all(. >= 30)' "$PLUGIN/hooks/hooks.json" >/dev/null && ok || ko "guard timeouts leave room for the guards' own 20 s deadline"
+grep -q '^TIME_LIMIT=20 ' "$HOOKS/guard-bash.sh" && ok || ko "guard-bash keeps its own deadline below the hook timeout"
 # Tampering with the installed plugin's gate or its hook list asks first (the Stop gate has no onFailure of its own).
 export CLAUDE_PROJECT_DIR="$FEATURE"
 PLUGIN_CACHE="$HOME/.claude/plugins/cache/wajiha-kit/wajiha-kit/9.9.9"
@@ -3246,6 +3246,12 @@ run_hook visual-gate.sh "$VG_STOP"
 printf '{}\n' >"$VG/.claude/wajiha-kit.json"
 run_hook visual-gate.sh "$VG_STOP"
 [ "$CODE" -eq 0 ] && ok || ko "visual-gate is silent without a reference" "exit $CODE"
+
+# A config value is text in a rule, whatever characters it has (a hash-router address, a query).
+printf '{"rules":"plugin","profile":"dashboard","uatHost":"https://uat.example.test/#/login?a=1&b=2"}\n' >"$VG/.claude/wajiha-kit.json"
+printf 'Test on {{UAT_HOST}} only.\n' >"$VG/rule.md"
+OUT="$(. "$HOOKS/lib.sh"; . "$HOOKS/rules-lib.sh"; rule_fill "$VG/rule.md" 2>&1)"
+[ "$OUT" = 'Test on https://uat.example.test/#/login?a=1&b=2 only.' ] && ok || ko "rule_fill keeps # and & in a value" "$OUT"
 
 # The Bash tool has no CLAUDE_PROJECT_DIR: a script Claude runs itself finds the project from the folder it runs in.
 for from in "$VG" "$VG/src/ui"; do

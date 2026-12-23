@@ -3,6 +3,17 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.4
+The shell scripts and the skills read line by line, and tried on a Windows PC that was busy with other work:
+
+- The guards refused every shell command, `git status` included, on a computer at full load: checking had 5 seconds and starting up alone took longer. The
+  hooks have 30 seconds now and the guards 20 of them. What cannot be checked in time is still refused, and the message says what to do.
+- Session start said the dev port was free on Windows even with the server running (Git Bash has no `lsof`). It asks Windows now, and says
+  "not checked" where there is no tool. The `dev` skill has the Windows commands too.
+- A `uatHost` with a `#` in it (a hash-router address) left every rule that names it empty, and a `&` broke the address.
+- `.githooks/pre-push` stopped every push made from a git worktree, with the checks passing.
+- `ui-ux-pro-max`: its commands named a folder a plugin project does not have. The route skills name the `routes` script the foundations have.
+
 ## 1.50.3
 The three browser scripts tried on a real page and on made-up bad ones; each could say "fine" about something that was not:
 

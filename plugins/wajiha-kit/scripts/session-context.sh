@@ -39,12 +39,20 @@ else
   UPSTREAM_LINE="no upstream yet (first push: git push -u origin $BRANCH)"
 fi
 
-PORT_PID="$(lsof -nP -iTCP:"$KIT_DEV_PORT" -sTCP:LISTEN -t 2>/dev/null | head -n 1)"
-if [ -n "$PORT_PID" ]; then
-  PORT_LINE=":$KIT_DEV_PORT in use by $(ps -o comm= -p "$PORT_PID" 2>/dev/null | sed 's#.*/##') (pid $PORT_PID)"
-else
+# Git Bash on Windows has no lsof: Windows' own netstat and tasklist answer there. No tool at all is "not checked", never "free".
+PORT_PID=""
+PORT_NAME=""
+PORT_LINE=":$KIT_DEV_PORT not checked (no lsof here)"
+if command -v lsof >/dev/null 2>&1; then
+  PORT_PID="$(lsof -nP -iTCP:"$KIT_DEV_PORT" -sTCP:LISTEN -t 2>/dev/null | head -n 1)"
+  [ -n "$PORT_PID" ] && PORT_NAME="$(ps -o comm= -p "$PORT_PID" 2>/dev/null | sed 's#.*/##')"
+  PORT_LINE=":$KIT_DEV_PORT free"
+elif command -v tasklist >/dev/null 2>&1 && PORTS="$(netstat -ano 2>/dev/null)"; then
+  PORT_PID="$(printf '%s\n' "$PORTS" | tr -d '\r' | awk -v port=":$KIT_DEV_PORT" '$1 == "TCP" && $3 ~ /:0$/ && substr($2, length($2) - length(port) + 1) == port { print $5; exit }')"
+  [ -n "$PORT_PID" ] && PORT_NAME="$(tasklist //FI "PID eq $PORT_PID" //NH //FO CSV 2>/dev/null | cut -d'"' -f2 | head -n 1)"
   PORT_LINE=":$KIT_DEV_PORT free"
 fi
+[ -n "$PORT_PID" ] && PORT_LINE=":$KIT_DEV_PORT in use by ${PORT_NAME:-a program} (pid $PORT_PID)"
 
 GATE_LINE="no gate recorded yet"
 if [ -f "$HOOK_STATE_DIR/last-gate.json" ]; then

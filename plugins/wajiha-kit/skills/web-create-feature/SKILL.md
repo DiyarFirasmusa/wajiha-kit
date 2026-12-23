@@ -68,7 +68,7 @@ not before.
   `component`, `pendingComponent`, plus `validateSearch` + `loaderDeps` for
   list filters. Private features go under the guard layout (`_account/`)
   with `noindex` and `private, no-store`.
-- Run the dev server so `src/routeTree.gen.ts` regenerates. Never edit it.
+- Regenerate `src/routeTree.gen.ts`: `npm run routes` where the project has it, else run the dev server once. Never edit it.
 - Use `web-create-route` for the details of each route.
 
 ## 4. Wire

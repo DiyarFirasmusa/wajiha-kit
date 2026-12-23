@@ -18,6 +18,9 @@ to the next free port. E2E uses its own server on <e2ePort>; leave that alone.
 lsof -nP -iTCP:<devPort> -sTCP:LISTEN
 ```
 
+Windows has no `lsof`: use `netstat -ano | grep ':<devPort> .*LISTENING'` (the last column is the pid) and
+`powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter 'ProcessId=<pid>').CommandLine"` for what it is and which folder it runs from.
+
 - Nothing listening: go to step 3.
 - This project's dev server (`ps -o pid=,command= -p <pid>` shows its tool and
   `lsof -a -p <pid> -d cwd -Fn` is this repo) and the user only wants it
@@ -29,7 +32,8 @@ lsof -nP -iTCP:<devPort> -sTCP:LISTEN
 ## 2. Stop it
 
 `kill <pid>` (not `-9` unless it ignores SIGTERM for 5 s), then confirm the
-port is free with the `lsof` line above. `stop` ends here.
+port is free with the line of step 1. On Windows: `taskkill //PID <pid> //T //F` (Git Bash; the Vite or Next process
+has children, `//T` stops them too). `stop` ends here.
 
 ## 3. Clear the cache (only for `clear-cache`, or "stale" / "old module" symptoms)
 

@@ -87,17 +87,20 @@ rule_effective_file() { # <name> <file> <scope>
   [ -f "$out" ] && printf '%s' "$out" || printf '%s' "$file"
 }
 
+# A value as the right side of the sed below: a # (https://host/#/login), a & or a \ in it is text.
+rule_value() { printf '%s' "$1" | sed 's/[\\&#]/\\&/g'; }
+
 # The text of a rule with the project's values in the place of {{PLACEHOLDER}}s.
 rule_fill() { # <file>
   local repo live
   repo="$(kit_github_repo)"
   live="$(kit_list '.liveHosts' | head -n 1)"
   sed \
-    -e "s#{{DEFAULT_BRANCH}}#$KIT_DEFAULT_BRANCH#g" \
-    -e "s#{{PROTECTED_BRANCHES}}#${KIT_PROTECTED_BRANCHES//\//, }#g" \
-    -e "s#{{GITHUB_REPO}}#${repo:-<owner>/<repo>}#g" \
-    -e "s#{{API_BASE_ENV}}#$(kit_get '.apiBaseEnv' 'VITE_API_BASE_URL')#g" \
-    -e "s#{{E2E_PORT}}#$(kit_get '.e2ePort' '3100')#g" \
-    -e "s#{{LIVE_HOST}}#${live:-the live site}#g" \
-    -e "s#{{UAT_HOST}}#$(kit_get '.uatHost' 'the test environment')#g" "$1"
+    -e "s#{{DEFAULT_BRANCH}}#$(rule_value "$KIT_DEFAULT_BRANCH")#g" \
+    -e "s#{{PROTECTED_BRANCHES}}#$(rule_value "${KIT_PROTECTED_BRANCHES//\//, }")#g" \
+    -e "s#{{GITHUB_REPO}}#$(rule_value "${repo:-<owner>/<repo>}")#g" \
+    -e "s#{{API_BASE_ENV}}#$(rule_value "$(kit_get '.apiBaseEnv' 'VITE_API_BASE_URL')")#g" \
+    -e "s#{{E2E_PORT}}#$(rule_value "$(kit_get '.e2ePort' '3100')")#g" \
+    -e "s#{{LIVE_HOST}}#$(rule_value "${live:-the live site}")#g" \
+    -e "s#{{UAT_HOST}}#$(rule_value "$(kit_get '.uatHost' 'the test environment')")#g" "$1"
 }
