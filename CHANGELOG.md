@@ -3,6 +3,11 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.1
+- `kit-contract.mjs` checks the HTTP method of calls that name a key of an endpoints map (`privateApi.post(endpoints.users.create, body)`): the key is
+  resolved to its path. Before, such a project had its paths checked and never its methods. Tried read-only on a real kit project (65 calls resolved,
+  none reported) and on a fixture with one wrong method (that one reported, exit 1). A key passed through a helper or picked at run time is skipped.
+
 ## 1.50.0
 - The settings templates allow `npx skills find` and `npx skills add`, so a skill the find-skills hint picks is installed without a permission prompt.
   This lets a kit project install third-party skills with no question. To get the question back, remove the two lines from `.claude/settings.json`;

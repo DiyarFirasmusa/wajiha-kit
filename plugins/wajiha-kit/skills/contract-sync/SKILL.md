@@ -43,5 +43,8 @@ error response does not count.
 4. Finish with the list the user needs: the endpoints used and at which page or step, and exactly what the backend must add or return.
 
 Limits, said plainly: it finds string paths in calls it can recognise (`axios`, `fetch`, the project's `privateApi`/`publicApi`, a file under `api/` or `services/`).
+A project that keeps its paths in one map (`endpoints.users.list`, `endpoints.users.detail(id)`) is covered too: the key a call names is resolved to its path, and the
+method is checked when the key is the first argument of the HTTP call (`privateApi.post(endpoints.users.create, body)`, also over several lines) or sits next to `method:`.
+A key handed to a helper of the project (`step(endpoints.run.start(id))`) or picked at run time (`endpoints.cups[kind]`) has no method to read and is skipped.
 A path built from pieces at run time, or a generated client, is not seen; the report says how many calls it found, and a count of zero means it saw nothing.
 The check compares paths and methods, and a hash of the request and success response; it does not prove the code reads the right fields.
