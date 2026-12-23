@@ -3,6 +3,14 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.6
+The project's rules on macOS and Linux, found by the hook tests' own check of the file modes:
+
+- `rule-context.sh` and `kit-rules.sh` were stored in git without the executable bit since 1.20.0. macOS and Linux refuse to start such a file, so a
+  project that gets its rules from the plugin (every new one) did not receive them there. Windows has no such bit, so nothing showed. This was read off
+  the stored modes; the fix was not tried on a Mac.
+- The check before a push asks git for the mode. On Windows the old one said yes to every script.
+
 ## 1.50.5
 Two small faults in the foundations, found by running the kit's own checks on fresh projects:
 

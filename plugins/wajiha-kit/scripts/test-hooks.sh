@@ -1872,7 +1872,9 @@ done
 
 for script in "$HOOKS"/*.sh; do
   bash -n "$script" && ok || ko "bash -n $(basename "$script")"
-  case "$(basename "$script")" in lib.sh) continue ;; esac
+  # A file without a #! line is only sourced.
+  IFS= read -r first <"$script"
+  case "$first" in '#!'*) ;; *) continue ;; esac
   [ -x "$script" ] && ok || ko "$(basename "$script") is not executable"
 done
 

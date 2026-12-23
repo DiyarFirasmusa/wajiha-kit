@@ -42,6 +42,11 @@ for hooks in plugins/*/hooks/hooks.json; do
     [ -x "$base/scripts/$script" ] || bad "$hooks: scripts/$script missing or not executable"
   done < <(jq -r '.. | .command? // empty' "$hooks" | sed -n 's#.*/scripts/\([A-Za-z0-9._-]*\).*#\1#p')
 done
+# The mode git stores is the one a Mac or Linux gets. -x cannot see it on Windows, where it says yes to any file with a #! line.
+while read -r mode _ _ script; do
+  IFS= read -r first <"$script" || continue
+  case "$first" in '#!'*) [ "$mode" = 100755 ] || bad "$script: not executable in git (git update-index --chmod=+x $script)" ;; esac
+done < <(git ls-files -s -- 'plugins/*/scripts/*.sh')
 
 # 5. template contract: CLAUDE.md templates stay within 150 lines; shell syntax is valid
 for t in plugins/*/templates/*/CLAUDE.md; do
