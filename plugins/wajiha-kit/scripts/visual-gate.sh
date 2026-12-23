@@ -54,13 +54,15 @@ ASKS="$(grep -c . "$ASKED_FILE" 2>/dev/null)"
 if grep -Fqx "$STATE_HASH" "$ASKED_FILE" 2>/dev/null || [ "${ASKS:-0}" -ge 3 ]; then exit 0; fi
 printf '%s\n' "$STATE_HASH" >>"$ASKED_FILE" 2>/dev/null
 
+# The real path: the Bash tool has no CLAUDE_PLUGIN_ROOT, and hook output is not filled in like skill text is.
+HERE="$(cd "$(dirname "$0")" && pwd)"
 {
   echo "You changed $COUNT screen file(s) this session and none of them has passed the visual check yet:"
   printf '%s\n' "$PENDING" | head -n 8 | sed 's/^/  - /'
   [ "$COUNT" -gt 8 ] && echo "  - and $((COUNT - 8)) more"
   echo
   echo "Run the visual-qa skill on the routes these files render (the reference, anything out of place, phone widths in Arabic and English)."
-  echo "When it passes, record it: \"\${CLAUDE_PLUGIN_ROOT}\"/scripts/record-visual-qa.sh pass \"<what was checked>\"."
+  echo "When it passes, record it: \"$HERE/record-visual-qa.sh\" pass \"<what was checked>\"."
   echo "When the browser or dev server can't run here, say so in your final answer and list what was not checked, then finish."
 } >&2
 exit 2

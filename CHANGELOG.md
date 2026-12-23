@@ -3,6 +3,20 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.3
+The three browser scripts tried on a real page and on made-up bad ones; each could say "fine" about something that was not:
+
+- `print-check.mjs` measured at the full width of the sheet, so a 750px table passed and its PDF was cut at the edge. It measures between the margins of
+  the page's own `@page` rule now, follows `landscape`, and sees an image that leaves the page on the left (Arabic).
+- `visual-diff.mjs` gave 0 percent and `pass` to a cream page against a white reference. It reports `shadePercent` and does not pass above 10.
+- `mobile-checks.mjs` and `print-check.mjs` labelled a result `en` when the page was still in Arabic (`/ar/...` opened with an English browser). The label
+  is the language the page showed, and a language that never showed is a `language-not-shown` warning. The `visual-qa` command gives both addresses.
+- `mobile-checks.mjs`: 1px of rounding is no longer a sideways scroll.
+- A visual check recorded by Claude never reached the Stop check. The Bash tool has no `CLAUDE_PROJECT_DIR`, so `record-visual-qa.sh` and
+  `record-gate.sh` wrote next to the plugin instead of in the project, and `kit-rules.sh list` read the wrong folder. They find the project from the
+  folder they run in now, and `record-visual-qa.sh` prints what it recorded and where.
+- The Stop check and the session rules printed `${CLAUDE_PLUGIN_ROOT}` in the command to run, which is empty in the Bash tool; they print the real path.
+
 ## 1.50.2
 Setup followed by hand for a new project of each foundation (copy, install, kit files, the project's own checks):
 

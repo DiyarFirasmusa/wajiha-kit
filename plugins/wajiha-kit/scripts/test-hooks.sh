@@ -3247,6 +3247,22 @@ printf '{}\n' >"$VG/.claude/wajiha-kit.json"
 run_hook visual-gate.sh "$VG_STOP"
 [ "$CODE" -eq 0 ] && ok || ko "visual-gate is silent without a reference" "exit $CODE"
 
+# The Bash tool has no CLAUDE_PROJECT_DIR: a script Claude runs itself finds the project from the folder it runs in.
+for from in "$VG" "$VG/src/ui"; do
+  rm -rf "$VG/.claude/state"
+  mkdir -p "$VG/.claude/state/sessions"
+  printf '{"reference":{"type":"figma","value":"x"}}\n' >"$VG/.claude/wajiha-kit.json"
+  printf 'src/ui/a.tsx\n' >"$VG/.claude/state/sessions/vg1.main-edits"
+  run_hook visual-gate.sh "$VG_STOP"
+  if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -Fq "\"$HOOKS/record-visual-qa.sh\" pass"; then ok; else ko "visual-gate names the real path of the record script" "exit $CODE: $ERR"; fi
+  (cd "$from" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_PLUGIN_ROOT "$HOOKS/record-visual-qa.sh" pass "checked" >/dev/null 2>&1)
+  [ -f "$VG/.claude/state/visual-qa.json" ] && ok || ko "record-visual-qa without CLAUDE_PROJECT_DIR writes in the project" "run from $from"
+  run_hook visual-gate.sh "$VG_STOP"
+  [ "$CODE" -eq 0 ] && ok || ko "visual-gate accepts a pass recorded without CLAUDE_PROJECT_DIR" "exit $CODE, run from $from"
+  OUT="$(cd "$from" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_PLUGIN_ROOT "$HOOKS/record-gate.sh" pass verify "checked" 2>&1)"
+  [ -f "$VG/.claude/state/last-gate.json" ] && [ -z "$OUT" ] && ok || ko "record-gate without CLAUDE_PROJECT_DIR writes in the project and prints nothing" "run from $from: $OUT"
+done
+
 echo "hook tests: $PASS passed, $FAIL failed"
 if [ "$FAIL" -gt 0 ]; then
   printf '%s\n' "$FAILED_NAMES"

@@ -54,7 +54,8 @@ node ${CLAUDE_PLUGIN_ROOT}/skills/build-from-reference/references/visual-diff.mj
 ```
 
 It prints `diffPercent` (in percent everywhere: 2.5 means 2.5 percent of the pixels), `maxPercent`, the grid cells (rows 1-4 top to bottom, columns 1-4 left to right) with the most difference, and `pass` against `--max`
-(default 0.02, two percent of the pixels). Open the diff image: red is where the build differs.
+(default 0.02, two percent of the pixels). `shadePercent` counts the pixels that are close but of another shade (a cream page where the reference is
+white); above 10 percent `pass` is false whatever `diffPercent` says. Open the diff image: red is where the build differs, orange is where only the shade does.
 5. Fix the biggest region first, by its cause (a token, a spacing step, a wrong component, a missing state), not by nudging pixels. Run again.
 
 Stop when `pass` is true, or after 4 rounds: then report the remaining regions and why (a font that is not installed, a photo that is a

@@ -28,7 +28,7 @@ builds the print side of a page and checks the result as paper. Never on `<liveH
 - Direction: the document follows the language of the report (`dir` on the root of the document). Numbers, dates, IBANs, file numbers and phone numbers that must
   read left to right sit in an element with `dir="ltr"` (the `i18n-rtl-build` skill has the rules). One digit style per document, the project's.
 - Tables: `thead { display: table-header-group }` (the heading repeats on each page), `tr { break-inside: avoid }`, a total row that stays with its table, a column
-  width that adds up to the page: no fixed pixel widths wider than 700 px.
+  width that adds up to the page: no fixed pixel widths wider than 700 px (A4 portrait leaves 703 px between 12mm margins).
 - Breaks: `h1, h2, h3 { break-after: avoid }`, a signature block or stamp area `break-inside: avoid`, `break-before: page` for each new section that starts a page.
 - Header and footer of the document (the ministry or client name, the report title, the date, page numbers) belong to the document: a repeating header in a table
   header or `position: fixed` block, never a hard-coded page number.
@@ -41,11 +41,12 @@ builds the print side of a page and checks the result as paper. Never on `<liveH
 node "${CLAUDE_PLUGIN_ROOT}/skills/print-report/references/print-check.mjs" <outDir> <url> [<url> ...]
 ```
 
-It needs Playwright (the project's own; set `CHROME_PATH` for an installed Chrome). It opens each page on A4 with the print media, in Arabic RTL and in English LTR,
-writes a PDF and a full-page screenshot of each into `<outDir>`, and prints one entry per problem (the languages it appears in under `on`):
+It needs Playwright (the project's own; set `CHROME_PATH` for an installed Chrome). It opens each page on A4 with the print media, with the browser in Arabic and in English
+(a language in the address needs one address per language), measures at the width between the margins of the page's `@page` rule (portrait or landscape), writes a PDF and a full-page screenshot of each into `<outDir>`, and prints one entry per problem (the languages it appears in under `on`):
 
 - errors: `wider-than-page`, `table-cut-off`, `image-cut-off`, `broken-image`, `load-failed`; exit code 1 means at least one error.
-- warnings: `screen-only-element` (a nav, button or dialog is printed), `row-can-split`, `header-not-repeated`, `heading-alone-at-page-end`, `dark-background`, `mixed-digits`.
+- warnings: `screen-only-element` (a nav, button or dialog is printed), `row-can-split`, `header-not-repeated`, `heading-alone-at-page-end`, `dark-background`, `mixed-digits`,
+  `language-not-shown` (no page came up in that language, so it is not checked).
 
 Then open the PDF yourself (the screenshot, or the PDF in the browser): page count is what the user expects, the first page matches the sample, Arabic is joined and runs
 right to left, numbers read correctly, nothing is cut at the edge, the last page is not empty. A warning is a judgement: fix it unless the document needs it (a printed

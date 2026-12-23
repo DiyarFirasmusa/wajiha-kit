@@ -48,13 +48,16 @@ Phones are tested with touch emulation, not by shrinking a desktop window. Run t
 (the dev server must be running; use a signed-in test session through the project's own e2e fixtures when the route needs one):
 
 ```sh
-node ${CLAUDE_SKILL_DIR}/references/mobile-checks.mjs docs/audits/mobile http://localhost:<devPort>/<route>
+node ${CLAUDE_SKILL_DIR}/references/mobile-checks.mjs docs/audits/mobile http://localhost:<devPort>/ar/<route> http://localhost:<devPort>/en/<route>
 ```
+
+A project with the language in the address needs one address per language, as above. A project that keeps it in storage or a cookie gets the
+plain route; the script opens it with the browser in Arabic, then in English.
 
 It needs Playwright (the project's own: `npx playwright install chromium` if the browser is missing; set `CHROME_PATH` to use an installed
 Chrome instead). It loads the page as iPhone 13 (390), Pixel 7 (412), 360 and 320 wide, in `ar` and `en`, saves a full-page
-screenshot per case, and prints findings as JSON, one entry per problem with the phones and languages it appears on (`on`): errors are `horizontal-scroll`,
-`outside-screen`, `text-cut-off`, `covered-control` (something sits on top of a button or link) and `broken-image`; the warning is `small-tap-target` (buttons and links
+screenshot per case, and prints findings as JSON, one entry per problem with the phones and the languages the page really showed (`on`): errors are `horizontal-scroll`,
+`outside-screen`, `text-cut-off`, `covered-control` (something sits on top of a button or link) and `broken-image`; the warnings are `language-not-shown` (no page came up in Arabic, or in English: that language is not checked yet) and `small-tap-target` (buttons and links
 under 44x44 px, fields under 40 px; devtools overlays, decorative SVG and visually hidden text are skipped). Exit code 1 means at least one error; warnings are
 reported and judged by you: a 32 px text button in a dense toolbar is a note to the user, a 20 px icon button on a phone is a fix.
 

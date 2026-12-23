@@ -39,8 +39,23 @@ hook_unix_path() {
   esac
 }
 
-# The project root. Claude Code exports CLAUDE_PROJECT_DIR to hooks; tests set it too.
-HOOK_ROOT="$(hook_unix_path "${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}")"
+# The project root. Claude Code exports CLAUDE_PROJECT_DIR to hooks; tests set it too. The Bash tool does not define it,
+# so a script Claude runs itself (record-gate.sh, record-visual-qa.sh, kit-rules.sh) finds the project from the folder it
+# is run in: the nearest folder upwards that has .claude/wajiha-kit.json, else the git root, else that folder. (It used to
+# fall back to the folder above the plugin, so a record went next to the plugin and the project's gate never saw it.)
+hook_find_project() {
+  local dir="$PWD" top
+  while [ -n "$dir" ] && [ "$dir" != / ]; do
+    if [ -f "$dir/.claude/wajiha-kit.json" ]; then
+      printf '%s' "$dir"
+      return 0
+    fi
+    dir="${dir%/*}"
+  done
+  top="$(git rev-parse --show-toplevel 2>/dev/null </dev/null)"
+  printf '%s' "${top:-$PWD}"
+}
+HOOK_ROOT="$(hook_unix_path "${CLAUDE_PROJECT_DIR:-$(hook_find_project)}")"
 # A trailing or doubled slash would make every "inside the project" comparison below fail.
 while case "$HOOK_ROOT" in *//*) true ;; *) false ;; esac; do HOOK_ROOT="${HOOK_ROOT%%//*}/${HOOK_ROOT#*//}"; done
 [ "${#HOOK_ROOT}" -gt 1 ] && HOOK_ROOT="${HOOK_ROOT%/}"

@@ -111,7 +111,7 @@ if [ -n "$RULES_MODE" ]; then
   GIT_TEXT=""
   [ -f "$GIT_RULE" ] && [ ! -f "$HOOK_ROOT/.claude/rules/git.md" ] && GIT_TEXT="$(rule_fill "$GIT_RULE")"
   RULES_BLOCK="
-Project rules come from the wajiha-kit plugin, not from copies in this project. They reach you by file: the first time you read or edit a file they cover, their text arrives with the result. Wherever a skill or agent says \`.claude/rules/<name>.md\`, that is this rule (the list: \`\"\${CLAUDE_PLUGIN_ROOT}/scripts/kit-rules.sh\" list\`). Rules: $RULES_LIST.
+Project rules come from the wajiha-kit plugin, not from copies in this project. They reach you by file: the first time you read or edit a file they cover, their text arrives with the result. Wherever a skill or agent says \`.claude/rules/<name>.md\`, that is this rule (the list: \`\"$PLUGIN_DIR/scripts/kit-rules.sh\" list\`). Rules: $RULES_LIST.
 $GIT_TEXT"
 fi
 

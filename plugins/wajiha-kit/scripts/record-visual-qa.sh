@@ -28,4 +28,5 @@ LIST="$(
 printf '%s\n' "$LIST" | jq -Rn --arg result "$RESULT" --arg summary "$SUMMARY" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   '{result: $result, summary: $summary, at: $at, files: ([inputs | select(length > 0) | split("\t") | {(.[0]): .[1]}] | add // {})}' \
   >"$HOOK_STATE_DIR/visual-qa.json.tmp" 2>/dev/null &&
-  mv "$HOOK_STATE_DIR/visual-qa.json.tmp" "$HOOK_STATE_DIR/visual-qa.json"
+  mv "$HOOK_STATE_DIR/visual-qa.json.tmp" "$HOOK_STATE_DIR/visual-qa.json" &&
+  echo "visual-qa: $RESULT recorded for $(printf '%s\n' "$LIST" | grep -c .) screen file(s) in $HOOK_STATE_DIR/visual-qa.json"

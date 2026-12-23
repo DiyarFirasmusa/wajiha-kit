@@ -5,7 +5,9 @@
 // export at 2x and a 1x screenshot compare fairly. Prints JSON {diffPercent, maxPercent, comparedPixels, regions[]}; every
 // diffPercent is in percent (2.5 means 2.5 percent of the pixels), for the whole image and for each region. The regions
 // are the 4x4 grid cells with the most difference, so the fix starts at a place, not at "something differs".
-// Exit code 1 when the difference is above --max, a fraction (default 0.02 = 2 percent of the pixels). Set CHROME_PATH to use an
+// shadePercent counts the pixels that are close but of another shade (a cream page where the reference is white): too small a
+// step for diffPercent, and the eye sees it at once on a large area. Above 10 percent the check does not pass.
+// Exit code 1 when the difference is above --max, a fraction (default 0.02 = 2 percent of the pixels), or the shade is off. Set CHROME_PATH to use an
 // installed Chrome/Chromium instead of Playwright's own.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { extname } from 'node:path';
@@ -75,6 +77,7 @@ const result = await page.evaluate(
     const out = new ImageData(width, height);
     const grid = Array.from({ length: 16 }, () => 0);
     let different = 0;
+    let shaded = 0;
     const limit = threshold * 255 * Math.sqrt(3);
     for (let i = 0; i < a.data.length; i += 4) {
       const dr = a.data[i] - b.data[i];
@@ -88,6 +91,9 @@ const result = await page.evaluate(
         different++;
         grid[Math.min(3, Math.floor((y * 4) / height)) * 4 + Math.min(3, Math.floor((x * 4) / width))]++;
         out.data.set([255, 0, 60, 255], i);
+      } else if (distance > 8) {
+        shaded++;
+        out.data.set([255, 190, 60, 255], i);
       } else {
         const gray = (b.data[i] + b.data[i + 1] + b.data[i + 2]) / 3;
         out.data.set([gray, gray, gray, 90], i);
@@ -109,6 +115,7 @@ const result = await page.evaluate(
       sizeMismatch: Math.abs(refHeight - scr.naturalHeight) > 4 ? { referenceHeightAtWidth: refHeight, screenshotHeight: scr.naturalHeight } : null,
       comparedPixels: width * height,
       diffPercent: +((different / (width * height)) * 100).toFixed(2),
+      shadePercent: +((shaded / (width * height)) * 100).toFixed(2),
       fraction: different / (width * height),
       regions,
       png: canvas.toDataURL('image/png').split(',')[1],
@@ -119,5 +126,7 @@ const result = await page.evaluate(
 await browser.close();
 const { png, fraction, ...summary } = result;
 if (outPath) writeFileSync(outPath, Buffer.from(png, 'base64'));
-console.log(JSON.stringify({ ...summary, maxPercent: +(max * 100).toFixed(2), pass: fraction <= max, diffImage: outPath ?? null }, null, 2));
-process.exit(fraction <= max ? 0 : 1);
+const MAX_SHADE_PERCENT = 10;
+const pass = fraction <= max && summary.shadePercent <= MAX_SHADE_PERCENT;
+console.log(JSON.stringify({ ...summary, maxPercent: +(max * 100).toFixed(2), maxShadePercent: MAX_SHADE_PERCENT, pass, diffImage: outPath ?? null }, null, 2));
+process.exit(pass ? 0 : 1);

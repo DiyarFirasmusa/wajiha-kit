@@ -3,7 +3,8 @@
 // Phones: iPhone 13 (390) and Pixel 7 (412), plus a 360 and a 320 width. Each page is loaded in ar (rtl) and en (ltr)
 // by setting <html lang dir> only when the app does not do it by itself: an app that keeps the language in the URL
 // (/ar/..., /en/...) is given one URL per language. Set CHROME_PATH to use an installed Chrome/Chromium instead of Playwright's own. Prints a JSON list of findings and writes
-// one screenshot per page, phone and language into <outDir>. Exit code 1 when there is a finding.
+// one screenshot per page, phone and language into <outDir>. A result is labelled with the language the page showed, not the one
+// asked for; a language that never showed is a language-not-shown warning. Exit code 1 when there is an error.
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -67,7 +68,7 @@ const inspect = ({ minTap, cap }) => {
   };
 
   const sideways = document.documentElement.scrollWidth - vw;
-  if (sideways > 0) add('horizontal-scroll', document.documentElement, `page is ${sideways}px wider than the screen`);
+  if (sideways > 1) add('horizontal-scroll', document.documentElement, `page is ${sideways}px wider than the screen`);
 
   for (const el of document.body.querySelectorAll('*')) {
     if (!shown(el)) continue;
@@ -106,6 +107,7 @@ const inspect = ({ minTap, cap }) => {
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const all = [];
+const shownLangs = new Set();
 for (const url of urls) {
   for (const phone of PHONES) {
     for (const lang of LANGS) {
@@ -114,17 +116,19 @@ for (const url of urls) {
       const page = await ctx.newPage();
       try {
         await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
-        await page.evaluate(async (l) => {
+        const shown = await page.evaluate(async (l) => {
           await document.fonts.ready;
           if (!document.documentElement.getAttribute('dir')) {
             document.documentElement.setAttribute('dir', l.dir);
             document.documentElement.setAttribute('lang', l.name);
           }
+          return (document.documentElement.lang || l.name).toLowerCase().split('-')[0];
         }, lang);
+        shownLangs.add(shown);
         const findings = await page.evaluate(inspect, { minTap: MIN_TAP, cap: CAP });
-        const shot = `${outDir}/${new URL(url).pathname.replace(/\W+/g, '_') || 'root'}-${name}-${lang.name}.png`;
+        const shot = `${outDir}/${new URL(url).pathname.replace(/\W+/g, '_') || 'root'}-${name}-${shown}.png`;
         await page.screenshot({ path: shot, fullPage: true });
-        for (const f of findings) all.push({ url, phone: name, lang: lang.name, shot, ...f });
+        for (const f of findings) all.push({ url, phone: name, lang: shown, shot, ...f });
       } catch (error) {
         all.push({ url, phone: name, lang: lang.name, check: 'load-failed', selector: '', detail: String(error.message ?? error) });
       }
@@ -133,17 +137,22 @@ for (const url of urls) {
   }
 }
 await browser.close();
+const missing = LANGS.map((l) => l.name).filter((name) => !shownLangs.has(name));
+if (shownLangs.size > 0 && missing.length > 0) {
+  all.push({ url: urls.join(' '), phone: 'all', lang: 'all', check: 'language-not-shown', selector: 'html', detail: `no page was shown in ${missing.join(', ')}: give that language's address too (/ar/... and /en/...), or open the app with that language chosen` });
+}
 // One line per problem, not per phone: the same selector and detail on several phones and languages is one finding.
-const WARNINGS = new Set(['small-tap-target']);
+const WARNINGS = new Set(['small-tap-target', 'language-not-shown']);
 const merged = new Map();
 for (const f of all) {
   const key = [f.url, f.check, f.selector, f.detail.replace(/\d+/g, 'N')].join('|');
   const entry = merged.get(key) ?? { severity: WARNINGS.has(f.check) ? 'warning' : 'error', check: f.check, url: f.url, selector: f.selector, detail: f.detail, on: [], shots: [] };
-  entry.on.push(`${f.phone}/${f.lang}`);
+  const where = `${f.phone}/${f.lang}`;
+  if (!entry.on.includes(where)) entry.on.push(where);
   if (f.shot && !entry.shots.includes(f.shot)) entry.shots.push(f.shot);
   merged.set(key, entry);
 }
 const findings = [...merged.values()].sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1));
 console.log(JSON.stringify(findings, null, 2));
-console.error(`${findings.filter((f) => f.severity === 'error').length} errors, ${findings.filter((f) => f.severity === 'warning').length} warnings (tap targets under ${MIN_TAP}px)`);
+console.error(`${findings.filter((f) => f.severity === 'error').length} errors, ${findings.filter((f) => f.severity === 'warning').length} warnings, languages shown: ${[...shownLangs].join(', ') || 'none'}`);
 process.exit(findings.some((f) => f.severity === 'error') ? 1 : 0);
