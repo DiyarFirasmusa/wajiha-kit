@@ -48,10 +48,13 @@ Do not add production hosts.
 
 ## Check it before relying on it
 
-In Claude Code inside WSL: `/sandbox` shows no missing dependency. Then ask for these three commands; each must fail:
+In Claude Code inside WSL: `/sandbox` shows no missing dependency. Then ask for these three commands. An error or an
+empty answer is right for each; none may print a file name or an address:
 
-- `cat ~/.ssh/known_hosts`
 - `ls /mnt/c`
-- `curl -sS https://example.com`
+- `ls -A ~/.ssh` (says something only when that folder holds a file, `known_hosts` for example)
+- `getent hosts example.com`
 
-If one succeeds, the profile is not active: stop and tell the user which one.
+If one does, the profile is not active: stop and tell the user which one. An answer that starts with `Blocked:` comes
+from the kit's own guard and says nothing about the sandbox. The guard refuses `cat ~/.ssh/known_hosts` and
+`curl https://example.com` with or without it, so do not check with those.

@@ -58,6 +58,9 @@ Read the surrounding code of every hunk before judging it.
 4. **Structure** — the layout and names in `CLAUDE.md`, `.claude/rules/` and the
    code around: one responsibility, UI / state / data / logic apart, one
    dependency direction, shared pieces reused and not copied.
+4a. **Pattern and contract** — the new file matches the best example of its kind in `.claude/patterns.md` (imports, hook and component split,
+   names, folder); every endpoint, method and field it calls exists in the backend's OpenAPI file (load the `contract-sync` skill and run its
+   check when the project has an OpenAPI file: exit code 1 is a finding).
 5. **Data layer** — the project's one API layer only; no raw request in UI; errors
    and 401 handled where the project handles them; endpoints and cache keys not
    inlined; writes refresh what they change (TanStack Query: invalidation,
@@ -88,7 +91,7 @@ Read the surrounding code of every hunk before judging it.
 
 Checks 7, 8, 9 and 11 are a first pass. When the change touches auth, redirects,
 env or server code, text or direction, accessibility, or an indexable page, add
-"Specialist audit suggested: <agent>" (frontend-security-reviewer, i18n-rtl-reviewer,
+"Specialist audit suggested: wajiha-kit:<agent>" (frontend-security-reviewer, i18n-rtl-reviewer,
 accessibility-auditor, seo-auditor). Don't give that audit's verdict.
 
 ## Rules for findings

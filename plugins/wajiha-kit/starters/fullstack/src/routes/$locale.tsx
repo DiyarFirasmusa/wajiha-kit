@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { LocaleLayout } from '@/features/site/layout/locale-layout';
 import { NotFound } from '@/shared/components/common/not-found';
-import { isLocale } from '@/shared/lib/i18n/languages';
+import { isLocale, toLocale } from '@/shared/lib/i18n/languages';
 
 // The language is the first part of every public URL: /ar/... and /en/... Anything else is a 404.
 export const Route = createFileRoute('/$locale')({
@@ -20,5 +20,5 @@ export const Route = createFileRoute('/$locale')({
 
 function LocaleRoute() {
   const { locale } = Route.useParams();
-  return <LocaleLayout locale={isLocale(locale) ? locale : 'ar'} />;
+  return <LocaleLayout locale={toLocale(locale)} />;
 }

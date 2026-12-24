@@ -80,6 +80,13 @@
       ]
     },
     {
+      "path": "e2e/harness/mobile.ts",
+      "starters": [
+        "website",
+        "fullstack"
+      ]
+    },
+    {
       "path": "e2e/raw/crawl-files.spec.ts",
       "starters": [
         "website",
@@ -354,6 +361,14 @@
       ]
     },
     {
+      "path": "e2e/harness/mobile.ts",
+      "starters": [
+        "dashboard",
+        "website",
+        "fullstack"
+      ]
+    },
+    {
       "path": "oxlint.type-aware.config.ts",
       "starters": [
         "dashboard",
@@ -521,6 +536,7 @@
     "e2e/harness/guard.test.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "e2e/harness/guard.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "e2e/harness/measure.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
+    "e2e/harness/mobile.ts": "same code where listed in sameCode; the bytes differ by the dashboard formatter width",
     "e2e/raw/security-headers.spec.ts": "fullstack adds the admin and its mock API to the website",
     "e2e/raw/seo.spec.ts": "fullstack adds the admin and its mock API to the website",
     "e2e/raw/status-codes.spec.ts": "fullstack adds the admin and its mock API to the website",

@@ -8,7 +8,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/session-context.sh",
-            "timeout": 15
+            "timeout": 60
           }
         ]
       }
@@ -19,17 +19,17 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/prompt-hints.sh",
-            "timeout": 5
+            "timeout": 15
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/skill-suggest.sh",
-            "timeout": 5
+            "timeout": 15
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/mode-prompt.sh",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       }
@@ -41,7 +41,7 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/mode-guard.sh",
-            "timeout": 10,
+            "timeout": 30,
             "onFailure": "block"
           }
         ]
@@ -52,13 +52,13 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/guard-bash.sh",
-            "timeout": 10,
+            "timeout": 30,
             "onFailure": "block"
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/commit-gate.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -68,7 +68,7 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/guard-paths.sh",
-            "timeout": 10,
+            "timeout": 30,
             "onFailure": "block"
           }
         ]
@@ -79,7 +79,7 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/guard-url.sh",
-            "timeout": 10,
+            "timeout": 30,
             "onFailure": "block"
           }
         ]
@@ -90,7 +90,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/bash-edit-track.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -100,7 +100,7 @@
           {
             "type": "command",
             "command": "bash -p \"${CLAUDE_PLUGIN_ROOT}\"/scripts/file-allowlist.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }
@@ -123,7 +123,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/bash-edit-track.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -133,7 +133,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/rule-context.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }
@@ -157,8 +157,14 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/stop-gate.sh",
-            "timeout": 120,
+            "timeout": 600,
             "statusMessage": "Quality gate: typecheck + related tests"
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/visual-gate.sh",
+            "timeout": 30,
+            "statusMessage": "Visual check: changed screens"
           }
         ]
       }
@@ -180,12 +186,12 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/subagent-context.sh",
-            "timeout": 5
+            "timeout": 15
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/mode-subagent.sh",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       },
@@ -195,7 +201,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/subagent-gate.sh",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }

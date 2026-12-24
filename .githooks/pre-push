@@ -1,0 +1,16 @@
+#!/bin/bash
+# Runs the repo checks before a push, because nothing else does while GitHub Actions is not running.
+# Turn it on once per clone: git config core.hooksPath .githooks
+# It takes a few minutes on Windows. A failed check stops the push; fix it and push again.
+set -u
+ROOT="$(git rev-parse --show-toplevel)" || exit 1
+# In a worktree .git is a file, so git says where its own folder is.
+OUT="$(git rev-parse --absolute-git-dir)/validate-repo.out"
+echo "pre-push: running scripts/validate-repo.sh (a few minutes)..." >&2
+if bash "$ROOT/scripts/validate-repo.sh" >"$OUT" 2>&1; then
+  echo "pre-push: repo checks passed" >&2
+  exit 0
+fi
+tail -n 15 "$OUT" >&2
+echo "pre-push: repo checks failed, the push is stopped (full output: $OUT)" >&2
+exit 1

@@ -13,7 +13,15 @@ const chunked = (command) => (files) => {
   return commands;
 };
 
+// A list inside a task list runs at the same time: chunks of `vitest related` would be a dozen test runs at once in a
+// first commit, most of them over the same tests. Past one chunk the whole suite runs instead, once.
+/** @param {string[]} files */
+const tests = (files) =>
+  files.length > CHUNK
+    ? 'vitest run --passWithNoTests'
+    : chunked('vitest related --run --passWithNoTests')(files);
+
 export default {
   '*.{ts,tsx,js,mjs,json,css,yml}': chunked('oxfmt --no-error-on-unmatched-pattern'),
-  '*.{ts,tsx}': [chunked('oxlint --fix'), chunked('vitest related --run --passWithNoTests')],
+  '*.{ts,tsx}': [chunked('oxlint --fix'), tests],
 };

@@ -87,6 +87,8 @@ for the names you must not publish, list them one per line in `.private-names` (
 | `pipedCode` | the refusal of code piped or downloaded into a shell or interpreter |
 | `packageManager` | the refusal of another package manager's install |
 | `egress` | the allowlist for network tools (curl, wget, nc, scp, Invoke-WebRequest, ping ...): this machine, private networks, `uatHost`, the package registry, GitHub and `egressHosts` |
+| `visualGate` | the Stop check that the screens this session changed passed the `visual-qa` skill (only in a project with a `reference`; asks once per stop, `scripts/visual-gate.sh`) |
+| `findSkills` | the hint to look for an installable skill (find-skills) when no skill of the kit fits the prompt |
 | `remoteWrites` | the refusal of publish, deploy, database reset and gh writes |
 | `secretsInCode` | the credential scan on writes |
 | `promptSecrets` | the warning about a pasted key |
@@ -100,6 +102,8 @@ only where that folder is deploy config, not application code (Nuxt, Nitro, Soli
 
 `profile`: `website`, `dashboard`, `react` or `fullstack` (two apps in one tree: `apps` lists each with `name`, `profile`, `path`, `routes`, `apiBaseEnv`, `commands`); written by setup after the user answers. `mode` (project modes and task modes: `/wajiha-kit:mode list`; setup writes `new`, `existing`,
 `maintenance` or `refactor`). `srcDirs`: the source folders every gate watches (unset, or none of them exists: code in any folder). `allowJs`: lifts the TypeScript-only guard.
+`reference` (`type`: figma, images, site or project; `value`: the link, files or folder) is the reference the user gave in setup, mandatory in every profile; the `visual-qa` skill checks the finished screens against it.
+
 `modeState` (since, until, note, previous) is written only by `/wajiha-kit:mode`; task modes live in
 `.claude/state/task-mode.json`, per checkout. `modes.reportDir` and `modes.prototypeDir` (defaults `docs/audits` and
 `prototypes`) are the folders read-only and prototype may write.

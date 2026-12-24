@@ -8,8 +8,9 @@
 #                 and from .claude/wajiha-kit.json: protectedPaths (by default .github/, deploy/ and, unless the
 #                 framework keeps app code there, server/) and generatedPaths (generated files, e.g. the route tree);
 #                 the gate state and the git hooks; credentials written into a file
-#   allow:        Read of the supporting files of the plugin's own skills (references/ and the like), which lie outside
-#                 the project and would otherwise prompt, or be refused where nobody can be asked
+#   allow:        Read of the supporting files of the plugin's own skills (references/ and the like), its rules, its
+#                 templates and its starters, and Glob in the last two: they lie outside the project and would otherwise
+#                 prompt, or be refused where nobody can be asked
 #   ask the user: a change that loosens the kit's own protections (wajiha-kit.json, Claude Code's settings,
 #                 the installed plugin)
 #
@@ -97,14 +98,24 @@ if [ "$TOOL" = Grep ]; then
   esac
 fi
 
-# A skill's supporting file: the path must really lie below this plugin's skills/ once links are resolved.
-# (`allowed-tools` can grant the same, but then every use of the skill needs the user's approval first.)
+# A skill's supporting file, a rule, a template or a starter's file: the path must really lie below that folder of this
+# plugin once links are resolved. (`allowed-tools` can grant the same, but then every use of the skill needs the user's
+# approval first, and on Windows its Read(/${CLAUDE_PLUGIN_ROOT}/…) becomes /C:/…, which matches nothing.)
 # A path with a . or .. step or a // gets no approval: ${CLAUDE_SKILL_DIR} paths never need one, and `link/..`
 # means the parent of the link's target on disk, which no text clean-up can tell.
-# Dot names are refused only below skills/: the plugin itself is installed under ~/.claude/plugins/.
-allow_own_skill_file() {
-  local given skills real
-  given="$(hook_field '.tool_input.file_path')"
+# Dot names are refused only below skills/ and rules/: the plugin itself is installed under ~/.claude/plugins/, and the
+# starters and templates hold .github/, .oxlintrc.json and the like (.env files were refused above).
+allow_own_file() {
+  local given skills real pattern
+  if [ "$TOOL" = Glob ]; then
+    given="$(hook_field '.tool_input.path')"
+    case "$given" in *templates* | *starters*) ;; *) return 0 ;; esac
+    pattern="$(hook_field '.tool_input.pattern')"
+    # A pattern that starts elsewhere or climbs out searches another folder than the one judged here.
+    case "$pattern" in '' | *..* | [/\\~]* | *:* | *[{,]/*) return 0 ;; esac
+  else
+    given="$(hook_field '.tool_input.file_path')"
+  fi
   # Windows: Claude Code sends C:\Users\...\skills\x\references\y.md. Judge the . / .. / // steps on the text as sent
   # (cygpath would fold them away), then compare in the same spelling as the plugin's own path.
   case "$given" in
@@ -118,23 +129,34 @@ allow_own_skill_file() {
   case "$skills" in /?*/skills) ;; *) return 0 ;; esac
   real="$(hook_physical_path "$given")"
   plugin="${skills%/skills}"
+  if [ "$TOOL" = Glob ]; then
+    case "$real/" in "$plugin"/templates/* | "$plugin"/starters/*) ;; *) return 0 ;; esac
+    [ -d "$real" ] || return 0
+    own_file_allowed
+    return 0
+  fi
   case "$real" in
+    "$plugin"/templates/?* | "$plugin"/starters/?*) ;;
     "$skills"/?*) case "/${real#"$skills"/}/" in */.*) return 0 ;; esac ;;
-    "$plugin"/rules/*.md | "$plugin"/rules/*/*.md | "$plugin"/templates/*/rules/*.md | "$plugin"/templates/dashboard/variants/*/rules/*.md)
+    "$plugin"/rules/*.md | "$plugin"/rules/*/*.md)
       case "/${real#"$plugin"/}/" in */.*) return 0 ;; esac ;;
     *) return 0 ;;
   esac
   [ -f "$real" ] || return 0
-  jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: "wajiha-kit: a supporting file of the plugin\u0027s own skill"}}' 2>/dev/null
+  own_file_allowed
   return 0
 }
 
+own_file_allowed() {
+  jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: "wajiha-kit: a file the plugin itself ships"}}' 2>/dev/null
+}
+
 case "$TOOL" in
-  Read)
-    allow_own_skill_file
+  Read | Glob)
+    allow_own_file
     exit 0
     ;;
-  Grep | Glob | LSP) exit 0 ;;
+  Grep | LSP) exit 0 ;;
   mcp__*upload* | mcp__*browser_drop | mcp__*set_storage_state) exit 0 ;;
   mcp__*) FILE="$(hook_field '.tool_input.filePath')"; [ -n "$FILE" ] || FILE="$(hook_field '.tool_input.filename')" ;;
   *) FILE="$(hook_field '.tool_input.file_path')"; [ -n "$FILE" ] || FILE="$(hook_field '.tool_input.notebook_path')" ;;
@@ -326,6 +348,11 @@ GENERATED="$(printf '%s' "$RAW_GENERATED" | tr '\037' '\n' | tr '[:upper:]' '[:l
 
 check_write() {
   local rel="$1" base="${1##*/}" in_src=""
+  # Before protectedPaths, which names the lockfile too: the reason given there would be the wrong one.
+  case "$base" in
+    package-lock.json | npm-shrinkwrap.json | pnpm-lock.yaml | yarn.lock | bun.lock | bun.lockb | deno.lock | .pnp.cjs | .pnp.loader.mjs)
+      hook_deny "Blocked: $base is written by the package manager. Change package.json and ask the user to run the install." ;;
+  esac
   if printf '%s\n' "$PROTECTED" | kit_matches "$rel"; then
     hook_deny "Blocked: $rel is deploy config owned outside this task (protectedPaths in .claude/wajiha-kit.json). Tell the user what should change instead."
   fi
@@ -335,10 +362,6 @@ check_write() {
   case "/$rel" in
     */.git/* | */.git)
       hook_deny "Blocked: never edit files inside .git/. Tell the user the exact change and let them make it." ;;
-  esac
-  case "$base" in
-    package-lock.json | npm-shrinkwrap.json | pnpm-lock.yaml | yarn.lock | bun.lock | bun.lockb | deno.lock | .pnp.cjs | .pnp.loader.mjs)
-      hook_deny "Blocked: $base is written by the package manager. Change package.json and ask the user to run the install." ;;
   esac
   # The gate state and the git-hook folders are not Claude's to write.
   case "$rel" in

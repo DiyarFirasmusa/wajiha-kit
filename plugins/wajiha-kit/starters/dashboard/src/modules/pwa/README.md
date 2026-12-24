@@ -3,7 +3,7 @@
 Makes the dashboard installable and lets it reopen offline. Everything lives in
 `vite/pwa.ts`, `vite/pwa-register-stub.ts` and this folder.
 
-Turn on: set `VITE_PWA=true` in `.env`, then `npm run build && npm run preview`.
+Turn on: set `VITE_PWA=true` in `.env`, then `npm run build` and `npm run preview`.
 Turn off: remove the line. Nothing else changes.
 
 - Manifest name, colours and icons: `vite/pwa.ts` (colours come from the default

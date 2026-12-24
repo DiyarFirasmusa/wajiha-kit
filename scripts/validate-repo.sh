@@ -42,6 +42,11 @@ for hooks in plugins/*/hooks/hooks.json; do
     [ -x "$base/scripts/$script" ] || bad "$hooks: scripts/$script missing or not executable"
   done < <(jq -r '.. | .command? // empty' "$hooks" | sed -n 's#.*/scripts/\([A-Za-z0-9._-]*\).*#\1#p')
 done
+# The mode git stores is the one a Mac or Linux gets. -x cannot see it on Windows, where it says yes to any file with a #! line.
+while read -r mode _ _ script; do
+  IFS= read -r first <"$script" || continue
+  case "$first" in '#!'*) [ "$mode" = 100755 ] || bad "$script: not executable in git (git update-index --chmod=+x $script)" ;; esac
+done < <(git ls-files -s -- 'plugins/*/scripts/*.sh')
 
 # 5. template contract: CLAUDE.md templates stay within 150 lines; shell syntax is valid
 for t in plugins/*/templates/*/CLAUDE.md; do
@@ -197,6 +202,13 @@ for agent in "$KIT"/agents/*.md; do
     jq -es --arg s "$server" 'any(.[]; .mcpServers[$s] != null)' "$KIT"/templates/shared/mcp/*.mcp.json >/dev/null 2>&1 || bad "$agent: no MCP server $server in templates/shared/mcp"
   done
 done
+
+# Claude Code finds a plugin's agent only by its full name: a text that starts one says wajiha-kit:<agent>.
+AGENT_NAMES="$(for agent in "$KIT"/agents/*.md; do basename "$agent" .md; done | paste -sd'|' -)"
+while IFS= read -r hit; do
+  [ -n "$hit" ] && bad "$hit: starts an agent by its short name, write wajiha-kit:<agent>"
+done < <(grep -rnoE "(subagent_type|agentType)[^A-Za-z]{1,8}($AGENT_NAMES)([^A-Za-z-]|$)|\`($AGENT_NAMES)\` (sub)?agent" \
+  "$KIT/skills" "$KIT/agents" "$KIT/scripts" "$KIT/templates" "$KIT/rules" --include='*.md' --include='*.sh' --exclude='test-hooks.sh' --exclude='mode-test.sh' --exclude-dir=node_modules 2>/dev/null)
 
 # The area rules of each foundation live in the plugin (rules/foundation/<name>), not in the starter: each one has
 # frontmatter paths: with quoted globs, and every `npm run <script>` it names exists in that starter's package.json.

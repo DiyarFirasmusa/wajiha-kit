@@ -25,10 +25,11 @@ reported as "not configured", never skipped silently and never invented (suggest
 | 5 | Translations | `npm run i18n:validate` | a locale file or a `t()` call changed |
 | 6 | End-to-end | `npm run test:e2e` | a flow, route, layout or dialog changed (own server on :<e2ePort>) |
 | 7 | Build | `npm run build` | always, last |
+| 8 | Screens | the `visual-qa` skill | a screen, layout, style or component changed: the reference, overflow and overlap, phone |
 
 The script names are the defaults; if `CLAUDE.md` or `.claude/wajiha-kit.json`
 (`commands`) names different ones, use those. A gate whose script doesn't
-exist is reported as "not set up", never as passed.
+exist is reported as "not configured", never as passed.
 
 `quick` (mid-task only, never before a commit): gates 1, 2 and `commands.relatedTests` on the changed files
 (Vitest: `npx vitest related --run <changed files>`).

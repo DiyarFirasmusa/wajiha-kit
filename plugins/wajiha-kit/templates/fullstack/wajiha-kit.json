@@ -3,6 +3,7 @@
   "projectDescription": "{{PROJECT_DESCRIPTION}}",
   "profile": "fullstack",
   "mode": "existing",
+  "reference": {"type": "", "value": ""},
   "rules": "plugin",
   "liveHosts": [
     "{{LIVE_HOST}}"

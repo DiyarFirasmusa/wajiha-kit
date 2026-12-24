@@ -14,32 +14,32 @@ import {
 const NAV = `
 export const NAV_HOME = { to: '/', labelKey: 'nav.dashboard' };
 export const NAV_GROUPS = [
-  { id: 'products', items: [
-    { to: '/suppliers', permission: PERMS.supplier.view },
+  { id: 'sales', items: [
+    { to: '/orders', permission: PERMS.order.view },
   ] },
-  { id: 'stock', permission: PERMS.warehouse.view, items: [
-    { to: '/warehouses' },
+  { id: 'finance', permission: PERMS.payment.view, items: [
+    { to: '/payments' },
   ] },
 ];`;
 
 const PERMS_TEXT = `export const PERMS = {
-  supplier: {
-    view: 'supplier:read',
-    create: 'supplier:create',
+  order: {
+    view: 'order:read',
+    create: 'order:create',
   },
-  warehouse: {
-    view: 'warehouse:read',
+  payment: {
+    view: 'payment:read',
   },
 } as const;`;
 
-const USED = 'PERMS.supplier.view PERMS.supplier.create PERMS.warehouse.view';
+const USED = 'PERMS.order.view PERMS.order.create PERMS.payment.view';
 
 function project(overrides: Partial<Project> = {}): Project {
   return {
     routes: [
       { path: '/', guards: [] },
-      { path: '/suppliers', guards: ['supplier.view'] },
-      { path: '/warehouses', guards: ['warehouse.view'] },
+      { path: '/orders', guards: ['order.view'] },
+      { path: '/payments', guards: ['payment.view'] },
     ],
     nav: parseNav(NAV),
     perms: parsePerms(PERMS_TEXT),
@@ -51,10 +51,8 @@ function project(overrides: Partial<Project> = {}): Project {
 describe('parsing', () => {
   it('turns a route file name into its path', () => {
     expect(routePath('index.tsx')).toBe('/');
-    expect(routePath('categories/index.tsx')).toBe('/categories');
-    expect(routePath('warehouses/$warehouseId.tsx')).toBe(
-      '/warehouses/$warehouseId',
-    );
+    expect(routePath('orders/index.tsx')).toBe('/orders');
+    expect(routePath('payments/$paymentId.tsx')).toBe('/payments/$paymentId');
   });
 
   it('reads every guard in a route file', () => {
@@ -68,40 +66,38 @@ describe('parsing', () => {
   it('reads groups, items and their permissions from the menu config', () => {
     const nav = parseNav(NAV);
     expect(nav.groups).toEqual([
-      { id: 'products', permissions: [] },
-      { id: 'stock', permissions: ['warehouse.view'] },
+      { id: 'sales', permissions: [] },
+      { id: 'finance', permissions: ['payment.view'] },
     ]);
     expect(
       nav.items.map((item) => [item.to, item.group, item.permissions]),
     ).toEqual([
       ['/', null, []],
-      ['/suppliers', 'products', ['supplier.view']],
-      ['/warehouses', 'stock', []],
+      ['/orders', 'sales', ['order.view']],
+      ['/payments', 'finance', []],
     ]);
   });
 
   it('reads a list of permissions on a menu item', () => {
     const nav = parseNav(
-      "{ id: 'g', items: [{ to: '/u', permissions: [PERMS.unit.view, PERMS.unit.update] }] }",
+      "{ id: 'g', items: [{ to: '/u', permissions: [PERMS.user.view, PERMS.user.update] }] }",
     );
-    expect(nav.items[0]?.permissions).toEqual(['unit.view', 'unit.update']);
+    expect(nav.items[0]?.permissions).toEqual(['user.view', 'user.update']);
   });
 
   it('reads the PERMS keys', () => {
     expect(parsePerms(PERMS_TEXT)).toEqual({
-      supplier: ['view', 'create'],
-      warehouse: ['view'],
+      order: ['view', 'create'],
+      payment: ['view'],
     });
   });
 
   it('finds raw permission strings and nothing else', () => {
     expect(
-      rawPermissionStrings(
-        `can('supplier:read') && x === "unit_of_measure:update"`,
-      ),
-    ).toEqual(['supplier:read', 'unit_of_measure:update']);
+      rawPermissionStrings(`can('order:read') && x === "tax_rate:update"`),
+    ).toEqual(['order:read', 'tax_rate:update']);
     expect(
-      rawPermissionStrings("t('nav.suppliers'); const a = 'http://x'; 'a:b'"),
+      rawPermissionStrings("t('nav.orders'); const a = 'http://x'; 'a:b'"),
     ).toEqual([]);
   });
 });
@@ -124,38 +120,38 @@ describe('problems', () => {
   it('flags a menu item that shows for a permission its route does not accept', () => {
     const routes = [
       { path: '/', guards: [] },
-      { path: '/suppliers', guards: ['supplier.create'] },
-      { path: '/warehouses', guards: ['warehouse.view'] },
+      { path: '/orders', guards: ['order.create'] },
+      { path: '/payments', guards: ['payment.view'] },
     ];
     expect(findProblems(project({ routes }))).toEqual([
-      'menu item /suppliers shows for supplier.view, but its route needs supplier.create: the link would lead to a 403',
+      'menu item /orders shows for order.view, but its route needs order.create: the link would lead to a 403',
     ]);
   });
 
   it('flags a menu item with no permission of its own or from its group', () => {
-    const nav = parseNav(NAV.replace('permission: PERMS.warehouse.view, ', ''));
+    const nav = parseNav(NAV.replace('permission: PERMS.payment.view, ', ''));
     expect(findProblems(project({ nav }))).toEqual([
-      'menu item /warehouses has no permission, but its route needs warehouse.view: it shows to everyone',
+      'menu item /payments has no permission, but its route needs payment.view: it shows to everyone',
     ]);
   });
 
   it('flags a raw permission string, but not in the mock backend or the test fixtures', () => {
     const sources = [
-      { file: 'src/a.ts', text: `${USED} if (x === 'supplier:read') {}` },
-      { file: 'src/test/fixtures/auth.ts', text: "['supplier:read']" },
-      { file: 'src/shared/mocks/seed/roles.ts', text: "['supplier:read']" },
+      { file: 'src/a.ts', text: `${USED} if (x === 'order:read') {}` },
+      { file: 'src/test/fixtures/auth.ts', text: "['order:read']" },
+      { file: 'src/shared/mocks/seed/roles.ts', text: "['order:read']" },
     ];
     expect(findProblems(project({ sources }))).toEqual([
-      "src/a.ts: raw permission string 'supplier:read': use PERMS from src/shared/constants/permissions.ts",
+      "src/a.ts: raw permission string 'order:read': use PERMS from src/shared/constants/permissions.ts",
     ]);
   });
 
   it('flags a PERMS key nothing uses', () => {
     const sources = [
-      { file: 'src/a.ts', text: 'PERMS.supplier.view PERMS.warehouse.view' },
+      { file: 'src/a.ts', text: 'PERMS.order.view PERMS.payment.view' },
     ];
     expect(findProblems(project({ sources }))).toEqual([
-      'PERMS.supplier.create is never used in src: remove it or write the check',
+      'PERMS.order.create is never used in src: remove it or write the check',
     ]);
   });
 });

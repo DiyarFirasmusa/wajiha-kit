@@ -253,7 +253,7 @@ export default defineConfig({
   overrides: [
     {
       // The page function runs in the browser: its helpers must live inside it.
-      files: ['e2e/harness/measure.ts'],
+      files: ['e2e/harness/measure.ts', 'e2e/harness/mobile.ts'],
       rules: { 'unicorn/consistent-function-scoping': 'off' },
     },
     {

@@ -73,7 +73,7 @@ Add `validateSearch` (zod) + `loaderDeps` when search params change data;
 - Every entry point is a router `<Link to="/products/$slug" params={…}>`.
 - Private path → `noindex`, not disallowed in `robots.txt` (that hides the `noindex`), never in the sitemap.
   Public listing/detail → sitemap route.
-- Run the dev server once so `src/routeTree.gen.ts` regenerates; never edit it.
+- Regenerate `src/routeTree.gen.ts`: `npm run routes` where the project has it, else run the dev server once; never edit it.
 
 ## 7. Tests
 

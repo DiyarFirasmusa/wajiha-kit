@@ -34,7 +34,7 @@ the typecheck. `references.md` next to this file lists the official guides and t
 4. Read the official guide of **every major crossed** (links in `references.md`; open them, do not work from memory) and any
    migration skill the vendor ships. Use the vendor's codemod and upgrade command; do not re-implement them. Show a command that
    downloads and runs code before you run it, and run it only after the user says yes. Delegate the reading and the mapping
-   to the `upgrade-analyst` agent: its table goes into the plan, with the phases in the guide's order.
+   to the `wajiha-kit:upgrade-analyst` agent: its table goes into the plan, with the phases in the guide's order.
 5. Write `docs/upgrade-plan.md`: baseline numbers, floors, the guide's order as phases, the silent-change checklist for this
    project (which of them can this code even hit), and per phase the check that proves it. Wait for the user's OK.
 

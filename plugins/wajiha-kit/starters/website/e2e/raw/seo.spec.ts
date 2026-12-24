@@ -1,6 +1,7 @@
 // What a crawler or a chat app receives: the server HTML, with no JavaScript. A page that only looks right
 // after hydration would pass a browser test and still fail here.
 import { expect, test } from '@playwright/test';
+import { MENU } from '../../src/shared/config/nav.config';
 import { SITE } from '../../src/shared/config/site.config';
 import { DEFAULT_LOCALE, LANGUAGES, LOCALES } from '../../src/shared/lib/i18n/languages';
 import { ARTICLE, PAGES } from '../fixtures/app';
@@ -153,7 +154,9 @@ test.describe('across pages', () => {
         .map((tag) => tag['href'] ?? '')
         .filter((href) => href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/#')),
     );
-    expect(links.size).toBeGreaterThan(5);
+    expect([...links], 'every menu entry is a link').toEqual(
+      expect.arrayContaining(MENU.map((item) => `/en${item.path}`)),
+    );
     for (const href of links) {
       expect(href, 'internal links are language-prefixed').toMatch(
         new RegExp(`^/(${LOCALES.join('|')})(/|#|[?]|$)`),

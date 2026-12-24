@@ -11,7 +11,7 @@ convention, then the kit's example.
 
 | Plugin | What it gives a project |
 | ------ | ----------------------- |
-| `wajiha-kit` | Skills, agents, hooks (git + live-site + secrets guards, format/lint on edit, quality gates), optional browser and library-docs tools (Chrome DevTools, Playwright, context7), added to your project only if you say yes, and `/wajiha-kit:setup`, which installs `CLAUDE.md`, `.claude/rules/`, `.claude/settings.json` and `.claude/wajiha-kit.json` |
+| `wajiha-kit` | Skills, agents, hooks (git + live-site + secrets guards, format/lint on edit, quality gates), optional browser and library-docs tools (Chrome DevTools, Playwright, context7), added to your project only if you say yes, and `/wajiha-kit:setup`, which installs `CLAUDE.md`, `.claude/rules/project.md`, `.claude/settings.json` and `.claude/wajiha-kit.json` |
 
 `/wajiha-kit:setup` asks two things first, and you answer both:
 
@@ -47,11 +47,14 @@ A status line can show the mode: `bash <plugin>/scripts/mode-status.sh <project>
 
 ## Install in a project
 
-```text
-/plugin marketplace add DiyarFirasmusa/wajiha-kit  # or the path of a local clone, to work on the kit
-/plugin install wajiha-kit@wajiha-kit
-/wajiha-kit:setup                               # asks the profile and the project values
+In a terminal, in the project's folder:
+
+```bash
+claude plugin marketplace add DiyarFirasmusa/wajiha-kit      # or the path of a local clone, to work on the kit
+claude plugin install wajiha-kit@wajiha-kit --scope project  # without the scope: on in every project you open, set up or not
 ```
+
+Then open Claude Code in that folder and run `/wajiha-kit:setup`: it asks the profile and the project values.
 
 Restart Claude Code after setup. Requirements: `jq` (Mac `brew install jq`, Windows `winget install jqlang.jq`, Linux `sudo apt install jq`), Node 20+, git. The guards need Claude Code 2.1.295
 or later: earlier versions let a call through when a guard times out or cannot start.
@@ -102,7 +105,7 @@ By hand, in the project's folder. Both commands: the first alone refreshes the l
 `claude plugin list` shows the version you have. Restart Claude Code afterwards.
 
 ```bash
-claude plugin marketplace update wajiha-kit && claude plugin update wajiha-kit@wajiha-kit
+claude plugin marketplace update wajiha-kit; claude plugin update wajiha-kit@wajiha-kit
 ```
 
 On its own only when all of these hold:

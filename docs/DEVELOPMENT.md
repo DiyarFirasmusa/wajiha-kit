@@ -5,7 +5,7 @@ The kit is developed **against real apps, not in the abstract**. Throw-away apps
 
 ## The loop
 
-1. Do real work in a playground app with the kit installed (`/wajiha-kit:setup` output: `CLAUDE.md`, `.claude/rules`, `.claude/wajiha-kit.json`).
+1. Do real work in a playground app with the kit installed (`/wajiha-kit:setup` output: `CLAUDE.md`, `.claude/settings.json`, `.claude/wajiha-kit.json`, `.claude/rules/project.md`).
 2. Friction (wrong rule, missing skill, hook false-positive, template gap) → one line in that app's `FINDINGS.md` with a file path and a suggested fix.
 3. Fix it **in `plugins/`**, never only in the playground copy. Re-run setup in the playground (or diff the templates) to pull it back.
 4. Prove it: `KIT_TEST_PROJECT=$PWD/playground/website-start bash plugins/wajiha-kit/scripts/test-hooks.sh` (and `dashboard-vite`; the path must be absolute).
@@ -16,6 +16,12 @@ The kit is developed **against real apps, not in the abstract**. Throw-away apps
    It fails when a skill, agent, hook event, rule file or `examples/` project has no copy there, or a demo verdict of the guard
    changes. What the pages say in prose (guards, gate, hints, config, setup) is not checked. A release shows on the site at its
    next deploy.
+
+## Checks before a push
+
+GitHub Actions is the second check, not the only one: turn the local one on once per clone with `git config core.hooksPath .githooks`.
+`.githooks/pre-push` then runs `scripts/validate-repo.sh` before every push (a few minutes on Windows) and stops the push when it fails.
+The hook self-test (`test-hooks.sh`) needs Linux or macOS; on Windows run the part you changed.
 
 ## What is pushed, what is not
 

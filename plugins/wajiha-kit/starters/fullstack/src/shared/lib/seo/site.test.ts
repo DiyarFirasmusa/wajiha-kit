@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_LOCALE } from '@/shared/lib/i18n/languages';
 import { absoluteUrl, alternateLinks, canonicalUrl, localizedPath, normalizePath } from './site';
 
 const SITE = 'https://example.test';
@@ -38,7 +39,7 @@ describe('alternateLinks', () => {
     expect(alternateLinks(SITE, '/about')).toEqual([
       { hrefLang: 'ar-IQ', href: 'https://example.test/ar/about' },
       { hrefLang: 'en', href: 'https://example.test/en/about' },
-      { hrefLang: 'x-default', href: 'https://example.test/ar/about' },
+      { hrefLang: 'x-default', href: `https://example.test/${DEFAULT_LOCALE}/about` },
     ]);
   });
 

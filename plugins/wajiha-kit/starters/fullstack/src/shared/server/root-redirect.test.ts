@@ -10,10 +10,10 @@ describe('chooseLocale', () => {
     expect(chooseLocale(request({ cookie: 'a=b; lang=en', 'accept-language': 'ar' }))).toBe('en');
   });
 
-  it('falls back to Accept-Language, then to Arabic', () => {
+  it('falls back to Accept-Language, then to the default language', () => {
     expect(chooseLocale(request({ 'accept-language': 'en-US,en;q=0.9' }))).toBe('en');
-    expect(chooseLocale(request({ 'accept-language': 'fr' }))).toBe('ar');
-    expect(chooseLocale(request())).toBe('ar');
+    expect(chooseLocale(request({ 'accept-language': 'fr' }))).toBe(DEFAULT_LOCALE);
+    expect(chooseLocale(request())).toBe(DEFAULT_LOCALE);
   });
 
   it('ignores a cookie with an unsupported value', () => {

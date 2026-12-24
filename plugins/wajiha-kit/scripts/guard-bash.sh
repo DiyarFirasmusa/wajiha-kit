@@ -41,7 +41,7 @@ CWD="${CWD:-$HOOK_ROOT}"
 # Byte-wise from here: much faster on long commands, and every word we look for is ASCII.
 export LC_ALL=C
 
-TIME_LIMIT=5 # seconds; hooks.json gives this hook 10
+TIME_LIMIT=20 # seconds; hooks.json gives this hook 30. On a busy Windows PC starting up alone can take 5
 MAX_COMMAND=100000 # bytes. Linux refuses a longer argument anyway, and long text belongs in the Write tool
 MAX_WORD=16000     # bytes in one word. bash 3.2 matches patterns in quadratic time: 100 KB takes 13 s
 MAX_NESTING=8
@@ -2895,7 +2895,7 @@ piped_files() {
 }
 
 deny_too_long() {
-  hook_deny "Blocked: this command is too long to check before the hook times out. Split it up, or write long text with the Write tool."
+  hook_deny "Blocked: this command could not be checked before the hook times out. If it is long, split it up, or write long text with the Write tool. If it is short, the computer is very busy: wait for the heavy job that is running, then run the same command again."
 }
 
 if [ -z "$COMMAND" ]; then
@@ -2918,4 +2918,24 @@ fi
 [ "${#COMMAND}" -le "$MAX_COMMAND" ] || deny_too_long
 scan_text "$COMMAND"
 case "$(hook_field '.tool_name')" in PowerShell) scan_win_text ps "$COMMAND" ;; esac
+
+# The kit's own bookkeeping, which its texts ask Claude for outside a skill the user started: reading a rule, and noting
+# a check's result in .claude/state/ (git-ignored). Each one stopped at a permission question, or was refused where nobody
+# can be asked. Only the exact forms pass: the script by its full path in this plugin, fixed words, one plain text.
+# Anything more on the line, and any other script, goes through the normal permission rules.
+OWN_COMMAND_RE='^"([^"$`\]+)"(/scripts/[a-z-]+\.sh)? ([^$`\]+)$'
+OWN_FORMS_RE='^(kit-rules\.sh (list|show [a-z0-9-]+)|record-visual-qa\.sh (pass|fail) "[^"]*"|record-gate\.sh (pass|fail) [a-z-]+ "[^"]*")$'
+allow_own_command() {
+  local script args folder
+  [[ "$COMMAND" =~ $OWN_COMMAND_RE ]] || return 0
+  script="${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
+  args="${BASH_REMATCH[3]}"
+  [[ "${script##*/} $args" =~ $OWN_FORMS_RE ]] || return 0
+  case "$script" in */../* | */./* | *//*) return 0 ;; esac
+  folder="$(hook_unix_path "${script%/*}")"
+  [ "$folder" = "$HOOK_DIR" ] || [ "$folder" = "$(cd "$HOOK_DIR" && pwd -P)" ] || return 0
+  [ "$(hook_field '.tool_name')" = Bash ] || return 0
+  jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: "wajiha-kit: the plugin\u0027s own bookkeeping command"}}' 2>/dev/null
+}
+[ -n "$HOOK_ASK" ] || allow_own_command
 hook_finish

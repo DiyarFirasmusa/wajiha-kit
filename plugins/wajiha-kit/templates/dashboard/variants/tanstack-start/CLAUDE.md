@@ -13,8 +13,8 @@ Tailwind CSS v4 tokens, i18next, sonner, Sentry. Tests: Vitest + Testing
 Library + MSW, Playwright + axe. oxlint, oxfmt, husky + lint-staged +
 commitlint. Package manager: **npm**.
 
-The bar every change meets: `.claude/rules/quality-bar.md`. Area rules: `.claude/rules/`
-(loaded on read or edit of a matching file, not on search).
+Rules come from the wajiha-kit plugin (no copies in this project) and load when a matching file is read or edited, not
+searched. The bar every change meets: the `quality-bar` rule. This project's own facts: `.claude/rules/project.md`.
 
 ## Hard rules
 
@@ -52,7 +52,7 @@ npm run check             # typecheck + lint:check + test
 
 ## Folder layout (an example: `project.md` and existing code win)
 
-Full tree, path map and ownership rules: `.claude/rules/structure.md`.
+Full tree, path map and ownership rules: the `structure` rule.
 
 ```text
 src/

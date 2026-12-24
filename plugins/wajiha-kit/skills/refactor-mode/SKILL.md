@@ -49,7 +49,7 @@ Create a task branch from `origin/<defaultBranch>` if you are on a protected one
   states, inconsistent query keys.
 - **Forms and UI:** duplicated components, inline strings where the project has translations, physical CSS direction classes where the
   project supports RTL, missing labels, divs used as buttons.
-- **Kit leftovers:** `kit-prune.sh <profile>` (dry run) lists rules from another profile; they go into phase 2.
+- **Kit leftovers:** `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-prune.sh" <profile>` (dry run) lists rules from another profile; they go into phase 2.
 - **Quality:** test coverage of the logic, flaky or skipped tests, `console.log`, TODOs, secrets in the repo.
 
 - **Public surface (the frozen things):** record the routes and URLs, exports others import, network requests, storage keys,

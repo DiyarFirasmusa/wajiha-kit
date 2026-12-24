@@ -37,7 +37,11 @@ nothing more.
    `create-store`, `web-*` (a TanStack Start website) or `dash-*` (dashboard).
    Translations follow `.claude/rules/i18n.md`. A skill's library and paths are examples:
    copy the nearest existing example in the project, and never add a library for it.
-3. Read the files you will touch and the shared pieces you can reuse (shared
+3. Open `.claude/patterns.md` (the project's habits and the best example of each kind of file; the `pattern-miner` skill makes it) and
+   read the example of the kind of file you will write: copy its shape. When an API call is part of the work, copy the path, method and
+   fields from the backend's OpenAPI file and run the `contract-sync` skill's check afterwards; an endpoint or field the contract lacks is
+   reported, never invented.
+   Read the files you will touch and the shared pieces you can reuse (shared
    components, hooks, services, constants — `CLAUDE.md` says where).
 4. If a plan gave you contracts (paths, exports, types, i18n keys), they are fixed.
 5. Unsure how a library behaves? Check it with context7 instead of guessing.

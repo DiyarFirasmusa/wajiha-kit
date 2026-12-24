@@ -2,7 +2,7 @@
    preset, direction or language. It is an external classic script on purpose:
    a strict CSP (script-src 'self') blocks inline scripts.
    Keep in sync with src/shared/lib/theme.ts (storage keys) and src/shared/lib/i18n/languages.ts
-   (RTL codes); src/shared/lib/theme.test.ts fails when they drift. */
+   (RTL codes, default language); src/shared/lib/theme.test.ts fails when they drift. */
 (function () {
   var root = document.documentElement;
   var RTL = ['ar', 'fa', 'he', 'ku', 'ps', 'ur'];

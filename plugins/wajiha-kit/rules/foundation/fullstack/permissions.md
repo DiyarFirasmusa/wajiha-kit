@@ -7,6 +7,12 @@ paths:
   - 'src/features/admin/layout/nav-config.ts'
   - 'src/features/admin/layout/admin-nav.tsx'
   - 'src/routes/$locale_/admin/**'
+  - 'src/shared/constants/permissions.ts'
+  - 'src/shared/guards/**'
+  - 'src/shared/store/admin/**'
+  - 'src/shared/**/can.tsx'
+  - 'src/shared/**/nav-config.ts'
+  - 'src/shared/**/admin-nav.tsx'
 ---
 
 # Sessions and permissions

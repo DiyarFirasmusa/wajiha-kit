@@ -479,6 +479,21 @@ run_hook session-context.sh '{"hook_event_name": "SessionStart", "source": "comp
 if [ "$CODE" -eq 0 ] && printf '%s' "$OUT" | grep -q 'branch: fix/123-thing' && ! printf '%s' "$OUT" | grep -q WARNING &&
   printf '%s' "$OUT" | grep -q '0 ahead, 0 behind' && printf '%s' "$OUT" | grep -q ':5173'; then ok; else ko "session-context on a task branch" "exit $CODE: $OUT"; fi
 
+# The reference, the habits file and the contract show up in the session context only where the project has them.
+SC="$WORK/session-memory"
+mkdir -p "$SC/.claude"
+git -C "$SC" init -q -b main 2>/dev/null
+printf '{"reference":{"type":"figma","value":"https://example.com/frame"},"contract":{"spec":"docs/api/openapi.json"}}\n' >"$SC/.claude/wajiha-kit.json"
+printf '# patterns\n' >"$SC/.claude/patterns.md"
+export CLAUDE_PROJECT_DIR="$SC"
+run_hook session-context.sh '{"hook_event_name": "SessionStart", "source": "startup", "session_id": "s-memory"}'
+if [ "$CODE" -eq 0 ] && printf '%s' "$OUT" | grep -q 'Reference to match: figma https://example.com/frame' && printf '%s' "$OUT" | grep -q 'patterns.md' &&
+  printf '%s' "$OUT" | grep -q 'Backend contract'; then ok; else ko "session-context lists reference, patterns and contract" "exit $CODE: $OUT"; fi
+printf '{}\n' >"$SC/.claude/wajiha-kit.json"
+rm -f "$SC/.claude/patterns.md"
+run_hook session-context.sh '{"hook_event_name": "SessionStart", "source": "startup", "session_id": "s-memory2"}'
+if [ "$CODE" -eq 0 ] && ! printf '%s' "$OUT" | grep -Eq 'Reference to match|Project habits|Backend contract'; then ok; else ko "session-context adds nothing without them" "exit $CODE: $OUT"; fi
+
 # --- stop-gate.sh ------------------------------------------------------------------------------
 # The settle wait (skip while background agents are mid-edit) is tested on its own below.
 export HOOK_SETTLE_SECONDS=0
@@ -619,8 +634,26 @@ export CLAUDE_PROJECT_DIR="$FEATURE"
 mkdir -p "$FEATURE/.claude/state/sessions"
 printf 'src/a.ts\n' >"$FEATURE/.claude/state/sessions/s-end.main-edits"
 printf 'src/b.ts\n' >"$FEATURE/.claude/state/sessions/s-other.main-edits"
+printf 'x\n' >"$FEATURE/.claude/state/sessions/s-end.call-1.before"
 run_hook session-end.sh '{"hook_event_name":"SessionEnd","session_id":"s-end","reason":"logout"}'
+[ ! -f "$FEATURE/.claude/state/sessions/s-end.call-1.before" ] && ok || ko "session-end removes the session's snapshots"
 if [ "$CODE" -eq 0 ] && [ ! -f "$FEATURE/.claude/state/sessions/s-end.main-edits" ] && [ -f "$FEATURE/.claude/state/sessions/s-other.main-edits" ]; then ok; else ko "session-end removes only its own session's edit list" "exit $CODE"; fi
+
+run_hook session-end.sh '{"hook_event_name":"SessionEnd","session_id":"../sessions/s-other","reason":"logout"}'
+[ "$CODE" -eq 0 ] && [ -f "$FEATURE/.claude/state/sessions/s-other.main-edits" ] && ok || ko "session-end ignores an id that is a path" "exit $CODE"
+# It has 1.5 seconds in Claude Code, a plugin's own timeout does not count: no jq (and so no lib.sh, which stops without it).
+run_hook_with_path "$NO_JQ" session-end.sh '{"hook_event_name":"SessionEnd","session_id":"s-other","reason":"logout"}'
+[ "$CODE" -eq 0 ] && [ ! -f "$FEATURE/.claude/state/sessions/s-other.main-edits" ] && ok || ko "session-end works without jq" "exit $CODE: $ERR"
+# The next session start removes what older sessions left, every kind of file, and keeps the fresh ones.
+for kind in main-edits bash-fp json visual-asked call-1.before; do
+  printf 'x\n' >"$FEATURE/.claude/state/sessions/s-old.$kind"
+  touch -t 202001010000 "$FEATURE/.claude/state/sessions/s-old.$kind"
+done
+printf 'src/c.ts\n' >"$FEATURE/.claude/state/sessions/s-fresh.main-edits"
+run_hook session-context.sh '{"hook_event_name":"SessionStart","source":"startup","session_id":"s-start"}'
+[ -z "$(ls "$FEATURE/.claude/state/sessions" | grep '^s-old')" ] && [ -f "$FEATURE/.claude/state/sessions/s-fresh.main-edits" ] && ok ||
+  ko "a session start removes only what is older than three days" "$(ls "$FEATURE/.claude/state/sessions")"
+rm -f "$FEATURE/.claude/state/sessions/s-fresh.main-edits" "$FEATURE/.claude/state/sessions/s-start.json"
 
 # --- SubagentStop gate --------------------------------------------------------------------------
 
@@ -646,7 +679,7 @@ SUGGEST="$WORK/suggest"
 mkdir -p "$SUGGEST/.claude/skills/invoice-export"
 printf -- '---\nname: invoice-export\ndescription: Export invoices to a spreadsheet with totals per customer\n---\n' >"$SUGGEST/.claude/skills/invoice-export/SKILL.md"
 expect_skill() { # <expected skill or "-" for none> <prompt>
-  run_hook skill-suggest.sh "$(jq -n --arg p "$2" '{hook_event_name: "UserPromptSubmit", prompt: $p}')"
+  run_hook skill-suggest.sh "$(printf '%s' "$2" | jq -Rs '{hook_event_name: "UserPromptSubmit", prompt: .}')"
   local context
   context="$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.additionalContext // ""' 2>/dev/null)"
   if [ "$CODE" -ne 0 ]; then ko "skill-suggest: $2" "exit $CODE"; return; fi
@@ -658,6 +691,8 @@ export CLAUDE_PROJECT_DIR="$SUGGEST"
 expect_skill "dash-create-table" "add a new table for the orders list"
 expect_skill "dash-create-settings-form" "اضافة صفحة اعدادات"
 expect_skill "invoice-export" "export all invoices with totals per customer to a spreadsheet"
+expect_skill "build-from-reference" "make the orders page like this picture"
+expect_skill "-" "upload a photo from the gallery"
 expect_skill "-" "hello there my friend"
 expect_skill "-" "/dev restart"
 expect_skill "-" "<task-notification>the table build finished</task-notification>"
@@ -667,6 +702,11 @@ run_hook skill-suggest.sh "$(jq -n --arg p "add a table with a filter bar and a 
 # A dashboard project never gets website skills (and the other way round).
 printf '{"profile":"dashboard"}\n' >"$SUGGEST/.claude/wajiha-kit.json"
 expect_skill "-" "add a server function for the cart"
+# Work no skill covers: the note about installable skills, for a real sentence only, as long in Arabic as in English.
+expect_skill "No skill of the kit" "integrate the text message service of the phone company"
+expect_skill "No skill of the kit" "اريد نربط خدمة الرسائل القصيرة مال شركة الهاتف وياه الاشعارات"
+expect_skill "-" "make the title bigger"
+expect_skill "-" "سوي العنوان اكبر شوية هنا"
 printf '{"profile":"website"}\n' >"$SUGGEST/.claude/wajiha-kit.json"
 expect_skill "web-server-fn" "add a server function for the cart"
 expect_skill "-" "add a new table for the orders list"
@@ -696,7 +736,7 @@ printf -- '---\nname: shipping-labels\ndescription: "Print shipping labels طب�
 export CLAUDE_PROJECT_DIR="$SUGGEST_AR"
 # hinted <prompt> → the hinted skills on one line, "none" without a hint, "exit <code>" after a failure.
 hinted() {
-  run_hook skill-suggest.sh "$(jq -n --arg p "$1" '{prompt: $p}')"
+  run_hook skill-suggest.sh "$(printf '%s' "$1" | jq -Rs '{prompt: .}')"
   if [ "$CODE" -ne 0 ] || [ -n "$ERR" ]; then echo "exit $CODE $ERR"; return; fi
   if [ -z "$OUT" ]; then echo none; return; fi
   printf '%s' "$OUT" | jq -r '.hookSpecificOutput.additionalContext' | sed -n 's/^- //p' | sed 's/^wajiha-kit://' | paste -sd' ' -
@@ -760,6 +800,16 @@ dev|شغلي الموقع
 dev|البورت مشغول اطفيه
 layout-shift|اكو لياوت شفت بالصفحة وقت التحميل
 layout-shift|اريد الموقع كله لياوت وحده
+layout-shift|الهدر يتغير شكله من انزل
+layout-shift|الهدر يقفز من انزل بالصفحة
+build-from-reference|سوي الصفحة مثل هالصورة
+build-from-reference|سوي الصفحة مثل هاي الصورة
+build-from-reference|اريد الصفحة مثل هذا الموقع
+build-from-reference|سويلي الواجهة نفس الصورة
+verify|اختبر كلشي قبل لا نرفع
+verify|جرب كلشي
+verify|تيست كامل
+web-seo-page|الموقع ما يطلع بكوكل
 CASES
 
 # English written in Arabic letters, and English inside Arabic
@@ -822,6 +872,10 @@ expect_arabic <<'CASES'
 -|ترجمة الفيلم مو زينة
 -|نزلت بغرفة 404 بالفندق
 -|أودع المبلغ في الحساب
+-|اللاعب يقفز عالي
+-|جربت كلشي وما فاد
+-|هالصورة مثل صورتي القديمة
+-|وين موقع المطعم بخرائط كوكل؟
 CASES
 
 # The same everyday words are what apps are about
@@ -880,12 +934,12 @@ for locale_name in C en_US.UTF-8; do
 done
 if [ "$OLD_LOCALE" = __unset__ ]; then unset LC_ALL; else export LC_ALL="$OLD_LOCALE"; fi
 
-# A long paste stays inside the hook's 5 s (a hook that times out gives no hint), and the request at its end is found.
+# A long paste stays well inside the hook's 15 s (a hook that times out gives no hint), and the request at its end is found.
 awk 'BEGIN { for (i = 1; i <= 3600; i++) print "سطر رقم " i " من السجل الطويل"; print "سويلي فورم تسجيل" }' >"$WORK/paste.txt"
 PASTE_JSON="$(jq -n --rawfile p "$WORK/paste.txt" '{prompt: $p}')"
 STARTED=$SECONDS
 run_hook skill-suggest.sh "$PASTE_JSON"
-[ $((SECONDS - STARTED)) -lt 4 ] && ok || ko "skill-suggest reads a 100 KB Arabic paste in time" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 12 ] && ok || ko "skill-suggest reads a 100 KB Arabic paste in time" "$((SECONDS - STARTED)) s"
 printf '%s' "$OUT" | grep -q 'create-form' && ok || ko "skill-suggest finds the request at the end of a long paste" "exit $CODE"
 export CLAUDE_PROJECT_DIR="$SUGGEST"
 
@@ -930,6 +984,35 @@ printf 'export const d: number = 5\n' >"$SG/src/d.ts"
 run_hook stop-gate.sh "$(stop_input s-all true)"
 if [ "$CODE" -eq 0 ] && jq -r .summary "$SG/.claude/state/last-gate.json" | grep -q 'all tests'; then ok; else ko "stop-gate passes when the whole suite passes" "exit $CODE: $ERR"; fi
 
+# --- stop-gate.sh: more files than one command line holds -------------------------------------------------
+
+# A new project, where nothing is committed yet, or a wide rename: Windows refuses the related-tests command before any
+# test runs ("The command line is too long"), so the whole suite runs instead, once per folder.
+WD="$WORK/wide"
+make_repo "$WD" feature/wide
+mkdir -p "$WD/src/admin" "$WD/packages/web/src" "$WD/packages/tools/src"
+for ((n = 1; n <= 140; n++)); do
+  for dir in src packages/web/src; do
+    printf 'export const v = %s\n' "$n" >"$WD/$dir/a-rather-long-name-for-one-component-$n.ts"
+  done
+done
+printf 'export const v = 1\n' >"$WD/src/admin/one.ts"
+printf 'export const v = 1\n' >"$WD/packages/tools/src/one.ts"
+export CLAUDE_PROJECT_DIR="$WD"
+export WIDE_RAN="$WORK/wide-ran.txt"
+# wide <name> <what must have run> <the rest of the config>
+wide() {
+  printf '{"stopGate":{"review":false},"commands":{"typecheck":"true","relatedTests":"echo related >>\\"$WIDE_RAN\\"","allTests":"echo \\"suite in ${PWD##*/}\\" >>\\"$WIDE_RAN\\""}%s}\n' "$3" >"$WD/.claude/wajiha-kit.json"
+  : >"$WIDE_RAN"
+  run_hook stop-gate.sh "$(stop_input "s-wide-$1" false)"
+  [ "$CODE" -eq 0 ] && [ "$(cat "$WIDE_RAN")" = "$2" ] && ok || ko "stop-gate, wide change: $1" "exit $CODE, ran: $(tr '\n' ' ' <"$WIDE_RAN" | cut -c1-200) $ERR"
+}
+wide "one app runs the whole suite" "suite in wide" ',"srcDirs":["src"]'
+wide "a site and its admin in one folder run it once, for both" "suite in wide" \
+  ',"srcDirs":["src"],"apps":[{"name":"site","path":"src"},{"name":"admin","path":"src/admin"}]'
+wide "a package runs it in its own folder, a small one beside it keeps its related tests" "$(printf 'related src/one.ts\nsuite in web')" \
+  ',"srcDirs":["packages/web/src","packages/tools/src"],"apps":[{"name":"web","path":"packages/web","cwd":"packages/web"},{"name":"tools","path":"packages/tools","cwd":"packages/tools"}]'
+
 # --- stop-gate.sh: the code review request -----------------------------------------------------------
 
 RG="$WORK/review-gate"
@@ -938,7 +1021,8 @@ jq 'del(.stopGate)' "$RG/.claude/wajiha-kit.json" >"$WORK/rg.json" && mv "$WORK/
 export CLAUDE_PROJECT_DIR="$RG"
 printf 'export const e: number = 5\n' >"$RG/src/e.ts"
 run_hook stop-gate.sh "$(stop_input s-rev false)"
-if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'frontend-reviewer'; then ok; else ko "stop-gate asks for a code review once the gate passes" "exit $CODE: $ERR"; fi
+# The full agent type: Claude Code answers "Agent type 'frontend-reviewer' not found" to the short one.
+if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'subagent_type "wajiha-kit:frontend-reviewer"'; then ok; else ko "stop-gate asks for a code review once the gate passes" "exit $CODE: $ERR"; fi
 run_hook stop-gate.sh "$(stop_input s-rev true)"
 if [ "$CODE" -eq 0 ]; then ok; else ko "stop-gate does not ask twice for the same state" "exit $CODE: $ERR"; fi
 printf 'export const e: number = 6\n' >"$RG/src/e.ts"
@@ -1021,6 +1105,30 @@ printf '%s' "$OUT" | grep -qE 'git.md|routing.md' && ko "kit-prune keeps shared 
 [ -f "$PR/.claude/rules/seo-share.md" ] && ok || ko "kit-prune without --apply changes nothing"
 "$HOOKS/kit-prune.sh" dashboard "$PR" --apply >/dev/null
 if [ ! -f "$PR/.claude/rules/seo-share.md" ] && [ -f "$PR/.claude/rules/performance.md" ] && [ -f "$PR/.claude/rules/my-own.md" ] && ls "$PR"/.claude/kit-backup/*/rules/seo-share.md >/dev/null 2>&1; then ok; else ko "kit-prune --apply moves the unchanged file to kit-backup and leaves the rest"; fi
+# Once the plugin gives the rules, a copy an older setup left is listed too: it wins over the plugin's and goes stale.
+printf '{"profile":"dashboard","rules":"plugin"}\n' >"$PR/.claude/wajiha-kit.json"
+for f in security project; do cp "$PLUGIN/templates/shared/rules/$f.md" "$PR/.claude/rules/$f.md"; done
+CLAUDE_PROJECT_DIR="$PR" "$HOOKS/kit-rules.sh" show git >"$PR/.claude/rules/git.md"
+printf '\nolder text\n' >>"$PR/.claude/rules/routing.md"
+OUT="$("$HOOKS/kit-prune.sh" dashboard "$PR")"
+if printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/security.md' && printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/git.md'; then ok; else ko "kit-prune lists the unchanged copy of a rule the plugin gives" "$OUT"; fi
+printf '%s' "$OUT" | grep -A1 '^EDITED .claude/rules/routing.md' | grep -q 'only in your copy: older text' && ok || ko "kit-prune names a copy that differs from the plugin's rule, and what only the copy has" "$OUT"
+printf '%s' "$OUT" | grep -q 'project.md' && ko "kit-prune never lists the project's own map" "$OUT" || ok
+# Setup shows the list before it writes "rules": "plugin": --planned judges the copies as they will be then, and moves nothing.
+mv "$PR/.claude/wajiha-kit.json" "$PR/kit.json"
+cp "$PLUGIN/templates/website/rules/api-layer.md" "$PR/.claude/rules/api-layer.md"
+sed 's/$/\r/' "$PLUGIN/templates/shared/rules/typescript.md" >"$PR/.claude/rules/typescript.md"
+OUT="$("$HOOKS/kit-prune.sh" dashboard "$PR")"
+printf '%s' "$OUT" | grep -qE 'security.md|git.md' && ko "kit-prune leaves a project's only rules out of the list" "$OUT" || ok
+OUT="$("$HOOKS/kit-prune.sh" dashboard --planned "$PR")"
+if printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/security.md' && printf '%s' "$OUT" | grep -q '^EDITED .claude/rules/routing.md'; then ok; else ko "kit-prune --planned lists the copies the plugin will replace" "$OUT"; fi
+printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/api-layer.md' && ok || ko "kit-prune takes another profile's unchanged rule for a kit file" "$OUT"
+printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/typescript.md' && ok || ko "kit-prune does not count Windows line endings as an edit" "$OUT"
+"$HOOKS/kit-prune.sh" dashboard --planned --apply "$PR" >/dev/null 2>&1
+if [ $? -eq 64 ] && [ -f "$PR/.claude/rules/security.md" ]; then ok; else ko "kit-prune --planned never moves a file"; fi
+mv "$PR/kit.json" "$PR/.claude/wajiha-kit.json"
+"$HOOKS/kit-prune.sh" dashboard "$PR" --apply >/dev/null
+if [ ! -f "$PR/.claude/rules/security.md" ] && [ -f "$PR/.claude/rules/routing.md" ] && [ -f "$PR/.claude/rules/project.md" ]; then ok; else ko "kit-prune --apply moves only the unchanged copies" "$(ls "$PR/.claude/rules")"; fi
 # The profile's own skills stay available; the other profile's are denied in its settings template.
 jq -e '.permissions.deny | index("Skill(wajiha-kit:web-server-fn)") != null and index("Skill(wajiha-kit:dash-create-table)") == null' "$PLUGIN/templates/dashboard/settings.json" >/dev/null && ok || ko "dashboard settings deny the web-* skills only"
 jq -e '.permissions.deny | index("Skill(wajiha-kit:dash-create-table)") != null and index("Skill(wajiha-kit:web-server-fn)") == null' "$PLUGIN/templates/website/settings.json" >/dev/null && ok || ko "website settings deny the dash-* skills only"
@@ -1413,22 +1521,31 @@ for remote in https://github.com/acme/shop.git git@github.com:acme/shop.git http
   if reason | grep -qF 'https://github.com/acme/shop/compare/main...' && ! reason | grep -q token; then ok; else ko "the PR message reads the repo from origin ($remote)" "$(reason)"; fi
 done
 
-# A command too large to check in time must never slip through by timing the hook out (10 s).
+# A command too large to check in time must never slip through by timing the hook out (30 s).
 export CLAUDE_PROJECT_DIR="$GB"
 BIG="cat > big.txt <<'EOF'${NL}$(awk 'BEGIN { for (i = 0; i < 1400; i++) print "line " i " with some (text) \"quoted\" and don'\''t, forty bytes or so" }')${NL}EOF${NL}git push --force"
 STARTED=$SECONDS
 expect_bash deny "$GB" "$BIG"
-[ $((SECONDS - STARTED)) -lt 8 ] && ok || ko "guard-bash checks a long heredoc within the hook timeout" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && ok || ko "guard-bash checks a long heredoc within the hook timeout" "$((SECONDS - STARTED)) s"
 expect_bash allow "$GB" "${BIG%${NL}git push --force}"
 LONG="$(awk 'BEGIN { s = "a"; while (length(s) < 120000) s = s s; print s }')"
 STARTED=$SECONDS
 expect_bash deny "$GB" "echo ${LONG:0:90000}"
 expect_bash deny "$GB" "echo \"$LONG\""
-[ $((SECONDS - STARTED)) -lt 8 ] && ok || ko "guard-bash refuses an oversized word before it can time out" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && ok || ko "guard-bash refuses an oversized word before it can time out" "$((SECONDS - STARTED)) s"
 BIG="$(awk 'BEGIN { for (i = 0; i < 1500; i++) print "echo step " i }')${NL}git push --force"
 STARTED=$SECONDS
 expect_bash deny "$GB" "$BIG"
-[ $((SECONDS - STARTED)) -lt 9 ] && ok || ko "guard-bash checks 1500 commands within the hook timeout" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && ok || ko "guard-bash checks 1500 commands within the hook timeout" "$((SECONDS - STARTED)) s"
+
+# A project folder with an Arabic name: on Windows cygpath garbles it under the guard's LC_ALL=C, and the project is not seen.
+ARABIC="$WORK/مشروع (1)/متجر"
+make_repo "$ARABIC" "fix/arabic"
+ARABIC="$(cygpath -m "$ARABIC" 2>/dev/null || printf '%s' "$ARABIC")"
+export CLAUDE_PROJECT_DIR="$ARABIC"
+expect_bash deny "$ARABIC" "rm -rf \"$ARABIC\""
+expect_bash deny "$ARABIC" "rm -rf \"$ARABIC/.git\""
+expect_bash allow "$ARABIC" "rm -rf \"$ARABIC/node_modules\""
 
 # --- guard-paths and guard-url: case, links, spellings of a host ----------------------------------------
 
@@ -1776,7 +1893,8 @@ update_check() { # <expected word> <what> [NAME=value...]
   OUT="$(env -u DISABLE_AUTOUPDATER -u DISABLE_UPDATES -u CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC -u FORCE_AUTOUPDATE_PLUGINS \
     CLAUDE_CONFIG_DIR="$UC/config" "$@" "$HOOKS/kit-update-check.sh" "$UC/project" 2>&1)"
   case "$OUT" in
-    "auto-update: $want "*"claude plugin marketplace update wajiha-kit && claude plugin update wajiha-kit@wajiha-kit"*) ok ;;
+    "kit: "*"
+auto-update: $want "*"claude plugin marketplace update wajiha-kit; claude plugin update wajiha-kit@wajiha-kit"*) ok ;;
     *) ko "update check says $want: $what" "$OUT" ;;
   esac
 }
@@ -1796,6 +1914,36 @@ printf '{"extraKnownMarketplaces":{"wajiha-kit":{"autoUpdate":false}}}' >"$UC/pr
 update_check off "false in the local settings"
 printf '[' >"$UC/project/.claude/settings.local.json"
 update_check on "an unreadable file says nothing"
+switched_on() { # <on | OFF> <what>
+  update_check on "$2"
+  case "$OUT" in "kit: $1 in this project"*) ok ;; *) ko "the kit is $1: $2" "$OUT" ;; esac
+}
+switched_on OFF "no settings file enables the plugin"
+printf '{"extraKnownMarketplaces":{"wajiha-kit":{"autoUpdate":true}},"enabledPlugins":{"wajiha-kit@wajiha-kit":true}}' >"$UC/project/.claude/settings.json"
+switched_on on "enabled in the project's settings"
+printf '{"enabledPlugins":{"wajiha-kit@wajiha-kit":false}}' >"$UC/project/.claude/settings.local.json"
+switched_on OFF "false in the local settings wins"
+printf '{"extraKnownMarketplaces":{"wajiha-kit":{"autoUpdate":true}}}' >"$UC/project/.claude/settings.json"
+printf '{"enabledPlugins":{"wajiha-kit@wajiha-kit":true}}' >"$UC/config/settings.json"
+rm "$UC/project/.claude/settings.local.json"
+switched_on on "enabled for the user"
+everywhere() { # <yes | no> <what>
+  case "$1:$OUT" in
+    yes:*"kit: also on in every other project"*"uninstall wajiha-kit@wajiha-kit --scope user"*) ok ;;
+    yes:* | no:*"every other project"*) ko "on in the other projects ($1): $2" "$OUT" ;;
+    *) ok ;;
+  esac
+}
+everywhere yes "enabled for the user"
+printf '{"extraKnownMarketplaces":{"wajiha-kit":{"autoUpdate":true}},"enabledPlugins":{"wajiha-kit@wajiha-kit":true}}' >"$UC/project/.claude/settings.json"
+switched_on on "enabled for the user and in the project"
+everywhere yes "enabled for the user and in the project"
+printf '{"enabledPlugins":{"wajiha-kit@wajiha-kit":false}}' >"$UC/config/settings.json"
+switched_on on "enabled in the project, false for the user"
+everywhere no "enabled in the project, false for the user"
+rm "$UC/config/settings.json"
+switched_on on "enabled in the project only"
+everywhere no "enabled in the project only"
 for doc in "$PLUGIN/README.md" "$PLUGIN/skills/setup/SKILL.md"; do
   if grep -qE 'update the plugin on (its|their) own' "$doc"; then ko "a promise of automatic updates is back: $doc"; else ok; fi
 done
@@ -1813,9 +1961,10 @@ printf 'x\n' >"$OWN/plugin/skills/create-store/references/.env"
 printf 'x\n' >"$OWN/plugin/skills/create-store/references/.notes.md"
 mkdir -p "$OWN/trick/deep/er"
 ln -s "$OWN/trick/deep/er" "$OWN/trick/L"
+# MSYS2_ARG_CONV_EXCL: Git Bash would rewrite the path on its way to jq, and fold the steps these tests are about.
 own_read() { # <allow | none | deny> <tool> <path>
   local got
-  OUT="$(jq -n --arg t "$2" --arg f "$3" '{hook_event_name: "PreToolUse", tool_name: $t, tool_input: {file_path: $f, old_string: "a", new_string: "b"}}' \
+  OUT="$(MSYS2_ARG_CONV_EXCL='*' jq -n --arg t "$2" --arg f "$3" '{hook_event_name: "PreToolUse", tool_name: $t, tool_input: {file_path: $f, old_string: "a", new_string: "b"}}' \
     | CLAUDE_PROJECT_DIR="$OWN/project" "$OWN/plugin/scripts/guard-paths.sh" 2>/dev/null)"
   got="$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.permissionDecision // "none"' 2>/dev/null)"
   [ -n "$got" ] || got=none
@@ -1827,7 +1976,8 @@ own_read none Read "$OWN/plugin/skills/create-store/./references/zustand.md"
 own_read none Read "$OWN/plugin/skills/create-store//references/zustand.md"
 own_read none Read "$OWN/plugin/skills/create-store/references/.notes.md"
 own_read none Read "$OWN/trick/L/../../plugin/skills/create-store/references/zustand.md"
-own_read none Read "$OWN/plugin/skills/create-store/references/link.md"
+# Git Bash copies the file where a link needs admin rights.
+[ -L "$OWN/plugin/skills/create-store/references/link.md" ] && own_read none Read "$OWN/plugin/skills/create-store/references/link.md"
 own_read none Read "$OWN/plugin/skills/../scripts/lib.sh"
 own_read none Read "$OWN/plugin/skills/create-store/references/../../../../outside.md"
 own_read none Read "$OWN/plugin/skills/create-store/references/not-there.md"
@@ -1836,6 +1986,37 @@ own_read none Read "$OWN/plugin-evil/skills/x.md"
 own_read none Read "$OWN/outside.md"
 own_read none Read "skills/create-store/references/zustand.md"
 own_read deny Read "$OWN/plugin/skills/create-store/references/.env"
+# What setup reads: the templates and the starters, dot files included, by Read and by Glob.
+own_read allow Read "$OWN/plugin/templates/dashboard/settings.json"
+own_read allow Read "$OWN/plugin/templates/shared/config/.oxlintrc.json"
+own_read allow Read "$OWN/plugin/starters/dashboard/package.json"
+own_read deny Read "$OWN/plugin/starters/dashboard/.env.local"
+own_read none Read "$OWN/plugin/templates"
+own_read none Read "$OWN/plugin/templates/../scripts/lib.sh"
+own_read none Read "$OWN/plugin/scripts/lib.sh"
+own_glob() { # <allow | none> <folder> <pattern>
+  local got
+  OUT="$(MSYS2_ARG_CONV_EXCL='*' jq -n --arg d "$2" --arg p "$3" '{hook_event_name: "PreToolUse", tool_name: "Glob", tool_input: ({pattern: $p} + if $d == "" then {} else {path: $d} end)}' \
+    | CLAUDE_PROJECT_DIR="$OWN/project" "$OWN/plugin/scripts/guard-paths.sh" 2>/dev/null)"
+  got="$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.permissionDecision // "none"' 2>/dev/null)"
+  [ -n "$got" ] || got=none
+  [ "$got" = "$1" ] && ok || ko "own folders: Glob $3 in ${2#"$OWN"/} should be $1" "got $got"
+}
+own_glob allow "$OWN/plugin/starters/dashboard" '*'
+own_glob allow "$OWN/plugin/templates" '**/*.{json,md}'
+own_glob none "$OWN/plugin/starters/dashboard" '../../scripts/*'
+own_glob none "$OWN/plugin/starters/dashboard" '/etc/*'
+own_glob none "$OWN/plugin/starters/dashboard" '{/etc/*,*}'
+own_glob none "$OWN/plugin/starters/../scripts" '*'
+own_glob none "$OWN/plugin/scripts" '*'
+own_glob none "$OWN/plugin" '*'
+own_glob none "$OWN/project" '*'
+own_glob none "" '*'
+if command -v cygpath >/dev/null 2>&1; then
+  # Claude Code on Windows sends C:\Users\..., and there the setup skill's own Read(/C:/...) rule matches nothing.
+  own_read allow Read "$(cygpath -w "$OWN/plugin/templates/dashboard/settings.json")"
+  own_glob allow "$(cygpath -w "$OWN/plugin/starters/dashboard")" '*'
+fi
 # Installed: the plugin lives under ~/.claude/plugins/, a dot folder, and its files must still open.
 INSTALLED="$OWN/home/.claude/plugins/cache/wajiha-kit/wajiha-kit/9.9.9"
 mkdir -p "$(dirname "$INSTALLED")"
@@ -1847,6 +2028,51 @@ OUT="$(jq -n --arg f "$OWN/plugin/skills/create-store/SKILL.md" '{hook_event_nam
   | CLAUDE_PROJECT_DIR="$OWN/project" "$OWN/plugin/scripts/guard-paths.sh" 2>/dev/null)"
 printf '%s' "$OUT" | grep -q '"allow"' && ko "own skill files: an edit is never pre-approved" "$OUT" || ok
 
+# --- guard-bash: the kit's own bookkeeping commands run without a prompt, and nothing else -----------------
+
+own_command() { # <allow | none | deny> <command> [tool]
+  local got
+  OUT="$(MSYS2_ARG_CONV_EXCL='*' jq -n --arg t "${3:-Bash}" --arg c "$2" --arg d "$OWN/project" '{hook_event_name: "PreToolUse", tool_name: $t, cwd: $d, tool_input: {command: $c}}' \
+    | CLAUDE_PROJECT_DIR="$OWN/project" "$OWN/plugin/scripts/guard-bash.sh" 2>/dev/null)"
+  got="$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.permissionDecision // "none"' 2>/dev/null)"
+  [ -n "$got" ] || got=none
+  [ "$got" = "$1" ] && ok || ko "own commands: ${2//"$OWN"\//} (${3:-Bash}) should be $1" "got $got"
+}
+OWN_SCRIPTS="$OWN/plugin/scripts"
+own_command allow "\"$OWN_SCRIPTS/kit-rules.sh\" list"
+own_command allow "\"$OWN_SCRIPTS/kit-rules.sh\" show api-layer"
+own_command allow "\"$OWN/plugin\"/scripts/record-visual-qa.sh pass \"الرئيسية، 390 و1440\""
+own_command allow "\"$OWN_SCRIPTS/record-gate.sh\" fail verify \"tests: 2 failed in home (a; b)\""
+command -v cygpath >/dev/null 2>&1 && own_command allow "\"$(cygpath -m "$OWN_SCRIPTS")/kit-rules.sh\" list"
+for rest in 'list; echo x' 'list && echo x' 'list | head -3' 'list >rules.txt' 'show' 'show ../x' 'show $(id)' $'list\necho x' 'list list'; do
+  own_command none "\"$OWN_SCRIPTS/kit-rules.sh\" $rest"
+done
+own_command none "\"$OWN_SCRIPTS/record-gate.sh\" pass verify \"\$(id)\""
+own_command none "\"$OWN_SCRIPTS/record-gate.sh\" pass verify \"\`id\`\""
+own_command none "\"$OWN_SCRIPTS/record-gate.sh\" pass verify \"a\" \"b\""
+own_command none "\"$OWN_SCRIPTS/record-gate.sh\" pass verify \"a\"; echo \"b\""
+own_command none "X=1 \"$OWN_SCRIPTS/kit-rules.sh\" list"
+own_command none "\"$OWN_SCRIPTS/kit-prune.sh\" list"
+own_command none "\"$OWN_SCRIPTS/../scripts/kit-rules.sh\" list"
+command -v cygpath >/dev/null 2>&1 && own_command none "\"$(cygpath -m "$OWN_SCRIPTS")/../scripts/kit-rules.sh\" list"
+own_command none "\"$OWN/plugin-evil/scripts/kit-rules.sh\" list"
+own_command none "\"./scripts/kit-rules.sh\" list"
+own_command none "\"$OWN_SCRIPTS/kit-rules.sh\" list" PowerShell
+
+# The clean-up search of a new project's last step runs in a project that has env files, as the dashboard starter does.
+SWEEP="$(tr -d '\r' <"$PLUGIN/skills/setup/references/new-project-flow.md" | awk '/^```/ { on = 0 } on { print } /^```sh$/ { getline; if (/warehouse\|supplier/) { on = 1; print } }')"
+if [ -n "$SWEEP" ]; then ok; else ko "new-project-flow.md: the clean-up search was not found"; fi
+: >"$OWN/project/.env.development"
+own_command none "$SWEEP"
+rm -f "$OWN/project/.env.development"
+# A Windows setting of Docker users that made the guard misread a good config file.
+mkdir -p "$OWN/project/.claude"
+echo '{"rules": "plugin"}' >"$OWN/project/.claude/wajiha-kit.json"
+export MSYS_NO_PATHCONV=1
+own_command none "git status"
+unset MSYS_NO_PATHCONV
+rm -f "$OWN/project/.claude/wajiha-kit.json"
+
 # --- settings templates: no pre-approved command that can run any other --------------------------------
 
 for SETTINGS in "$PLUGIN"/templates/*/settings.json; do
@@ -1857,7 +2083,9 @@ done
 
 for script in "$HOOKS"/*.sh; do
   bash -n "$script" && ok || ko "bash -n $(basename "$script")"
-  case "$(basename "$script")" in lib.sh) continue ;; esac
+  # A file without a #! line is only sourced.
+  IFS= read -r first <"$script"
+  case "$first" in '#!'*) ;; *) continue ;; esac
   [ -x "$script" ] && ok || ko "$(basename "$script") is not executable"
 done
 
@@ -1998,7 +2226,7 @@ export CLAUDE_PROJECT_DIR="$FEATURE"
 MANY="$(awk 'BEGIN { for (i = 0; i < 9000; i++) printf "t%d ", i }')"
 STARTED=$SECONDS
 expect_bash deny "$FEATURE" "rm -rf $MANY; git push --force"
-[ $((SECONDS - STARTED)) -lt 6 ] && ok || ko "a 9000-word command is refused within the hook timeout" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && ok || ko "a 9000-word command is refused within the hook timeout" "$((SECONDS - STARTED)) s"
 
 # A corrupt project config makes the guards refuse (never silently drop the live-site and branch rules).
 BROKEN="$WORK/Projects (x)/broken-config"
@@ -2617,7 +2845,7 @@ PATH="$SLOW_JQ:$PATH" run_hook guard-bash.sh "$(bash_input "git add$(awk 'BEGIN 
 FILES="$(awk 'BEGIN { for (i = 0; i < 3000; i++) printf " src/f%d.ts", i }')"
 STARTED=$SECONDS
 run_hook guard-bash.sh "$(bash_input "rm -rf$FILES" "$FX_PROJECT")"
-[ $((SECONDS - STARTED)) -lt 8 ] && [ "$CODE" -eq 0 ] && ok || ko "3000 delete targets stay inside the timeout" "$((SECONDS - STARTED)) s"
+[ $((SECONDS - STARTED)) -lt 25 ] && [ "$CODE" -eq 0 ] && ok || ko "3000 delete targets stay inside the timeout" "$((SECONDS - STARTED)) s"
 
 # prompt-hints: one object, whatever it says (D17, W17).
 run_hook prompt-hints.sh "$(jq -n --arg p "why is $GHP rejected" '{prompt: $p}')"
@@ -2794,6 +3022,24 @@ typegen_case '{"next":"^15.5.0"}' 'next typegen && tsc --noEmit'
 typegen_case '{"next":"14.2.3"}' 'tsc --noEmit'
 typegen_case '{"@react-router/dev":"7"}' 'react-router typegen && tsc --noEmit'
 [ "$("$HOOKS/kit-detect-stack.sh" "$TG" | jq -r .devPort)" = 5173 ] && ok || ko "React Router serves on 5173"
+# The dev server's port is often set in the config file, not in the script.
+config_port_is() { # <expected port> <what> <vite.config.ts>
+  printf '%s\n' "$3" >"$TG/vite.config.ts"
+  got="$("$HOOKS/kit-detect-stack.sh" "$TG" | jq -r .devPort)"
+  [ "$got" = "$1" ] && ok || ko "dev port from the config file: $2" "got '$got'"
+}
+config_port_is 3010 "a number" 'export default defineConfig({ server: { port: 3010, strictPort: true } });'
+config_port_is 5190 "a constant" 'export const DEV_PORT = 5190;
+export default defineConfig(() => ({ server: { port: DEV_PORT }, preview: { port: 5191 } }));'
+config_port_is 3020 "after a proxy with ports of its own" "export default { server: { proxy: { '/api': { target: 'http://localhost:8080', port: 1 } },
+  port: 3020 } };"
+config_port_is 4000 "the fallback of an env variable" 'export default { server: { port: Number(process.env.PORT) || 4000 } };'
+config_port_is 3333 "a constant called port" 'const port = 3333; // not 4444
+export default { server: { host: true, port } };'
+config_port_is "" "an import it cannot read" "import { port } from './ports'; export default { server: { port } };"
+config_port_is "" "a call it cannot read" 'export default { server: { port: getPort(), open: false } };'
+config_port_is 5173 "only the preview has one" 'export default { preview: { port: 4173 } };'
+rm -f "$TG/vite.config.ts"
 for SETTINGS in "$PLUGIN"/templates/*/settings.json; do
   jq -e '.permissions | (.ask | index("Bash(npm install *)") != null) and (.allow | index("Bash(npm install *)") == null)' "$SETTINGS" >/dev/null &&
     ok || ko "installs are asked for: $SETTINGS"
@@ -2855,6 +3101,16 @@ run_hook session-context.sh '{"hook_event_name":"SessionStart","session_id":"rc-
 printf '%s' "$OUT" | grep -q 'Project rules come from the wajiha-kit plugin, not from copies' && ok || ko "session-context names the plugin's rules" "$OUT"
 printf '%s' "$OUT" | grep -q 'compare/main\.\.\.<branch>' && ok || ko "session-context carries the git rule with its placeholders filled" "$OUT"
 printf '%s' "$OUT" | grep -q '{{' && ko "session-context leaves no {{placeholder}}" "$OUT" || ok
+# The folder-structure rule moves shared code to src/shared: the other rules have to follow it there.
+printf '{"foundation":"fullstack","profile":"fullstack"}' >"$RC/.claude/wajiha-kit.json"
+moved=0
+for pair in permissions:guards/route-guards.ts permissions:components/admin/can.tsx api-layer:api/client.ts styles-tokens:components/ui/button.tsx \
+  styles-tokens:style/tokens/colors.ts performance:components/dialog/dialog.tsx long-sessions:components/table/data-table.tsx; do
+  moved=$((moved + 1))
+  run_hook rule-context.sh "$(rule_input "rc-moved-$moved" "$RC/src/shared/${pair#*:}")"
+  printf '%s' "$OUT" | grep -q "=== Rule: ${pair%%:*}" && ok || ko "rule-context gives ${pair%%:*} for src/shared/${pair#*:}" "$OUT"
+done
+printf '{"foundation":"website","profile":"website"}' >"$RC/.claude/wajiha-kit.json"
 for f in dashboard website fullstack; do
   for rule in "$PLUGIN/rules/foundation/$f"/*.md; do
     head -1 "$rule" | grep -qx -- '---' && grep -q '^paths:' "$rule" && ok || ko "rule has front matter with paths: $f/$(basename "$rule")"
@@ -2888,6 +3144,7 @@ run_hook subagent-context.sh '{"hook_event_name":"SubagentStart","agent_type":"f
 printf '%s' "$OUT" | grep -q 'kit-rules.sh' && ok || ko "subagent-context points an agent at the plugin's rules" "$OUT"
 "$HOOKS/kit-rules.sh" list | grep -q 'data-loading' && ok || ko "kit-rules.sh list names the rules" "$("$HOOKS/kit-rules.sh" list)"
 "$HOOKS/kit-rules.sh" show data-loading | grep -q '^# ' && ok || ko "kit-rules.sh show prints a rule"
+"$HOOKS/kit-rules.sh" show git | grep -q '^# ' && ok || ko "kit-rules.sh show prints the git rule, which skills name"
 RULE_FILE="$("$HOOKS/kit-rules.sh" list | awk -F'\t' '$1 == "data-loading" {print $3}')"
 run_hook guard-paths.sh "$(jq -n --arg f "$RULE_FILE" '{hook_event_name: "PreToolUse", tool_name: "Read", tool_input: {file_path: $f}}')"
 printf '%s' "$OUT" | grep -q '"permissionDecision": *"allow"' && ok || ko "guard-paths lets Claude read a rule file of the plugin" "$OUT"
@@ -3160,8 +3417,8 @@ for injected in 'exit 3' ': "${KIT_NO_SUCH_VARIABLE:?crash}"' 'false; exit 1' 's
   [ "$CODE" -eq 2 ] && ok || ko "guard-bash blocks when the script crashes ($injected)" "exit $CODE"
 done
 jq -e '[.hooks.PreToolUse[].hooks[] | select(.command | test("(guard-bash|guard-paths|guard-url|mode-guard)\\.sh")) | .onFailure] | length == 4 and all(. == "block")' "$PLUGIN/hooks/hooks.json" >/dev/null && ok || ko "all four guards have onFailure block in hooks.json"
-jq -e '[.hooks.PreToolUse[].hooks[] | select(.command | test("(guard-bash|guard-paths|guard-url|mode-guard)\\.sh")) | .timeout] | all(. >= 10)' "$PLUGIN/hooks/hooks.json" >/dev/null && ok || ko "guard timeouts leave room for the guards' own 5 s deadline"
-grep -q '^TIME_LIMIT=5 ' "$HOOKS/guard-bash.sh" && ok || ko "guard-bash keeps its own deadline below the hook timeout"
+jq -e '[.hooks.PreToolUse[].hooks[] | select(.command | test("(guard-bash|guard-paths|guard-url|mode-guard)\\.sh")) | .timeout] | all(. >= 30)' "$PLUGIN/hooks/hooks.json" >/dev/null && ok || ko "guard timeouts leave room for the guards' own 20 s deadline"
+grep -q '^TIME_LIMIT=20 ' "$HOOKS/guard-bash.sh" && ok || ko "guard-bash keeps its own deadline below the hook timeout"
 # Tampering with the installed plugin's gate or its hook list asks first (the Stop gate has no onFailure of its own).
 export CLAUDE_PROJECT_DIR="$FEATURE"
 PLUGIN_CACHE="$HOME/.claude/plugins/cache/wajiha-kit/wajiha-kit/9.9.9"
@@ -3200,6 +3457,148 @@ for SETTINGS in "$PLUGIN"/templates/*/settings.json; do
   jq -e '(.permissions.ask // []) + .permissions.deny + .permissions.allow | map(select(test("Bash[(](curl|wget)|Invoke-WebRequest|Invoke-RestMethod|PowerShell[(](iwr|irm)"))) | length == 0' "$SETTINGS" >/dev/null && ok || ko "no permission rule for curl, wget or PowerShell web calls (the hook's host allowlist decides; a rule would also stop the localhost calls): $SETTINGS"
   jq -e '[.permissions.allow[] | select(test("^Read\\(|^Bash\\((curl|wget)"))] | length == 0' "$SETTINGS" >/dev/null && ok || ko "no allow rule for reads or network tools: $SETTINGS"
 done
+
+# --- visual-gate.sh + record-visual-qa.sh -------------------------------------------------------------------------
+VG="$WORK/visual-gate"
+mkdir -p "$VG/src/ui" "$VG/.claude/state/sessions"
+printf 'export const A = () => null\n' >"$VG/src/ui/a.tsx"
+printf '{"reference":{"type":"figma","value":"https://example.com/frame"}}\n' >"$VG/.claude/wajiha-kit.json"
+printf 'src/ui/a.tsx\n' >"$VG/.claude/state/sessions/vg1.main-edits"
+export CLAUDE_PROJECT_DIR="$VG"
+VG_STOP='{"hook_event_name":"Stop","session_id":"vg1","stop_hook_active":false}'
+run_hook visual-gate.sh "$VG_STOP"
+if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'src/ui/a.tsx'; then ok; else ko "visual-gate asks for visual-qa on a changed screen" "exit $CODE: $ERR"; fi
+run_hook visual-gate.sh '{"hook_event_name":"Stop","session_id":"vg1","stop_hook_active":true}'
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate asks only once for the same state of the files" "exit $CODE"
+"$HOOKS/record-visual-qa.sh" pass "checked" >/dev/null 2>&1
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate accepts a screen that passed" "exit $CODE: $ERR"
+printf 'export const A = () => 1\n' >"$VG/src/ui/a.tsx"
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 2 ] && ok || ko "visual-gate checks a screen edited after the pass" "exit $CODE"
+printf 'export const A = () => 2\n' >"$VG/src/ui/a.tsx"
+run_hook visual-gate.sh '{"hook_event_name":"Stop","session_id":"vg1","stop_hook_active":true}'
+[ "$CODE" -eq 2 ] && ok || ko "visual-gate asks about a screen edited after another Stop hook blocked" "exit $CODE"
+printf 'export const A = () => 3\n' >"$VG/src/ui/a.tsx"
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate stops asking after three questions in a session" "exit $CODE"
+printf '{"reference":{"type":"figma","value":"x"},"guards":{"visualGate":false}}\n' >"$VG/.claude/wajiha-kit.json"
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate is off with guards.visualGate false" "exit $CODE"
+printf '{}\n' >"$VG/.claude/wajiha-kit.json"
+run_hook visual-gate.sh "$VG_STOP"
+[ "$CODE" -eq 0 ] && ok || ko "visual-gate is silent without a reference" "exit $CODE"
+
+# A config value is text in a rule, whatever characters it has (a hash-router address, a query).
+printf '{"rules":"plugin","profile":"dashboard","uatHost":"https://uat.example.test/#/login?a=1&b=2"}\n' >"$VG/.claude/wajiha-kit.json"
+printf 'Test on {{UAT_HOST}} only.\n' >"$VG/rule.md"
+OUT="$(. "$HOOKS/lib.sh"; . "$HOOKS/rules-lib.sh"; rule_fill "$VG/rule.md" 2>&1)"
+[ "$OUT" = 'Test on https://uat.example.test/#/login?a=1&b=2 only.' ] && ok || ko "rule_fill keeps # and & in a value" "$OUT"
+
+# The Bash tool has no CLAUDE_PROJECT_DIR: a script Claude runs itself finds the project from the folder it runs in.
+for from in "$VG" "$VG/src/ui"; do
+  rm -rf "$VG/.claude/state"
+  mkdir -p "$VG/.claude/state/sessions"
+  printf '{"reference":{"type":"figma","value":"x"}}\n' >"$VG/.claude/wajiha-kit.json"
+  printf 'src/ui/a.tsx\n' >"$VG/.claude/state/sessions/vg1.main-edits"
+  run_hook visual-gate.sh "$VG_STOP"
+  if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -Fq "\"$HOOKS/record-visual-qa.sh\" pass"; then ok; else ko "visual-gate names the real path of the record script" "exit $CODE: $ERR"; fi
+  (cd "$from" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_PLUGIN_ROOT "$HOOKS/record-visual-qa.sh" pass "checked" >/dev/null 2>&1)
+  [ -f "$VG/.claude/state/visual-qa.json" ] && ok || ko "record-visual-qa without CLAUDE_PROJECT_DIR writes in the project" "run from $from"
+  run_hook visual-gate.sh "$VG_STOP"
+  [ "$CODE" -eq 0 ] && ok || ko "visual-gate accepts a pass recorded without CLAUDE_PROJECT_DIR" "exit $CODE, run from $from"
+  OUT="$(cd "$from" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_PLUGIN_ROOT "$HOOKS/record-gate.sh" pass verify "checked" 2>&1)"
+  [ -f "$VG/.claude/state/last-gate.json" ] && [ -z "$OUT" ] && ok || ko "record-gate without CLAUDE_PROJECT_DIR writes in the project and prints nothing" "run from $from: $OUT"
+done
+
+# --- The starters' commit hook: one test run for a big commit --------------------------------------------
+
+# A first commit stages hundreds of files. lint-staged runs the chunks of `vitest related` at the same time (version 16 cuts
+# the list itself on Windows, version 17 runs a nested list in parallel): 23 test runs at once in a new dashboard.
+CR="$WORK/commit"
+make_repo "$CR" main
+mkdir -p "$CR/src"
+for ((n = 1; n <= 40; n++)); do printf 'export const v = %s\n' "$n" >"$CR/src/f$n.ts"; done
+git -C "$CR" add -A 2>/dev/null
+planned() { # <starter> <files> → the test commands, a | between two parts of the list
+  (cd "$CR" && node --input-type=module -e '
+    const { pathToFileURL } = await import("node:url");
+    const tests = Object.values((await import(pathToFileURL(process.argv[1]))).default).flat().at(-1);
+    const files = Array.from({ length: Number(process.argv[2]) }, (_, n) => `src/f${n + 1}.ts`);
+    console.log([tests(files), tests(files)].map((part) => [part].flat().map((c) => c.split(" --")[0]).join(",")).join("|"));
+  ' "$PLUGIN/starters/$1/.lintstagedrc.mjs" "$2")
+}
+for starter in website fullstack; do
+  [ "$(planned "$starter" 40)" = "vitest run|vitest run" ] && ok || ko "$starter: a big commit runs the suite once" "$(planned "$starter" 40)"
+  [ "$(planned "$starter" 5)" = "vitest related|vitest related" ] && ok || ko "$starter: a small commit runs the related tests" "$(planned "$starter" 5)"
+done
+[ "$(planned dashboard 40)" = "vitest run|" ] && ok || ko "dashboard: a big commit runs the suite once, whatever the parts" "$(planned dashboard 40)"
+git -C "$CR" reset -q
+[ "$(planned dashboard 5)" = "vitest related|vitest related" ] && ok || ko "dashboard: a small commit runs the related tests" "$(planned dashboard 5)"
+
+# --- A wide change does not cost a process per file, per rule or per trigger ------------------------------------------
+# Starting a program is slow on Windows (0.1 to 1.2 seconds each, measured on a busy PC). A new project there, where every
+# file is still uncommitted, ran past the time limits of these hooks, and a hook that runs out of time is dropped without a
+# word: no session context, no rules, no gate. The programs are counted here, not timed, so the load changes nothing.
+MANY="$WORK/many"
+MANY_FILES=150
+make_repo "$MANY" feature/9-many
+mkdir -p "$MANY/src/many" "$MANY/.claude/state/sessions" "$WORK/count-bin"
+for ((n = 1; n <= MANY_FILES; n++)); do
+  printf 'export const v = %s\n' "$n" >"$MANY/src/many/f$n.tsx"
+  printf 'src/many/f%s.tsx\n' "$n" >>"$MANY/.claude/state/sessions/many-2.main-edits"
+done
+for tool in awk basename cat cut dirname grep jq sed sha1sum shasum tr; do
+  real="$(type -P "$tool")" || continue
+  printf '#!/bin/bash\nprintf x >>"%s"\nexec "%s" "$@"\n' "$WORK/started" "$real" >"$WORK/count-bin/$tool"
+  chmod +x "$WORK/count-bin/$tool"
+done
+export CLAUDE_PROJECT_DIR="$MANY"
+# started <most> <name> <hook> <json>: runs the hook and fails when it starts more programs than <most>
+started() {
+  : >"$WORK/started"
+  PATH="$WORK/count-bin:$PATH" run_hook "$3" "$4"
+  STARTED="$(wc -c <"$WORK/started" | tr -d ' ')"
+  [ "$STARTED" -gt 0 ] && [ "$STARTED" -le "$1" ] && ok || ko "$2" "$STARTED programs, $1 at most"
+}
+printf '{"foundation":"dashboard","profile":"dashboard","stopGate":{"review":false},"reference":{"type":"figma","value":"x"}}\n' >"$MANY/.claude/wajiha-kit.json"
+started 120 "session-context with $MANY_FILES uncommitted files" session-context.sh '{"hook_event_name":"SessionStart","session_id":"many-1","source":"startup"}'
+[ "$CODE" -eq 0 ] && printf '%s' "$OUT" | grep -q 'session context' && ok || ko "session-context answers in a project with many uncommitted files" "exit $CODE: $ERR"
+started 60 "bash-edit-track with $MANY_FILES uncommitted files" bash-edit-track.sh '{"hook_event_name":"PreToolUse","session_id":"many-1","tool_name":"Bash","tool_use_id":"m1","tool_input":{"command":"sed -i s/a/b/ src/a.ts"}}'
+HOOK_SETTLE_SECONDS=0 started 120 "stop-gate with $MANY_FILES changed files" stop-gate.sh '{"hook_event_name":"Stop","session_id":"many-3","stop_hook_active":false}'
+started 60 "visual-gate with $MANY_FILES changed screens" visual-gate.sh '{"hook_event_name":"Stop","session_id":"many-2","stop_hook_active":false}'
+[ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q "changed $MANY_FILES screen file" && ok || ko "visual-gate counts every changed screen" "exit $CODE: $ERR"
+"$HOOKS/record-visual-qa.sh" pass "checked" >/dev/null 2>&1
+printf 'export const v = 0\n' >"$MANY/src/many/f7.tsx"
+run_hook visual-gate.sh '{"hook_event_name":"Stop","session_id":"many-2","stop_hook_active":false}'
+[ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'changed 1 screen file' && printf '%s' "$ERR" | grep -q 'src/many/f7.tsx' && ok || ko "visual-gate names the one screen edited after the pass" "exit $CODE: $ERR"
+started 80 "rule-context starts no program per rule and glob" rule-context.sh "$(rule_input many-4 "$MANY/src/features/users/index.tsx")"
+printf '%s' "$OUT" | grep -q '=== Rule: ' && ok || ko "rule-context gives the rules of a feature file" "exit $CODE: $OUT"
+started 45 "skill-suggest starts no program per trigger" skill-suggest.sh '{"hook_event_name":"UserPromptSubmit","prompt":"add a new table for the orders list"}'
+printf '%s' "$OUT" | grep -q 'dash-create-table' && ok || ko "skill-suggest names the table skill" "$OUT"
+
+# The fingerprint is about content: the same with either hash tool, after a commit, and another one for each kind of change.
+FP_LIB=". \"$HOOKS/lib.sh\""
+FP_BEFORE="$(bash -c "$FP_LIB; hook_src_fingerprint")"
+FP_FILES="$(bash -c "$FP_LIB; hook_changed_src_files")"
+[ "$(bash -c "$FP_LIB; command() { [ \"\$2\" = shasum ] && return 1; builtin command \"\$@\"; }; hook_src_fingerprint")" = "$FP_BEFORE" ] && ok || ko "the fingerprint does not depend on the hash tool"
+git -C "$MANY" add -A && git -C "$MANY" commit -q -m many
+[ "$(printf '%s\n' "$FP_FILES" | bash -c "$FP_LIB; hook_files_fingerprint")" = "$FP_BEFORE" ] && ok || ko "the fingerprint stays the same when the content is committed"
+rm -f "$MANY/src/many/f9.tsx"
+[ "$(printf '%s\n' "$FP_FILES" | bash -c "$FP_LIB; hook_files_fingerprint")" != "$FP_BEFORE" ] && ok || ko "a deleted file changes the fingerprint"
+
+# The copies of the rules for a site and an admin in one tree are made once, and again when the folders change.
+SCOPED='{"rules":"plugin","profile":"fullstack","apps":[{"name":"site","path":"src","routes":"src/routes/_site"},{"name":"admin","path":"src/%s","routes":"src/routes/%s"}]}'
+printf "$SCOPED" admin admin >"$MANY/.claude/wajiha-kit.json"
+run_hook rule-context.sh "$(rule_input many-5 "$MANY/src/admin/services/users.service.ts")"
+printf '%s' "$OUT" | grep -q '=== Rule: admin-' && ok || ko "a file of the admin gets the admin's rules" "$OUT"
+started 80 "rule-context makes the scoped copies once" rule-context.sh "$(rule_input many-6 "$MANY/src/admin/services/users.service.ts")"
+printf '%s' "$OUT" | grep -q '=== Rule: admin-' && ok || ko "the kept copies give the same rules" "$OUT"
+printf "$SCOPED" office office >"$MANY/.claude/wajiha-kit.json"
+run_hook rule-context.sh "$(rule_input many-7 "$MANY/src/office/services/users.service.ts")"
+printf '%s' "$OUT" | grep -q '=== Rule: admin-' && ok || ko "the copies follow the folder of the admin when it changes" "$OUT"
+printf '{"rules":"plugin","profile":"react","stack":{"react":false}}\n' >"$MANY/.claude/wajiha-kit.json"
+"$HOOKS/kit-rules.sh" list | grep -q '^react	' && ko "a project without React gets no React rule" || ok
 
 echo "hook tests: $PASS passed, $FAIL failed"
 if [ "$FAIL" -gt 0 ]; then

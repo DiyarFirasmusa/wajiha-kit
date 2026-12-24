@@ -30,8 +30,9 @@ fi
 hook_unix_path() {
   case "$1" in
     [A-Za-z]:[\\/]* | [A-Za-z]:)
-      # cygpath knows the mounts too (/tmp is a Windows temp folder); without it, the drive letter becomes /c.
-      if command -v cygpath >/dev/null 2>&1; then cygpath -u "$1" 2>/dev/null && return 0; fi
+      # cygpath knows the mounts too (/tmp is a Windows temp folder); without it, the drive letter becomes /c. The guards
+      # run with LC_ALL=C, where cygpath garbles every letter that is not English (a project folder with an Arabic name).
+      if command -v cygpath >/dev/null 2>&1; then LC_ALL=C.UTF-8 cygpath -u "$1" 2>/dev/null && return 0; fi
       local rest="${1#?:}" drive="${1%%:*}"
       rest="${rest//\\//}"
       printf "/%s%s" "$(printf %s "$drive" | tr A-Z a-z)" "$rest" ;;
@@ -39,8 +40,23 @@ hook_unix_path() {
   esac
 }
 
-# The project root. Claude Code exports CLAUDE_PROJECT_DIR to hooks; tests set it too.
-HOOK_ROOT="$(hook_unix_path "${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}")"
+# The project root. Claude Code exports CLAUDE_PROJECT_DIR to hooks; tests set it too. The Bash tool does not define it,
+# so a script Claude runs itself (record-gate.sh, record-visual-qa.sh, kit-rules.sh) finds the project from the folder it
+# is run in: the nearest folder upwards that has .claude/wajiha-kit.json, else the git root, else that folder. (It used to
+# fall back to the folder above the plugin, so a record went next to the plugin and the project's gate never saw it.)
+hook_find_project() {
+  local dir="$PWD" top
+  while [ -n "$dir" ] && [ "$dir" != / ]; do
+    if [ -f "$dir/.claude/wajiha-kit.json" ]; then
+      printf '%s' "$dir"
+      return 0
+    fi
+    dir="${dir%/*}"
+  done
+  top="$(git rev-parse --show-toplevel 2>/dev/null </dev/null)"
+  printf '%s' "${top:-$PWD}"
+}
+HOOK_ROOT="$(hook_unix_path "${CLAUDE_PROJECT_DIR:-$(hook_find_project)}")"
 # A trailing or doubled slash would make every "inside the project" comparison below fail.
 while case "$HOOK_ROOT" in *//*) true ;; *) false ;; esac; do HOOK_ROOT="${HOOK_ROOT%%//*}/${HOOK_ROOT#*//}"; done
 [ "${#HOOK_ROOT}" -gt 1 ] && HOOK_ROOT="${HOOK_ROOT%/}"
@@ -126,6 +142,18 @@ kit_tool() {
 kit_app_of() {
   [ -f "$KIT_CONFIG" ] || return 0
   jq -r --arg f "$1" '[.apps[]? | select(.path as $p | $f | startswith($p + "/"))] | sort_by(.path | length) | last | .name // empty' "$KIT_CONFIG" 2>/dev/null
+}
+
+# "<app><TAB><file>" for every file on stdin (an empty name outside the apps), in one jq call: a call per file takes
+# minutes on Windows when many files changed.
+kit_apps_of() {
+  local files out
+  IFS= read -r -d '' files
+  [ -n "$files" ] || return 0
+  out="$(printf '%s' "$files" | jq -Rr --slurpfile config "$KIT_CONFIG" '. as $f | (([$config[0].apps[]? | select(.path as $p | $f | startswith($p + "/"))] | sort_by(.path | length) | last | .name)? // "") + "\t" + $f' 2>/dev/null)"
+  # No config, or one that is not JSON: no apps.
+  [ -n "$out" ] || out="$(printf '%s' "$files" | sed "s/^/$(printf '\t')/")"
+  printf '%s\n' "$out"
 }
 
 # kit_app_cmd <app> <key> → commands.<key> of that app, else the project's own, else empty.
@@ -263,6 +291,8 @@ kit_config_guard() {
 #   promptSecrets    the warning about a key pasted into a prompt
 #   codeChecks       post-edit's notes about the code
 #   subagentContext  the rules handed to a subagent
+#   visualGate       the Stop check that changed screens passed visual-qa (only in a project with a reference)
+#   findSkills       the hint to look for an installable skill (find-skills) when no skill fits the prompt
 kit_switch() {
   case "$KIT_SEP$RAW_OFF$KIT_SEP" in *"$KIT_SEP$1$KIT_SEP"*) return 1 ;; esac
   return 0
@@ -506,15 +536,31 @@ hook_hash() {
   if command -v shasum >/dev/null 2>&1; then shasum; else sha1sum; fi | cut -c1-16
 }
 
+# "<hash> <file>" for each listed file that exists (stdin, one project-relative path per line). The files go to the
+# hash tool together: a process per file takes minutes on Windows for a new project, where every file is uncommitted.
+# The hash is the one hook_hash gives for the same content, whichever of the two tools is on the PATH.
+hook_hash_files() {
+  local file files=() tool=sha1sum
+  while IFS= read -r file; do
+    [ -n "$file" ] && [ -f "$HOOK_ROOT/$file" ] && files+=("$file")
+  done
+  [ ${#files[@]} -gt 0 ] || return 0
+  command -v shasum >/dev/null 2>&1 && tool=shasum
+  (cd "$HOOK_ROOT" && printf '%s\0' "${files[@]}" | xargs -0 "$tool" -- 2>/dev/null) |
+    sed -E 's/^\\?([0-9a-f]{16})[0-9a-f]* [ *]/\1 /'
+}
+
 # A fingerprint of the content of the listed files (stdin, one path per line). It doesn't change when the same
 # content gets committed. A deleted file counts as "deleted".
 hook_files_fingerprint() {
-  local file
-  while IFS= read -r file; do
-    [ -n "$file" ] || continue
-    printf '\n>> %s\n' "$file"
-    if [ -f "$HOOK_ROOT/$file" ]; then cat "$HOOK_ROOT/$file" 2>/dev/null; else printf '(deleted)'; fi
-  done | hook_hash
+  local files file
+  IFS= read -r -d '' files
+  {
+    while IFS= read -r file; do
+      [ -z "$file" ] || [ -f "$HOOK_ROOT/$file" ] || printf '(deleted) %s\n' "$file"
+    done <<<"$files"
+    hook_hash_files <<<"$files"
+  } | hook_hash
 }
 
 # The fingerprint of every uncommitted change under the source folders.
@@ -534,7 +580,7 @@ kit_norm_path() {
   p="$(printf '%s' "$p" | tr 'A-Z' 'a-z')"
   case "$p" in
     *'~'[0-9]*) if [ -z "${KIT_NORM_DEPTH:-}" ] && command -v cygpath >/dev/null 2>&1; then
-      rest="$(cygpath -m -l "$1" 2>/dev/null)" && [ -n "$rest" ] && [ "$rest" != "$1" ] && { KIT_NORM_DEPTH=1 kit_norm_path "$rest"; return 0; }
+      rest="$(LC_ALL=C.UTF-8 cygpath -m -l "$1" 2>/dev/null)" && [ -n "$rest" ] && [ "$rest" != "$1" ] && { KIT_NORM_DEPTH=1 kit_norm_path "$rest"; return 0; }
     fi ;;
   esac
   case "$p" in

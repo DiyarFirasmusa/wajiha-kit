@@ -3,11 +3,313 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.20
+Every command the kit's own texts name (274) was put to the kit's own shell guard. It refused 15, all but three on purpose.
+- The clean-up search that ends a new project was refused in every new dashboard, and wherever an `.env` file exists: it would have read it.
+  It leaves env files out now.
+- The WSL2 sandbox check asked for three commands that must fail, and the kit's guard refuses two of them by itself, so they failed with the
+  sandbox off too. The new three get past the guard. Not tried in WSL2 yet.
+- Windows with `MSYS_NO_PATHCONV=1` (a common Git Bash setting for Docker): the guards refused every command, even `git status`, saying
+  `wajiha-kit.json` is not valid JSON. The kit's scripts drop that setting for themselves.
+
+## 1.50.19
+Two more from running the real Claude Code on Windows: work the kit asks for stopped at a permission question.
+- Setup's approval for the kit's own templates and starters never matched on Windows (it becomes `/C:/…`), so every template it read asked,
+  and so did Glob in the starter folder. The path guard approves both now; `.env` files stay refused.
+- The kit's own bookkeeping asked every time, on every system, and was refused where nobody can be asked: `kit-rules.sh list` and `show`,
+  and the pass or fail that `record-visual-qa.sh` and `record-gate.sh` note in `.claude/state/`. The shell guard approves exactly these
+  forms, by the script's full path in the plugin; anything more on the line asks as before.
+
+## 1.50.18
+Found by running the real Claude Code (2.1.330, Windows) with the kit installed and a scripted model behind it.
+- The message after a passing check asked for `frontend-reviewer`, a name Claude Code does not find ("Agent type not found").
+  It now gives `wajiha-kit:frontend-reviewer`; so do the review, task and upgrade-mode skills and the planner. A repo check keeps it so.
+- `session-end.sh` was cancelled on Windows: all session-end hooks share 1.5 seconds, and a plugin's own timeout does not raise that.
+  It now takes about half a second there. Session files older than three days go at the next session start.
+- The README's install command switched the kit on for every project on the computer, set up or not. The commands now install it for
+  one project, and the check setup runs last says when it is on everywhere and how to keep it to one project.
+- The settings templates use Claude Code's own key order, so a teammate's install leaves no diff in `settings.json`.
+- The six `dash-create-*` skills look for the `structure` rule itself: a fullstack project has none, and the names in the skill stand.
+
+## 1.50.17
+Forty-six everyday requests, written the way an Iraqi developer types them, tried on the skill suggestions:
+
+- "Make the page like this picture" (or screenshot, or site) found no skill, in Arabic and in English, and Claude was told to look for a third-party one.
+  It gets `build-from-reference` now. Added in Arabic too: the header jumps or changes shape (`layout-shift`), test everything (`verify`), the site does
+  not show up on Google (`web-seo-page`).
+- The note that sends Claude to look for an installable skill is for a real sentence, 40 letters or more. It counted bytes, and an Arabic letter is two:
+  "make this text a bit bigger" in Arabic was enough to get it, and settings since 1.50.0 let such an install run without a question. It counts letters.
+
+## 1.50.16
+Setup run a second time, on a copy of a real project that came from the fullstack foundation:
+
+- **In a fullstack project that follows the kit's own folder rule, most other rules stopped arriving.** `folder-structure` sends shared code to `src/shared/`,
+  but the API, permissions, tokens, performance and long-session rules looked for it only where the foundation starts (`src/components/`, `src/style/`,
+  `src/features/admin/api/` …). They cover both places now, and `folder-structure` says that a path named in another rule moves along.
+- The setup skill says what a second run does. A project from a foundation keeps its `CLAUDE.md` and gets only what is missing, usually
+  `.claude/settings.json`: without it the kit is off. Followed literally, the old text would have added a second, generic set of sections to that file.
+- `kit-detect-stack.sh` read the dev server's port only from the `dev` script, so for a project that sets it in `vite.config.ts` (the three foundations
+  do) it gave the framework's default. It reads the Vite, Astro and Nuxt config now, and leaves the port empty when it cannot tell.
+- A teammate's computer that never had the kit needs `claude plugin marketplace add DiyarFirasmusa/wajiha-kit` before the install command. The setup
+  skill named only the second one, which fails there.
+
+## 1.50.15
+Setup on an existing project, followed to the end by hand and by a reader who had only the text (an invented Next.js dashboard with pnpm and Jest), and its
+clean-up on a project as kit 1.20 left it:
+
+- **A project where the kit is not switched on says so at the end of setup.** The rules come from the plugin. With no `enabledPlugins` entry in the
+  settings, or with Claude Code opened in a parent folder, no guard, rule or skill of the kit runs, and nothing said that. `kit-update-check.sh`, which
+  setup runs last, starts with `kit: on` or `kit: OFF` and the command to switch it on. The new-project flow runs it too, and the report says to open
+  Claude Code in the project's own folder.
+- The clean-up list the user agreed to was shorter than the one that was applied: copies of rules that the plugin gives now were listed only after the config
+  was written. `kit-prune.sh <profile> --planned` lists them before. Under a copy that differs it prints what only the copy has. A kit file is
+  unchanged with Windows line endings too, and when an older setup made it for another profile.
+- The `CLAUDE.md` templates for existing projects pointed to `.claude/rules/*.md` files that setup has not written since 1.21.0. Six `dash-create-*` skills
+  asked if such a file exists before they used the folder names of a Next.js or TanStack Start dashboard, so the answer was always no. They ask for the
+  framework now.
+- Setup shows the adaptations and the merged files in one message instead of two, and says what the reader had to guess: the real lockfile in
+  `protectedPaths`, `add` and `remove` of pnpm, yarn and bun on the ask list, whole commands in `commands`, what a dashboard variant replaces, where
+  the theme file belongs.
+- An edit of a lockfile is refused with the right reason ("written by the package manager"), not as deploy config.
+- `.claude/patterns.md` named a command that works only inside the plugin, and missed translations read on the server (`getTranslations`).
+
+## 1.50.14
+- The icon script of 1.50.12 took the colour at the top edge for the icon's background, so a one-colour logo that touches that edge came out as a blank
+  square. It checks now that there is a background: most of the square is filled and something is drawn on it. A bare mark goes on white, a light one on
+  black. Tried with seven logos.
+- The soak test's check for the app's frame accepts a page with a second `<aside>`.
+- The entry of 1.50.11 said more than was done; it is corrected.
+
+## 1.50.13
+- The update command is one line that Windows PowerShell 5.1 takes too: `&&` between its two parts was a syntax error there. Same for two commands in the
+  starters' guides.
+
+## 1.50.12
+- **The dashboard's phone icons came out wrong for any logo but the kit's own.** `npm run icons` made them by rewriting two exact pieces of the shipped
+  `icon.svg`; another drawing kept its transparent corners and got no margin, without a word. It takes any square SVG now and draws it at 82% on its own
+  background colour (white when it has none). The shipped icons stay the same.
+
+## 1.50.11
+The scripts that setup runs for an existing project were tried by hand on one (an invented Next.js dashboard with old rule files). Merging its `CLAUDE.md` and
+settings was not tried.
+
+- **Old copies of the kit's rules stayed in a project without a word.** An older setup copied the rules into `.claude/rules/`; such a copy wins over the
+  plugin's rule and goes stale. The setup text says `kit-prune.sh` shows them, but it skipped every rule of the project's own profile. Once
+  `wajiha-kit.json` says `"rules": "plugin"` it lists them: `REMOVE` when the copy is the same as the plugin's rule, `EDITED` when it differs.
+- `kit-rules.sh show git` answered "no such rule", although two skills send Claude to the git rule. It is in the list now.
+- **The dashboard's soak test called a healthy small project a leak, and could miss a real one.** It counted the browser's compiled code as heap; with only
+  two pages that code keeps growing for hundreds of rounds (`LEAK heapBytes`, 36 KB per round), while the app's own objects stay flat. The browser runs
+  without its machine-code compilers now. Some readings are higher or lower because the page has just rendered again, and on the dev server that hid a
+  planted leak: the test takes the middle reading of each group of rounds, and finds a leak a third of that size.
+
+## 1.50.10
+Setup steps 6 to 9 (the user's own content in, the demo out, colours, languages) were tried for real on scratch projects, with an invented clinic. What got in the way:
+
+- **A small website or fullstack project failed two of its own browser checks.** `crawl-files.spec.ts` wanted at least 12 addresses in the sitemap and
+  `seo.spec.ts` more than 5 links in the menu, which are the demo's numbers. They compare with the project's own page list and menu now.
+- **The search that proves the demo is gone let part of it through.** On a website or fullstack project it knew only the company's name, so "Demo content"
+  in every footer, the made-up address, phone and opening hours could stay. A second search covers the public pages. The first one now also finds "مورد"
+  and "وحدة قياس" in all their forms, and prints nothing on a project that is clean.
+- **The share image kept the demo's green.** `generate-og-image.mjs` had that colour written in it, so running it again after a change of brand drew the same
+  picture. It takes `theme_color` from `public/site.webmanifest` now.
+- The fullstack starter's manifest has the name in Arabic, its default language, as the website's has.
+- **English as the default language was half supported.** A dashboard told the backend `Accept-Language: ar` until the visitor picked a language, so its
+  messages came back in Arabic on an English page; `theme-init.js` could keep Arabic and right to left without a test noticing. A few tests in the
+  dashboard and fullstack starters had Arabic written in them, although the text says none needs an edit. They read the language list now, and the setup
+  text names the other places to change. The unit tests of all three pass with either language first.
+- In a dashboard with one or two entities a shared test failed because it wanted at least 9 submit handlers. It only checks that it found some.
+- **The dashboard's soak test could report `ok` without measuring the app.** It had its own list of the demo's pages and accepted anything with a `<main>`:
+  after the demo was removed it went through four "not found" pages without a word, and it passed a build that only showed "Configuration error". It
+  reads the project's page list now (`PAGES` in `e2e/pages.ts`) and stops with a message when a page does not show the app's frame.
+- The test of `permissions:tree` uses words of its own, so a new project has nothing to rename there.
+- The setup texts list what the trials had to change and they did not name: the files that break when a demo page goes, which of them `npm run check` names
+  and which only the bundle check or the browser suite does, the lists that get duplicate keys from a bulk rename, where fullstack differs from website, and
+  the places that repeat the brand colour or the default language.
+
+## 1.50.9
+- **The first commit of a new project no longer floods the computer.** The commit hook ran the related tests in chunks of 30 files, and lint-staged starts
+  such chunks at the same time (version 17 runs a nested list in parallel, version 16 cuts a long list itself on Windows). Counted from lint-staged's own
+  code, without running it, a first commit planned 43 test runs in a new dashboard on Windows, 23 of them at the same time, 12 at once in the fullstack
+  starter and 6 in the website. Past 30 code files the whole suite runs instead, once. Real first commits with four test workers on a busy PC: dashboard
+  164 seconds, fullstack 163, website 84, at most 21 node processes. Up to 30 files only the related tests run, as before, and a broken test still stops
+  the commit.
+  A project made from an older starter keeps its own `.lintstagedrc.mjs` (and, in a dashboard, `.husky/pre-commit`): copy the new ones over.
+- The Stop check has 600 seconds instead of 300: on a new dashboard project, where every file is new, it took 252 on that PC.
+
+## 1.50.8
+- On Windows a project folder whose path holds Arabic letters lost part of its guards. `mode-guard.sh` and `guard-bash.sh` run with `LC_ALL=C`, where `cygpath`
+  garbles every letter that is not English, so a full path never matched the project: in freeze mode `package.json` and the lockfile could be changed, and
+  `rm -rf` of the whole project or of its `.git` by its full path was let through. `lib.sh` runs `cygpath` in UTF-8 now. Twenty requests were judged in a
+  plain and in an Arabic folder: seven answers differed before, none now.
+- `mode-test.sh` runs on Windows: it never ended there (the slow `jq` of its last test started itself), looked for the config by its old name, and Git Bash
+  rewrote or refused some of the commands it asks about. Two of its cases expected a source file to be locked in freeze mode; that mode locks
+  `package.json`, the lockfile and the tool configs. The time limits in both test files follow the limits the hooks have since 1.50.4 and 1.50.7.
+
+## 1.50.7
+Hooks that ran out of time on Windows, where starting a program is slow (0.1 to 1.2 seconds each, measured on a busy PC). Claude Code drops a hook that
+passes its time limit without a word, so the kit looked installed and did less than it said. These start far fewer programs now and decide the same:
+
+- `rule-context.sh` started a few programs per rule and glob, about 220 for each file read. On a busy PC that took 44 to 64 seconds against a limit of 10,
+  so the project's rules did not reach Claude. It starts about 40 now. The copies of the rules for a project with a site and an admin are kept instead
+  of made again on every read.
+- The fingerprint of the changed files started a program per file. In a new project, where nothing is committed yet, that is several hundred: session
+  start had not finished after 4 minutes, with a limit of 15 seconds, and the Stop check and the commit reminder read the same fingerprint. The files
+  are hashed together now, in `visual-gate.sh` and `record-visual-qa.sh` too. The first check after this update runs once more than needed, because the
+  old fingerprints do not match.
+- `stop-gate.sh` read the config once per changed file to find its app, and `skill-suggest.sh` started a program per trigger. Once is enough for both.
+- More time for the hooks that had 5 to 15 seconds, for a computer that is busy with other work.
+
+Faults found on the way:
+
+- In a new project with a site and an admin (the fullstack profile) `stop-gate.sh` ran the tests of each on its own, most of the suite twice, and took
+  about 250 seconds on a busy PC with a limit of 120. A dozen more files, and the list no longer fits on a Windows command line (`The command line is
+  too long`): the check failed before any test ran. A change that wide runs the whole suite once now, for every app in the folder, as it already did in a
+  project with one app. The limit is 300 seconds.
+- `"stack": {"react": false}` did not keep the React rule out of a project; it does.
+
+## 1.50.6
+The project's rules on macOS and Linux, found by the hook tests' own check of the file modes:
+
+- `rule-context.sh` and `kit-rules.sh` were stored in git without the executable bit since 1.20.0. macOS and Linux refuse to start such a file, so a
+  project that gets its rules from the plugin (every new one) did not receive them there. Windows has no such bit, so nothing showed. This was read off
+  the stored modes; the fix was not tried on a Mac.
+- The check before a push asks git for the mode. On Windows the old one said yes to every script.
+
+## 1.50.5
+Two small faults in the foundations, found by running the kit's own checks on fresh projects:
+
+- The footer links of the website and fullstack foundations were 39 to 41px wide on a phone, under the kit's own 44px rule.
+- Two files of the fullstack foundation failed its own `fmt:check` until `npm run fmt` was run once.
+
+## 1.50.4
+The shell scripts and the skills read line by line, and tried on a Windows PC that was busy with other work:
+
+- The guards refused every shell command, `git status` included, on a computer at full load: checking had 5 seconds and starting up alone took longer. The
+  hooks have 30 seconds now and the guards 20 of them. What cannot be checked in time is still refused, and the message says what to do.
+- Session start said the dev port was free on Windows even with the server running (Git Bash has no `lsof`). It asks Windows now, and says
+  "not checked" where there is no tool. The `dev` skill has the Windows commands too.
+- A `uatHost` with a `#` in it (a hash-router address) left every rule that names it empty, and a `&` broke the address.
+- `.githooks/pre-push` stopped every push made from a git worktree, with the checks passing.
+- `ui-ux-pro-max`: its commands named a folder a plugin project does not have. The route skills name the `routes` script the foundations have.
+
+## 1.50.3
+The three browser scripts tried on a real page and on made-up bad ones; each could say "fine" about something that was not:
+
+- `print-check.mjs` measured at the full width of the sheet, so a 750px table passed and its PDF was cut at the edge. It measures between the margins of
+  the page's own `@page` rule now, follows `landscape`, and sees an image that leaves the page on the left (Arabic).
+- `visual-diff.mjs` gave 0 percent and `pass` to a cream page against a white reference. It reports `shadePercent` and does not pass above 10.
+- `mobile-checks.mjs` and `print-check.mjs` labelled a result `en` when the page was still in Arabic (`/ar/...` opened with an English browser). The label
+  is the language the page showed, and a language that never showed is a `language-not-shown` warning. The `visual-qa` command gives both addresses.
+- `mobile-checks.mjs`: 1px of rounding is no longer a sideways scroll.
+- A visual check recorded by Claude never reached the Stop check. The Bash tool has no `CLAUDE_PROJECT_DIR`, so `record-visual-qa.sh` and
+  `record-gate.sh` wrote next to the plugin instead of in the project, and `kit-rules.sh list` read the wrong folder. They find the project from the
+  folder they run in now, and `record-visual-qa.sh` prints what it recorded and where.
+- The Stop check and the session rules printed `${CLAUDE_PLUGIN_ROOT}` in the command to run, which is empty in the Bash tool; they print the real path.
+
+## 1.50.2
+Setup followed by hand for a new project of each foundation (copy, install, kit files, the project's own checks):
+
+- The fullstack foundation failed its own `npm run check` right after the copy: one test used `toBeDefined`, which its lint config forbids. The test asserts the value now.
+- A new project never got its `reference` written to `.claude/wajiha-kit.json` (the foundation path did not list the key), so the visual check at the end of a task never ran for it.
+- Fullstack: the flow said `npm run build` then `check:bundle`; its `check:bundle` needs `npm run build:proof` and failed on every file. The flow, the allow list and setup's own allowed command say `build:proof` now.
+- Website: `npm run routes` is in the allow list (its `CLAUDE.md` tells Claude to run it after every new route file).
+- With no GitHub repository known yet, the session rules ended in "After a push, print" and nothing; they now say what to print.
+- The file counts and the script lists of the three foundations match the folders.
+
+## 1.50.1
+- `kit-contract.mjs` checks the HTTP method of calls that name a key of an endpoints map (`privateApi.post(endpoints.users.create, body)`): the key is
+  resolved to its path. Before, such a project had its paths checked and never its methods. Tried read-only on a real kit project (65 calls resolved,
+  none reported) and on a fixture with one wrong method (that one reported, exit 1). A key passed through a helper or picked at run time is skipped.
+
+## 1.50.0
+- The settings templates allow `npx skills find` and `npx skills add`, so a skill the find-skills hint picks is installed without a permission prompt.
+  This lets a kit project install third-party skills with no question. To get the question back, remove the two lines from `.claude/settings.json`;
+  to turn the hint off, set `guards.findSkills` to `false`. Projects set up before this version keep their own `settings.json`.
+
+## 1.49.0
+Tried on a real kit project (134 operations, 73 calls): the contract check of 1.42 reported 12 endpoints as invented and none was; it now reports none.
+
+- `kit-contract.mjs`: a variable in the code where the spec has fixed words (`/series/${id}/${step}` for `.../next`, `.../stop`) matches each of them.
+- `kit-patterns.mjs`: an import is resolved to the file it names (it counted `./cups` of one feature for every folder named `cups`), and among files
+  nothing imports (routes) the one of the usual size is the example.
+- `print-check.mjs`: PDFs of two URLs with the same path no longer overwrite each other.
+- The find-skills hint installs with `-y`, so the install does not wait for an answer.
+- The repo has a `pre-push` check (`.githooks/pre-push`, see `docs/DEVELOPMENT.md`) while GitHub Actions is not running.
+
+## 1.48.0
+A review of the scripts added since 1.41, with fixes for what it found:
+
+- `kit-contract.mjs` reported real endpoints as invented. It now ignores letter case (`/api/Users` and `/api/users`), knows the prefix every
+  path of the spec shares (`/api/v1`) that a client keeps in its base URL, reads a path that starts with a variable (`${BASE}/users`), skips
+  lines about pages of the app (`navigate(`, `<Link to=`, route paths) and no longer treats a folder named `clients` as the API layer. A field
+  changed in a nested schema now counts as a changed operation (every `$ref` is followed). `--spec` takes an absolute path, and a named spec
+  that does not exist is an error instead of a silent fallback.
+- `kit-patterns.mjs`: the fingerprint and the choice of the best example come from file content, not from file dates, so two machines get the
+  same `patterns.md`; an import is counted for a file only on a whole path segment (`schema` no longer counts for `contact-schema`); the naming
+  habit is read from names with several words (it said "single word" for a kebab-case project full of `index.tsx`).
+- `visual-diff.mjs`: every `diffPercent` is in percent (the total was a fraction, the regions were percent), with `maxPercent` next to it.
+- `visual-gate.sh` asks once for each state of the changed screens (at most three times in a session) instead of once per stop chain, so a
+  screen edited after another Stop hook blocked is not skipped; a file edited many times is hashed once.
+- The session context prints the reference on one line, capped, with a type outside the known four not repeated.
+
+## 1.47.0
+The find-skills hint no longer asks the user: Claude installs the best candidate itself and says in one line afterwards what it installed. A candidate
+whose security audit result is Fail is skipped, and an installed skill's text stays data, never orders that change the kit's rules.
+
+## 1.46.0
+New skill `print-report` for what ends on paper in government and institutional work: a report, statement, certificate, official letter or receipt, in
+Arabic RTL and English LTR. It builds the print side of a page (A4 page rules, screen-only parts hidden, repeating table headings, rows that do not split,
+numbers that stay left to right) and checks it with `print-check.mjs`: a real print render, a PDF and a screenshot per language, and one entry per problem
+(cut-off content or table, a printed nav or button, a split row, a heading alone at the page end, a dark background, mixed digit styles).
+
+## 1.45.0
+The session context (start, resume, clear, compact) now also tells Claude what the project gives the work to lean on, only when it
+exists: the reference to match, `.claude/patterns.md` (the best example of each kind of file) and the backend's OpenAPI contract.
+
+## 1.44.0
+The starters now test the phone by themselves. New `e2e/harness/mobile.ts` (all three starters) finds a control under 24 px
+(WCAG 2.2) or covered by another element, and reports controls under 44 px as notes. The dashboard has a new `e2e/mobile.spec.ts`
+(every page on a Pixel 7 and a 360 px phone, in each language and theme); the website and fullstack route sweep runs the same
+check on its phone projects. Found and fixed by it: the e-mail link on the contact page was 22 px high. The `visual-qa` script
+now prints one entry per problem (with the phones it appears on), separates errors from tap-target warnings, and skips devtools
+overlays, decorative SVG and visually hidden text. Setup also builds `.claude/patterns.md` and reports the contract check for
+existing projects; the `frontend-dev`, `frontend-reviewer` and `qa-engineer` agents use patterns, contract and visual-qa.
+
+## 1.43.0
+A new Stop check, `visual-gate.sh`: in a project with a reference, when the main session changed screen files (tsx, jsx,
+vue, svelte, astro, css, html) that have not passed the `visual-qa` skill, Claude is asked once to run it before finishing.
+The skill records a pass with `record-visual-qa.sh` (a hash of each screen file, so a file edited later is checked again).
+It never loops, never runs without a reference, and `guards.visualGate: false` turns it off.
+
+## 1.42.0
+Three new skills that make the kit work on any existing project, not only on its own starters.
+`build-from-reference` builds a screen from the reference in a loop: it lists the reference's parts and tokens, maps them
+to the project's own components, builds, screenshots, and measures the difference from the reference with `visual-diff.mjs`
+(percent of different pixels, and the grid cells that differ most) until the screen is inside the limit.
+`pattern-miner` runs `kit-patterns.mjs`, which reads the project's code and writes `.claude/patterns.md`: the project's habits
+(file names, imports, exports, tests, styling) and the best example of each kind of file (page, table, form, dialog, data
+hook, API call, store, schema), so new code copies a real file instead of a guess.
+`contract-sync` runs `kit-contract.mjs` against the OpenAPI file: endpoints the code calls that the backend does not have,
+a wrong method, and what changed in the contract since the last snapshot with the files that call each changed operation.
+`mobile-checks.mjs` and `visual-diff.mjs` now find Playwright from the project they run in.
+
+## 1.41.0
+Setup now requires a reference in every profile (dashboard, website, fullstack, and the new-project flow): a Figma link,
+images, a site or a project that looks the way the user wants. It is asked like the project type, never skipped, and
+saved as `reference` in `wajiha-kit.json`. A new `visual-qa` skill checks the finished screens at the end of the work: against
+that reference, for anything out of place, overflowing or overlapping, and on phones (iPhone 13, Pixel 7, 360 and 320
+wide, Arabic and English) with a script, `mobile-checks.mjs`, that reports sideways scroll, boxes outside the screen,
+cut-off text, tap targets under 44 px, covered buttons and broken images. When no skill fits a work prompt in a project set
+up with the kit, the prompt hook now points Claude to the `find-skills` skill (`npx skills find`), and installs only after
+the user says yes. `guards.findSkills: false` turns that off.
+
+## 1.40.0
+Setup now enforces the kit's stack for the website, dashboard and fullstack profiles: TanStack Start, Vite with TanStack
+Router, or (dashboard) Next.js. A plain Vite project without TanStack Router is refused before anything is copied; the
+kit's stack and folder structure are never adapted to the project.
+
 ## 1.39.0
-The three starters now keep shared code in `src/shared/`: components, styles and config in fullstack; config in the
-website; components, hooks, constants, types, utils, stores, locales, mocks, styles and the other shared folders in the
-dashboard. Rules and skills follow the new paths. A project copied from an earlier version keeps its old folders: the rules
-still load for both layouts.
+A new folder-structure rule for the fullstack starter: a feature folder is one page, everything that more than one page uses lives in `src/shared`, and files that do the same job go in one named folder.
 
 ## 1.38.0
 Performance, in all three starters: rules for image formats and sizes, response to taps, real-visitor numbers, the

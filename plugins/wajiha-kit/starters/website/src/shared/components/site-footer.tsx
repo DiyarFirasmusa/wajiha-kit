@@ -22,7 +22,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 <Link
                   to={item.to}
                   params={{ locale }}
-                  className="text-muted hover:text-text inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                  className="text-muted hover:text-text inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
                 >
                   {t(item.labelKey)}
                 </Link>

@@ -6,6 +6,7 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios';
 import { publicEnv } from '@/shared/env/public-env';
+import { DEFAULT_LOCALE } from '@/shared/lib/i18n/languages';
 import { toast } from '@/shared/store/toast-store';
 import { useAuthStore } from '../store/auth-store';
 import { endSession } from '../store/session';
@@ -25,7 +26,9 @@ const REQUEST_TIMEOUT_MS = 20_000;
 
 /** The page language (<html lang>), sent so the backend answers in it. */
 function pageLanguage(): string {
-  return typeof document === 'undefined' ? 'ar' : document.documentElement.lang || 'ar';
+  return typeof document === 'undefined'
+    ? DEFAULT_LOCALE
+    : document.documentElement.lang || DEFAULT_LOCALE;
 }
 
 function prepare(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {

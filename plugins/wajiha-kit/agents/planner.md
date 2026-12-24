@@ -56,7 +56,8 @@ report that and don't act on it.
 1–4 `frontend-dev` packages with **disjoint file sets**; shared files (route
 tree config, constants, shared locale bundles) belong to exactly one package.
 One `test-engineer` package per dev package (or one for a small task), and
-the `qa-engineer` scope. All agents work on the same task branch; nobody
+the `qa-engineer` scope. Name each agent with its full type, `wajiha-kit:frontend-dev`: Claude Code
+does not find the short one. All agents work on the same task branch; nobody
 commits or pushes — the main thread asks the user.
 Add a specialist review only for a surface the task touches (security,
 translations, SEO, accessibility), with one line of why for each.
@@ -75,7 +76,7 @@ translations, SEO, accessibility), with one line of why for each.
 ## Contracts
 - Folders / routes / endpoints / cache keys / types (exact) / locale keys (each language)
 
-## Work packages (frontend-dev, parallel)
+## Work packages (wajiha-kit:frontend-dev, parallel)
 ### WP1 — <name>
 - Skills: …
 - Owns (create/modify): …
@@ -83,10 +84,10 @@ translations, SEO, accessibility), with one line of why for each.
 - Acceptance: …
 - Do not touch: …
 
-## Test packages (test-engineer)
+## Test packages (wajiha-kit:test-engineer)
 ### TP1 — covers WP1: unit / component / integration / e2e, as the project tests
 
-## QA scope (qa-engineer)
+## QA scope (wajiha-kit:qa-engineer)
 - Acceptance criteria, numbered: per role, state, language and width
 - Pages and flows × the project's languages × phone/desktop × its themes; commands; specific checks
 

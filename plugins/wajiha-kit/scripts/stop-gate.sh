@@ -93,44 +93,77 @@ TEST_FILES=()
 while IFS= read -r file; do
   case "$file" in *.ts | *.tsx | *.js | *.jsx | *.mjs | *.cjs | *.mts | *.cts | *.vue | *.svelte | *.astro) [ -f "$file" ] && TEST_FILES+=("$file") ;; esac
 done <<<"$CHANGED"
-# {"stopGate": {"tests": "all"}} runs the whole unit suite (commands.allTests, default `vitest run`)
-# instead of only the tests related to the changed files.
-ALL_CMD=""
-# A big change (a new project, a wide rename) lists so many files that the related-tests command line passes the
-# Windows limit (about 8,000 characters) and fails before any test runs. Past that size, run the whole suite instead,
-# which is also the right check for a change that wide. Only for a single-app project: apps keep their own commands.
-RELATED_CHARS=0
-for file in ${TEST_FILES[@]+"${TEST_FILES[@]}"}; do RELATED_CHARS=$((RELATED_CHARS + ${#file} + 1)); done
-WIDE_CHANGE=""
-[ "$RELATED_CHARS" -gt 6000 ] && [ -z "$(kit_get '.apps' '')" ] && WIDE_CHANGE=1
-if [ "$(kit_get '.stopGate.tests' 'related')" = all ] || [ -n "$WIDE_CHANGE" ]; then
-  ALL_CMD="$(kit_get '.commands.allTests' '')"
-  if [ -z "$ALL_CMD" ]; then
+# whole_suite [app] → the command that runs every unit test: commands.allTests of the app or the project, else the tool's.
+whole_suite() {
+  local cmd
+  cmd="$(kit_app_cmd "${1:-}" allTests)"
+  if [ -z "$cmd" ]; then
     case "$(kit_tool vitest jest)" in
-      vitest) ALL_CMD="vitest run --passWithNoTests --reporter=dot" ;;
-      jest) ALL_CMD="jest --passWithNoTests" ;;
+      vitest) cmd="vitest run --passWithNoTests --reporter=dot" ;;
+      jest) cmd="jest --passWithNoTests" ;;
     esac
   fi
-fi
-if [ -n "$ALL_CMD" ]; then
-  TEST_OUT="$(sh -c "$ALL_CMD" 2>&1)"
-  if [ $? -eq 0 ]; then
-    PASSED="$PASSED, all tests"
+  printf '%s' "$cmd"
+}
+# too_long <file>... → a big change (a new project, a wide rename) lists so many files that the related-tests command
+# line passes the Windows limit (about 8,000 characters) and fails before any test runs.
+too_long() {
+  local chars=0 file
+  for file in "$@"; do chars=$((chars + ${#file} + 1)); done
+  [ "$chars" -gt 6000 ]
+}
+# judge <exit status> <what passed> <command> <output>
+judge() {
+  if [ "$1" -eq 0 ]; then
+    PASSED="$PASSED, $2"
   else
     FAILURES="${FAILURES:+$FAILURES
 
-}## $ALL_CMD
-$(printf '%s\n' "$TEST_OUT" | grep -vE '^\s*$' | grep -vE '^ *(✓|·)' | tail -n "$OUTPUT_LINES")"
+}## $3
+$(printf '%s\n' "$4" | grep -vE '^\s*$' | grep -vE '^ *(✓|·)' | tail -n "$OUTPUT_LINES")"
   fi
+}
+# {"stopGate": {"tests": "all"}} runs the whole unit suite (commands.allTests, default `vitest run`)
+# instead of only the tests related to the changed files.
+ALL_CMD=""
+[ "$(kit_get '.stopGate.tests' 'related')" = all ] && ALL_CMD="$(whole_suite)"
+if [ -n "$ALL_CMD" ]; then
+  TEST_OUT="$(sh -c "$ALL_CMD" 2>&1)"
+  judge $? "all tests" "$ALL_CMD" "$TEST_OUT"
 elif [ ${#TEST_FILES[@]} -gt 0 ]; then
   # With "apps" in wajiha-kit.json each app runs its own related-tests command on its own files.
-  APP_NAMES="$(for file in "${TEST_FILES[@]}"; do kit_app_of "$file"; echo; done | sort -u)"
-  while IFS= read -r app; do
+  TAB="$(printf '\t')"
+  FILES_BY_APP="$(printf '%s\n' "${TEST_FILES[@]}" | kit_apps_of)"
+  APP_NAMES="$(printf '%s\n' "$FILES_BY_APP" | cut -f1 | sort -u)"
+  # read_app <app> → APP_FILES, and APP_CWD: the folder of its own package, empty for the project's folder.
+  read_app() {
+    local line
     APP_FILES=()
-    for file in "${TEST_FILES[@]}"; do
-      [ "$(kit_app_of "$file")" = "$app" ] && APP_FILES+=("$file")
-    done
-    [ ${#APP_FILES[@]} -gt 0 ] || continue
+    while IFS= read -r line; do
+      [ "${line%%"$TAB"*}" = "$1" ] && APP_FILES+=("${line#*"$TAB"}")
+    done <<<"$FILES_BY_APP"
+    APP_CWD="$(kit_app_cwd "$1")"
+    [ -n "$APP_CWD" ] && [ -d "$HOOK_ROOT/$APP_CWD" ] || APP_CWD=""
+  }
+  # Where one app has too many files for a command line, the whole suite of that folder runs, which is also the right check
+  # for a change that wide. It runs once and covers every app there (a site and its admin share a folder).
+  WIDE="|"
+  while IFS= read -r app; do
+    read_app "$app"
+    too_long "${APP_FILES[@]}" && WIDE="$WIDE$APP_CWD|"
+  done <<<"$APP_NAMES"
+  SUITES_RUN="|"
+  while IFS= read -r app; do
+    read_app "$app"
+    SUITE=""
+    case "$WIDE" in *"|$APP_CWD|"*) SUITE="$(whole_suite "$app")" ;; esac
+    if [ -n "$SUITE" ]; then
+      case "$SUITES_RUN" in *"|$APP_CWD:$SUITE|"*) continue ;; esac
+      SUITES_RUN="$SUITES_RUN$APP_CWD:$SUITE|"
+      TEST_OUT="$(cd "$HOOK_ROOT/$APP_CWD" && PATH="$HOOK_ROOT/$APP_CWD/node_modules/.bin:$PATH" sh -c "$SUITE" 2>&1)"
+      judge $? "all tests${APP_CWD:+ ($app)}" "$SUITE" "$TEST_OUT"
+      continue
+    fi
     RELATED_CMD="$(kit_app_cmd "$app" relatedTests)"
     if [ -z "$RELATED_CMD" ]; then
       case "$(kit_tool vitest jest)" in
@@ -139,22 +172,14 @@ elif [ ${#TEST_FILES[@]} -gt 0 ]; then
       esac
     fi
     [ -n "$RELATED_CMD" ] || continue
-    APP_CWD="$(kit_app_cwd "$app")"
-    if [ -n "$APP_CWD" ] && [ -d "$HOOK_ROOT/$APP_CWD" ]; then
+    if [ -n "$APP_CWD" ]; then
       REL_FILES=()
       for file in "${APP_FILES[@]}"; do REL_FILES+=("${file#"$APP_CWD"/}"); done
       TEST_OUT="$(cd "$HOOK_ROOT/$APP_CWD" && PATH="$HOOK_ROOT/$APP_CWD/node_modules/.bin:$PATH" sh -c "$RELATED_CMD \"\$@\"" related "${REL_FILES[@]}" 2>&1)"
     else
       TEST_OUT="$(sh -c "$RELATED_CMD \"\$@\"" related "${APP_FILES[@]}" 2>&1)"
     fi
-    if [ $? -eq 0 ]; then
-      PASSED="$PASSED, related tests${app:+ ($app)}"
-    else
-      FAILURES="${FAILURES:+$FAILURES
-
-}## $RELATED_CMD ${APP_FILES[*]}
-$(printf '%s\n' "$TEST_OUT" | grep -vE '^\s*$' | grep -vE '^ *(✓|·)' | tail -n "$OUTPUT_LINES")"
-    fi
+    judge $? "related tests${app:+ ($app)}" "$RELATED_CMD ${APP_FILES[*]}" "$TEST_OUT"
   done <<<"$APP_NAMES"
 fi
 
@@ -162,12 +187,12 @@ fi
 LOCALE_FILES="$(printf '%s\n' "$CHANGED" | grep -E '/locales/[^/]+\.json$')"
 if [ -n "$LOCALE_FILES" ]; then
   I18N_CMDS=""
-  while IFS= read -r locale; do
-    cmd="$(kit_app_cmd "$(kit_app_of "$locale")" i18nValidate)"
+  while IFS= read -r app; do
+    cmd="$(kit_app_cmd "$app" i18nValidate)"
     [ -n "$cmd" ] || cmd="$([ -f scripts/validate-i18n.ts ] && echo 'node scripts/validate-i18n.ts')"
     [ -n "$cmd" ] && I18N_CMDS="$I18N_CMDS
 $cmd"
-  done <<<"$LOCALE_FILES"
+  done <<<"$(printf '%s\n' "$LOCALE_FILES" | kit_apps_of | cut -f1 | sort -u)"
   while IFS= read -r I18N_CMD; do
     [ -n "$I18N_CMD" ] || continue
     I18N_STATUS=0
@@ -219,7 +244,7 @@ FILE_COUNT="$(printf '%s\n' "$CHANGED" | grep -c .)"
 if [ -z "$FAILURES" ]; then
   "$(dirname "$0")/record-gate.sh" pass stop-hook "${PASSED#, } on $FILE_COUNT changed src files"
   if [ "$REVIEW_NOW" = true ]; then
-    echo "The quality gate passed on $FILE_COUNT changed src files. Before you finish, run a code review: start the frontend-reviewer agent (Agent tool, subagent_type \"frontend-reviewer\"; it runs on Opus) on $REVIEW_SCOPE. Fix every real finding (correctness, the project's rules); skip nitpicks. Do not run the review a second time after fixing. Then finish." >&2
+    echo "The quality gate passed on $FILE_COUNT changed src files. Before you finish, run a code review: start the frontend-reviewer agent (Agent tool, subagent_type \"wajiha-kit:frontend-reviewer\", with the prefix; it runs on Opus) on $REVIEW_SCOPE. Fix every real finding (correctness, the project's rules); skip nitpicks. Do not run the review a second time after fixing. Then finish." >&2
     exit 2
   fi
   exit 0

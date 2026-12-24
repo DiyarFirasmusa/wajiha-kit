@@ -5,10 +5,12 @@ description: Dashboard profile - add a settings or profile page - one form of gr
 
 # Dashboard: settings form
 
-**Where do global folders live?** If `.claude/rules/structure.md` exists (the Next.js and TanStack Start variants), its path map
-renames the global folders and the feature's `services/` (Start: `src/shared/…`, `api/<entity>.api.ts`; Next: `layouts/`,
-`modals/`, `wrappers/`). Use its names wherever this skill says `src/components/…`, `src/api/…` or `services/`.
-In a project made from the kit's dashboard foundation (`"foundation": "dashboard"` in `wajiha-kit.json`), every global folder except `src/api/`, `src/layout/`, `src/routes/`, `src/features/`, `src/modules/` and `src/test/` is under `src/shared/`.
+**Where do global folders live?** Look for a `structure` rule: `.claude/rules/structure.md`, or what
+`"${CLAUDE_PLUGIN_ROOT}/scripts/kit-rules.sh" show structure` prints. A Next.js or TanStack Start dashboard has one, and its path map renames
+the global folders and the feature's `services/` (Start: `src/shared/…`, `api/<entity>.api.ts`; Next: `layouts/`, `modals/`, `wrappers/`): use
+its names wherever this skill says `src/components/…`, `src/api/…` or `services/`. With `no such rule`, as in a project from the dashboard or
+fullstack foundation, look on the disk: when `src/shared/components/` exists, the global folders below are under `src/shared/` (all but `src/api/`,
+`src/layout/` and `src/routes/`); when it does not, the names below stand.
 
 Rules this follows: `.claude/rules/forms-crud.md` (conflicts, dirty guard, arrays),
 `.claude/rules/permissions.md` (read-only mode), `.claude/rules/api-layer.md`.

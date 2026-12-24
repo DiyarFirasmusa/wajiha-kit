@@ -31,7 +31,11 @@ while [ $# -gt 0 ]; do
 done
 
 # The sibling rule names: an admin copy cites admin-<name>.md, not the site's rule of the same name.
-RULE_NAMES="$(for rule in "$(dirname "$IN")"/*.md; do basename "$rule" .md; done | tr '\n' ' ')"
+RULE_NAMES=""
+for rule in "$(dirname "$IN")"/*.md; do
+  rule="${rule##*/}"
+  RULE_NAMES="$RULE_NAMES${rule%.md} "
+done
 awk -v scope="$SCOPE" -v rule_names="$RULE_NAMES" -v admin_dir="$ADMIN_DIR" -v admin_routes="$ADMIN_ROUTES" -v site_routes="$SITE_ROUTES" '
   # Slashed globs match at any depth, so a site glob is anchored at the root: a nested admin has the same folders.
   function emit(glob) { print "  - \"" (scope == "site" && glob ~ /^src\// ? "/" : "") glob "\"" }
