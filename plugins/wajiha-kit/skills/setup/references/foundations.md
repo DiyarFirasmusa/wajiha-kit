@@ -140,7 +140,7 @@ Settings: `templates/<profile>/settings.json` with `{{DEFAULT_BRANCH}}` = `main`
 It already denies the other app's skills (dashboard denies `web-*`, website denies `dash-*`, fullstack denies none). Add to `allow` the foundation's own scripts:
 dashboard `routes tokens fix lint:probe` (its template already has `fmt` and `lint`), website `fmt lint routes check:env check:css check:tooling check:bundle`, fullstack `fmt lint tokens check:boundaries check:env check:css check:tooling check:bundle build:proof`
 (each as `Bash(npm run <name>)`; skip one the template already lists);
-add `Edit(./src/style/theme.css)` and `Edit(./src/style/preset.css)` to `deny` for dashboard and fullstack. The `lsof` allow rules stay (useless on Windows, harmless).
+add `Edit(./src/style/theme.css)` and `Edit(./src/style/preset.css)` to `deny` for dashboard and fullstack (in a project that moved them, the paths in its `generatedPaths`). The `lsof` allow rules stay (useless on Windows, harmless).
 The template's secure defaults (`defaultMode`, `disableBypassPermissionsMode`, the env scrub, the credential-store deny rules) are written as they are: a new project starts closed, never in bypass or auto mode.
 
 `.claude/wajiha-kit.json` (one Write call): start from `templates/<profile>/wajiha-kit.json` and set

@@ -149,8 +149,31 @@ case "$TESTS" in
   vitest) RELATED="$EXEC vitest related --run --passWithNoTests" ;;
   jest) RELATED="$EXEC jest --findRelatedTests --passWithNoTests" ;;
 esac
+# The port in the config file's own server block: a number, a constant of that file, or the fallback after an env variable.
+# Fails when the file sets none, so the framework's default is right; prints nothing when it sets one that cannot be read.
+config_port() {
+  local file text block next value
+  for file in "$PROJECT"/vite.config.* "$PROJECT"/astro.config.* "$PROJECT"/nuxt.config.*; do
+    [ -f "$file" ] || continue
+    text="$(sed -E 's#(^|[[:space:]])//.*##' "$file" | tr -s ' \t\r\n' ' ' | sed -E 's/(server|devServer) ?: ?\{/\1: {/g')"
+    case "$text" in *'devServer: {'*) block="${text#*devServer: \{}" ;; *[!A-Za-z_]'server: {'*) block="${text#*[!A-Za-z_]server: \{}" ;; *) continue ;; esac
+    # What is nested in it goes first (a proxy has ports of its own), then the block ends at the first closing brace.
+    while next="$(printf '%s' "$block" | sed -E 's/\{[^{}]*\}//g')" && [ "$next" != "$block" ]; do block="$next"; done
+    value="$(printf '%s' "${block%%\}*}" | sed -E 's/ +$//' | grep -oE '(^|[^A-Za-z_])port ?(:[^,]+|,|$)' | head -n1)"
+    [ -n "$value" ] || continue
+    value="$(printf '%s' "$value" | sed -E 's/^[^A-Za-z_]?port ?:? ?//; s/[ ,]+$//')"
+    [ -n "$value" ] || value=port
+    case "$value" in
+      *[!A-Za-z0-9_]*) printf '%s' "$value" | grep -oE '[0-9]{2,5}' | tail -n1 ;;
+      *[!0-9]*) printf '%s' "$text" | grep -oE "[^A-Za-z0-9_]$value(: number)? ?= ?[^;]*" | head -n1 | grep -oE '[0-9]{2,5}' | tail -n1 ;;
+      *) printf '%s' "$value" ;;
+    esac
+    return 0
+  done
+  return 1
+}
 DEV_PORT="$(script_of dev | grep -oE -- '--port[ =][0-9]+|-p [0-9]+' | grep -oE '[0-9]+' | head -n1)"
-if [ -z "$DEV_PORT" ]; then
+if [ -z "$DEV_PORT" ] && ! DEV_PORT="$(config_port)"; then
   case "$FRAMEWORK" in "Next.js" | "TanStack Start" | "Create React App" | Remix | Nuxt) DEV_PORT=3000 ;; Vite | SvelteKit | "React Router framework") DEV_PORT=5173 ;; Angular) DEV_PORT=4200 ;; Astro) DEV_PORT=4321 ;;
     Vue | Svelte | Solid) if has vite; then DEV_PORT=5173; fi ;; Gatsby) DEV_PORT=8000 ;; *) DEV_PORT="" ;; esac
 fi

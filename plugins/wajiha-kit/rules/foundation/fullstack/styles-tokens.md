@@ -4,6 +4,9 @@ paths:
   - 'scripts/generate-tokens.ts'
   - 'src/components/ui/**'
   - 'src/components/common/**'
+  - 'src/shared/style/**'
+  - 'src/shared/components/ui/**'
+  - 'src/shared/components/common/**'
   - '**/*.css'
 ---
 

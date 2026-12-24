@@ -3,6 +3,19 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.16
+Setup run a second time, on a copy of a real project that came from the fullstack foundation:
+
+- **In a fullstack project that follows the kit's own folder rule, most other rules stopped arriving.** `folder-structure` sends shared code to `src/shared/`,
+  but the API, permissions, tokens, performance and long-session rules looked for it only where the foundation starts (`src/components/`, `src/style/`,
+  `src/features/admin/api/` …). They cover both places now, and `folder-structure` says that a path named in another rule moves along.
+- The setup skill says what a second run does. A project from a foundation keeps its `CLAUDE.md` and gets only what is missing, usually
+  `.claude/settings.json`: without it the kit is off. Followed literally, the old text would have added a second, generic set of sections to that file.
+- `kit-detect-stack.sh` read the dev server's port only from the `dev` script, so for a project that sets it in `vite.config.ts` (the three foundations
+  do) it gave the framework's default. It reads the Vite, Astro and Nuxt config now, and leaves the port empty when it cannot tell.
+- A teammate's computer that never had the kit needs `claude plugin marketplace add DiyarFirasmusa/wajiha-kit` before the install command. The setup
+  skill named only the second one, which fails there.
+
 ## 1.50.15
 Setup on an existing project, followed to the end by hand and by a reader who had only the text (an invented Next.js dashboard with pnpm and Jest), and its
 clean-up on a project as kit 1.20 left it:

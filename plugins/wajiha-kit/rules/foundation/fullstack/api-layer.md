@@ -7,6 +7,12 @@ paths:
   - 'src/features/admin/types/**'
   - 'src/features/admin/lib/query-client.ts'
   - 'src/shared/store/toast-store.ts'
+  - 'src/shared/api/**'
+  - 'src/shared/types/**'
+  - 'src/shared/mocks/**'
+  - 'src/shared/**/*.service.ts'
+  - 'src/shared/**/use-*-queries.ts'
+  - 'src/shared/**/query-client.ts'
 ---
 
 # Admin API layer

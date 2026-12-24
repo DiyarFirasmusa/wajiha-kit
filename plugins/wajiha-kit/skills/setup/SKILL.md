@@ -49,6 +49,18 @@ Templates live in `${CLAUDE_PLUGIN_ROOT}/templates/`:
 `shared/rules/` (every profile) and `<profile>/` (`CLAUDE.md`, `rules/`, `settings.json`, `wajiha-kit.json`),
 where `<profile>` is `website`, `dashboard`, `react` (stack-neutral, for any other frontend: the name is historical) or `fullstack` (site + admin in one tree).
 
+## Setup again
+
+`.claude/wajiha-kit.json` already exists: setup ran here before, or the project came from a foundation. Its values are the user's answers. Keep them,
+show them once, and ask only where the code says something else. Run `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-update-check.sh"` before the proposal: with
+`kit: OFF`, `.claude/settings.json` was never written or never committed, and that file is what this run is for.
+
+- **With `"foundation"` in it:** `CLAUDE.md` came with the foundation and describes this project's own folders. Append no template section to it, write
+  no `rules/project.md` and add no package scripts. Write what is missing: `.claude/settings.json` (the values are in `references/foundations.md`; its
+  `Edit(...)` deny rules name the config's `generatedPaths`, which may have moved since) and `reference` (ask for it: the visual check runs only when
+  it has a `value`). Then sections 6 and 7.
+- **Without it:** the sections below, as a merge: add what is missing, keep what is there.
+
 ## 1. Ask
 
 The flow is: ask (1) → detect (2) → **proposal the user approves (3)** → copy and adapt (4–5) → clean up (6) → finish (7).
@@ -162,6 +174,7 @@ The table below is what it looks at. These values are what the hooks and the rul
 | `srcDirs` (`{{SRC_DIR}}`) | where the code really is: `src`, `app`, `pages`, `components`, `lib`, any other top folder with UI files (with any code when none of those exists), each workspace package's `src`, `app`, `pages` |
 | `commands.typecheck` | the `typecheck` script if any, else with `typescript`: `next typegen && tsc --noEmit` (Next 15.5+), `react-router typegen && tsc --noEmit` (`@react-router/dev`), `tsc -b` (a solution tsconfig), `tsc --noEmit` |
 | `commands.relatedTests` | `vitest related --run --passWithNoTests` or `jest --findRelatedTests --passWithNoTests`, run by the project's package manager (`npx`, `pnpm exec`, `yarn`, `bunx`) |
+| `devPort` (`{{DEV_PORT}}`) | `--port` in the `dev` script, then the `server` block of the Vite, Astro or Nuxt config, then the framework's default. Empty means that the config sets one the script cannot read: open the file |
 | `commands.i18nValidate` | only when the project has an i18n validator script; otherwise leave it out |
 
 The same values fill the template placeholders: `{{FRAMEWORK}}`, `{{ROUTER}}`, `{{DATA_LIB}}`, `{{STATE_LIB}}`, `{{STYLING}}`,
@@ -302,8 +315,8 @@ Merging:
   - `extraKnownMarketplaces.wajiha-kit` (with `autoUpdate: false`: the user updates on purpose with `claude plugin update wajiha-kit@wajiha-kit`; turn it on only if they ask) and `enabledPlugins["wajiha-kit@wajiha-kit"]` are
     added when missing. They let Claude Code update the plugin, in interactive sessions and only where updates aren't
     disabled: never promise automatic updates (step 7 checks). Keep the user's value if they already set `autoUpdate`.
-    A teammate's clone still runs
-    `claude plugin install wajiha-kit@wajiha-kit --scope project` once.
+    A teammate's clone still needs, once, `claude plugin install wajiha-kit@wajiha-kit --scope project`; on a computer that never had the kit
+    that fails until `claude plugin marketplace add DiyarFirasmusa/wajiha-kit` was run.
   - Show the merged result's diff before writing it.
 - `wajiha-kit.json` — keep existing values, add missing keys. The user's answer to question 1 wins for `mode` when the
   stored mode is absent, `new` or `existing` (remove a leftover `modeState` then); otherwise keep it and tell the user to

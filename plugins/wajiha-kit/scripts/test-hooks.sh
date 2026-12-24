@@ -2887,6 +2887,24 @@ typegen_case '{"next":"^15.5.0"}' 'next typegen && tsc --noEmit'
 typegen_case '{"next":"14.2.3"}' 'tsc --noEmit'
 typegen_case '{"@react-router/dev":"7"}' 'react-router typegen && tsc --noEmit'
 [ "$("$HOOKS/kit-detect-stack.sh" "$TG" | jq -r .devPort)" = 5173 ] && ok || ko "React Router serves on 5173"
+# The dev server's port is often set in the config file, not in the script.
+config_port_is() { # <expected port> <what> <vite.config.ts>
+  printf '%s\n' "$3" >"$TG/vite.config.ts"
+  got="$("$HOOKS/kit-detect-stack.sh" "$TG" | jq -r .devPort)"
+  [ "$got" = "$1" ] && ok || ko "dev port from the config file: $2" "got '$got'"
+}
+config_port_is 3010 "a number" 'export default defineConfig({ server: { port: 3010, strictPort: true } });'
+config_port_is 5190 "a constant" 'export const DEV_PORT = 5190;
+export default defineConfig(() => ({ server: { port: DEV_PORT }, preview: { port: 5191 } }));'
+config_port_is 3020 "after a proxy with ports of its own" "export default { server: { proxy: { '/api': { target: 'http://localhost:8080', port: 1 } },
+  port: 3020 } };"
+config_port_is 4000 "the fallback of an env variable" 'export default { server: { port: Number(process.env.PORT) || 4000 } };'
+config_port_is 3333 "a constant called port" 'const port = 3333; // not 4444
+export default { server: { host: true, port } };'
+config_port_is "" "an import it cannot read" "import { port } from './ports'; export default { server: { port } };"
+config_port_is "" "a call it cannot read" 'export default { server: { port: getPort(), open: false } };'
+config_port_is 5173 "only the preview has one" 'export default { preview: { port: 4173 } };'
+rm -f "$TG/vite.config.ts"
 for SETTINGS in "$PLUGIN"/templates/*/settings.json; do
   jq -e '.permissions | (.ask | index("Bash(npm install *)") != null) and (.allow | index("Bash(npm install *)") == null)' "$SETTINGS" >/dev/null &&
     ok || ko "installs are asked for: $SETTINGS"
@@ -2948,6 +2966,16 @@ run_hook session-context.sh '{"hook_event_name":"SessionStart","session_id":"rc-
 printf '%s' "$OUT" | grep -q 'Project rules come from the wajiha-kit plugin, not from copies' && ok || ko "session-context names the plugin's rules" "$OUT"
 printf '%s' "$OUT" | grep -q 'compare/main\.\.\.<branch>' && ok || ko "session-context carries the git rule with its placeholders filled" "$OUT"
 printf '%s' "$OUT" | grep -q '{{' && ko "session-context leaves no {{placeholder}}" "$OUT" || ok
+# The folder-structure rule moves shared code to src/shared: the other rules have to follow it there.
+printf '{"foundation":"fullstack","profile":"fullstack"}' >"$RC/.claude/wajiha-kit.json"
+moved=0
+for pair in permissions:guards/route-guards.ts permissions:components/admin/can.tsx api-layer:api/client.ts styles-tokens:components/ui/button.tsx \
+  styles-tokens:style/tokens/colors.ts performance:components/dialog/dialog.tsx long-sessions:components/table/data-table.tsx; do
+  moved=$((moved + 1))
+  run_hook rule-context.sh "$(rule_input "rc-moved-$moved" "$RC/src/shared/${pair#*:}")"
+  printf '%s' "$OUT" | grep -q "=== Rule: ${pair%%:*}" && ok || ko "rule-context gives ${pair%%:*} for src/shared/${pair#*:}" "$OUT"
+done
+printf '{"foundation":"website","profile":"website"}' >"$RC/.claude/wajiha-kit.json"
 for f in dashboard website fullstack; do
   for rule in "$PLUGIN/rules/foundation/$f"/*.md; do
     head -1 "$rule" | grep -qx -- '---' && grep -q '^paths:' "$rule" && ok || ko "rule has front matter with paths: $f/$(basename "$rule")"
