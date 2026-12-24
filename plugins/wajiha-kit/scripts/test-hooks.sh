@@ -2059,6 +2059,20 @@ own_command none "\"$OWN/plugin-evil/scripts/kit-rules.sh\" list"
 own_command none "\"./scripts/kit-rules.sh\" list"
 own_command none "\"$OWN_SCRIPTS/kit-rules.sh\" list" PowerShell
 
+# The clean-up search of a new project's last step runs in a project that has env files, as the dashboard starter does.
+SWEEP="$(tr -d '\r' <"$PLUGIN/skills/setup/references/new-project-flow.md" | awk '/^```/ { on = 0 } on { print } /^```sh$/ { getline; if (/warehouse\|supplier/) { on = 1; print } }')"
+if [ -n "$SWEEP" ]; then ok; else ko "new-project-flow.md: the clean-up search was not found"; fi
+: >"$OWN/project/.env.development"
+own_command none "$SWEEP"
+rm -f "$OWN/project/.env.development"
+# A Windows setting of Docker users that made the guard misread a good config file.
+mkdir -p "$OWN/project/.claude"
+echo '{"rules": "plugin"}' >"$OWN/project/.claude/wajiha-kit.json"
+export MSYS_NO_PATHCONV=1
+own_command none "git status"
+unset MSYS_NO_PATHCONV
+rm -f "$OWN/project/.claude/wajiha-kit.json"
+
 # --- settings templates: no pre-approved command that can run any other --------------------------------
 
 for SETTINGS in "$PLUGIN"/templates/*/settings.json; do

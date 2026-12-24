@@ -84,7 +84,7 @@ Run it with the Bash tool, in the project root. It was tested on a finished dash
 ```sh
 grep -rInE -i 'warehouse|supplier|\bcategor(y|ies)\b|units?[-_ ]?of[-_ ]?measure|\buom\b|\battribute[-_ ]?(definition|data)|inventory|\bstock\b|stock_controller|storekeeper|example company|playground|مستودع|مخزون|مخازن|مخزن|تصنيف|مورد|وحد(ة|ات) (ال)?قياس|شركة المثال' . \
   --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.output --exclude-dir=.proof-maps --exclude-dir=dist --exclude-dir=.tanstack --exclude-dir=test-results \
-  --exclude=package-lock.json --exclude=routeTree.gen.ts \
+  --exclude=package-lock.json --exclude=routeTree.gen.ts --exclude='.env*' \
   | grep -vE 'oxlint(\.type-aware)?\.config\.ts:|monitoring\.test\.ts:.*category|validate-i18n\.ts:.*missing category|stock Tailwind|probe-lint-boundaries\.ts:|download-file\.test\.ts:'
 ```
 

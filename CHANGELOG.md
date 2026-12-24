@@ -3,6 +3,15 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.20
+Every command the kit's own texts name (274) was put to the kit's own shell guard. It refused 15, all but three on purpose.
+- The clean-up search that ends a new project was refused in every new dashboard, and wherever an `.env` file exists: it would have read it.
+  It leaves env files out now.
+- The WSL2 sandbox check asked for three commands that must fail, and the kit's guard refuses two of them by itself, so they failed with the
+  sandbox off too. The new three get past the guard. Not tried in WSL2 yet.
+- Windows with `MSYS_NO_PATHCONV=1` (a common Git Bash setting for Docker): the guards refused every command, even `git status`, saying
+  `wajiha-kit.json` is not valid JSON. The kit's scripts drop that setting for themselves.
+
 ## 1.50.19
 Two more from running the real Claude Code on Windows: work the kit asks for stopped at a permission question.
 - Setup's approval for the kit's own templates and starters never matched on Windows (it becomes `/C:/…`), so every template it read asked,
