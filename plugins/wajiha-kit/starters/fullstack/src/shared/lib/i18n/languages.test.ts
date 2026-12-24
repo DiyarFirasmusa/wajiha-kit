@@ -25,7 +25,7 @@ describe('languages', () => {
     expect(isLocale('en')).toBe(true);
     expect(isLocale('fr')).toBe(false);
     expect(isLocale(undefined)).toBe(false);
-    expect(toLocale('fr')).toBe('ar');
+    expect(toLocale('fr')).toBe(DEFAULT_LOCALE);
     expect(toLocale('en')).toBe('en');
   });
 

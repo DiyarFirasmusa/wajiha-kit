@@ -9,6 +9,7 @@ import type { PluginOption } from 'vite';
  * plugin's output, and `virtual:pwa-register` resolves to a no-op stub.
  */
 import { VitePWA } from 'vite-plugin-pwa';
+import { DEFAULT_LANGUAGE, LANGUAGES } from '../src/lib/i18n/languages.ts';
 import {
   DEFAULT_PRESET_ID,
   PRESETS,
@@ -36,8 +37,8 @@ export function pwaPlugin(): PluginOption {
       name: 'My Dashboard',
       short_name: 'Dashboard',
       description: 'Admin dashboard starter',
-      lang: 'ar',
-      dir: 'rtl',
+      lang: DEFAULT_LANGUAGE,
+      dir: LANGUAGES[DEFAULT_LANGUAGE].dir,
       start_url: '/',
       scope: '/',
       display: 'standalone',

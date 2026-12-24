@@ -1,12 +1,18 @@
 // Writes public/share/og-default.png (1200x630), the default share image, without any image library.
-// It is a plain brand-colour placeholder with three bars: replace the PNG with real artwork.
+// It is a plain placeholder with three bars on the brand colour (theme_color in public/site.webmanifest): change
+// that first, or replace the PNG with real artwork.
 // Chat apps (WhatsApp, Telegram, X) do not read SVG, so the share image must be a PNG or JPEG.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const BACKGROUND = [15, 107, 92];
+const manifest = JSON.parse(
+  readFileSync(new URL('../public/site.webmanifest', import.meta.url), 'utf8'),
+);
+const BACKGROUND = [1, 3, 5].map((at) =>
+  Number.parseInt(manifest.theme_color.slice(at, at + 2), 16),
+);
 const BARS = [
   { x: 150, y: 330, w: 280, h: 180, alpha: 0.85 },
   { x: 460, y: 250, w: 280, h: 260, alpha: 0.65 },

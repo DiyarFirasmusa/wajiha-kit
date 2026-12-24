@@ -3,7 +3,7 @@
 //   - a page route with no requirePermission(PERMS.x.y) guard (the home page is the one exception);
 //   - a menu item whose permission is not one the route's guard accepts (the link shows, the page answers 403),
 //     or a menu item to a guarded page that has no permission at all (the link shows to everyone);
-//   - a raw permission string such as 'supplier:read' anywhere but src/constants/permissions.ts, src/mocks and src/test;
+//   - a raw permission string such as 'order:read' anywhere but src/constants/permissions.ts, src/mocks and src/test;
 //   - a PERMS key nothing in src uses (a dead permission, or a check somebody forgot to write).
 // The backend still decides; this only keeps the three places that name a permission saying the same thing.
 // Run: npm run permissions:tree (the tree, and the problems if any). Part of npm run test through its test file.
@@ -23,7 +23,7 @@ const PERM = /PERMS\.(\w+)\.(\w+)/g;
 const permsIn = (text: string): string[] =>
   [...text.matchAll(PERM)].map((match) => `${match[1]}.${match[2]}`);
 
-/** 'warehouses/$warehouseId.tsx' is '/warehouses/$warehouseId'; 'categories/index.tsx' is '/categories'. */
+/** 'orders/$orderId.tsx' is '/orders/$orderId'; 'orders/index.tsx' is '/orders'. */
 export function routePath(file: string): string {
   const path = `/${file.replace(/\.tsx$/, '').replace(/(^|\/)index$/, '')}`;
   return path === '/' ? '/' : path.replace(/\/$/, '');
@@ -69,7 +69,7 @@ export function parseNav(text: string): {
   return { groups, items };
 }
 
-/** `{ supplier: ['view', 'create'] }` from the PERMS object. */
+/** `{ order: ['view', 'create'] }` from the PERMS object. */
 export function parsePerms(text: string): Record<string, string[]> {
   const body = text.slice(text.indexOf('export const PERMS'));
   const found: Record<string, string[]> = {};

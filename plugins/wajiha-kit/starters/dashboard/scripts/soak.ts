@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { type CDPSession, chromium, type Page } from '@playwright/test';
+import { PAGES } from '../e2e/pages.ts';
 import {
   DEFAULT_LIMITS,
   judge,
@@ -9,10 +10,9 @@ import {
 
 const env = process.env;
 const BASE_URL = env.SOAK_BASE_URL ?? 'http://localhost:3000';
-const ROUTES = (
-  env.SOAK_ROUTES ??
-  '/,/categories,/attributes,/units-of-measure,/suppliers,/warehouses'
-).split(',');
+const ROUTES =
+  env.SOAK_ROUTES?.split(',') ??
+  PAGES.filter(({ route }) => !route.includes(':')).map(({ path }) => path);
 const CYCLES = Number(env.SOAK_CYCLES ?? 50);
 const EVERY = Number(env.SOAK_SAMPLE_EVERY ?? 5);
 const WARMUP = Number(env.SOAK_WARMUP ?? 3);
@@ -38,7 +38,7 @@ async function within<T>(step: string, work: Promise<T>): Promise<T> {
 
 async function signIn(page: Page) {
   const username = page.locator('input[autocomplete="username"]');
-  const app = page.locator('main');
+  const app = page.locator('aside');
   await username.or(app).first().waitFor();
   if (!(await username.isVisible())) {
     return;
@@ -64,6 +64,16 @@ async function visit(page: Page, route: string) {
   const landed = new URL(page.url()).pathname;
   if (landed !== route) {
     throw new Error(`asked for ${route} but the app is on ${landed}`);
+  }
+  const inApp = await page
+    .locator('aside')
+    .waitFor({ timeout: 10_000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!inApp) {
+    throw new Error(`${route} shows an error page, not a page of the app`);
   }
 }
 

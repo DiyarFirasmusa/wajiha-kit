@@ -14,7 +14,7 @@ type FailedMeta = { title: string } | { name: 'robots'; content: string };
 
 /**
  * Title and robots meta of a failed page. Real pages set theirs through seo(); a failed page is never indexed.
- * The title ends with the site name, like every page seo() titles ("Page not found | Example Company"). The page's
+ * The title ends with the site name, like every page seo() titles ("Page not found | <site name>"). The page's
  * <h1> uses its own key (error.notFoundHeading), so heading and title may differ.
  */
 export function failedMeta(

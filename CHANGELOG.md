@@ -3,6 +3,30 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.10
+Setup steps 6 to 9 (the user's own content in, the demo out, colours, languages) were tried for real on scratch projects, with an invented clinic. What got in the way:
+
+- **A small website or fullstack project failed two of its own browser checks.** `crawl-files.spec.ts` wanted at least 12 addresses in the sitemap and
+  `seo.spec.ts` more than 5 links in the menu, which are the demo's numbers. They compare with the project's own page list and menu now.
+- **The search that proves the demo is gone let part of it through.** On a website or fullstack project it knew only the company's name, so "Demo content"
+  in every footer, the made-up address, phone and opening hours could stay. A second search covers the public pages. The first one now also finds "مورد"
+  and "وحدة قياس" in all their forms, and prints nothing on a project that is clean.
+- **The share image kept the demo's green.** `generate-og-image.mjs` had that colour written in it, so running it again after a change of brand drew the same
+  picture. It takes `theme_color` from `public/site.webmanifest` now.
+- The fullstack starter's manifest has the name in Arabic, its default language, as the website's has.
+- **English as the default language was half supported.** A dashboard told the backend `Accept-Language: ar` until the visitor picked a language, so its
+  messages came back in Arabic on an English page; `theme-init.js` could keep Arabic and right to left without a test noticing. A few tests in the
+  dashboard and fullstack starters had Arabic written in them, although the text says none needs an edit. They read the language list now, and the setup
+  text names the other places to change. The unit tests of all three pass with either language first.
+- In a dashboard with one or two entities a shared test failed because it wanted at least 9 submit handlers. It only checks that it found some.
+- **The dashboard's soak test could report `ok` without measuring the app.** It had its own list of the demo's pages and accepted anything with a `<main>`:
+  after the demo was removed it went through four "not found" pages without a word, and it passed a build that only showed "Configuration error". It
+  reads the project's page list now (`PAGES` in `e2e/pages.ts`) and stops with a message when a page does not show the app's frame.
+- The test of `permissions:tree` uses words of its own, so a new project has nothing to rename there.
+- The setup texts list what the trials had to change and they did not name: the files that break when a demo page goes, which of them `npm run check` names
+  and which only the bundle check or the browser suite does, the lists that get duplicate keys from a bulk rename, where fullstack differs from website, and
+  the places that repeat the brand colour or the default language.
+
 ## 1.50.9
 - **The first commit of a new project no longer floods the computer.** The commit hook ran the related tests in chunks of 30 files, and lint-staged starts
   such chunks at the same time (version 17 runs a nested list in parallel, version 16 cuts a long list itself on Windows). Counted from lint-staged's own

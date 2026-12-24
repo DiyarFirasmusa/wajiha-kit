@@ -110,7 +110,7 @@ dashboard-starter/
 │   ├── features/
 │   │   ├── auth/                → الدخول
 │   │   ├── fallback/            → صفحات الأخطاء والتحميل
-│   │   └── dashboard/<x>/       → ميزة لكل مورد (الهيكل تحت)
+│   │   └── dashboard/<x>/       → ميزة لكل كيان (الهيكل تحت)
 │   ├── layout/                  → auth/ (قالب الدخول)، dashboard/sidebar و topbar
 │   ├── components/
 │   │   ├── ui/                  → button، dialog، select، tabs، sheet، chart، chart-tooltip، chart-legend ...
@@ -210,7 +210,7 @@ dashboard-starter/
 قائمة التنقل ما لها نوع مكتوب بيدك.
 
 **أماكن ثانية تذكر الكيان وما هي ضمن الـ11 ملفاً**: البحث العام (`topbar/types/types.ts` و`utils/search-options.ts` و`hooks/use-global-search.ts` و`components/global-search.tsx` و`search.groups` بملفَّي الترجمة العامين، وهو المكان الثاني الذي يسمّي الكيان بعد `nav.*`، و`mocks/handlers/search.ts`)،
-الإشعارات (`mocks/seed/notifications.ts` و`utils/notification-target.ts`)، الرئيسية (`types/api/overview.ts` و`mocks/handlers/overview.ts` و`mocks/seed/activity.ts` و`home-kpi-grid.tsx` و`home-recent-changes-table.tsx` و`hooks/home-access.ts`: الرئيسية تعرض البطاقة أو التغيير فقط لمن يملك صلاحية قراءة ذلك المورد)،
+الإشعارات (`mocks/seed/notifications.ts` و`utils/notification-target.ts`)، الرئيسية (`types/api/overview.ts` و`mocks/handlers/overview.ts` و`mocks/seed/activity.ts` و`home-kpi-grid.tsx` و`home-recent-changes-table.tsx` و`hooks/home-access.ts`: الرئيسية تعرض البطاقة أو التغيير فقط لمن يملك صلاحية قراءة ذلك الكيان)،
 وسجل التدقيق (`types/api/enums.ts` و`constants/audit-entities.ts`). القائمة الكاملة بملفات الاختبار بـ`CLAUDE.md` (قسم "Show the entity in search, notifications and the home page").
 كيان بدون حذف، ومنتقي فوق كيان ثاني، وحقل التاريخ والوقت: بـ`CLAUDE.md` أيضاً. لا يوجد حقل تاريخ ووقت بحقل واحد: التاريخ حقل والوقت حقل.
 
@@ -229,7 +229,7 @@ PWA: الألوان من الثيم الافتراضي، أيقونات PNG 192 
 
 - **طبقة وحدة**: نفس handlers تخدم المتصفح (`npm run dev`)، واختبارات الوحدة (`server.use(...supplierHandlers)`)،
   وPlaywright (`mockApi.backend()` يمرر كل طلب لـ`getResponse` من MSW). المسارات تطابق أي origin (`*/api/...`).
-  `resetMockDb()` يرجّع الجداول للبداية قبل كل اختبار. ملفات `e2e/fixtures/` (`home.ts` و`warehouses.ts`) تبقى فقط لاختبارات الرئيسية والبحث العام والإشعارات التي تحتاج ردوداً ثابتة بعينها؛ كل صفحات القوائم تستخدم `mockApi.backend()`.
+  `resetMockDb()` يرجّع الجداول للبداية قبل كل اختبار. ملف `e2e/fixtures/home.ts` يبقى فقط لاختبارات الرئيسية وفحص الوصول التي تحتاج ردوداً ثابتة بعينها (اختبارا البحث العام والإشعارات يكتبان ردودهما داخل ملفيهما)؛ كل صفحات القوائم تستخدم `mockApi.backend()`.
 - **شكل الردود مثل باكند OpenAPI عادي**: القوائم مرقّمة (`?page=0&size=10&sort=name,asc` ← `{content, totalElements, ...}`)،
   التحقق 422 بشكل problem+json مع `errors: { field: [..] }`، 404 لسجل غير موجود، 409 لما قاعدة ترفض.
 

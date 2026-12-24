@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerSessionHooks } from '@/api/auth/session-hooks';
 import { endpoints } from '@/constants/api';
+import { DEFAULT_LANGUAGE } from '@/lib/i18n/languages';
 import { useAuthStore } from '@/store/auth-store';
 import { usePermissionStore } from '@/store/permission-store';
 import { makeJwt, signIn } from '@/test/fixtures/auth';
@@ -34,7 +35,7 @@ describe('privateApi', () => {
     expect(seen?.get('authorization')).toBe(
       `Bearer ${useAuthStore.getState().accessToken}`,
     );
-    expect(seen?.get('accept-language')).toBe('ar');
+    expect(seen?.get('accept-language')).toBe(DEFAULT_LANGUAGE);
   });
 
   it('refreshes the token once on 401 and retries the request', async () => {

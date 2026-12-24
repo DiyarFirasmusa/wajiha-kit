@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { SITE } from '../../src/config/site.config';
-import { DEFAULT_LOCALE } from '../../src/shared/lib/i18n/languages';
+import { DEFAULT_LOCALE, LOCALES } from '../../src/shared/lib/i18n/languages';
+import { PAGES } from '../fixtures/app';
 import { alternates, canonical, metaContent, pngSize } from '../fixtures/html';
 
 test.describe('robots.txt', () => {
@@ -29,10 +30,11 @@ test.describe('sitemap.xml', () => {
     const xml = await response.text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? '');
 
-    expect(locs.length).toBeGreaterThanOrEqual(2 * 6);
     expect(new Set(locs).size, 'no duplicate URLs').toBe(locs.length);
-    expect(locs).toEqual(
-      expect.arrayContaining([`${baseURL}/ar`, `${baseURL}/en`, `${baseURL}/ar/contact`]),
+    expect(locs, 'every page of PAGES, in every language').toEqual(
+      expect.arrayContaining(
+        PAGES.flatMap((page) => LOCALES.map((locale) => `${baseURL}/${locale}${page.path}`)),
+      ),
     );
     for (const loc of locs) {
       expect(loc.startsWith(`${baseURL}/`), loc).toBe(true);

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LANGUAGES } from '@/lib/i18n/languages';
+import { DEFAULT_LANGUAGE, LANGUAGES } from '@/lib/i18n/languages';
 import {
   applyThemeToDocument,
   DEFAULT_DENSITY,
@@ -69,6 +69,7 @@ describe('public/theme-init.js (runs before first paint)', () => {
     expect(DEFAULT_MODE).toBe('system');
     expect(initScript).toContain(`'${DEFAULT_PRESET}'`);
     expect(initScript).toContain(`'${DEFAULT_DENSITY}'`);
+    expect(initScript).toContain(`.toLowerCase() : '${DEFAULT_LANGUAGE}'`);
   });
 
   it('knows every right-to-left language from the language config', () => {

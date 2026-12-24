@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
-import i18n from '@/lib/i18n/i18n';
+import i18n, { LANG_COOKIE } from '@/lib/i18n/i18n';
 import { queryClient } from '@/lib/query-client';
 import { resetMockDb } from '@/mocks/seed/base';
 import { server } from './msw/server';
@@ -103,6 +103,7 @@ afterEach(() => {
   queryClient.clear();
   window.localStorage.clear();
   window.sessionStorage.clear();
+  document.cookie = `${LANG_COOKIE}=; path=/; max-age=0`;
 });
 
 /* ── i18n: tests run in English by default; call setTestLanguage('ar')

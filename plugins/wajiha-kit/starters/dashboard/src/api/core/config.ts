@@ -1,6 +1,7 @@
 import type { AxiosRequestConfig } from 'axios';
 import { env } from '@/env';
 import { LANG_COOKIE } from '@/lib/i18n/i18n';
+import { DEFAULT_LANGUAGE } from '@/lib/i18n/languages';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -36,12 +37,12 @@ export const FILE_TRANSFER_TIMEOUT_MS = 60_000;
 
 export function getLanguage(): string {
   if (typeof document === 'undefined') {
-    return 'ar';
+    return DEFAULT_LANGUAGE;
   }
   const match = document.cookie.match(
     new RegExp('(?:^|;\\s*)' + LANG_COOKIE + '=([^;]+)'),
   );
-  return match?.[1] || 'ar';
+  return match?.[1] || DEFAULT_LANGUAGE;
 }
 
 const baseHeaders = {

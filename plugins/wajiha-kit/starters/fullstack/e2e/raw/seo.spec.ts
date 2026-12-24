@@ -2,6 +2,7 @@
 // after hydration would pass a browser test and still fail here.
 import { expect, test } from '@playwright/test';
 import { SITE } from '../../src/config/site.config';
+import { NAV } from '../../src/features/site/config/nav.config';
 import { DEFAULT_LOCALE } from '../../src/shared/lib/i18n/languages';
 import { ARTICLE, PAGES } from '../fixtures/app';
 import {
@@ -52,7 +53,9 @@ test.describe('server HTML of every public page', () => {
       const alt = alternates(html);
       expect(Object.keys(alt).toSorted()).toEqual(['ar-IQ', 'en', 'x-default']);
       expect(alt[item.hreflang]).toBe(`${baseURL}${item.path}`);
-      expect(alt['x-default']).toBe(`${baseURL}${item.path.replace(/^\/(ar|en)/, '/ar')}`);
+      expect(alt['x-default']).toBe(
+        `${baseURL}${item.path.replace(/^\/(ar|en)/, `/${DEFAULT_LOCALE}`)}`,
+      );
 
       // Share tags.
       expect(metaContent(html, 'property', 'og:title')).toBe(titles(html)[0]);
@@ -131,7 +134,9 @@ test.describe('across pages', () => {
         .map((tag) => tag['href'] ?? '')
         .filter((href) => href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/#')),
     );
-    expect(links.size).toBeGreaterThan(5);
+    expect([...links], 'every menu entry is a link').toEqual(
+      expect.arrayContaining(NAV.map((item) => `/en${item.path}`)),
+    );
     for (const href of links) {
       expect(href, 'internal links are language-prefixed').toMatch(/^\/(ar|en)(\/|$)/);
       const response = await request.get(href, { maxRedirects: 0 });
