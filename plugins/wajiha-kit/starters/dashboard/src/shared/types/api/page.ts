@@ -1,7 +1,7 @@
 /**
  * The list and error shapes the mock backend answers with. Mirror the real
- * spec: if yours names them differently, change these types and the services
- * that read them; nothing else depends on the names.
+ * spec: if yours names them differently, change these types, then what the type
+ * check names: services, list hooks, the export and a few components.
  */
 
 /** One page of a list. `page` starts at 1, as in the URL. */

@@ -73,7 +73,7 @@ export function useToggleUserActive() {
         old
           ? {
               ...old,
-              content: old.content.map((user) =>
+              items: old.items.map((user) =>
                 user.id === vars.id ? { ...user, status: vars.active ? 'active' : 'disabled' } : user,
               ),
             }

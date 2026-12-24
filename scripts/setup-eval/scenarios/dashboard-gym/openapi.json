@@ -748,7 +748,7 @@
           {
             "type": "object",
             "required": [
-              "content"
+              "items"
             ],
             "properties": {
               "items": {
@@ -769,7 +769,7 @@
           {
             "type": "object",
             "required": [
-              "content"
+              "items"
             ],
             "properties": {
               "items": {
@@ -790,7 +790,7 @@
           {
             "type": "object",
             "required": [
-              "content"
+              "items"
             ],
             "properties": {
               "items": {

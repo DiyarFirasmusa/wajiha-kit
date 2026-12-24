@@ -53,7 +53,8 @@ Every page gets its row in `PERMISSIONS.md` (dashboard).
 
 - Pagination: both foundations assume `page` (1-based, as in the URL), `pageSize`, and the answer `{items,total,page,pageSize}`
   (dashboard `src/shared/types/api/page.ts`, fullstack `features/admin/types/api.ts`); the dashboard also sends `sort=name,asc`.
-  If the spec differs, change that one type and the shared conversion (`to*ListQuery` in the entity services, `src/shared/mocks/core.ts` helpers) first, then build the entities.
+  If the spec differs, change that one type and the shared conversion (`to*ListQuery` in the entity services, `src/shared/mocks/core.ts` helpers) first, then what the type check names, then build the
+  entities. The dashboard's category tree and exports ask for up to 1000 rows in one request: compare that with the highest `pageSize` the spec allows.
 - Errors: validation as `422` with `errors: { field: [..] }` (problem+json) lands under the input (`src/api/error/field-errors.ts`). A different error body: adapt
   that parser once.
 - Auth: login, refresh and logout paths go in `endpoints.auth` of `src/shared/constants/api.ts` (dashboard) or `features/admin/api/endpoints.ts` (fullstack). The login answer the

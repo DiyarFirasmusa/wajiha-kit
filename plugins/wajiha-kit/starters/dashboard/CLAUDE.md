@@ -184,7 +184,7 @@ and the unit and e2e tests that click Delete. A soft delete ("cancel the appoint
 `src/shared/hooks/lookups/` only holds the directory pickers (`use-directory-search.ts`, `GET /api/directory/search`): there is no shared picker for another entity,
 and a feature never imports another feature. Add the same four pieces once, by copying the directory ones (`person-select-field.tsx` is the model for the field):
 
-1. `src/shared/services/lookups.service.ts`: `searchLookup(kind, q)` reads the other entity's list endpoint with `privateApi.get(endpoints.<x>.list, { params: { <the spec's search parameter>: q, size: 20, page: 0 }, silentError: true })`
+1. `src/shared/services/lookups.service.ts`: `searchLookup(kind, q)` reads the other entity's list endpoint with `privateApi.get(endpoints.<x>.list, { params: { <the spec's search parameter>: q, page: 1, pageSize: 20 }, silentError: true })`
    and maps each row to `{ id, label, description }`.
 2. `src/shared/constants/query-keys.ts`: `qk.lookups.search(kind, q)`.
 3. `src/shared/hooks/lookups/use-lookup-search.ts`: a copy of `use-directory-search.ts` calling `searchLookup`.
