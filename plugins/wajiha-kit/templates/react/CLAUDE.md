@@ -9,8 +9,10 @@ Stack: {{FRAMEWORK}} · router {{ROUTER}} · data {{DATA_LIB}} · client state {
 styling {{STYLING}} · tests {{TEST_RUNNER}} / {{E2E_RUNNER}} · lint {{LINTER}} · format {{FORMATTER}} ·
 i18n {{I18N_LIB}} · package manager **{{PACKAGE_MANAGER}}**. Source folders: `{{SRC_DIR}}`.
 
-Rules come from the wajiha-kit plugin (no copies in this project) and load when a matching file is read or edited, not
-searched. The bar every change meets: the `quality-bar` rule. This project's own facts: `.claude/rules/project.md`.
+Rules come from the wajiha-kit plugin (no copies in this project) and load when a matching file is read or edited, not searched. The bar every change
+meets: the `quality-bar` rule. This project's own facts: `.claude/rules/project.md`. A main session (not a subagent) that did not start with a
+`… — session context` block runs without the kit (not installed, or opened in a parent folder): say so once, with the fix:
+`claude plugin marketplace add DiyarFirasmusa/wajiha-kit`, `claude plugin install wajiha-kit@wajiha-kit --scope project`, then open Claude Code here.
 
 ## Hard rules
 

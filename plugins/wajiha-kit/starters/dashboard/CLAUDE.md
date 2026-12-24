@@ -15,6 +15,11 @@ lint-staged + commitlint. Package manager: **npm**. Node 22.18 or newer.
 sees and does what. Area rules come from the wajiha-kit plugin (no files in this project) and load when you read or
 edit a matching file.
 
+A main session (not a subagent) that did not start with a `… — session context` block runs without the kit (not
+installed, or opened in a parent folder): say so once, with the fix:
+`claude plugin marketplace add DiyarFirasmusa/wajiha-kit`,
+`claude plugin install wajiha-kit@wajiha-kit --scope project`, then open Claude Code in this folder.
+
 ## Hard rules
 
 - Every file under `src/` is `.ts` / `.tsx`. No `any`, no `@ts-ignore`, no lint

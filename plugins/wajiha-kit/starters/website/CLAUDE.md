@@ -14,6 +14,10 @@ No TanStack Query, axios, MSW or Base UI: the content is static and the form is 
 Rules come from the wajiha-kit plugin (no files in this project) and load by path: `routing-seo`, `i18n-rtl`, `content`, `styles-tokens`,
 `contact-form`, `security-headers`, `testing`.
 
+A main session (not a subagent) that did not start with a `… — session context` block runs without the kit (not installed, or
+opened in a parent folder): say so once, with the fix: `claude plugin marketplace add DiyarFirasmusa/wajiha-kit`,
+`claude plugin install wajiha-kit@wajiha-kit --scope project`, then open Claude Code in this folder.
+
 ## Hard rules
 
 - No user-facing string in code: `t('group.key')`, every language (`LOCALES`) in the same change. Keys are typed: a

@@ -13,6 +13,10 @@ oxlint, oxfmt, husky, commitlint. Package manager: npm. Node 24+.
 Rules come from the wajiha-kit plugin (no files in this project) and load by path: `routing`, `api-layer`, `i18n-rtl`, `styles-tokens`,
 `permissions`, `testing`.
 
+A main session (not a subagent) that did not start with a `… — session context` block runs without the kit (not installed, or
+opened in a parent folder): say so once, with the fix: `claude plugin marketplace add DiyarFirasmusa/wajiha-kit`,
+`claude plugin install wajiha-kit@wajiha-kit --scope project`, then open Claude Code in this folder.
+
 ## Hard rules
 
 - `src/features/site` and `src/features/admin` never import each other. `src/shared` (UI, styles and config

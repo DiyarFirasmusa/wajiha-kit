@@ -10,8 +10,10 @@ Stack: TanStack Start (React 19, TanStack Router file routes, SSR, server functi
 Zustand 5, react-hook-form + zod 4, i18next, Tailwind CSS v4 tokens. Tests: Vitest + Testing Library + MSW, Playwright + axe.
 oxlint, oxfmt, husky + lint-staged + commitlint. Package manager: **npm**.
 
-Rules come from the wajiha-kit plugin (no copies in this project) and load when a matching file is read or edited, not
-searched. The bar every change meets: the `quality-bar` rule. This project's own facts: `.claude/rules/project.md`.
+Rules come from the wajiha-kit plugin (no copies in this project) and load when a matching file is read or edited, not searched. The bar every change
+meets: the `quality-bar` rule. This project's own facts: `.claude/rules/project.md`. A main session (not a subagent) that did not start with a
+`… — session context` block runs without the kit (not installed, or opened in a parent folder): say so once, with the fix:
+`claude plugin marketplace add DiyarFirasmusa/wajiha-kit`, `claude plugin install wajiha-kit@wajiha-kit --scope project`, then open Claude Code here.
 
 ## Hard rules
 
