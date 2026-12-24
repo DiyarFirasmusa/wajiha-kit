@@ -1072,8 +1072,21 @@ CLAUDE_PROJECT_DIR="$PR" "$HOOKS/kit-rules.sh" show git >"$PR/.claude/rules/git.
 printf '\nolder text\n' >>"$PR/.claude/rules/routing.md"
 OUT="$("$HOOKS/kit-prune.sh" dashboard "$PR")"
 if printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/security.md' && printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/git.md'; then ok; else ko "kit-prune lists the unchanged copy of a rule the plugin gives" "$OUT"; fi
-printf '%s' "$OUT" | grep -q '^EDITED .claude/rules/routing.md' && ok || ko "kit-prune names a copy that differs from the plugin's rule" "$OUT"
+printf '%s' "$OUT" | grep -A1 '^EDITED .claude/rules/routing.md' | grep -q 'only in your copy: older text' && ok || ko "kit-prune names a copy that differs from the plugin's rule, and what only the copy has" "$OUT"
 printf '%s' "$OUT" | grep -q 'project.md' && ko "kit-prune never lists the project's own map" "$OUT" || ok
+# Setup shows the list before it writes "rules": "plugin": --planned judges the copies as they will be then, and moves nothing.
+mv "$PR/.claude/wajiha-kit.json" "$PR/kit.json"
+cp "$PLUGIN/templates/website/rules/api-layer.md" "$PR/.claude/rules/api-layer.md"
+sed 's/$/\r/' "$PLUGIN/templates/shared/rules/typescript.md" >"$PR/.claude/rules/typescript.md"
+OUT="$("$HOOKS/kit-prune.sh" dashboard "$PR")"
+printf '%s' "$OUT" | grep -qE 'security.md|git.md' && ko "kit-prune leaves a project's only rules out of the list" "$OUT" || ok
+OUT="$("$HOOKS/kit-prune.sh" dashboard --planned "$PR")"
+if printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/security.md' && printf '%s' "$OUT" | grep -q '^EDITED .claude/rules/routing.md'; then ok; else ko "kit-prune --planned lists the copies the plugin will replace" "$OUT"; fi
+printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/api-layer.md' && ok || ko "kit-prune takes another profile's unchanged rule for a kit file" "$OUT"
+printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/typescript.md' && ok || ko "kit-prune does not count Windows line endings as an edit" "$OUT"
+"$HOOKS/kit-prune.sh" dashboard --planned --apply "$PR" >/dev/null 2>&1
+if [ $? -eq 64 ] && [ -f "$PR/.claude/rules/security.md" ]; then ok; else ko "kit-prune --planned never moves a file"; fi
+mv "$PR/kit.json" "$PR/.claude/wajiha-kit.json"
 "$HOOKS/kit-prune.sh" dashboard "$PR" --apply >/dev/null
 if [ ! -f "$PR/.claude/rules/security.md" ] && [ -f "$PR/.claude/rules/routing.md" ] && [ -f "$PR/.claude/rules/project.md" ]; then ok; else ko "kit-prune --apply moves only the unchanged copies" "$(ls "$PR/.claude/rules")"; fi
 # The profile's own skills stay available; the other profile's are denied in its settings template.
@@ -1840,7 +1853,8 @@ update_check() { # <expected word> <what> [NAME=value...]
   OUT="$(env -u DISABLE_AUTOUPDATER -u DISABLE_UPDATES -u CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC -u FORCE_AUTOUPDATE_PLUGINS \
     CLAUDE_CONFIG_DIR="$UC/config" "$@" "$HOOKS/kit-update-check.sh" "$UC/project" 2>&1)"
   case "$OUT" in
-    "auto-update: $want "*"claude plugin marketplace update wajiha-kit; claude plugin update wajiha-kit@wajiha-kit"*) ok ;;
+    "kit: "*"
+auto-update: $want "*"claude plugin marketplace update wajiha-kit; claude plugin update wajiha-kit@wajiha-kit"*) ok ;;
     *) ko "update check says $want: $what" "$OUT" ;;
   esac
 }
@@ -1860,6 +1874,19 @@ printf '{"extraKnownMarketplaces":{"wajiha-kit":{"autoUpdate":false}}}' >"$UC/pr
 update_check off "false in the local settings"
 printf '[' >"$UC/project/.claude/settings.local.json"
 update_check on "an unreadable file says nothing"
+switched_on() { # <on | OFF> <what>
+  update_check on "$2"
+  case "$OUT" in "kit: $1 in this project"*) ok ;; *) ko "the kit is $1: $2" "$OUT" ;; esac
+}
+switched_on OFF "no settings file enables the plugin"
+printf '{"extraKnownMarketplaces":{"wajiha-kit":{"autoUpdate":true}},"enabledPlugins":{"wajiha-kit@wajiha-kit":true}}' >"$UC/project/.claude/settings.json"
+switched_on on "enabled in the project's settings"
+printf '{"enabledPlugins":{"wajiha-kit@wajiha-kit":false}}' >"$UC/project/.claude/settings.local.json"
+switched_on OFF "false in the local settings wins"
+printf '{"extraKnownMarketplaces":{"wajiha-kit":{"autoUpdate":true}}}' >"$UC/project/.claude/settings.json"
+printf '{"enabledPlugins":{"wajiha-kit@wajiha-kit":true}}' >"$UC/config/settings.json"
+rm "$UC/project/.claude/settings.local.json"
+switched_on on "enabled for the user"
 for doc in "$PLUGIN/README.md" "$PLUGIN/skills/setup/SKILL.md"; do
   if grep -qE 'update the plugin on (its|their) own' "$doc"; then ko "a promise of automatic updates is back: $doc"; else ok; fi
 done

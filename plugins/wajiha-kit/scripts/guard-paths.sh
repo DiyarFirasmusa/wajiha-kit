@@ -326,6 +326,11 @@ GENERATED="$(printf '%s' "$RAW_GENERATED" | tr '\037' '\n' | tr '[:upper:]' '[:l
 
 check_write() {
   local rel="$1" base="${1##*/}" in_src=""
+  # Before protectedPaths, which names the lockfile too: the reason given there would be the wrong one.
+  case "$base" in
+    package-lock.json | npm-shrinkwrap.json | pnpm-lock.yaml | yarn.lock | bun.lock | bun.lockb | deno.lock | .pnp.cjs | .pnp.loader.mjs)
+      hook_deny "Blocked: $base is written by the package manager. Change package.json and ask the user to run the install." ;;
+  esac
   if printf '%s\n' "$PROTECTED" | kit_matches "$rel"; then
     hook_deny "Blocked: $rel is deploy config owned outside this task (protectedPaths in .claude/wajiha-kit.json). Tell the user what should change instead."
   fi
@@ -335,10 +340,6 @@ check_write() {
   case "/$rel" in
     */.git/* | */.git)
       hook_deny "Blocked: never edit files inside .git/. Tell the user the exact change and let them make it." ;;
-  esac
-  case "$base" in
-    package-lock.json | npm-shrinkwrap.json | pnpm-lock.yaml | yarn.lock | bun.lock | bun.lockb | deno.lock | .pnp.cjs | .pnp.loader.mjs)
-      hook_deny "Blocked: $base is written by the package manager. Change package.json and ask the user to run the install." ;;
   esac
   # The gate state and the git-hook folders are not Claude's to write.
   case "$rel" in

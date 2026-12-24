@@ -3,6 +3,26 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.15
+Setup on an existing project, followed to the end by hand and by a reader who had only the text (an invented Next.js dashboard with pnpm and Jest), and its
+clean-up on a project as kit 1.20 left it:
+
+- **A project where the kit is not switched on says so at the end of setup.** The rules come from the plugin. With no `enabledPlugins` entry in the
+  settings, or with Claude Code opened in a parent folder, no guard, rule or skill of the kit runs, and nothing said that. `kit-update-check.sh`, which
+  setup runs last, starts with `kit: on` or `kit: OFF` and the command to switch it on. The new-project flow runs it too, and the report says to open
+  Claude Code in the project's own folder.
+- The clean-up list the user agreed to was shorter than the one that was applied: copies of rules that the plugin gives now were listed only after the config
+  was written. `kit-prune.sh <profile> --planned` lists them before. Under a copy that differs it prints what only the copy has. A kit file is
+  unchanged with Windows line endings too, and when an older setup made it for another profile.
+- The `CLAUDE.md` templates for existing projects pointed to `.claude/rules/*.md` files that setup has not written since 1.21.0. Six `dash-create-*` skills
+  asked if such a file exists before they used the folder names of a Next.js or TanStack Start dashboard, so the answer was always no. They ask for the
+  framework now.
+- Setup shows the adaptations and the merged files in one message instead of two, and says what the reader had to guess: the real lockfile in
+  `protectedPaths`, `add` and `remove` of pnpm, yarn and bun on the ask list, whole commands in `commands`, what a dashboard variant replaces, where
+  the theme file belongs.
+- An edit of a lockfile is refused with the right reason ("written by the package manager"), not as deploy config.
+- `.claude/patterns.md` named a command that works only inside the plugin, and missed translations read on the server (`getTranslations`).
+
 ## 1.50.14
 - The icon script of 1.50.12 took the colour at the top edge for the icon's background, so a one-colour logo that touches that edge came out as a blank
   square. It checks now that there is a background: most of the square is filled and something is drawn on it. A bare mark goes on white, a light one on

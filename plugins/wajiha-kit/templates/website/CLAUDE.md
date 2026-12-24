@@ -6,14 +6,12 @@ A public website: guests browse without signing in, search engines and chat
 apps (WhatsApp, Telegram, X) read the server-rendered HTML, and most visitors
 are on phones. Arabic is the default language (RTL); English (LTR) is equal.
 
-Stack: TanStack Start (React 19, TanStack Router file routes, SSR, server
-functions), TypeScript (strict), TanStack Query 5, Zustand 5, react-hook-form +
-zod 4, i18next, Tailwind CSS v4 tokens. Tests: Vitest + Testing Library + MSW,
-Playwright + axe. oxlint, oxfmt, husky + lint-staged + commitlint.
-Package manager: **npm**.
+Stack: TanStack Start (React 19, TanStack Router file routes, SSR, server functions), TypeScript (strict), TanStack Query 5,
+Zustand 5, react-hook-form + zod 4, i18next, Tailwind CSS v4 tokens. Tests: Vitest + Testing Library + MSW, Playwright + axe.
+oxlint, oxfmt, husky + lint-staged + commitlint. Package manager: **npm**.
 
-Rules live in `.claude/rules/` and load when a matching file is read or edited,
-not searched. The bar every change meets: `.claude/rules/quality-bar.md`.
+Rules come from the wajiha-kit plugin (no copies in this project) and load when a matching file is read or edited, not
+searched. The bar every change meets: the `quality-bar` rule. This project's own facts: `.claude/rules/project.md`.
 
 ## Hard rules
 
@@ -106,7 +104,7 @@ src/
   errors go to the route `errorComponent` or the section's inline error.
 - Language is the first URL segment (`/ar/…`, `/en/…`), or the project's existing
   cookie; server and client read the same value, so `<html lang dir>` never flips.
-- Details: `.claude/rules/` `routing-ssr`, `data-loading`, `api-layer`, `seo-share`, `performance`.
+- Details: the rules `routing-ssr`, `data-loading`, `api-layer`, `seo-share`, `performance`.
 
 ## Task delivery
 
@@ -121,7 +119,7 @@ src/
   {{PROTECTED_BRANCHES}}. The user opens PRs from
   `https://github.com/{{GITHUB_REPO}}/compare/{{DEFAULT_BRANCH}}...<branch>?expand=1`.
 - Conventional commits (`fix(cart): …`, types incl. `ui`),
-  never `--no-verify`. Details: `.claude/rules/git.md`.
+  never `--no-verify`. Details: the `git` rule.
 - Live: {{LIVE_HOST}} (never tested against). UAT: {{UAT_HOST}}. Dev
   :{{DEV_PORT}}, e2e :{{E2E_PORT}}. API base: `{{API_BASE_ENV}}`.
 
@@ -139,7 +137,7 @@ Often mixed languages and typos. Read intent, not spelling.
 | `fast`                                      | Shortest correct path; the gates still run                        |
 | a Figma link                                | Match it exactly (`figma-match`)                                  |
 
-Scope rules from their corrections: `.claude/rules/scope.md`.
+Scope rules from their corrections: the `scope` rule.
 
 ## Glossary
 

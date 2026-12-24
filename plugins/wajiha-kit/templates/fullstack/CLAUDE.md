@@ -6,7 +6,8 @@ One TanStack Start project with two apps: a public, server-rendered **site** and
 `{{ADMIN_PATH}}` (after the language segment when the site has one: `/{lang}{{ADMIN_PATH}}`). They share the toolchain,
 the root route, the design tokens and the shared folders; their features, rules and checks are separate, and neither
 imports the other.
-The bar every change meets: `.claude/rules/quality-bar.md`. Area rules load when a matching file is read or edited, not searched.
+Rules come from the wajiha-kit plugin (no copies in this project) and load when a matching file is read or edited, not
+searched. The bar every change meets: the `quality-bar` rule. This project's own facts: `.claude/rules/project.md`.
 
 | App   | Profile   | Code                                              | Routes                  | Rendering                    |
 | ----- | --------- | ------------------------------------------------- | ----------------------- | ---------------------------- |

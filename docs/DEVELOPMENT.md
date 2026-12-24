@@ -5,7 +5,7 @@ The kit is developed **against real apps, not in the abstract**. Throw-away apps
 
 ## The loop
 
-1. Do real work in a playground app with the kit installed (`/wajiha-kit:setup` output: `CLAUDE.md`, `.claude/rules`, `.claude/wajiha-kit.json`).
+1. Do real work in a playground app with the kit installed (`/wajiha-kit:setup` output: `CLAUDE.md`, `.claude/settings.json`, `.claude/wajiha-kit.json`, `.claude/rules/project.md`).
 2. Friction (wrong rule, missing skill, hook false-positive, template gap) → one line in that app's `FINDINGS.md` with a file path and a suggested fix.
 3. Fix it **in `plugins/`**, never only in the playground copy. Re-run setup in the playground (or diff the templates) to pull it back.
 4. Prove it: `KIT_TEST_PROJECT=$PWD/playground/website-start bash plugins/wajiha-kit/scripts/test-hooks.sh` (and `dashboard-vite`; the path must be absolute).

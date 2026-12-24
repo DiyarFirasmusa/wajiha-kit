@@ -9,8 +9,8 @@ Stack: {{FRAMEWORK}} · router {{ROUTER}} · data {{DATA_LIB}} · client state {
 styling {{STYLING}} · tests {{TEST_RUNNER}} / {{E2E_RUNNER}} · lint {{LINTER}} · format {{FORMATTER}} ·
 i18n {{I18N_LIB}} · package manager **{{PACKAGE_MANAGER}}**. Source folders: `{{SRC_DIR}}`.
 
-The bar every change meets: `.claude/rules/quality-bar.md`. Area rules: `.claude/rules/`
-(loaded on read or edit of a matching file, not on search).
+Rules come from the wajiha-kit plugin (no copies in this project) and load when a matching file is read or edited, not
+searched. The bar every change meets: the `quality-bar` rule. This project's own facts: `.claude/rules/project.md`.
 
 ## Hard rules
 

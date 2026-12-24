@@ -17,6 +17,9 @@ They are references to read, not apps to ship. Nothing here is installed by the 
 the prompt, approval step honoured). "Generated" means `scripts/kit-detect-stack.sh` and the `react` template produced the
 files; the rules folder is left out there because it is the template with the stack-specific sentences adapted.
 
+The real runs are from before 1.21.0, when setup still copied the rules. Today it writes only `.claude/rules/project.md`: the other rules stay in the
+plugin, and `wajiha-kit.json` says `"rules": "plugin"`. The copies you see here still work, and win over the plugin's.
+
 ## Try one on your machine
 
 ```bash
