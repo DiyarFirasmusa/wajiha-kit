@@ -272,7 +272,7 @@ For each target that already exists:
 
 Merging:
 - `CLAUDE.md` — keep the user's file; append the kit's sections that are missing, under the same headings.
-- `rules/*.md` — only `project.md` is written. A rule file of the kit's already in `.claude/rules/` (an older setup) wins over the plugin's and would go stale: show it with `kit-prune.sh`'s `EDITED`/`REMOVE` lines and offer to delete the unedited copies (they are moved to `.claude/kit-backup/`); the user's own rule files stay.
+- `rules/*.md` — only `project.md` is written. A rule file of the kit's already in `.claude/rules/` (an older setup) wins over the plugin's and would go stale: show it with `kit-prune.sh`'s `EDITED`/`REMOVE` lines (it lists them once `wajiha-kit.json` says `"rules": "plugin"`, so run it again after that file is written) and offer to delete the unedited copies (they are moved to `.claude/kit-backup/`); the user's own rule files stay.
 - `settings.json` — a JSON merge, never a text merge:
   - `permissions.allow`, `.ask`, `.deny`: the union, existing order first, no duplicates.
   - The secure defaults of the template are added when missing and never loosen what the user has: `permissions.defaultMode: "default"`,

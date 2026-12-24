@@ -1065,6 +1065,17 @@ printf '%s' "$OUT" | grep -qE 'git.md|routing.md' && ko "kit-prune keeps shared 
 [ -f "$PR/.claude/rules/seo-share.md" ] && ok || ko "kit-prune without --apply changes nothing"
 "$HOOKS/kit-prune.sh" dashboard "$PR" --apply >/dev/null
 if [ ! -f "$PR/.claude/rules/seo-share.md" ] && [ -f "$PR/.claude/rules/performance.md" ] && [ -f "$PR/.claude/rules/my-own.md" ] && ls "$PR"/.claude/kit-backup/*/rules/seo-share.md >/dev/null 2>&1; then ok; else ko "kit-prune --apply moves the unchanged file to kit-backup and leaves the rest"; fi
+# Once the plugin gives the rules, a copy an older setup left is listed too: it wins over the plugin's and goes stale.
+printf '{"profile":"dashboard","rules":"plugin"}\n' >"$PR/.claude/wajiha-kit.json"
+for f in security project; do cp "$PLUGIN/templates/shared/rules/$f.md" "$PR/.claude/rules/$f.md"; done
+CLAUDE_PROJECT_DIR="$PR" "$HOOKS/kit-rules.sh" show git >"$PR/.claude/rules/git.md"
+printf '\nolder text\n' >>"$PR/.claude/rules/routing.md"
+OUT="$("$HOOKS/kit-prune.sh" dashboard "$PR")"
+if printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/security.md' && printf '%s' "$OUT" | grep -q '^REMOVE .claude/rules/git.md'; then ok; else ko "kit-prune lists the unchanged copy of a rule the plugin gives" "$OUT"; fi
+printf '%s' "$OUT" | grep -q '^EDITED .claude/rules/routing.md' && ok || ko "kit-prune names a copy that differs from the plugin's rule" "$OUT"
+printf '%s' "$OUT" | grep -q 'project.md' && ko "kit-prune never lists the project's own map" "$OUT" || ok
+"$HOOKS/kit-prune.sh" dashboard "$PR" --apply >/dev/null
+if [ ! -f "$PR/.claude/rules/security.md" ] && [ -f "$PR/.claude/rules/routing.md" ] && [ -f "$PR/.claude/rules/project.md" ]; then ok; else ko "kit-prune --apply moves only the unchanged copies" "$(ls "$PR/.claude/rules")"; fi
 # The profile's own skills stay available; the other profile's are denied in its settings template.
 jq -e '.permissions.deny | index("Skill(wajiha-kit:web-server-fn)") != null and index("Skill(wajiha-kit:dash-create-table)") == null' "$PLUGIN/templates/dashboard/settings.json" >/dev/null && ok || ko "dashboard settings deny the web-* skills only"
 jq -e '.permissions.deny | index("Skill(wajiha-kit:dash-create-table)") != null and index("Skill(wajiha-kit:web-server-fn)") == null' "$PLUGIN/templates/website/settings.json" >/dev/null && ok || ko "website settings deny the dash-* skills only"
@@ -2943,6 +2954,7 @@ run_hook subagent-context.sh '{"hook_event_name":"SubagentStart","agent_type":"f
 printf '%s' "$OUT" | grep -q 'kit-rules.sh' && ok || ko "subagent-context points an agent at the plugin's rules" "$OUT"
 "$HOOKS/kit-rules.sh" list | grep -q 'data-loading' && ok || ko "kit-rules.sh list names the rules" "$("$HOOKS/kit-rules.sh" list)"
 "$HOOKS/kit-rules.sh" show data-loading | grep -q '^# ' && ok || ko "kit-rules.sh show prints a rule"
+"$HOOKS/kit-rules.sh" show git | grep -q '^# ' && ok || ko "kit-rules.sh show prints the git rule, which skills name"
 RULE_FILE="$("$HOOKS/kit-rules.sh" list | awk -F'\t' '$1 == "data-loading" {print $3}')"
 run_hook guard-paths.sh "$(jq -n --arg f "$RULE_FILE" '{hook_event_name: "PreToolUse", tool_name: "Read", tool_input: {file_path: $f}}')"
 printf '%s' "$OUT" | grep -q '"permissionDecision": *"allow"' && ok || ko "guard-paths lets Claude read a rule file of the plugin" "$OUT"

@@ -7,6 +7,12 @@ set -u
 . "$(dirname "$0")/lib.sh"
 . "$(dirname "$0")/rules-lib.sh"
 
+# The git rule covers no file: the session start gives it, so rules_sources leaves it out.
+all_rules() {
+  rules_sources
+  [ -n "$(rules_mode)" ] && printf 'git.md|%s|\n' "$RULES_PLUGIN/templates/shared/rules/git.md"
+}
+
 case "${1:-list}" in
   list)
     mode="$(rules_mode)"
@@ -16,7 +22,7 @@ case "${1:-list}" in
       own=""
       [ -f "$HOOK_ROOT/.claude/rules/$name" ] && own=" (the project's own copy wins)"
       printf '%s\t%s\t%s%s\n' "${name%.md}" "${scope:-all}" "$file" "$own"
-    done < <(rules_sources)
+    done < <(all_rules)
     ;;
   show)
     want="${2:-}"
@@ -25,7 +31,7 @@ case "${1:-list}" in
       [ "${name%.md}" = "${want%.md}" ] || continue
       rule_fill "$(rule_effective_file "$name" "$file" "$scope")"
       exit 0
-    done < <(rules_sources)
+    done < <(all_rules)
     echo "no such rule: $want" >&2
     exit 1
     ;;

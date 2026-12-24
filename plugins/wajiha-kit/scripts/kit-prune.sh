@@ -9,6 +9,7 @@
 #   REMOVE <path>   identical to a kit template of another profile (safe)
 #   EDITED <path>   same name as another profile's kit rule, but you changed it (kept unless --include-edited)
 #   YOURS <path>    not a kit file at all (never touched)
+# With "rules": "plugin" in wajiha-kit.json, a copy of a rule the plugin gives is listed too: REMOVE when it is the same, EDITED when not.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TEMPLATES="$HERE/../templates"
@@ -36,6 +37,9 @@ else
   KEEP="$(rule_names "$TEMPLATES/shared/rules" "$TEMPLATES/$PROFILE/rules" | sort -u)"
 fi
 BACKUP="$PROJECT/.claude/kit-backup/$(date +%Y%m%d-%H%M%S)"
+# Copies an older setup left of rules the plugin gives now: the project's copy wins over the plugin's, so it goes stale.
+plugin_rules() { CLAUDE_PROJECT_DIR="$PROJECT" bash "$HERE/kit-rules.sh" "$@" 2>/dev/null; }
+COPIES="$(plugin_rules list | awk -F'\t' '/own copy wins\)$/ { print $1 ".md" }')"
 
 for file in "$RULES"/*.md; do
   [ -f "$file" ] || continue
@@ -44,6 +48,18 @@ for file in "$RULES"/*.md; do
   if [ "$PROFILE" = fullstack ] && [ -f "$TEMPLATES/dashboard/rules/$name" ] && cmp -s "$file" "$TEMPLATES/dashboard/rules/$name" \
     && ! { [ -f "$TEMPLATES/website/rules/$name" ] && cmp -s "$file" "$TEMPLATES/website/rules/$name"; }; then
     echo "REMOVE .claude/rules/$name (dashboard rule copied without app scope)"
+    [ "$APPLY" -eq 1 ] && { mkdir -p "$BACKUP/rules" && mv "$file" "$BACKUP/rules/$name"; }
+    continue
+  fi
+  if printf '%s\n' "$COPIES" | grep -qxF "$name"; then
+    same=0
+    cmp -s <(tr -d '\r' <"$file") <(plugin_rules show "${name%.md}" | tr -d '\r') && same=1
+    if [ "$same" -eq 0 ] && [ "$EDITED" -eq 0 ]; then
+      echo "EDITED .claude/rules/$name (the plugin gives this rule; your copy is older or edited, and it wins: kept)"
+      continue
+    fi
+    [ "$same" -eq 1 ] && echo "REMOVE .claude/rules/$name (the plugin gives this rule, your copy is the same)" \
+      || echo "REMOVE .claude/rules/$name (the plugin gives this rule, your copy is older or edited; --include-edited)"
     [ "$APPLY" -eq 1 ] && { mkdir -p "$BACKUP/rules" && mv "$file" "$BACKUP/rules/$name"; }
     continue
   fi

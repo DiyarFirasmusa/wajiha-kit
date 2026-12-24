@@ -3,6 +3,18 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.11
+Setup was followed by hand on an existing project (an invented Next.js dashboard with its own `CLAUDE.md`, settings and old rule files).
+
+- **Old copies of the kit's rules stayed in a project without a word.** An older setup copied the rules into `.claude/rules/`; such a copy wins over the
+  plugin's rule and goes stale. The setup text says `kit-prune.sh` shows them, but it skipped every rule of the project's own profile. Once
+  `wajiha-kit.json` says `"rules": "plugin"` it lists them: `REMOVE` when the copy is the same as the plugin's rule, `EDITED` when it differs.
+- `kit-rules.sh show git` answered "no such rule", although two skills send Claude to the git rule. It is in the list now.
+- **The dashboard's soak test called a healthy small project a leak, and could miss a real one.** It counted the browser's compiled code as heap; with only
+  two pages that code keeps growing for hundreds of rounds (`LEAK heapBytes`, 36 KB per round), while the app's own objects stay flat. The browser runs
+  without its machine-code compilers now. Some readings are higher or lower because the page has just rendered again, and on the dev server that hid a
+  planted leak: the test takes the middle reading of each group of rounds, and finds a leak a third of that size.
+
 ## 1.50.10
 Setup steps 6 to 9 (the user's own content in, the demo out, colours, languages) were tried for real on scratch projects, with an invented clinic. What got in the way:
 
