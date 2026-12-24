@@ -27,10 +27,9 @@ export function makeSupplierPage(
   total = rows.length,
 ): SupplierListResponse {
   return {
-    content: rows,
-    totalElements: total,
-    totalPages: Math.ceil(total / 10),
-    number: 0,
-    size: 10,
+    items: rows,
+    total,
+    page: 1,
+    pageSize: 10,
   };
 }

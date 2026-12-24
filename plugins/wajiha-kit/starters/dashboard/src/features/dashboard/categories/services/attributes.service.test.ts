@@ -23,8 +23,8 @@ const DEFAULTS: AttributeListParams = {
 };
 
 describe('toAttributeListQuery', () => {
-  it('sends 0-based paging and leaves default filters out', () => {
-    expect(toAttributeListQuery(DEFAULTS)).toEqual({ page: 0, size: 10 });
+  it('sends the page and page size and leaves default filters out', () => {
+    expect(toAttributeListQuery(DEFAULTS)).toEqual({ page: 1, pageSize: 10 });
   });
 
   it('maps sort, search, type and status to the backend names', () => {
@@ -38,8 +38,8 @@ describe('toAttributeListQuery', () => {
         status: 'inactive',
       }),
     ).toEqual({
-      page: 1,
-      size: 20,
+      page: 2,
+      pageSize: 20,
       sort: 'dataType,desc',
       q: 'col',
       dataType: 'OPTION',
@@ -54,7 +54,7 @@ describe('attributes.service', () => {
     server.use(
       http.get(api(endpoints.attributeDefinitions.list), ({ request }) => {
         search = new URL(request.url).search;
-        return HttpResponse.json({ content: [] });
+        return HttpResponse.json({ items: [] });
       }),
     );
     const controller = new AbortController();
@@ -62,7 +62,7 @@ describe('attributes.service', () => {
       { ...DEFAULTS, q: 'col' },
       { signal: controller.signal },
     );
-    expect(search).toBe('?page=0&size=10&q=col');
+    expect(search).toBe('?page=1&pageSize=10&q=col');
   });
 
   it('createAttributeOption stays silent when asked', async () => {

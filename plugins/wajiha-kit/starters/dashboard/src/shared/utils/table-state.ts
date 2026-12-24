@@ -23,7 +23,7 @@ export function toSortParam(sorting: SortingState): string {
   return first ? `${first.id}.${first.desc ? 'desc' : 'asc'}` : '';
 }
 
-/** `name.asc` -> `name,asc`, the Spring `sort` parameter. */
+/** `name.asc` -> `name,asc`, the backend's `sort` parameter. */
 export function toBackendSort(sort: string): string | undefined {
   const [first] = toSortingState(sort);
   return first ? `${first.id},${first.desc ? 'desc' : 'asc'}` : undefined;
@@ -41,4 +41,15 @@ export function toTableStatus(query: {
     return 'loading';
   }
   return query.isFetching ? 'refetching' : 'ready';
+}
+
+/** How many pages a list has, from the response's `total` and `pageSize`. */
+export function toPageCount(page?: {
+  total: number;
+  pageSize: number;
+}): number | undefined {
+  if (!page || page.pageSize <= 0) {
+    return undefined;
+  }
+  return Math.ceil(page.total / page.pageSize);
 }

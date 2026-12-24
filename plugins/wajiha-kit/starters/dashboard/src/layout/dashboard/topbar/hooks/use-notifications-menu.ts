@@ -51,7 +51,7 @@ export function useNotificationsMenu(): NotificationsMenuState {
     },
     onSelect,
     onMarkAllRead: () => {
-      const unreadIds = (query.data?.content ?? [])
+      const unreadIds = (query.data?.items ?? [])
         .filter((notification) => isUnreadNotification(notification))
         .map((notification) => notification.id);
       if (unreadIds.length > 0) {

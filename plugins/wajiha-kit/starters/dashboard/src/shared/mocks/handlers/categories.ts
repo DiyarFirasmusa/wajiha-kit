@@ -187,7 +187,7 @@ function validateCategory(
 
 export const categoryHandlers = [
   // ----- Item categories -----
-  // The whole hierarchy in one Spring page (a tree is never paged). With `q`
+  // The whole hierarchy in one page (a tree is never paged). With `q`
   // the matches come with their ancestors, so every path stays intact.
   http.get(api(endpoints.itemCategories.list), async ({ request }) => {
     const url = new URL(request.url);
@@ -211,8 +211,8 @@ export const categoryHandlers = [
     return ok(
       paginate(
         visible.map((c) => toCategory(c)),
-        intParam(url, 'page', 0),
-        intParam(url, 'size', 10),
+        intParam(url, 'page', 1),
+        intParam(url, 'pageSize', 10),
       ),
     );
   }),

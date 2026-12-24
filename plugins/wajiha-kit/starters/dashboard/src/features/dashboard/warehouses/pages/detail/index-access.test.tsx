@@ -93,11 +93,10 @@ describe('WarehouseDetailContainer access control', () => {
       http.get(api(endpoints.auditLog.list), ({ request }) => {
         requests.push(new URL(request.url));
         return HttpResponse.json({
-          content: [],
-          page: 0,
-          size: 20,
-          totalElements: 0,
-          totalPages: 0,
+          items: [],
+          page: 1,
+          pageSize: 20,
+          total: 0,
         });
       }),
     );

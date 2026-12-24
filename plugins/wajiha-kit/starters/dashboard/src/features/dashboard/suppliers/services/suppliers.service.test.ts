@@ -4,10 +4,10 @@ import { defaultSupplierSearch } from '../validations/search';
 import { toSupplierListQuery } from './suppliers.service';
 
 describe('toSupplierListQuery', () => {
-  it('sends 0-based paging and leaves default filters out', () => {
+  it('sends the page and page size and leaves default filters out', () => {
     expect(
       toSupplierListQuery(toSupplierListParams(defaultSupplierSearch)),
-    ).toEqual({ page: 0, size: 10 });
+    ).toEqual({ page: 1, pageSize: 10 });
   });
 
   it('maps sort, search and status to the backend names', () => {
@@ -20,8 +20,8 @@ describe('toSupplierListQuery', () => {
         status: 'inactive',
       }),
     ).toEqual({
-      page: 2,
-      size: 20,
+      page: 3,
+      pageSize: 20,
       sort: 'name,desc',
       q: 'demo',
       isActive: false,

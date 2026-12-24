@@ -51,7 +51,7 @@ export interface GlobalSearchSection {
 
 export interface NotificationListParams {
   page: number;
-  size: number;
+  pageSize: number;
 }
 
 export type NotificationTarget =

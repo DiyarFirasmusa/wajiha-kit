@@ -4,7 +4,7 @@ import { useCan } from '@/shared/components/auth/can';
 import { PERMS } from '@/shared/constants/permissions';
 import { useDeleteDialog } from '@/shared/hooks/use-delete-dialog';
 import { useClampPage } from '@/shared/hooks/use-list-search';
-import { toTableStatus } from '@/shared/utils/table-state';
+import { toPageCount, toTableStatus } from '@/shared/utils/table-state';
 import { useAttributeDefinitionsList } from '../../../hooks/query/use-attribute-definitions';
 import { useDeleteAttributeDefinition } from '../../../hooks/query/use-attribute-mutations';
 import type { AttributeRow } from '../../../types/types';
@@ -57,12 +57,12 @@ export function useAttributesListPage() {
     [t, getActions],
   );
 
-  useClampPage(filters.search.page, query.data?.totalPages, filters.goToPage);
+  useClampPage(filters.search.page, toPageCount(query.data), filters.goToPage);
 
   return {
     t,
-    rows: query.data?.content ?? NO_ROWS,
-    rowCount: query.data?.totalElements,
+    rows: query.data?.items ?? NO_ROWS,
+    rowCount: query.data?.total,
     status: toTableStatus(query),
     retry: () => {
       void query.refetch();

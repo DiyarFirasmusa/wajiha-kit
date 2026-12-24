@@ -92,14 +92,14 @@ describe('categories tree page (real route, shared mock backend)', () => {
   it('loads the whole tree in one request and selects the first category', async () => {
     await openTree();
     expect(await within(detail()).findByRole('table', {}, WAIT)).toBeVisible();
-    expect(requests[0]).toBe('GET /api/item-categories?page=0&size=1000');
+    expect(requests[0]).toBe('GET /api/item-categories?page=1&pageSize=1000');
     // The search is empty, so the tree and the lookups share one query: every
     // list request is the same whole-tree request.
     const lists = requests.filter((line) =>
       line.startsWith('GET /api/item-categories?'),
     );
     expect(new Set(lists)).toEqual(
-      new Set(['GET /api/item-categories?page=0&size=1000']),
+      new Set(['GET /api/item-categories?page=1&pageSize=1000']),
     );
   });
 
@@ -155,7 +155,7 @@ describe('categories tree page (real route, shared mock backend)', () => {
     ).toBeVisible();
     expect(screen.queryByRole('button', { name: /^حديد ومعادن/ })).toBeNull();
     expect(requests).toContain(
-      'GET /api/item-categories?page=0&size=1000&q=BLD-CEM',
+      'GET /api/item-categories?page=1&pageSize=1000&q=BLD-CEM',
     );
 
     await user.clear(box);
@@ -176,7 +176,7 @@ describe('categories tree page (real route, shared mock backend)', () => {
       await screen.findByRole('button', { name: /^زيوت ودهون/ }, WAIT),
     ).toBeVisible();
     expect(requests).toContain(
-      'GET /api/item-categories?page=0&size=1000&q=FOOD-OIL',
+      'GET /api/item-categories?page=1&pageSize=1000&q=FOOD-OIL',
     );
   });
 

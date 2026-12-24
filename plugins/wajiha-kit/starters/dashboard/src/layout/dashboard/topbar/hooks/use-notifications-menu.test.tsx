@@ -55,7 +55,7 @@ describe('useNotificationsMenu', () => {
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
     });
-    const [unread, read] = NOTIFICATIONS_PAGE.content ?? [];
+    const [unread, read] = NOTIFICATIONS_PAGE.items ?? [];
 
     act(() => {
       result.current.onOpenChange(true);

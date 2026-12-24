@@ -65,7 +65,7 @@ describe('warehouses list (real route, shared mock backend)', () => {
     expect(
       await within(table()).findByText('WH-BGD-01', {}, WAIT),
     ).toBeVisible();
-    expect(requests[0]).toBe('GET /api/warehouses?page=0&size=10');
+    expect(requests[0]).toBe('GET /api/warehouses?page=1&pageSize=10');
     const links = within(table()).getAllByRole('link');
     expect(links[0]).toHaveAttribute(
       'href',
@@ -90,7 +90,7 @@ describe('warehouses list (real route, shared mock backend)', () => {
       expect(header).toHaveAttribute('aria-sort', 'descending');
     }, WAIT);
     expect(requests.at(-1)).toBe(
-      'GET /api/warehouses?page=0&size=10&sort=code,desc',
+      'GET /api/warehouses?page=1&pageSize=10&sort=code,desc',
     );
     const firstRow = within(table()).getAllByRole('row')[1];
     expect(firstRow).toHaveTextContent('WH-TRN-01');
@@ -103,7 +103,7 @@ describe('warehouses list (real route, shared mock backend)', () => {
     ).toBeVisible();
     expect(within(table()).queryByText('WH-BGD-01')).toBeNull();
     expect(requests[0]).toBe(
-      'GET /api/warehouses?page=0&size=10&isTransit=true',
+      'GET /api/warehouses?page=1&pageSize=10&isTransit=true',
     );
 
     await user.click(
@@ -145,7 +145,7 @@ describe('warehouses list (real route, shared mock backend)', () => {
     }, WAIT);
     expect(await within(table()).findByText('WH-TRN-01')).toBeVisible();
     expect(requests.filter((line) => line.includes('q=TRN'))).toEqual([
-      'GET /api/warehouses?page=0&size=10&q=TRN',
+      'GET /api/warehouses?page=1&pageSize=10&q=TRN',
     ]);
   });
 
@@ -155,7 +155,7 @@ describe('warehouses list (real route, shared mock backend)', () => {
       await within(table()).findByText('WH-BGD-01', {}, WAIT),
     ).toBeVisible();
     expect(router.state.location.search).toEqual({});
-    expect(requests).toContain('GET /api/warehouses?page=3&size=10');
+    expect(requests).toContain('GET /api/warehouses?page=4&pageSize=10');
   });
 
   it('shows the error row and retries', async () => {

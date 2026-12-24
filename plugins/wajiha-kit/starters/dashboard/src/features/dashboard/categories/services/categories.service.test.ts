@@ -29,15 +29,15 @@ const CATEGORY = {
 describe('toCategoryListQuery', () => {
   it('asks for the whole tree in one page', () => {
     expect(toCategoryListQuery({ q: '' })).toEqual({
-      page: 0,
-      size: TREE_PAGE_SIZE,
+      page: 1,
+      pageSize: TREE_PAGE_SIZE,
     });
   });
 
   it('adds the search text only when there is one', () => {
     expect(toCategoryListQuery({ q: 'hand' })).toEqual({
-      page: 0,
-      size: TREE_PAGE_SIZE,
+      page: 1,
+      pageSize: TREE_PAGE_SIZE,
       q: 'hand',
     });
   });
@@ -60,11 +60,10 @@ describe('categories.service', () => {
       http.get(api(endpoints.itemCategories.list), ({ request }) => {
         search = new URL(request.url).search;
         return HttpResponse.json({
-          content: [CATEGORY],
-          totalElements: 1,
-          totalPages: 1,
-          number: 0,
-          size: TREE_PAGE_SIZE,
+          items: [CATEGORY],
+          total: 1,
+          page: 1,
+          pageSize: TREE_PAGE_SIZE,
         });
       }),
     );
@@ -73,15 +72,15 @@ describe('categories.service', () => {
       { q: 'hand' },
       { signal: controller.signal },
     );
-    expect(page.content).toEqual([CATEGORY]);
-    expect(search).toBe(`?page=0&size=${TREE_PAGE_SIZE}&q=hand`);
+    expect(page.items).toEqual([CATEGORY]);
+    expect(search).toBe(`?page=1&pageSize=${TREE_PAGE_SIZE}&q=hand`);
   });
 
   it('fetchItemCategories aborts with the signal', async () => {
     server.use(
       http.get(api(endpoints.itemCategories.list), async () => {
         await delay(200);
-        return HttpResponse.json({ content: [] });
+        return HttpResponse.json({ items: [] });
       }),
     );
     const controller = new AbortController();

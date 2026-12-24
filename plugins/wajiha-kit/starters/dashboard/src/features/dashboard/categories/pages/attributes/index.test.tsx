@@ -64,12 +64,16 @@ describe('attributes list (real route, shared mock backend)', () => {
     const { user, router } = await openList();
     expect(await within(table()).findByText('COLOR', {}, WAIT)).toBeVisible();
     expect(within(table()).queryByText('BRAND')).toBeNull();
-    expect(requests[0]).toBe('GET /api/attribute-definitions?page=0&size=10');
+    expect(requests[0]).toBe(
+      'GET /api/attribute-definitions?page=1&pageSize=10',
+    );
 
     await user.click(screen.getByRole('button', { name: '2' }));
     expect(await within(table()).findByText('BRAND', {}, WAIT)).toBeVisible();
     expect(router.state.location.search).toMatchObject({ page: 2 });
-    expect(requests).toContain('GET /api/attribute-definitions?page=1&size=10');
+    expect(requests).toContain(
+      'GET /api/attribute-definitions?page=2&pageSize=10',
+    );
   });
 
   it('sorts on the server when a header is clicked', async () => {
@@ -86,7 +90,7 @@ describe('attributes list (real route, shared mock backend)', () => {
     expect(await within(table()).findByText('WEIGHT', {}, WAIT)).toBeVisible();
     expect(header).toHaveAttribute('aria-sort', 'descending');
     expect(requests.at(-1)).toBe(
-      'GET /api/attribute-definitions?page=0&size=10&sort=code,desc',
+      'GET /api/attribute-definitions?page=1&pageSize=10&sort=code,desc',
     );
   });
 
@@ -99,7 +103,7 @@ describe('attributes list (real route, shared mock backend)', () => {
     ).toBeVisible();
     expect(within(table()).queryByText('WEIGHT')).toBeNull();
     expect(requests[0]).toBe(
-      'GET /api/attribute-definitions?page=0&size=10&dataType=NUMBER&isActive=false',
+      'GET /api/attribute-definitions?page=1&pageSize=10&dataType=NUMBER&isActive=false',
     );
     await user.click(
       screen.getByRole('button', { name: tt('table.clearFilters') }),

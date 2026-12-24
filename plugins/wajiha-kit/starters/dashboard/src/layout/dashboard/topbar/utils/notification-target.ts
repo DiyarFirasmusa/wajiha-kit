@@ -32,7 +32,7 @@ export function isUnreadNotification(
 /** The backend's unread total, or the unread rows on this page when absent. */
 export function getUnreadCount(
   page:
-    | { unreadCount: number | null; content: NotificationResponse[] | null }
+    | { unreadCount: number | null; items: NotificationResponse[] | null }
     | null
     | undefined,
 ): number {
@@ -42,5 +42,5 @@ export function getUnreadCount(
   if (typeof page.unreadCount === 'number') {
     return page.unreadCount;
   }
-  return (page.content ?? []).filter((row) => isUnreadNotification(row)).length;
+  return (page.items ?? []).filter((row) => isUnreadNotification(row)).length;
 }

@@ -79,7 +79,7 @@ describe('NotificationsMenu', () => {
     await waitFor(() => {
       expect(requests).toHaveLength(2);
     });
-    expect(requests[1]?.get('size')).toBe('10');
+    expect(requests[1]?.get('pageSize')).toBe('10');
   });
 
   it('shows the empty state', async () => {

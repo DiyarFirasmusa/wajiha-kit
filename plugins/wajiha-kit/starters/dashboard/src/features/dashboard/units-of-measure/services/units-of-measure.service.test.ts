@@ -4,12 +4,12 @@ import { defaultUnitOfMeasureSearch } from '../validations/search';
 import { toUnitOfMeasureListQuery } from './units-of-measure.service';
 
 describe('toUnitOfMeasureListQuery', () => {
-  it('sends 0-based paging and leaves default filters out', () => {
+  it('sends the page and page size and leaves default filters out', () => {
     expect(
       toUnitOfMeasureListQuery(
         toUnitOfMeasureListParams(defaultUnitOfMeasureSearch),
       ),
-    ).toEqual({ page: 0, size: 10 });
+    ).toEqual({ page: 1, pageSize: 10 });
   });
 
   it('maps sort, search, status and decimals to the backend names', () => {
@@ -23,8 +23,8 @@ describe('toUnitOfMeasureListQuery', () => {
         decimals: '3',
       }),
     ).toEqual({
-      page: 2,
-      size: 20,
+      page: 3,
+      pageSize: 20,
       sort: 'decimalPlaces,desc',
       q: 'kg',
       isActive: false,

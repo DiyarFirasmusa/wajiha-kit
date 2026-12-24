@@ -25,11 +25,13 @@ nothing upstream repeats them. `axios` is imported only inside `src/api`.
   `lists()`, `list(params)`, `detail(id)`). No inline URLs or key arrays.
 - Mirror the backend contract in `src/shared/types/api/<x>.ts` (hand-written for the demo;
   generate from OpenAPI for a real backend). Lists are `PageResponse<T>`
-  (`content`, `totalElements`, `totalPages`, `number`, `size`); errors are
+  (`items`, `total`, `page`, `pageSize`; `page` starts at 1); errors are
   problem+json with `errors: { field: string[] }`. If the real spec differs, change
   `src/shared/types/api/page.ts` and the services that read it, nothing else.
-- A service maps UI params to the backend in one `toXListQuery(params)`: 1-based
-  page to `page=0`, `name.asc` to `sort=name,asc`, "all" filters left out.
+- That file decides, not this rule: a project made before kit 1.52.0 has `content`,
+  `totalElements` and a first page numbered 0 there, and keeps them.
+- A service maps UI params to the backend in one `toXListQuery(params)`: `page`
+  and `pageSize` under the names that file has, `name.asc` to `sort=name,asc`, "all" filters left out.
   `fetchX(params, { signal })` forwards the query's `signal`, so leaving the page
   or changing the filters cancels the request. Every `queryFn` forwards it (a test
   checks); the batched directory-entry lookup is the one exception.

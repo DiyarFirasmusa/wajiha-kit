@@ -79,7 +79,11 @@ export const shellHandlers = [
     );
     const response: NotificationPageResponse = {
       unreadCount: notifications.filter((n) => n.read !== true).length,
-      ...paginate(sorted, intParam(url, 'page', 0), intParam(url, 'size', 20)),
+      ...paginate(
+        sorted,
+        intParam(url, 'page', 1),
+        intParam(url, 'pageSize', 20),
+      ),
     };
     return ok(response);
   }),
@@ -116,8 +120,8 @@ export const shellHandlers = [
       .toSorted((a, b) => (b.changedAt ?? '').localeCompare(a.changedAt ?? ''));
     const response: PageResponseAuditLogResponse = paginate(
       rows,
-      intParam(url, 'page', 0),
-      intParam(url, 'size', 20),
+      intParam(url, 'page', 1),
+      intParam(url, 'pageSize', 20),
     );
     return ok(response);
   }),

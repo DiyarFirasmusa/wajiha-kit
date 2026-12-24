@@ -40,7 +40,7 @@ export interface DataTableProps<TRow extends RowData> {
   columns: DataTableColumn<TRow>[];
   /** Must keep its identity between renders (query data or a module constant). */
   rows: TRow[];
-  /** Total across every page, from the response (`totalElements`). */
+  /** Total across every page, from the response (`total`). */
   rowCount: number | undefined;
   getRowId: (row: TRow) => string;
   pagination: PaginationState;

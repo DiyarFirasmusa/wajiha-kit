@@ -28,7 +28,7 @@ export function AttachAttributeManager({
 
   const attributeOptions = useMemo<SelectOption[]>(
     () =>
-      (lookup.data?.content ?? [])
+      (lookup.data?.items ?? [])
         .filter((definition) => !linkedIds.has(definition.id))
         .map((definition) => ({
           value: definition.id,

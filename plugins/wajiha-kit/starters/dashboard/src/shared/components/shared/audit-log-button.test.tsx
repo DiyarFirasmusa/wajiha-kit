@@ -34,16 +34,15 @@ function makeEntry(
 }
 
 function page(
-  content: AuditLogResponse[],
-  pageNumber = 0,
-  totalPages = 1,
+  items: AuditLogResponse[],
+  pageNumber = 1,
+  total = items.length,
 ): PageResponseAuditLogResponse {
   return {
-    content,
+    items,
     page: pageNumber,
-    size: 20,
-    totalElements: content.length,
-    totalPages,
+    pageSize: 20,
+    total,
   };
 }
 
@@ -91,7 +90,7 @@ describe('AuditLogButton', () => {
     ).toBeInTheDocument();
     expect(seen[0]?.get('entity')).toBe('ITEM_CATEGORY');
     expect(seen[0]?.get('entityId')).toBe('item-1');
-    expect(seen[0]?.get('page')).toBe('0');
+    expect(seen[0]?.get('page')).toBe('1');
   });
 
   it('omits entityId for an entity-wide log and shows the empty state', async () => {
@@ -119,12 +118,12 @@ describe('AuditLogButton', () => {
           new URL(request.url).searchParams.get('page'),
         );
         return HttpResponse.json(
-          pageNumber === 0
-            ? page([makeEntry()], 0, 2)
+          pageNumber === 1
+            ? page([makeEntry()], 1, 21)
             : page(
                 [makeEntry({ id: 'log-2', action: 'CREATE', changes: [] })],
-                1,
                 2,
+                21,
               ),
         );
       }),

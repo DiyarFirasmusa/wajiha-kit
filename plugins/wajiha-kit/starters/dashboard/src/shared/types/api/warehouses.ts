@@ -131,13 +131,11 @@ export interface WarehouseUserResponse {
 }
 
 export interface PageResponseLocationResponse {
-  content: LocationResponse[] | null;
+  items: LocationResponse[] | null;
   /** int32 */
   page: number | null;
   /** int32 */
-  size: number | null;
+  pageSize: number | null;
   /** int64 */
-  totalElements: number | null;
-  /** int32 */
-  totalPages: number | null;
+  total: number | null;
 }
