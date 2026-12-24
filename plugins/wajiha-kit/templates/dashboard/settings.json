@@ -1,12 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "outputStyle": "wajiha-kit:Frontend report",
   "env": {
     "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"
   },
   "permissions": {
-    "defaultMode": "default",
-    "disableBypassPermissionsMode": "disable",
     "allow": [
       "Bash(npm run typecheck)",
       "Bash(npm run lint)",
@@ -54,13 +51,6 @@
       "Bash(git stash list)",
       "Bash(git stash push *)",
       "Bash(git stash apply *)"
-    ],
-    "ask": [
-      "Bash(npm install *)",
-      "Bash(npm i *)",
-      "Bash(npm uninstall *)",
-      "Bash(git commit *)",
-      "Bash(git push *)"
     ],
     "deny": [
       "Read(./.env)",
@@ -158,14 +148,19 @@
       "Skill(wajiha-kit:web-create-route)",
       "Skill(wajiha-kit:web-seo-page)",
       "Skill(wajiha-kit:web-server-fn)"
-    ]
+    ],
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm uninstall *)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ],
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable"
   },
-  "sandbox": {
-    "network": {
-      "deniedDomains": [
-        "{{LIVE_HOST}}"
-      ]
-    }
+  "enabledPlugins": {
+    "wajiha-kit@wajiha-kit": true
   },
   "extraKnownMarketplaces": {
     "wajiha-kit": {
@@ -176,7 +171,12 @@
       "autoUpdate": false
     }
   },
-  "enabledPlugins": {
-    "wajiha-kit@wajiha-kit": true
+  "outputStyle": "wajiha-kit:Frontend report",
+  "sandbox": {
+    "network": {
+      "deniedDomains": [
+        "{{LIVE_HOST}}"
+      ]
+    }
   }
 }

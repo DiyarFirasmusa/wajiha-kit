@@ -16,7 +16,7 @@ case "$AGENT" in
   *) exit 0 ;;
 esac
 AGENT_ID="$(hook_field '.agent_id' | tr -cd 'A-Za-z0-9_-')"
-START_FP="$HOOK_STATE_DIR/sessions/agent-$AGENT_ID.src-fp" # session-end drops it after three days
+START_FP="$HOOK_STATE_DIR/sessions/agent-$AGENT_ID.src-fp" # session-context drops it after three days
 if [ "$(hook_field '.hook_event_name')" = SubagentStart ]; then
   if [ -n "$AGENT_ID" ] && [ "$AGENT" = refactor-architect ]; then
     mkdir -p "$HOOK_STATE_DIR/sessions" 2>/dev/null && hook_src_fingerprint >"$START_FP" 2>/dev/null

@@ -3,6 +3,17 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.18
+Found by running the real Claude Code (2.1.330, Windows) with the kit installed and a scripted model behind it.
+- The message after a passing check asked for `frontend-reviewer`, a name Claude Code does not find ("Agent type not found").
+  It now gives `wajiha-kit:frontend-reviewer`; so do the review, task and upgrade-mode skills and the planner. A repo check keeps it so.
+- `session-end.sh` was cancelled on Windows: all session-end hooks share 1.5 seconds, and a plugin's own timeout does not raise that.
+  It now takes about half a second there. Session files older than three days go at the next session start.
+- The README's install command switched the kit on for every project on the computer, set up or not. The commands now install it for
+  one project, and the check setup runs last says when it is on everywhere and how to keep it to one project.
+- The settings templates use Claude Code's own key order, so a teammate's install leaves no diff in `settings.json`.
+- The six `dash-create-*` skills look for the `structure` rule itself: a fullstack project has none, and the names in the skill stand.
+
 ## 1.50.17
 Forty-six everyday requests, written the way an Iraqi developer types them, tried on the skill suggestions:
 

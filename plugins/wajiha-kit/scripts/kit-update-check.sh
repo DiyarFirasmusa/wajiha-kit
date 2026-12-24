@@ -1,6 +1,6 @@
 #!/bin/bash
-# Says whether the kit is switched on in this project at all, whether Claude Code will update it there on its own, and how
-# to do both by hand.
+# Says whether the kit is switched on in this project at all, whether it is on in every other project too, whether Claude
+# Code will update it there on its own, and how to do each by hand.
 # /wajiha-kit:setup runs it at the end. Reads settings and the environment, changes nothing, uses no network.
 #
 #   kit-update-check.sh [project]
@@ -31,8 +31,17 @@ kit_line() {
   echo "switch it on, in this project's folder: claude plugin install wajiha-kit@wajiha-kit --scope project"
 }
 
+# `/plugin install` without a scope enables the kit in the user's own settings: it then runs in projects that never had setup.
+everywhere_line() {
+  command -v jq >/dev/null 2>&1 && [ -f "$CONFIG/settings.json" ] || return 0
+  [ "$(jq -r '.enabledPlugins?."wajiha-kit@wajiha-kit"?' "$CONFIG/settings.json" 2>/dev/null)" = true ] || return 0
+  echo "kit: also on in every other project you open on this computer, set up or not ($CONFIG/settings.json): Claude can't commit or push on main there either"
+  echo "keep it to this project, in this project's folder: claude plugin install wajiha-kit@wajiha-kit --scope project; claude plugin uninstall wajiha-kit@wajiha-kit --scope user"
+}
+
 report() { # <on | off | unknown> <why>
   kit_line
+  everywhere_line
   echo "auto-update: $1 ($2)"
   echo "update by hand, in this project's folder: $BY_HAND"
   echo "then restart Claude Code, and run /wajiha-kit:setup again to get template changes"

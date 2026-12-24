@@ -634,8 +634,26 @@ export CLAUDE_PROJECT_DIR="$FEATURE"
 mkdir -p "$FEATURE/.claude/state/sessions"
 printf 'src/a.ts\n' >"$FEATURE/.claude/state/sessions/s-end.main-edits"
 printf 'src/b.ts\n' >"$FEATURE/.claude/state/sessions/s-other.main-edits"
+printf 'x\n' >"$FEATURE/.claude/state/sessions/s-end.call-1.before"
 run_hook session-end.sh '{"hook_event_name":"SessionEnd","session_id":"s-end","reason":"logout"}'
+[ ! -f "$FEATURE/.claude/state/sessions/s-end.call-1.before" ] && ok || ko "session-end removes the session's snapshots"
 if [ "$CODE" -eq 0 ] && [ ! -f "$FEATURE/.claude/state/sessions/s-end.main-edits" ] && [ -f "$FEATURE/.claude/state/sessions/s-other.main-edits" ]; then ok; else ko "session-end removes only its own session's edit list" "exit $CODE"; fi
+
+run_hook session-end.sh '{"hook_event_name":"SessionEnd","session_id":"../sessions/s-other","reason":"logout"}'
+[ "$CODE" -eq 0 ] && [ -f "$FEATURE/.claude/state/sessions/s-other.main-edits" ] && ok || ko "session-end ignores an id that is a path" "exit $CODE"
+# It has 1.5 seconds in Claude Code, a plugin's own timeout does not count: no jq (and so no lib.sh, which stops without it).
+run_hook_with_path "$NO_JQ" session-end.sh '{"hook_event_name":"SessionEnd","session_id":"s-other","reason":"logout"}'
+[ "$CODE" -eq 0 ] && [ ! -f "$FEATURE/.claude/state/sessions/s-other.main-edits" ] && ok || ko "session-end works without jq" "exit $CODE: $ERR"
+# The next session start removes what older sessions left, every kind of file, and keeps the fresh ones.
+for kind in main-edits bash-fp json visual-asked call-1.before; do
+  printf 'x\n' >"$FEATURE/.claude/state/sessions/s-old.$kind"
+  touch -t 202001010000 "$FEATURE/.claude/state/sessions/s-old.$kind"
+done
+printf 'src/c.ts\n' >"$FEATURE/.claude/state/sessions/s-fresh.main-edits"
+run_hook session-context.sh '{"hook_event_name":"SessionStart","source":"startup","session_id":"s-start"}'
+[ -z "$(ls "$FEATURE/.claude/state/sessions" | grep '^s-old')" ] && [ -f "$FEATURE/.claude/state/sessions/s-fresh.main-edits" ] && ok ||
+  ko "a session start removes only what is older than three days" "$(ls "$FEATURE/.claude/state/sessions")"
+rm -f "$FEATURE/.claude/state/sessions/s-fresh.main-edits" "$FEATURE/.claude/state/sessions/s-start.json"
 
 # --- SubagentStop gate --------------------------------------------------------------------------
 
@@ -1003,7 +1021,8 @@ jq 'del(.stopGate)' "$RG/.claude/wajiha-kit.json" >"$WORK/rg.json" && mv "$WORK/
 export CLAUDE_PROJECT_DIR="$RG"
 printf 'export const e: number = 5\n' >"$RG/src/e.ts"
 run_hook stop-gate.sh "$(stop_input s-rev false)"
-if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'frontend-reviewer'; then ok; else ko "stop-gate asks for a code review once the gate passes" "exit $CODE: $ERR"; fi
+# The full agent type: Claude Code answers "Agent type 'frontend-reviewer' not found" to the short one.
+if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'subagent_type "wajiha-kit:frontend-reviewer"'; then ok; else ko "stop-gate asks for a code review once the gate passes" "exit $CODE: $ERR"; fi
 run_hook stop-gate.sh "$(stop_input s-rev true)"
 if [ "$CODE" -eq 0 ]; then ok; else ko "stop-gate does not ask twice for the same state" "exit $CODE: $ERR"; fi
 printf 'export const e: number = 6\n' >"$RG/src/e.ts"
@@ -1908,6 +1927,23 @@ printf '{"extraKnownMarketplaces":{"wajiha-kit":{"autoUpdate":true}}}' >"$UC/pro
 printf '{"enabledPlugins":{"wajiha-kit@wajiha-kit":true}}' >"$UC/config/settings.json"
 rm "$UC/project/.claude/settings.local.json"
 switched_on on "enabled for the user"
+everywhere() { # <yes | no> <what>
+  case "$1:$OUT" in
+    yes:*"kit: also on in every other project"*"uninstall wajiha-kit@wajiha-kit --scope user"*) ok ;;
+    yes:* | no:*"every other project"*) ko "on in the other projects ($1): $2" "$OUT" ;;
+    *) ok ;;
+  esac
+}
+everywhere yes "enabled for the user"
+printf '{"extraKnownMarketplaces":{"wajiha-kit":{"autoUpdate":true}},"enabledPlugins":{"wajiha-kit@wajiha-kit":true}}' >"$UC/project/.claude/settings.json"
+switched_on on "enabled for the user and in the project"
+everywhere yes "enabled for the user and in the project"
+printf '{"enabledPlugins":{"wajiha-kit@wajiha-kit":false}}' >"$UC/config/settings.json"
+switched_on on "enabled in the project, false for the user"
+everywhere no "enabled in the project, false for the user"
+rm "$UC/config/settings.json"
+switched_on on "enabled in the project only"
+everywhere no "enabled in the project only"
 for doc in "$PLUGIN/README.md" "$PLUGIN/skills/setup/SKILL.md"; do
   if grep -qE 'update the plugin on (its|their) own' "$doc"; then ko "a promise of automatic updates is back: $doc"; else ok; fi
 done

@@ -11,7 +11,8 @@ SESSION_ID="$(hook_field '.session_id')"
 git_() { git -C "$HOOK_ROOT" "$@" 2>/dev/null; }
 
 mkdir -p "$HOOK_STATE_DIR/sessions"
-find "$HOOK_STATE_DIR/sessions" -name '*.json' -mtime +3 -delete 2>/dev/null
+# Every file older than three days, so state never grows without bound (session-end.sh has no time for it).
+find "$HOOK_STATE_DIR/sessions" -type f -mtime +3 -delete 2>/dev/null
 SESSION_FILE="$HOOK_STATE_DIR/sessions/${SESSION_ID:-unknown}.json"
 # A resumed or compacted session keeps the baseline it started with.
 if [ ! -f "$SESSION_FILE" ]; then

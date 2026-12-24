@@ -1,12 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "outputStyle": "wajiha-kit:Frontend report",
   "env": {
     "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"
   },
   "permissions": {
-    "defaultMode": "default",
-    "disableBypassPermissionsMode": "disable",
     "allow": [
       "Bash(npm run typecheck)",
       "Bash(npm run lint:check)",
@@ -50,13 +47,6 @@
       "Bash(git rebase origin/{{DEFAULT_BRANCH}})",
       "Bash(git rebase --continue)",
       "Bash(git rebase --abort)"
-    ],
-    "ask": [
-      "Bash(npm install *)",
-      "Bash(npm i *)",
-      "Bash(npm uninstall *)",
-      "Bash(git commit *)",
-      "Bash(git push *)"
     ],
     "deny": [
       "Read(./.env)",
@@ -155,14 +145,19 @@
       "Skill(wajiha-kit:dash-create-route)",
       "Skill(wajiha-kit:dash-create-settings-form)",
       "Skill(wajiha-kit:dash-create-table)"
-    ]
+    ],
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm uninstall *)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ],
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable"
   },
-  "sandbox": {
-    "network": {
-      "deniedDomains": [
-        "{{LIVE_HOST}}"
-      ]
-    }
+  "enabledPlugins": {
+    "wajiha-kit@wajiha-kit": true
   },
   "extraKnownMarketplaces": {
     "wajiha-kit": {
@@ -173,7 +168,12 @@
       "autoUpdate": false
     }
   },
-  "enabledPlugins": {
-    "wajiha-kit@wajiha-kit": true
+  "outputStyle": "wajiha-kit:Frontend report",
+  "sandbox": {
+    "network": {
+      "deniedDomains": [
+        "{{LIVE_HOST}}"
+      ]
+    }
   }
 }

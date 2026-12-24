@@ -203,6 +203,13 @@ for agent in "$KIT"/agents/*.md; do
   done
 done
 
+# Claude Code finds a plugin's agent only by its full name: a text that starts one says wajiha-kit:<agent>.
+AGENT_NAMES="$(for agent in "$KIT"/agents/*.md; do basename "$agent" .md; done | paste -sd'|' -)"
+while IFS= read -r hit; do
+  [ -n "$hit" ] && bad "$hit: starts an agent by its short name, write wajiha-kit:<agent>"
+done < <(grep -rnoE "(subagent_type|agentType)[^A-Za-z]{1,8}($AGENT_NAMES)([^A-Za-z-]|$)|\`($AGENT_NAMES)\` (sub)?agent" \
+  "$KIT/skills" "$KIT/agents" "$KIT/scripts" "$KIT/templates" "$KIT/rules" --include='*.md' --include='*.sh' --exclude='test-hooks.sh' --exclude='mode-test.sh' --exclude-dir=node_modules 2>/dev/null)
+
 # The area rules of each foundation live in the plugin (rules/foundation/<name>), not in the starter: each one has
 # frontmatter paths: with quoted globs, and every `npm run <script>` it names exists in that starter's package.json.
 for dir in plugins/*/rules/foundation/*/; do

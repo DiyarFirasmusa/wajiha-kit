@@ -53,7 +53,7 @@ Run the `verify` skill: typecheck, lint, tests, i18n (when locales changed),
 e2e (when a flow, route or layout changed), build, with the real numbers.
 For a visible change also check the page on `http://localhost:<devPort>`
 (`dev` skill) at phone and desktop width, in each of the project's languages and themes.
-On a non-trivial change, spawn the `frontend-reviewer` agent (or the `review`
+On a non-trivial change, spawn the `wajiha-kit:frontend-reviewer` agent (or the `review`
 skill, which also starts a specialist when the diff touches security,
 translations, SEO or accessibility) and fix what it finds.
 

@@ -37,7 +37,7 @@ None: the Spec axis reports "no spec available".
 
 ## 3. Run the axes in parallel (fresh context each)
 
-**Standards** — spawn the `frontend-reviewer` agent with the diff commands
+**Standards** — spawn the `wajiha-kit:frontend-reviewer` agent with the diff commands
 above. Its brief: the repo's standards are `CLAUDE.md` and
 `.claude/rules/*.md` (`quality-bar.md` first), plus any structure doc
 `CLAUDE.md` points to. In a React project, performance from the
@@ -59,9 +59,9 @@ the project's languages, (e) Figma mismatches when a frame is linked. Quote
 the spec line for each. Under 400 words.
 
 **Specialists** — only for a surface the diff really touches, and say which and
-why: `frontend-security-reviewer` (auth, redirects, env, headers, server code),
-`i18n-rtl-reviewer` (text or direction, in a project with several languages or
-an RTL one), `seo-auditor` (an indexable page), `accessibility-auditor` (new or
+why: `wajiha-kit:frontend-security-reviewer` (auth, redirects, env, headers, server code),
+`wajiha-kit:i18n-rtl-reviewer` (text or direction, in a project with several languages or
+an RTL one), `wajiha-kit:seo-auditor` (an indexable page), `wajiha-kit:accessibility-auditor` (new or
 reworked interactive UI). Most diffs need none.
 
 ## 4. Report

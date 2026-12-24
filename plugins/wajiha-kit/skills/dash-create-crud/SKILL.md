@@ -5,10 +5,11 @@ description: Dashboard profile - add create, edit and delete for an entity - for
 
 # Dashboard: create / edit / delete
 
-**Where do global folders live?** In a Next.js or TanStack Start dashboard (`stack.framework` in `.claude/wajiha-kit.json`) the path map
-of the `structure` rule (`"${CLAUDE_PLUGIN_ROOT}/scripts/kit-rules.sh" show structure`) renames the global folders and the feature's
-`services/` (Start: `src/shared/…`, `api/<entity>.api.ts`; Next: `layouts/`, `modals/`, `wrappers/`). Use its names wherever this skill
-says `src/components/…`, `src/api/…` or `services/`.
+**Where do global folders live?** Look for a `structure` rule: `.claude/rules/structure.md`, or what
+`"${CLAUDE_PLUGIN_ROOT}/scripts/kit-rules.sh" show structure` prints. A Next.js or TanStack Start dashboard has one, and its path map renames
+the global folders and the feature's `services/` (Start: `src/shared/…`, `api/<entity>.api.ts`; Next: `layouts/`, `modals/`, `wrappers/`): use
+its names wherever this skill says `src/components/…`, `src/api/…` or `services/`. With `no such rule`, as in a fullstack project, the names below
+stand, unless the project already keeps that folder elsewhere (`src/shared/components/…`).
 
 Rules this follows: `.claude/rules/forms-crud.md`, `.claude/rules/api-layer.md`,
 `.claude/rules/permissions.md`. Field-level form mechanics: the shared

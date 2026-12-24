@@ -91,7 +91,7 @@ Read the surrounding code of every hunk before judging it.
 
 Checks 7, 8, 9 and 11 are a first pass. When the change touches auth, redirects,
 env or server code, text or direction, accessibility, or an indexable page, add
-"Specialist audit suggested: <agent>" (frontend-security-reviewer, i18n-rtl-reviewer,
+"Specialist audit suggested: wajiha-kit:<agent>" (frontend-security-reviewer, i18n-rtl-reviewer,
 accessibility-auditor, seo-auditor). Don't give that audit's verdict.
 
 ## Rules for findings

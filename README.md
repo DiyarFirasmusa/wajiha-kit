@@ -25,14 +25,21 @@ frontend team would write down, and enforces the ones that can be enforced.
 
 ## Install
 
-```text
-/plugin marketplace add DiyarFirasmusa/wajiha-kit
-/plugin install wajiha-kit@wajiha-kit
-/wajiha-kit:setup
+In a terminal, in the project's folder (an empty one for a new project):
+
+```bash
+claude plugin marketplace add DiyarFirasmusa/wajiha-kit
+claude plugin install wajiha-kit@wajiha-kit --scope project
 ```
 
-Restart Claude Code after setup. Requirements: `jq`, Node 20+, git. The guards need Claude Code 2.1.295 or later: earlier
-versions let a call through when a guard times out or cannot start.
+Then open Claude Code in that folder, run `/wajiha-kit:setup`, and restart Claude Code when it is done. Requirements: `jq`, Node 20+, git.
+The guards need Claude Code 2.1.295 or later: earlier versions let a call through when a guard times out or cannot start.
+
+**Keep `--scope project`.** Without it, and with `/plugin install wajiha-kit@wajiha-kit` inside Claude Code, the kit is on in every project
+you open on this computer, set up or not, and Claude can't commit or push on `main` in any of them. To move such an install into one project,
+in its folder: the install command above, then `claude plugin uninstall wajiha-kit@wajiha-kit --scope user`.
+
+**A teammate** who clones the project runs the same two commands once: its settings switch the kit on, but don't download it.
 
 `/wajiha-kit:setup` asks what you are doing (new project, existing project, maintenance, refactor) and what kind of project it is,
 detects the stack (package manager, framework, router, tests, linter, formatter, i18n, source folders), shows **one proposal**
@@ -78,13 +85,13 @@ without one. Five skills use it and the project's own code:
 - `print-report` is for what ends on paper (a report, certificate, official letter, receipt): the A4 print side of a page, and `print-check.mjs`, a real
   print render in Arabic and English with a PDF per language and a list of what is cut off or printed that should not be.
 
-The scripts need only Node, and Playwright (the project's own) for the two that open a browser.
+The scripts need only Node, and Playwright (the project's own) for the three that open a browser.
 
 ## Working modes
 
 `/wajiha-kit:mode <name>` turns one on: `maintenance`, `refactor`, `upgrade`, `freeze` for the project, `hotfix`,
 `read-only`, `prototype` for this checkout. `status` shows what is on and what is enforced, `off` leaves it. A project in
-the default mode (`existing`) or without a config gets no extra rule or refusal. The mode guard holds the edit tools; in
+the default mode (`existing`) or without a config gets no extra rule or refusal from a mode. The mode guard holds the edit tools; in
 the shell it catches common forms only.
 
 ## Refactor mode

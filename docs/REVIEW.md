@@ -77,8 +77,8 @@ Sizes are tracked files and lines at `v1.17.2`. "Look for" is where a review pay
 
 ## Try it yourself
 
-In an empty folder, with the kit installed (`/plugin marketplace add DiyarFirasmusa/wajiha-kit`, then
-`/plugin install wajiha-kit@wajiha-kit`; in the Claude desktop app, send Claude one message asking it to install the kit):
+In an empty folder, with the kit installed (`claude plugin marketplace add DiyarFirasmusa/wajiha-kit`, then
+`claude plugin install wajiha-kit@wajiha-kit --scope project`; in the Claude desktop app, send Claude one message asking it to install the kit):
 
 ```text
 /wajiha-kit:setup
