@@ -3,6 +3,13 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.51.0
+The three starters keep all shared code in `src/shared/`, not beside it: components, styles and config in fullstack, config in the website,
+and components, constants, hooks, lib, locales, mocks, store, style, types, utils and the other shared folders in the dashboard. The rules,
+skills and setup texts name the new places.
+- An existing project changes nothing: its folders stay where they are and every rule still reaches them there. The rules' text names
+  `src/shared/`, so a project on the earlier layout gets one more sentence with them: which of its folders are directly in `src/`.
+
 ## 1.50.20
 Every command the kit's own texts name (274) was put to the kit's own shell guard. It refused 15, all but three on purpose.
 - The clean-up search that ends a new project was refused in every new dashboard, and wherever an `.env` file exists: it would have read it.
