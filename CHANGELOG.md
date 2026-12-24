@@ -3,6 +3,13 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.14
+- The icon script of 1.50.12 took the colour at the top edge for the icon's background, so a one-colour logo that touches that edge came out as a blank
+  square. It checks now that there is a background: most of the square is filled and something is drawn on it. A bare mark goes on white, a light one on
+  black. Tried with seven logos.
+- The soak test's check for the app's frame accepts a page with a second `<aside>`.
+- The entry of 1.50.11 said more than was done; it is corrected.
+
 ## 1.50.13
 - The update command is one line that Windows PowerShell 5.1 takes too: `&&` between its two parts was a syntax error there. Same for two commands in the
   starters' guides.
@@ -13,7 +20,8 @@ that number changes.
   background colour (white when it has none). The shipped icons stay the same.
 
 ## 1.50.11
-Setup was followed by hand on an existing project (an invented Next.js dashboard with its own `CLAUDE.md`, settings and old rule files).
+The scripts that setup runs for an existing project were tried by hand on one (an invented Next.js dashboard with old rule files). Merging its `CLAUDE.md` and
+settings was not tried.
 
 - **Old copies of the kit's rules stayed in a project without a word.** An older setup copied the rules into `.claude/rules/`; such a copy wins over the
   plugin's rule and goes stale. The setup text says `kit-prune.sh` shows them, but it skipped every rule of the project's own profile. Once

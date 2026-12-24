@@ -69,6 +69,7 @@ async function visit(page: Page, route: string) {
   }
   const inApp = await page
     .locator('aside')
+    .first()
     .waitFor({ timeout: 10_000 })
     .then(
       () => true,

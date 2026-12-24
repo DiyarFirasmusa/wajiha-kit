@@ -26,7 +26,11 @@ const jobs: { file: string; size: number; phone: boolean }[] = [
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  /** The icon's own background, read at the middle of its top edge; white for a mark without one. */
+  /**
+   * What goes behind the mark on a phone: the icon's own background when it has
+   * one (most of the square is filled and something is drawn on it), read at the
+   * middle of its top edge. A bare mark gets white, or black when it is light.
+   */
   const background = await page.evaluate(async (src) => {
     const image = new Image();
     image.src = src;
@@ -36,8 +40,30 @@ try {
       return 'white';
     }
     context.drawImage(image, 0, 0, 64, 64);
-    const [red, green, blue, alpha] = context.getImageData(32, 1, 1, 1).data;
-    return alpha === 255 ? `rgb(${red} ${green} ${blue})` : 'white';
+    const { data } = context.getImageData(0, 0, 64, 64);
+    const top = (64 + 32) * 4;
+    const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(
+      top,
+      top + 4,
+    );
+    let filled = 0;
+    let drawnOnIt = 0;
+    let brightness = 0;
+    for (let at = 0; at < data.length; at += 4) {
+      const [r = 0, g = 0, b = 0, a = 0] = data.subarray(at, at + 4);
+      if (a === 255) {
+        filled += 1;
+        brightness += (r + g + b) / 3;
+        if (Math.abs(r - red) + Math.abs(g - green) + Math.abs(b - blue) > 48) {
+          drawnOnIt += 1;
+        }
+      }
+    }
+    const pixels = data.length / 4;
+    if (alpha === 255 && filled > pixels * 0.7 && drawnOnIt > pixels * 0.01) {
+      return `rgb(${red} ${green} ${blue})`;
+    }
+    return brightness / filled > 200 ? 'black' : 'white';
   }, source);
   for (const { file, size, phone } of jobs) {
     await page.setViewportSize({ width: size, height: size });
