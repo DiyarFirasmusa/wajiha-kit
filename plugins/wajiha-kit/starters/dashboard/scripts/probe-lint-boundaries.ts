@@ -70,7 +70,7 @@ function sharedProbes(): Probe[] {
           file: `${folder}probe-${index}.ts`,
           specifier,
           expect: 'blocked',
-          why: `src/${dir} (${nest} folders deep): ${why}`,
+          why: `src/shared/${dir} (${nest} folders deep): ${why}`,
         });
       }
     }
@@ -79,13 +79,13 @@ function sharedProbes(): Probe[] {
         file: `${base}/probe.test.ts`,
         specifier: `@/features/${target}/types/types`,
         expect: 'blocked',
-        why: `src/${dir}: a test file is held to the same boundary`,
+        why: `src/shared/${dir}: a test file is held to the same boundary`,
       },
       {
         file: `${base}/probe-ok.ts`,
         specifier: '@/shared/lib/utils',
         expect: 'allowed',
-        why: `src/${dir}: importing shared code is fine`,
+        why: `src/shared/${dir}: importing shared code is fine`,
       },
     );
   }

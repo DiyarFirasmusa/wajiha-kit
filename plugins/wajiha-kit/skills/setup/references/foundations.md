@@ -125,7 +125,7 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
 - Admin: `src/features/admin/suppliers/` (reference entity), `overview/` (stat cards; rewrite for the user's entities), `settings/` (profile form: keep),
   route `src/routes/$locale_/admin/_shell/suppliers.tsx`, nav `src/features/admin/layout/nav-config.ts` plus `admin.nav*` labels in `src/features/admin/locales/{ar,en}.json`,
   `types/api.ts`, `api/endpoints.ts`, `api/query-keys.ts`, `constants/permissions.ts`, mock API `mocks/{suppliers,seed,db,handlers}.ts`, e2e `ADMIN_PAGES` in `e2e/fixtures/app.ts`, `e2e/raw/admin.spec.ts`, `e2e/ui/admin*.spec.ts`.
-  The word is also in files this list does not name: the admin's shared tests, a few in `src/shared/components/` and `src/shared/`, and `scripts/{bundle-sources.ts,bundle-sources.test.ts,check-lint-boundaries.mjs}`, which name the entity's folder.
+  The word is also in files this list does not name: the admin's shared tests, a few in `src/shared/`, and `scripts/{bundle-sources.ts,bundle-sources.test.ts,check-lint-boundaries.mjs}`, which name the entity's folder.
   Rename in bulk (dashboard, "Tests that name the demo"), over `src e2e scripts`: files and folders first, then the words in both languages.
   Keep `auth/`, `api/` core, `store/`, `guards/`, `layout/`, `mocks/{http,crud,start-mocks,browser}.ts`.
 - One name on both sides (a public "courses" page and a "courses" admin entity): the site and admin locale bundles share one key space, and
