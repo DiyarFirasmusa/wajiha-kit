@@ -3,6 +3,15 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.17
+Forty-six everyday requests, written the way an Iraqi developer types them, tried on the skill suggestions:
+
+- "Make the page like this picture" (or screenshot, or site) found no skill, in Arabic and in English, and Claude was told to look for a third-party one.
+  It gets `build-from-reference` now. Added in Arabic too: the header jumps or changes shape (`layout-shift`), test everything (`verify`), the site does
+  not show up on Google (`web-seo-page`).
+- The note that sends Claude to look for an installable skill is for a real sentence, 40 letters or more. It counted bytes, and an Arabic letter is two:
+  "make this text a bit bigger" in Arabic was enough to get it, and settings since 1.50.0 let such an install run without a question. It counts letters.
+
 ## 1.50.16
 Setup run a second time, on a copy of a real project that came from the fullstack foundation:
 

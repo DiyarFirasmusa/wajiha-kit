@@ -673,6 +673,8 @@ export CLAUDE_PROJECT_DIR="$SUGGEST"
 expect_skill "dash-create-table" "add a new table for the orders list"
 expect_skill "dash-create-settings-form" "اضافة صفحة اعدادات"
 expect_skill "invoice-export" "export all invoices with totals per customer to a spreadsheet"
+expect_skill "build-from-reference" "make the orders page like this picture"
+expect_skill "-" "upload a photo from the gallery"
 expect_skill "-" "hello there my friend"
 expect_skill "-" "/dev restart"
 expect_skill "-" "<task-notification>the table build finished</task-notification>"
@@ -682,6 +684,11 @@ run_hook skill-suggest.sh "$(jq -n --arg p "add a table with a filter bar and a 
 # A dashboard project never gets website skills (and the other way round).
 printf '{"profile":"dashboard"}\n' >"$SUGGEST/.claude/wajiha-kit.json"
 expect_skill "-" "add a server function for the cart"
+# Work no skill covers: the note about installable skills, for a real sentence only, as long in Arabic as in English.
+expect_skill "No skill of the kit" "integrate the text message service of the phone company"
+expect_skill "No skill of the kit" "اريد نربط خدمة الرسائل القصيرة مال شركة الهاتف وياه الاشعارات"
+expect_skill "-" "make the title bigger"
+expect_skill "-" "سوي العنوان اكبر شوية هنا"
 printf '{"profile":"website"}\n' >"$SUGGEST/.claude/wajiha-kit.json"
 expect_skill "web-server-fn" "add a server function for the cart"
 expect_skill "-" "add a new table for the orders list"
@@ -775,6 +782,16 @@ dev|شغلي الموقع
 dev|البورت مشغول اطفيه
 layout-shift|اكو لياوت شفت بالصفحة وقت التحميل
 layout-shift|اريد الموقع كله لياوت وحده
+layout-shift|الهدر يتغير شكله من انزل
+layout-shift|الهدر يقفز من انزل بالصفحة
+build-from-reference|سوي الصفحة مثل هالصورة
+build-from-reference|سوي الصفحة مثل هاي الصورة
+build-from-reference|اريد الصفحة مثل هذا الموقع
+build-from-reference|سويلي الواجهة نفس الصورة
+verify|اختبر كلشي قبل لا نرفع
+verify|جرب كلشي
+verify|تيست كامل
+web-seo-page|الموقع ما يطلع بكوكل
 CASES
 
 # English written in Arabic letters, and English inside Arabic
@@ -837,6 +854,10 @@ expect_arabic <<'CASES'
 -|ترجمة الفيلم مو زينة
 -|نزلت بغرفة 404 بالفندق
 -|أودع المبلغ في الحساب
+-|اللاعب يقفز عالي
+-|جربت كلشي وما فاد
+-|هالصورة مثل صورتي القديمة
+-|وين موقع المطعم بخرائط كوكل؟
 CASES
 
 # The same everyday words are what apps are about
