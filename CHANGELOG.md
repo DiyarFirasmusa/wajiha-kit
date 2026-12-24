@@ -3,6 +3,10 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.13
+- The update command is one line that Windows PowerShell 5.1 takes too: `&&` between its two parts was a syntax error there. Same for two commands in the
+  starters' guides.
+
 ## 1.50.12
 - **The dashboard's phone icons came out wrong for any logo but the kit's own.** `npm run icons` made them by rewriting two exact pieces of the shipped
   `icon.svg`; another drawing kept its transparent corners and got no margin, without a word. It takes any square SVG now and draws it at 82% on its own

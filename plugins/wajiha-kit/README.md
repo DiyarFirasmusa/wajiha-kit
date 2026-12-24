@@ -102,7 +102,7 @@ By hand, in the project's folder. Both commands: the first alone refreshes the l
 `claude plugin list` shows the version you have. Restart Claude Code afterwards.
 
 ```bash
-claude plugin marketplace update wajiha-kit && claude plugin update wajiha-kit@wajiha-kit
+claude plugin marketplace update wajiha-kit; claude plugin update wajiha-kit@wajiha-kit
 ```
 
 On its own only when all of these hold:

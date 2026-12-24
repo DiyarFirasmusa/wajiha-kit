@@ -1840,7 +1840,7 @@ update_check() { # <expected word> <what> [NAME=value...]
   OUT="$(env -u DISABLE_AUTOUPDATER -u DISABLE_UPDATES -u CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC -u FORCE_AUTOUPDATE_PLUGINS \
     CLAUDE_CONFIG_DIR="$UC/config" "$@" "$HOOKS/kit-update-check.sh" "$UC/project" 2>&1)"
   case "$OUT" in
-    "auto-update: $want "*"claude plugin marketplace update wajiha-kit && claude plugin update wajiha-kit@wajiha-kit"*) ok ;;
+    "auto-update: $want "*"claude plugin marketplace update wajiha-kit; claude plugin update wajiha-kit@wajiha-kit"*) ok ;;
     *) ko "update check says $want: $what" "$OUT" ;;
   esac
 }

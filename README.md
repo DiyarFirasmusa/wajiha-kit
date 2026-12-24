@@ -47,7 +47,7 @@ updates plugins only in interactive sessions, and not at all where `DISABLE_AUTO
 only the list), then restart Claude Code and run `/wajiha-kit:setup` again for template changes:
 
 ```bash
-claude plugin marketplace update wajiha-kit && claude plugin update wajiha-kit@wajiha-kit
+claude plugin marketplace update wajiha-kit; claude plugin update wajiha-kit@wajiha-kit
 ```
 
 ## What it enforces

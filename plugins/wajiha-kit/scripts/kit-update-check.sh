@@ -10,7 +10,7 @@ set -u
 
 PROJECT="${1:-${CLAUDE_PROJECT_DIR:-$PWD}}"
 CONFIG="${CLAUDE_CONFIG_DIR:-${HOME:-}/.claude}"
-BY_HAND="claude plugin marketplace update wajiha-kit && claude plugin update wajiha-kit@wajiha-kit"
+BY_HAND="claude plugin marketplace update wajiha-kit; claude plugin update wajiha-kit@wajiha-kit"
 
 report() { # <on | off | unknown> <why>
   echo "auto-update: $1 ($2)"
