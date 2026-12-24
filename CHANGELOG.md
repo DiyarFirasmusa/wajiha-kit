@@ -3,6 +3,25 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.52.0
+- **The dashboard and the fullstack admin ask a backend for lists in the same way.** The dashboard starter expected a Spring page
+  (`content`, `totalElements`, first page 0) and the fullstack admin `items` and `total`, so one backend could not serve both. Both send
+  `?page=1&pageSize=10` and read `{ items, total, page, pageSize }` now. For a backend with other names, change the one type file: the
+  type check names the rest. A project made earlier keeps its own shape, and the rules that name the shape say so.
+- The invented backends of two setup evals (`dashboard-clinic`, `dashboard-gym`) have the new shape too. The evals were not run again.
+- **The dashboard's phone sweep measured an empty page.** `e2e/mobile.spec.ts` did not wait for the page to draw, so it passed without
+  looking at anything (28 of 28 times in a measured run). It waits for the heading now, as the route sweep does.
+- What the sweep then found: on a 360 px phone the last sort button lay behind the sticky actions column and stayed there when it got the
+  keyboard focus. The dashboard's table scrolls it out now, and so does the fullstack admin's for a column you make sortable (none of its demo
+  pages has one). The covered-control check of the three starters and of `visual-qa` leaves out a control that scrolling its table brings out.
+- A dashboard made earlier has both gaps. Copy three things from the starter together, because the first alone turns the sweep red:
+  the heading wait of `e2e/mobile.spec.ts`, the file `e2e/harness/mobile.ts`, and `has-[th.sticky]:scroll-pe-24` on the wrapper in
+  `components/ui/table.tsx`.
+- The fullstack admin pages get the phone check of its site pages. It found one link 20 px high (the minimum is 24), now 44.
+- **A session that runs without the kit says so.** The `CLAUDE.md` of a new project tells Claude to mention it once, with the two install
+  commands, when the kit is not installed or Claude Code was opened in a parent folder. An existing project does not get that sentence by
+  itself: run setup again, or, in a project made from a foundation, copy it from the new starter's `CLAUDE.md`.
+
 ## 1.51.0
 The three starters keep all shared code in `src/shared/`, not beside it: components, styles and config in fullstack, config in the website,
 and components, constants, hooks, lib, locales, mocks, store, style, types, utils and the other shared folders in the dashboard. The rules,
