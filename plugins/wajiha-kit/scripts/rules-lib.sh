@@ -79,6 +79,20 @@ rules_sources() {
   esac
 }
 
+# A project made from a foundation before 1.51.0 has components/, config/, style/ and others directly in src/, and nothing
+# moves there: one sentence on how to read the src/shared/ paths of the rules, or nothing when the folders are in src/shared/.
+rules_layout_note() {
+  local dir found=""
+  [ "$(rules_mode)" = foundation ] || return 0
+  for dir in "$RULES_PLUGIN/starters/$RULES_FOUNDATION/src/shared"/*/; do
+    dir="${dir%/}"
+    dir="${dir##*/}"
+    [ -d "$HOOK_ROOT/src/$dir" ] && [ ! -d "$HOOK_ROOT/src/shared/$dir" ] && found="$found${found:+, }$dir"
+  done
+  [ -n "$found" ] && printf '%s\n' "This project has an earlier folder layout, with these folders directly in src/: $found. Where a rule says src/shared/<folder> for one of them, it means src/<folder> here. Do not move them."
+  return 0
+}
+
 # The file to read for one source line: the rule itself, or, for a rule of one app of a fullstack project, a copy whose
 # `paths:` were rewritten by kit-scope-rules.sh (cached under .claude/state, with what it was made for beside it).
 rule_effective_file() { # <name> <file> <scope>

@@ -115,7 +115,8 @@ done
 mkdir -p "$(dirname "$SEEN")"
 find "$(dirname "$SEEN")" -name '*.txt' -mtime +3 -delete 2>/dev/null
 printf '%s' "$NAMES" >>"$SEEN"
-NOTE=""
+NOTE="$(rules_layout_note)"
+[ -n "$NOTE" ] && NOTE=$'\n'"$NOTE"
 [ "$MODE" = plugin ] && NOTE=$'\n'"The tool and folder names in these rules are examples: where this project uses another library or layout (the stack is in .claude/wajiha-kit.json, the project map in .claude/rules/project.md), apply the principle with the project's own."
 hook_context PostToolUse "The project's rules for this file come from the wajiha-kit plugin (the project holds no copy of them). Follow them:$OUT$NOTE"
 exit 0

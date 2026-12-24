@@ -3110,6 +3110,45 @@ for pair in permissions:guards/route-guards.ts permissions:components/admin/can.
   run_hook rule-context.sh "$(rule_input "rc-moved-$moved" "$RC/src/shared/${pair#*:}")"
   printf '%s' "$OUT" | grep -q "=== Rule: ${pair%%:*}" && ok || ko "rule-context gives ${pair%%:*} for src/shared/${pair#*:}" "$OUT"
 done
+# A project made before 1.51.0 has these folders directly in src/: every rule reaches a file at both places, and the text says
+# how to read the src/shared/ paths, only there.
+rc_layouts() { # <foundation> <rule>:<path under src/shared/>...
+  local foundation="$1" pair place wanted
+  shift
+  printf '{"foundation":"%s","profile":"%s"}' "$foundation" "$foundation" >"$RC/.claude/wajiha-kit.json"
+  for place in src/shared src; do
+    rm -rf "$RC/src"
+    for pair in "$@"; do mkdir -p "$RC/$place/${pair#*:}" && rmdir "$RC/$place/${pair#*:}"; done
+    for pair in "$@"; do
+      moved=$((moved + 1))
+      run_hook rule-context.sh "$(rule_input "rc-place-$moved" "$RC/$place/${pair#*:}")"
+      printf '%s' "$OUT" | grep -q "=== Rule: ${pair%%:*} " && ok || ko "rule-context ($foundation) gives ${pair%%:*} for $place/${pair#*:}" "$OUT"
+      wanted=0
+      [ "$place" = src ] && wanted=1
+      [ "$(printf '%s' "$OUT" | grep -c 'earlier folder layout')" -eq "$wanted" ] && ok \
+        || ko "rule-context ($foundation) explains the src/shared/ paths only to a project without them: $place/${pair#*:}" "$OUT"
+    done
+  done
+  "$HOOKS/kit-rules.sh" show testing 2>/dev/null | grep -q 'earlier folder layout' && ko "kit-rules.sh show prints the rule's text alone" || ok
+  "$HOOKS/kit-rules.sh" show testing 2>&1 >/dev/null | grep -q 'earlier folder layout' && ok || ko "kit-rules.sh show names the earlier layout on stderr"
+}
+rc_layouts dashboard api-layer-mocks:constants/api.ts permissions:guards/require.ts styles-tokens:components/ui/button.tsx
+rc_layouts website content:config/canonical-site.ts
+rc_layouts fullstack i18n-rtl:components/common/language-switcher.tsx styles-tokens:style/tokens/colors.ts
+# And no glob on a folder that was once directly in src/ is without its twin there.
+for pair in 'dashboard:components|constants|context|guards|hooks|lib|locales|mocks|services|store|style|types|utils|validations' \
+  'website:config' 'fullstack:components|config|style'; do
+  LONE="$(awk -v folders="${pair#*:}" '
+    { sub(/\r$/, "") }
+    /^  - / { gsub(/^  - .|.$/, ""); have[FILENAME "|" $0] = 1; glob[++n] = $0; from[n] = FILENAME }
+    END {
+      for (i = 1; i <= n; i++) {
+        twin = glob[i]
+        if (twin ~ ("^src/shared/(" folders ")/") && sub(/^src\/shared\//, "src/", twin) && !((from[i] "|" twin) in have)) print from[i] ": " glob[i]
+      }
+    }' "$PLUGIN/rules/foundation/${pair%%:*}"/*.md)"
+  [ -z "$LONE" ] && ok || ko "a rule misses the earlier place of a folder" "$LONE"
+done
 printf '{"foundation":"website","profile":"website"}' >"$RC/.claude/wajiha-kit.json"
 for f in dashboard website fullstack; do
   for rule in "$PLUGIN/rules/foundation/$f"/*.md; do

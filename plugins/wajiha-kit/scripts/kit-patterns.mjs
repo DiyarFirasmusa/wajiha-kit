@@ -144,6 +144,7 @@ const share = (names) => {
 const ratio = (re) => code.filter((f) => re.test(f.text)).length;
 const translated = ratio(/(useTranslations?|getTranslations|\$t\(|i18n|<Trans\b|FormattedMessage|formatMessage)/);
 const component = code.filter((f) => /\.(tsx|vue|svelte)$/.test(f.name));
+const tests = files.filter((f) => /\.(test|spec)\./.test(f.name));
 const facts = [
   ['Source folders', srcDirs.join(', ') || 'none found'],
   ['Files', `${code.length} source, ${files.length - code.length} test/story/mock`],
@@ -152,7 +153,7 @@ const facts = [
   ['Import style', `${ratio(/from\s+['"](@|~|#)\//)} files use an alias (@/, ~/, #/), ${ratio(/from\s+['"]\.\.?\//)} use relative paths`],
   ['Exports', `${ratio(/export default/)} files use a default export, ${ratio(/export (const|function|class)/)} use named exports`],
   ['Barrels', `${code.filter((f) => /^index\.[jt]sx?$/.test(f.name) && /export \* from|export \{/.test(f.text)).length} index files re-export`],
-  ['Tests', files.some((f) => /\.(test|spec)\./.test(f.name)) ? (files.some((f) => /\.(test|spec)\./.test(f.name) && /__tests__|\/tests?\//.test(f.rel)) ? 'in a tests folder' : 'next to the file') : 'none found'],
+  ['Tests', tests.length ? (tests.filter((f) => /__tests__|\/tests?\//.test(f.rel)).length * 2 > tests.length ? 'in a tests folder' : 'next to the file') : 'none found'],
   ['Translations', translated ? `${translated} files use them` : 'not used'],
   ['Styling', [ratio(/className=/) ? 'className' : '', code.some((f) => /\.module\.(css|scss)/.test(f.text)) ? 'CSS modules' : '', code.some((f) => /styled\.|styled\(/.test(f.text)) ? 'styled-components' : '', ratio(/\b(flex|grid|px-|py-|mt-|mb-|text-)[a-z0-9-]*/) > 3 ? 'utility classes (Tailwind)' : ''].filter(Boolean).join(', ') || 'n/a'],
   ['Physical vs logical CSS', `${ratio(/\b(ml|mr|pl|pr)-\d|text-(left|right)|\bleft-\d|\bright-\d/)} files use left/right classes, ${ratio(/\b(ms|me|ps|pe)-\d|text-(start|end)|\bstart-\d|\bend-\d/)} use start/end`],

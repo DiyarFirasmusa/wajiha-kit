@@ -129,7 +129,7 @@ Deleting a field touches every place that names it (suppliers has 7 optional one
 `email`, `taxNumber`, `address`, `notes`, `inUse` besides code, name, phone). Grep each removed name
 (`grep -rn "taxNumber" src e2e`) and clear all of these:
 
-1. `types/api/customers.ts` (response and request types) and `types/types.ts` (row and form types)
+1. `src/shared/types/api/customers.ts` (response and request types) and `types/types.ts` (row and form types)
 2. `validations/validations.ts` (schema, `default…Form`, `to…Payload`, `to…FormValues`, the field-name list
    for `applyApiFieldErrors`) and `validations/validations.test.ts`
 3. `components/…-columns.tsx` (the cell and its `hideBelow`) and its test
@@ -190,7 +190,7 @@ The form stores the id.
 
 ### Dates and times
 
-`TextField` has `type="date"` and `type="time"` (`components/fields/date-input.tsx`, `time-input.tsx`). There is no date-time field. A backend `format: date-time`
+`TextField` has `type="date"` and `type="time"` (`src/shared/components/fields/date-input.tsx`, `time-input.tsx`). There is no date-time field. A backend `format: date-time`
 becomes two form fields (a date and a time), joined into one ISO string in the submit mapper and split in the edit mapper. `applyApiFieldErrors` maps
 only fields with the same name, so map a 422 on the backend field to the form field by hand.
 

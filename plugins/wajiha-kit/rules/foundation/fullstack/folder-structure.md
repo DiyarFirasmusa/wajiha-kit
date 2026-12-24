@@ -15,8 +15,8 @@ paths:
   test), give it plain props, and update the first page's imports. Never copy it and never import across features.
 - Code only the dashboard uses (its table kit, its API client) still goes in `src/shared/`, under a clearly named
   subfolder, so the bundle check can fail when it reaches a public page.
-- The other rules name the places the foundation starts with (`src/components/`, `src/style/`, `src/features/admin/api/`,
-  `guards/`, `store/` …). Once such a folder has moved to `src/shared/`, they mean it there.
+- The other rules name the places the foundation starts with (`src/features/admin/api/`, `guards/`, `store/` …).
+  Once such a folder has moved to `src/shared/`, they mean it there.
 - When several files do the same job or belong to the same thing, put them in one folder with a name that says what
   it is (`delete-dialog/`, `use-filters/`, `export/`), not in the middle of a folder of unrelated files.
   Do not make a folder for one file, and do not use catch-all names such as `misc`, `helpers` or `common-stuff`.

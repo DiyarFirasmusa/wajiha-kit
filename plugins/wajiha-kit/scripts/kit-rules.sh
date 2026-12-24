@@ -2,7 +2,8 @@
 # The rules a project gets from the plugin (rules-lib.sh), for people and for agents that need to read them:
 #   kit-rules.sh list            one line per rule: name, scope, the file to read
 #   kit-rules.sh show <name>     the rule's text with the project's values filled in
-# Prints nothing for a project that keeps its own copies in .claude/rules/. Read-only.
+# Prints nothing for a project that keeps its own copies in .claude/rules/. Read-only. A project on an earlier folder
+# layout gets a sentence about it on stderr: stdout stays the rule's text alone, which kit-prune.sh compares.
 set -u
 . "$(dirname "$0")/lib.sh"
 . "$(dirname "$0")/rules-lib.sh"
@@ -23,6 +24,7 @@ case "${1:-list}" in
       [ -f "$HOOK_ROOT/.claude/rules/$name" ] && own=" (the project's own copy wins)"
       printf '%s\t%s\t%s%s\n' "${name%.md}" "${scope:-all}" "$file" "$own"
     done < <(all_rules)
+    rules_layout_note >&2
     ;;
   show)
     want="${2:-}"
@@ -30,6 +32,7 @@ case "${1:-list}" in
     while IFS='|' read -r name file scope; do
       [ "${name%.md}" = "${want%.md}" ] || continue
       rule_fill "$(rule_effective_file "$name" "$file" "$scope")"
+      rules_layout_note >&2
       exit 0
     done < <(all_rules)
     echo "no such rule: $want" >&2

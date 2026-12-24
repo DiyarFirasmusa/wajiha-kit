@@ -59,7 +59,7 @@ describe('numbers and dates go through the locale module', () => {
     const found = files.flatMap((file) =>
       bareFormatting(readFileSync(join(SRC, file), 'utf8')).map(
         (finding) =>
-          `src/${file}:${finding.line} ${finding.text}: use src/lib/i18n/format`,
+          `src/${file}:${finding.line} ${finding.text}: use src/shared/lib/i18n/format`,
       ),
     );
     expect(found).toEqual([]);

@@ -46,7 +46,7 @@ const sharedPatterns = [
   {
     regex: `^@/${ALIAS_ONLY_ABOVE}(/|$)`,
     message:
-      'Shared code must not import a feature, a layout or a route. Move the shared part down into src/ instead.',
+      'Shared code must not import a feature, a layout or a route. Move the shared part down into src/shared/ instead.',
   },
   {
     regex: `^(\\.{1,2}/)+${ALIAS_ONLY_ABOVE}(/|$)`,
@@ -66,7 +66,7 @@ function featurePatterns(root: string, depth: number) {
           {
             regex: `^@/features/(${others.join('|')})(/|$)`,
             message:
-              'A feature never imports another feature. Move the shared part down into src/ (a file lives in the deepest folder that contains every importer).',
+              'A feature never imports another feature. Move the shared part down into src/shared/ (a file lives in the deepest folder that contains every importer).',
           },
         ]
       : []),

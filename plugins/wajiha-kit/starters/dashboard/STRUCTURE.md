@@ -210,9 +210,9 @@ dashboard-starter/
 عدد الملفات: **11 ملفاً خارج المجلد المنسوخ (الخطوات 2 إلى 12)**، وأمر واحد بعدها (`npm run fix`) يولّد شجرة المسارات ويصلح اللنت ويكتب التنسيق.
 قائمة التنقل ما لها نوع مكتوب بيدك.
 
-**أماكن ثانية تذكر الكيان وما هي ضمن الـ11 ملفاً**: البحث العام (`topbar/types/types.ts` و`utils/search-options.ts` و`hooks/use-global-search.ts` و`components/global-search.tsx` و`search.groups` بملفَّي الترجمة العامين، وهو المكان الثاني الذي يسمّي الكيان بعد `nav.*`، و`mocks/handlers/search.ts`)،
-الإشعارات (`mocks/seed/notifications.ts` و`utils/notification-target.ts`)، الرئيسية (`types/api/overview.ts` و`mocks/handlers/overview.ts` و`mocks/seed/activity.ts` و`home-kpi-grid.tsx` و`home-recent-changes-table.tsx` و`hooks/home-access.ts`: الرئيسية تعرض البطاقة أو التغيير فقط لمن يملك صلاحية قراءة ذلك الكيان)،
-وسجل التدقيق (`types/api/enums.ts` و`constants/audit-entities.ts`). القائمة الكاملة بملفات الاختبار بـ`CLAUDE.md` (قسم "Show the entity in search, notifications and the home page").
+**أماكن ثانية تذكر الكيان وما هي ضمن الـ11 ملفاً**: البحث العام (`topbar/types/types.ts` و`utils/search-options.ts` و`hooks/use-global-search.ts` و`components/global-search.tsx` و`search.groups` بملفَّي الترجمة العامين، وهو المكان الثاني الذي يسمّي الكيان بعد `nav.*`، و`shared/mocks/handlers/search.ts`)،
+الإشعارات (`shared/mocks/seed/notifications.ts` و`utils/notification-target.ts`)، الرئيسية (`shared/types/api/overview.ts` و`shared/mocks/handlers/overview.ts` و`shared/mocks/seed/activity.ts` و`home-kpi-grid.tsx` و`home-recent-changes-table.tsx` و`hooks/home-access.ts`: الرئيسية تعرض البطاقة أو التغيير فقط لمن يملك صلاحية قراءة ذلك الكيان)،
+وسجل التدقيق (`shared/types/api/enums.ts` و`shared/constants/audit-entities.ts`). القائمة الكاملة بملفات الاختبار بـ`CLAUDE.md` (قسم "Show the entity in search, notifications and the home page").
 كيان بدون حذف، ومنتقي فوق كيان ثاني، وحقل التاريخ والوقت: بـ`CLAUDE.md` أيضاً. لا يوجد حقل تاريخ ووقت بحقل واحد: التاريخ حقل والوقت حقل.
 
 ## الوحدات الاختيارية (مطفية افتراضياً)
@@ -256,7 +256,7 @@ PWA: الألوان من الثيم الافتراضي، أيقونات PNG 192 
 - حُذفت الكود الميت: 54 ملف ما أحد يستورده (مكونات، هوكات، أنواع، سكربتات)، وصفحات "غير موجودة بالنسخة التجريبية" وروابطها.
 - الرئيسية كانت داشبورد مخزون كامل (موافقات، نقص مخزون، دفعات تنتهي...). صارت عامة: أرقام الميزات الأربع، رسم نشاط، آخر التغييرات.
 - البحث العام والإشعارات والقائمة الجانبية كانت تعرف مستندات المخزون والدفعات. صارت تعرف الصفحات الخمس فقط.
-- السجلات المركزية (`constants/api.ts` و `query-keys.ts` و `permissions.ts`) نزلت من 298 و269 و186 سطراً إلى حجم الصفحات الخمس.
+- السجلات المركزية (`shared/constants/api.ts` و `query-keys.ts` و `permissions.ts`) نزلت من 298 و269 و186 سطراً إلى حجم الصفحات الخمس.
   تركناها مركزية لأن قالب الكيت نفسه يقول كذا؛ إذا تبي كل ميزة تحمل عناوينها، هذا قرار لاحق.
 - توحيد الأسماء: `use-<x>-list-page` و `use-<x>-list` و `<x>-status` و `<x>-export-columns` و `<x>-test-utils`، و`deleteTarget` بكل مكان (كانت `removeTarget` ببعضها).
 - هوك واحد للحذف `useDeleteTarget` بدل نفس الحالة منسوخة بثلاث صفحات.

@@ -37,14 +37,14 @@ suppliers does not show:
 - `categories/`: a tree (the whole hierarchy comes flat from the server, its search and the selected node live in the URL), a second page (`pages/attributes/`, a full list of its own) and a bounded sub-list rendered with the table's `hidePagination`.
 - `home/`: a read-only page of widgets.
 
-The pieces every list shares live in `src/`, not in a feature: `hooks/use-list-search.ts` (pagination, sorting, filters and clearing as URL state, plus the past-the-end page clamp), `hooks/use-delete-dialog.ts`, `hooks/use-list-export.ts`, `lib/list-search.ts` (the URL schema parts), `utils/table-state.ts`, `components/table/data-table.tsx`, `api/error/field-errors.ts`.
+The pieces every list shares live in `src/shared/`, not in a feature: `hooks/use-list-search.ts` (pagination, sorting, filters and clearing as URL state, plus the past-the-end page clamp), `hooks/use-delete-dialog.ts`, `hooks/use-list-export.ts`, `lib/list-search.ts` (the URL schema parts), `utils/table-state.ts`, `components/table/data-table.tsx`; `src/api/error/field-errors.ts` stays with the API layer.
 
 Rules that keep it small:
 
 - A file lives in the deepest folder that contains every importer. Move it to
-  `src/` when a second feature needs it, not before.
+  `src/shared/` when a second feature needs it, not before.
 - A feature never imports another feature (lint enforces it, `npm run lint:probe` proves it).
-  Shared code goes down to `src/`.
+  Shared code goes down to `src/shared/`.
 - Deleting a row uses `useDeleteDialog` from `src/shared/hooks` (it wraps `useDeleteTarget`).
 - The full recipe for a new entity, with every file outside the folder, is in
   STRUCTURE.md ("إضافة كيان جديد").
