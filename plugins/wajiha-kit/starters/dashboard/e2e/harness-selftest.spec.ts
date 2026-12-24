@@ -4,6 +4,16 @@ import { installGuard } from './harness/guard';
 import { measureLayout } from './harness/measure';
 import { measureMobile } from './harness/mobile';
 
+// A 300 px box that scrolls sideways, in it a row: a sort button, then a sticky last cell that lies over the button.
+function tableRow(width: number, cellMargin: string): string {
+  return (
+    `<html><body style="margin:0"><div style="width:300px;overflow-x:auto"><div style="display:flex;width:${width}px">` +
+    '<button style="flex:none;width:80px;height:60px;margin-left:215px">sort</button>' +
+    `<div style="position:sticky;right:0;flex:none;width:90px;height:60px;margin-left:${cellMargin};background:red"></div>` +
+    '</div></div></body></html>'
+  );
+}
+
 test.describe('harness self-test @smoke', () => {
   test('the guard reports console errors, exceptions and failed answers', async ({
     context,
@@ -59,5 +69,18 @@ test.describe('harness self-test @smoke', () => {
     ).toEqual(['covered-control', 'tap-target']);
     expect(report.notes.map((note) => note.check)).toEqual(['tap-target']);
     await broken.close();
+  });
+
+  test('a control behind a sticky column is reported only when scrolling cannot bring it out', async ({
+    context,
+  }) => {
+    const table = await context.newPage();
+    await table.setContent(tableRow(600, 'auto'));
+    expect((await measureMobile(table)).findings).toEqual([]);
+    await table.setContent(tableRow(300, '-85px'));
+    expect(
+      (await measureMobile(table)).findings.map((finding) => finding.check),
+    ).toEqual(['covered-control']);
+    await table.close();
   });
 });

@@ -16,7 +16,8 @@ This file covers WCAG 2.2 AA criteria that coding agents miss. The bar is AA; AA
   for example) the layout moves focus to the page `h1` (`tabIndex={-1}`) when the **pathname** changes: not on first load,
   and not when only search params or the hash change (focus would leave a search box while the user types).
 - **Not obscured (2.4.11).** A sticky header, a bulk-action bar or a toast must not cover the focused element. Scrolling
-  containers get `scroll-padding-top` (or `scroll-margin-top` on the target) equal to the sticky height.
+  containers get `scroll-padding-top` (or `scroll-margin-top` on the target) equal to the sticky height. A table with a
+  sticky last column gets `scroll-padding-inline-end` a little wider than that column.
 - **Dialogs, tabs, menus, comboboxes.** Use the project's primitives. A modal traps focus, makes the rest inert, has a
   name, closes on Escape and returns focus to the opener. A non-modal popover does not trap focus. Site navigation is
   links with a disclosure button, not `role="menu"`.

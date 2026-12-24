@@ -31,6 +31,7 @@ for (const phone of PHONES) {
       test(`${target.name}`, async ({ page, dir, strings }, testInfo) => {
         await page.goto(target.path);
         await expect(page.locator('html')).toHaveAttribute('dir', dir);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
         await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0, {
           timeout: 15_000,
         });
@@ -55,6 +56,7 @@ for (const phone of PHONES) {
         await loginAs(page, mockApi);
         await page.goto(target.path);
         await expect(page.locator('html')).toHaveAttribute('dir', dir);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
         await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0, {
           timeout: 15_000,
         });
@@ -67,5 +69,28 @@ for (const phone of PHONES) {
         expect(report.findings).toEqual([]);
       });
     }
+
+    test('keyboard focus brings a sort button out from behind the actions column', async ({
+      page,
+      mockApi,
+    }) => {
+      await mockApi.backend();
+      await loginAs(page, mockApi);
+      await page.goto('/units-of-measure');
+      const sort = page.getByRole('columnheader').getByRole('button').last();
+      await sort.focus();
+      await expect(sort).toBeFocused();
+      expect(
+        await sort.evaluate((button) => {
+          const box = button.getBoundingClientRect();
+          return button.contains(
+            document.elementFromPoint(
+              box.left + box.width / 2,
+              box.top + box.height / 2,
+            ),
+          );
+        }),
+      ).toBe(true);
+    });
   });
 }

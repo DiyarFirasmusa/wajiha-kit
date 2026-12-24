@@ -75,7 +75,7 @@ export function OverviewPage() {
           <Link
             to="/$locale/admin/suppliers"
             params={{ locale }}
-            className="text-b2 text-primary-text font-semibold underline underline-offset-4"
+            className="text-b2 text-primary-text inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
           >
             {t('overview.viewAll')}
           </Link>

@@ -9,7 +9,7 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
       data-slot="table-container"
       tabIndex={0}
       aria-label={props['aria-label'] ?? t('ui.scrollRegion')}
-      className="custom-scrollbar focus-visible:ring-ring relative w-full overflow-x-auto rounded-[inherit] outline-none focus-visible:ring-2"
+      className="custom-scrollbar focus-visible:ring-ring relative w-full overflow-x-auto rounded-[inherit] outline-none focus-visible:ring-2 has-[th.sticky]:scroll-pe-24"
     >
       <table
         data-slot="table"

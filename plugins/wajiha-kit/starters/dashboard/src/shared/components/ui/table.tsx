@@ -30,7 +30,8 @@ function useScrollsInline(ref: React.RefObject<HTMLElement | null>): boolean {
  * The wrapper becomes a named, focusable region only while the table scrolls
  * sideways, so keyboard users can scroll it without a useless tab stop on
  * every table. The label names the region then, the table otherwise: never
- * both, or a screen reader reads it twice.
+ * both, or a screen reader reads it twice. The scroll padding keeps a focused
+ * control out from behind a sticky last column (WCAG 2.4.11).
  */
 function Table({
   className,
@@ -47,7 +48,7 @@ function Table({
       role={scrolls ? 'region' : undefined}
       tabIndex={scrolls ? 0 : undefined}
       aria-label={scrolls ? (ariaLabel ?? t('table.scrollRegion')) : undefined}
-      className="custom-scrollbar focus-visible:outline-primary-highlight relative w-full overflow-x-auto rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
+      className="custom-scrollbar focus-visible:outline-primary-highlight relative w-full overflow-x-auto rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 has-[th.sticky]:scroll-pe-24"
     >
       <table
         data-slot="table"

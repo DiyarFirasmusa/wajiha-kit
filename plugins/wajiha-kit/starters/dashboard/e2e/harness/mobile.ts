@@ -94,22 +94,33 @@ export async function measureMobile(page: Page): Promise<MobileReport> {
         box.left >= 0 &&
         box.right <= window.innerWidth
       ) {
-        const top = document.elementFromPoint(
-          box.left + box.width / 2,
-          box.top + box.height / 2,
-        );
-        if (
-          top &&
-          top !== element &&
-          !element.contains(top) &&
-          !top.contains(element)
-        ) {
+        const coverOf = (): Element | null => {
+          const now = element.getBoundingClientRect();
+          const top = document.elementFromPoint(
+            now.left + now.width / 2,
+            now.top + now.height / 2,
+          );
+          return top && !element.contains(top) && !top.contains(element)
+            ? top
+            : null;
+        };
+        // Behind the sticky column of a table that scrolls sideways is fine
+        // when scrolling the table brings the control out.
+        if (coverOf()) {
+          element.scrollIntoView({
+            behavior: 'instant',
+            block: 'nearest',
+            inline: 'center',
+          });
+        }
+        const cover = coverOf();
+        if (cover) {
           add(
             findings,
             'covered-control',
             element,
             'covered at its centre by',
-            top,
+            cover,
           );
         }
       }

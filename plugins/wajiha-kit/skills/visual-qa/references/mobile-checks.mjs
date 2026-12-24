@@ -91,13 +91,18 @@ const inspect = ({ minTap, cap }) => {
       if ((b.width < wantW || b.height < wantH) && !(el.matches('a') && el.closest('p, li') && el.textContent.trim().length > 0 && b.height < minTap && el.closest('p'))) {
         add('small-tap-target', el, `${Math.round(b.width)}x${Math.round(b.height)}px, wanted at least ${wantW}x${wantH}`);
       }
-      const cx = Math.min(Math.max(b.left + b.width / 2, 0), vw - 1);
-      const cy = Math.min(Math.max(b.top + b.height / 2, 0), vh - 1);
       if (b.top >= 0 && b.bottom <= vh) {
-        const top = document.elementFromPoint(cx, cy);
-        if (top && top !== el && !el.contains(top) && !top.contains(el)) {
-          add('covered-control', el, `covered at its centre by ${describe(top)}`);
-        }
+        const coverOf = () => {
+          const now = el.getBoundingClientRect();
+          const cx = Math.min(Math.max(now.left + now.width / 2, 0), vw - 1);
+          const cy = Math.min(Math.max(now.top + now.height / 2, 0), vh - 1);
+          const top = document.elementFromPoint(cx, cy);
+          return top && !el.contains(top) && !top.contains(el) ? top : null;
+        };
+        // Behind the sticky column of a table that scrolls sideways is fine when scrolling the table brings it out.
+        if (coverOf()) el.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'center' });
+        const cover = coverOf();
+        if (cover) add('covered-control', el, `covered at its centre by ${describe(cover)}`);
       }
     }
     if (el.localName === 'img' && el.complete && el.naturalWidth === 0) add('broken-image', el, 'image did not load');
