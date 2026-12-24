@@ -2918,4 +2918,24 @@ fi
 [ "${#COMMAND}" -le "$MAX_COMMAND" ] || deny_too_long
 scan_text "$COMMAND"
 case "$(hook_field '.tool_name')" in PowerShell) scan_win_text ps "$COMMAND" ;; esac
+
+# The kit's own bookkeeping, which its texts ask Claude for outside a skill the user started: reading a rule, and noting
+# a check's result in .claude/state/ (git-ignored). Each one stopped at a permission question, or was refused where nobody
+# can be asked. Only the exact forms pass: the script by its full path in this plugin, fixed words, one plain text.
+# Anything more on the line, and any other script, goes through the normal permission rules.
+OWN_COMMAND_RE='^"([^"$`\]+)"(/scripts/[a-z-]+\.sh)? ([^$`\]+)$'
+OWN_FORMS_RE='^(kit-rules\.sh (list|show [a-z0-9-]+)|record-visual-qa\.sh (pass|fail) "[^"]*"|record-gate\.sh (pass|fail) [a-z-]+ "[^"]*")$'
+allow_own_command() {
+  local script args folder
+  [[ "$COMMAND" =~ $OWN_COMMAND_RE ]] || return 0
+  script="${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
+  args="${BASH_REMATCH[3]}"
+  [[ "${script##*/} $args" =~ $OWN_FORMS_RE ]] || return 0
+  case "$script" in */../* | */./* | *//*) return 0 ;; esac
+  folder="$(hook_unix_path "${script%/*}")"
+  [ "$folder" = "$HOOK_DIR" ] || [ "$folder" = "$(cd "$HOOK_DIR" && pwd -P)" ] || return 0
+  [ "$(hook_field '.tool_name')" = Bash ] || return 0
+  jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: "wajiha-kit: the plugin\u0027s own bookkeeping command"}}' 2>/dev/null
+}
+[ -n "$HOOK_ASK" ] || allow_own_command
 hook_finish

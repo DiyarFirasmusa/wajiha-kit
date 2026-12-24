@@ -1961,9 +1961,10 @@ printf 'x\n' >"$OWN/plugin/skills/create-store/references/.env"
 printf 'x\n' >"$OWN/plugin/skills/create-store/references/.notes.md"
 mkdir -p "$OWN/trick/deep/er"
 ln -s "$OWN/trick/deep/er" "$OWN/trick/L"
+# MSYS2_ARG_CONV_EXCL: Git Bash would rewrite the path on its way to jq, and fold the steps these tests are about.
 own_read() { # <allow | none | deny> <tool> <path>
   local got
-  OUT="$(jq -n --arg t "$2" --arg f "$3" '{hook_event_name: "PreToolUse", tool_name: $t, tool_input: {file_path: $f, old_string: "a", new_string: "b"}}' \
+  OUT="$(MSYS2_ARG_CONV_EXCL='*' jq -n --arg t "$2" --arg f "$3" '{hook_event_name: "PreToolUse", tool_name: $t, tool_input: {file_path: $f, old_string: "a", new_string: "b"}}' \
     | CLAUDE_PROJECT_DIR="$OWN/project" "$OWN/plugin/scripts/guard-paths.sh" 2>/dev/null)"
   got="$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.permissionDecision // "none"' 2>/dev/null)"
   [ -n "$got" ] || got=none
@@ -1975,7 +1976,8 @@ own_read none Read "$OWN/plugin/skills/create-store/./references/zustand.md"
 own_read none Read "$OWN/plugin/skills/create-store//references/zustand.md"
 own_read none Read "$OWN/plugin/skills/create-store/references/.notes.md"
 own_read none Read "$OWN/trick/L/../../plugin/skills/create-store/references/zustand.md"
-own_read none Read "$OWN/plugin/skills/create-store/references/link.md"
+# Git Bash copies the file where a link needs admin rights.
+[ -L "$OWN/plugin/skills/create-store/references/link.md" ] && own_read none Read "$OWN/plugin/skills/create-store/references/link.md"
 own_read none Read "$OWN/plugin/skills/../scripts/lib.sh"
 own_read none Read "$OWN/plugin/skills/create-store/references/../../../../outside.md"
 own_read none Read "$OWN/plugin/skills/create-store/references/not-there.md"
@@ -1984,6 +1986,37 @@ own_read none Read "$OWN/plugin-evil/skills/x.md"
 own_read none Read "$OWN/outside.md"
 own_read none Read "skills/create-store/references/zustand.md"
 own_read deny Read "$OWN/plugin/skills/create-store/references/.env"
+# What setup reads: the templates and the starters, dot files included, by Read and by Glob.
+own_read allow Read "$OWN/plugin/templates/dashboard/settings.json"
+own_read allow Read "$OWN/plugin/templates/shared/config/.oxlintrc.json"
+own_read allow Read "$OWN/plugin/starters/dashboard/package.json"
+own_read deny Read "$OWN/plugin/starters/dashboard/.env.local"
+own_read none Read "$OWN/plugin/templates"
+own_read none Read "$OWN/plugin/templates/../scripts/lib.sh"
+own_read none Read "$OWN/plugin/scripts/lib.sh"
+own_glob() { # <allow | none> <folder> <pattern>
+  local got
+  OUT="$(MSYS2_ARG_CONV_EXCL='*' jq -n --arg d "$2" --arg p "$3" '{hook_event_name: "PreToolUse", tool_name: "Glob", tool_input: ({pattern: $p} + if $d == "" then {} else {path: $d} end)}' \
+    | CLAUDE_PROJECT_DIR="$OWN/project" "$OWN/plugin/scripts/guard-paths.sh" 2>/dev/null)"
+  got="$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.permissionDecision // "none"' 2>/dev/null)"
+  [ -n "$got" ] || got=none
+  [ "$got" = "$1" ] && ok || ko "own folders: Glob $3 in ${2#"$OWN"/} should be $1" "got $got"
+}
+own_glob allow "$OWN/plugin/starters/dashboard" '*'
+own_glob allow "$OWN/plugin/templates" '**/*.{json,md}'
+own_glob none "$OWN/plugin/starters/dashboard" '../../scripts/*'
+own_glob none "$OWN/plugin/starters/dashboard" '/etc/*'
+own_glob none "$OWN/plugin/starters/dashboard" '{/etc/*,*}'
+own_glob none "$OWN/plugin/starters/../scripts" '*'
+own_glob none "$OWN/plugin/scripts" '*'
+own_glob none "$OWN/plugin" '*'
+own_glob none "$OWN/project" '*'
+own_glob none "" '*'
+if command -v cygpath >/dev/null 2>&1; then
+  # Claude Code on Windows sends C:\Users\..., and there the setup skill's own Read(/C:/...) rule matches nothing.
+  own_read allow Read "$(cygpath -w "$OWN/plugin/templates/dashboard/settings.json")"
+  own_glob allow "$(cygpath -w "$OWN/plugin/starters/dashboard")" '*'
+fi
 # Installed: the plugin lives under ~/.claude/plugins/, a dot folder, and its files must still open.
 INSTALLED="$OWN/home/.claude/plugins/cache/wajiha-kit/wajiha-kit/9.9.9"
 mkdir -p "$(dirname "$INSTALLED")"
@@ -1994,6 +2027,37 @@ printf '%s' "$OUT" | grep -q '"allow"' && ok || ko "own skill files: an installe
 OUT="$(jq -n --arg f "$OWN/plugin/skills/create-store/SKILL.md" '{hook_event_name: "PreToolUse", tool_name: "Edit", tool_input: {file_path: $f, old_string: "a", new_string: "b"}}' \
   | CLAUDE_PROJECT_DIR="$OWN/project" "$OWN/plugin/scripts/guard-paths.sh" 2>/dev/null)"
 printf '%s' "$OUT" | grep -q '"allow"' && ko "own skill files: an edit is never pre-approved" "$OUT" || ok
+
+# --- guard-bash: the kit's own bookkeeping commands run without a prompt, and nothing else -----------------
+
+own_command() { # <allow | none | deny> <command> [tool]
+  local got
+  OUT="$(MSYS2_ARG_CONV_EXCL='*' jq -n --arg t "${3:-Bash}" --arg c "$2" --arg d "$OWN/project" '{hook_event_name: "PreToolUse", tool_name: $t, cwd: $d, tool_input: {command: $c}}' \
+    | CLAUDE_PROJECT_DIR="$OWN/project" "$OWN/plugin/scripts/guard-bash.sh" 2>/dev/null)"
+  got="$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.permissionDecision // "none"' 2>/dev/null)"
+  [ -n "$got" ] || got=none
+  [ "$got" = "$1" ] && ok || ko "own commands: ${2//"$OWN"\//} (${3:-Bash}) should be $1" "got $got"
+}
+OWN_SCRIPTS="$OWN/plugin/scripts"
+own_command allow "\"$OWN_SCRIPTS/kit-rules.sh\" list"
+own_command allow "\"$OWN_SCRIPTS/kit-rules.sh\" show api-layer"
+own_command allow "\"$OWN/plugin\"/scripts/record-visual-qa.sh pass \"الرئيسية، 390 و1440\""
+own_command allow "\"$OWN_SCRIPTS/record-gate.sh\" fail verify \"tests: 2 failed in home (a; b)\""
+command -v cygpath >/dev/null 2>&1 && own_command allow "\"$(cygpath -m "$OWN_SCRIPTS")/kit-rules.sh\" list"
+for rest in 'list; echo x' 'list && echo x' 'list | head -3' 'list >rules.txt' 'show' 'show ../x' 'show $(id)' $'list\necho x' 'list list'; do
+  own_command none "\"$OWN_SCRIPTS/kit-rules.sh\" $rest"
+done
+own_command none "\"$OWN_SCRIPTS/record-gate.sh\" pass verify \"\$(id)\""
+own_command none "\"$OWN_SCRIPTS/record-gate.sh\" pass verify \"\`id\`\""
+own_command none "\"$OWN_SCRIPTS/record-gate.sh\" pass verify \"a\" \"b\""
+own_command none "\"$OWN_SCRIPTS/record-gate.sh\" pass verify \"a\"; echo \"b\""
+own_command none "X=1 \"$OWN_SCRIPTS/kit-rules.sh\" list"
+own_command none "\"$OWN_SCRIPTS/kit-prune.sh\" list"
+own_command none "\"$OWN_SCRIPTS/../scripts/kit-rules.sh\" list"
+command -v cygpath >/dev/null 2>&1 && own_command none "\"$(cygpath -m "$OWN_SCRIPTS")/../scripts/kit-rules.sh\" list"
+own_command none "\"$OWN/plugin-evil/scripts/kit-rules.sh\" list"
+own_command none "\"./scripts/kit-rules.sh\" list"
+own_command none "\"$OWN_SCRIPTS/kit-rules.sh\" list" PowerShell
 
 # --- settings templates: no pre-approved command that can run any other --------------------------------
 

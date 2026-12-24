@@ -3,6 +3,14 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.50.19
+Two more from running the real Claude Code on Windows: work the kit asks for stopped at a permission question.
+- Setup's approval for the kit's own templates and starters never matched on Windows (it becomes `/C:/…`), so every template it read asked,
+  and so did Glob in the starter folder. The path guard approves both now; `.env` files stay refused.
+- The kit's own bookkeeping asked every time, on every system, and was refused where nobody can be asked: `kit-rules.sh list` and `show`,
+  and the pass or fail that `record-visual-qa.sh` and `record-gate.sh` note in `.claude/state/`. The shell guard approves exactly these
+  forms, by the script's full path in the plugin; anything more on the line asks as before.
+
 ## 1.50.18
 Found by running the real Claude Code (2.1.330, Windows) with the kit installed and a scripted model behind it.
 - The message after a passing check asked for `frontend-reviewer`, a name Claude Code does not find ("Agent type not found").
